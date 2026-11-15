@@ -91,15 +91,20 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
               <span className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-faint">Week {week.number}</span>
             </NavLink>
             <p className="px-2.5 pb-1 text-[0.8rem] font-semibold text-ink">{week.title}</p>
-            {week.lessons.map((lesson) => (
-              <NavLink key={lesson.id} to={lessonPath(lesson)} onClick={onClose} className="nav-link">
-                {isDone(lesson.id) ? (
-                  <CircleCheck className="mt-0.5 h-4 w-4 flex-none" style={{ color: 'var(--se-teal)' }} />
-                ) : (
-                  <Circle className="mt-0.5 h-4 w-4 flex-none opacity-50" />
-                )}
-                <span>{lesson.shortTitle}</span>
-              </NavLink>
+            {week.lessons.map((lesson, i) => (
+              <div key={lesson.id}>
+                {lesson.track === 'training' && week.lessons[i - 1]?.track !== 'training' ? (
+                  <p className="px-2.5 pb-1 pt-2 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-faint">Training cases</p>
+                ) : null}
+                <NavLink to={lessonPath(lesson)} onClick={onClose} className="nav-link">
+                  {isDone(lesson.id) ? (
+                    <CircleCheck className="mt-0.5 h-4 w-4 flex-none" style={{ color: 'var(--se-teal)' }} />
+                  ) : (
+                    <Circle className="mt-0.5 h-4 w-4 flex-none opacity-50" />
+                  )}
+                  <span>{lesson.shortTitle}</span>
+                </NavLink>
+              </div>
             ))}
             <NavLink to={sePath(`/week/${week.id}/revision`)} onClick={onClose} className="nav-link">
               <ScrollText className="mt-0.5 h-4 w-4 flex-none" style={{ color: 'var(--se-amber)' }} />

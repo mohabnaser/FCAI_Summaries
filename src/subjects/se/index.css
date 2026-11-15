@@ -516,6 +516,23 @@
   overflow: hidden;
 }
 
+.practice {
+  border-radius: 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--se-violet) 38%, var(--se-line));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--se-violet) 7%, transparent), transparent 55%), var(--se-surface);
+  overflow: hidden;
+}
+.practice-hint {
+  border-radius: 0.8rem;
+  padding: 0.7rem 0.85rem;
+  background: color-mix(in srgb, var(--se-amber) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--se-amber) 28%, transparent);
+}
+.practice-answer {
+  border-top: 1px dashed color-mix(in srgb, var(--se-teal) 45%, var(--se-line));
+  padding-top: 1rem;
+}
+
 /* ---------- Code ---------- */
 .code-block {
   border-radius: 1.1rem;

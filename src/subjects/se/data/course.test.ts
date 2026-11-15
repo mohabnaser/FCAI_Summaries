@@ -22,6 +22,11 @@ function textsOf(block: Block): LText[] {
   return out
 }
 
+/** A lesson's blocks with every practice answer opened up, so nested blocks are checked like top-level ones. */
+function flatBlocks(blocks: Block[]): Block[] {
+  return blocks.flatMap((block) => (block.kind === 'practice' ? [{ ...block, answer: [] }, ...flatBlocks(block.answer)] : [block]))
+}
+
 describe('course content', () => {
   it('maps every slide of every week to a lesson — nothing skipped', () => {
     for (const week of weeks) {
@@ -47,7 +52,7 @@ describe('course content', () => {
 
   it('only references registered diagrams and icons', () => {
     for (const lesson of allLessons) {
-      for (const block of lesson.blocks) {
+      for (const block of flatBlocks(lesson.blocks)) {
         if (block.kind === 'diagram') expect(diagrams).toHaveProperty(block.id)
         const json = JSON.stringify(block)
         for (const match of json.matchAll(/"icon":"([^"]+)"/g)) expect(icons, `${lesson.id}: icon ${match[1]}`).toHaveProperty(match[1])
@@ -61,7 +66,7 @@ describe('course content', () => {
       expect(lesson.tldr.ar, `${lesson.id} tldr`).toBeTruthy()
       lesson.recap.forEach((item) => expect(item.ar, `${lesson.id} recap: ${item.en}`).toBeTruthy())
       lesson.keyTerms.forEach((term) => expect(term.definition.ar, `${lesson.id} term ${term.term}`).toBeTruthy())
-      for (const block of lesson.blocks) {
+      for (const block of flatBlocks(lesson.blocks)) {
         if (block.kind === 'table') {
           // Table cells that are names (tags, book titles, rows labels) stay English.
           continue
@@ -71,6 +76,24 @@ describe('course content', () => {
           expect(text.ar, `${lesson.id} (${block.kind}): ${text.en.slice(0, 60)}`).toBeTruthy()
         }
       }
+    }
+  })
+
+  it('keeps practice answers free of headings and nested practice, and gives each case study real practice', () => {
+    for (const lesson of allLessons) {
+      for (const block of lesson.blocks) {
+        if (block.kind !== 'practice') continue
+        expect(block.answer.length, `${lesson.id}: ${block.title} has no answer`).toBeGreaterThan(0)
+        expect(block.answer.some((inner) => inner.kind === 'part' || inner.kind === 'practice'), `${lesson.id}: ${block.title}`).toBe(false)
+      }
+      if (lesson.track === 'training') {
+        expect(lesson.slides, lesson.id).toEqual([])
+        expect(lesson.blocks.filter((block) => block.kind === 'practice').length, lesson.id).toBeGreaterThanOrEqual(8)
+      }
+    }
+    for (const week of weeks) {
+      const firstTraining = week.lessons.findIndex((lesson) => lesson.track === 'training')
+      if (firstTraining >= 0) expect(week.lessons.slice(firstTraining).every((lesson) => lesson.track === 'training'), `${week.id}: training cases come after the lectures`).toBe(true)
     }
   })
 

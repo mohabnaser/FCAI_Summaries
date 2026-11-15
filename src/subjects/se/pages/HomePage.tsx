@@ -124,13 +124,18 @@ export function HomePage() {
                   <Inline text={week.lede} />
                 </div>
                 <ol className="mt-4 space-y-1.5">
-                  {week.lessons.map((lesson) => (
+                  {week.lessons.map((lesson, i) => (
                     <li key={lesson.id}>
+                      {lesson.track === 'training' && week.lessons[i - 1]?.track !== 'training' ? (
+                        <p className="eyebrow mb-1 mt-3 px-2" data-tone="violet">Training case studies</p>
+                      ) : null}
                       <Link to={lessonPath(lesson)} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[0.9rem] text-[var(--se-reading)] hover:bg-surface-2 hover:text-ink">
                         {isDone(lesson.id) ? (
                           <CircleCheck className="h-4 w-4 flex-none" style={{ color: 'var(--se-teal)' }} />
                         ) : (
-                          <span className="w-4 flex-none text-center font-mono text-[0.72rem] text-faint">{lesson.order}</span>
+                          <span className="w-4 flex-none text-center font-mono text-[0.72rem] text-faint">
+                            {lesson.track === 'training' ? i - week.lessons.findIndex((entry) => entry.track === 'training') + 1 : lesson.order}
+                          </span>
                         )}
                         <span className="flex-1">{lesson.title}</span>
                         <span className="font-mono text-[0.7rem] text-faint">{lesson.minutes}m</span>

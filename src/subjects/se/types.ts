@@ -103,6 +103,19 @@ export type Block =
       highlight?: number[]
       notes?: LText[]
     }
+  /**
+   * "Try first, then reveal": a task the reader works on paper, optional hints, and a model
+   * answer (ordinary blocks, no `part` or `practice` inside) hidden until the reader asks for it.
+   */
+  | {
+      kind: 'practice'
+      /** Short eyebrow, e.g. "Stage 1 · Requirements". */
+      stage: string
+      title: string
+      task: LText
+      hints?: LText[]
+      answer: Block[]
+    }
 
 export interface KeyTerm {
   term: string
@@ -124,6 +137,8 @@ export interface Lesson {
   keyTerms: KeyTerm[]
   /** End-of-lesson 30-second recap; also feeds the revision sheet. */
   recap: LText[]
+  /** `training` marks a worked case study for practice, listed apart from the lecture lessons. */
+  track?: 'training'
 }
 
 /** Questions of a lesson go from `recall` (did you catch it?) to `apply` (can you use it on a new case?). */

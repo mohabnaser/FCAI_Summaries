@@ -67,6 +67,23 @@ describe('software engineering routes', () => {
     expect(document.body.textContent ?? '').not.toMatch(/slides?/i)
   }, 20000)
 
+  it('lists the training case studies apart and hides each model answer until asked', async () => {
+    window.history.pushState({}, '', sePath('/week/week-6'))
+    const { unmount } = render(<App />)
+    expect(await screen.findByRole('heading', { level: 2, name: 'Training case studies' }, { timeout: 8000 })).toBeInTheDocument()
+    unmount()
+
+    const lesson = allLessons.find((entry) => entry.track === 'training')!
+    window.history.pushState({}, '', sePath(`/lesson/${lesson.id}`))
+    render(<App />)
+    await screen.findByRole('heading', { level: 1, name: lesson.title }, { timeout: 8000 })
+    expect(screen.getByText(/Training case 1/)).toBeInTheDocument()
+    expect(screen.queryByText('Model answer')).not.toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole('button', { name: /Reveal the model answer/ })[0])
+    expect(screen.getByText('Model answer')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Hide the model answer/ })).toBeInTheDocument()
+  }, 20000)
+
   it('keeps its own theme even when another subject left data-theme on <html>', async () => {
     document.documentElement.dataset.theme = 'garnet' // e.g. left behind by the OS subject
     window.history.pushState({}, '', sePath('/week/week-1'))

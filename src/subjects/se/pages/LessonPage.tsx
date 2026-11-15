@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, CircleCheck, Circle, Clock3, Eye, EyeOff, ScrollText, Zap } from 'lucide-react'
-import { allLessons, findLesson, lessonPath, quizFor, weekOf, weekPath } from '../data/course'
+import { allLessons, findLesson, lessonLabel, lessonPath, quizFor, weekOf, weekPath } from '../data/course'
 import { BlockRenderer } from '../components/BlockRenderer'
 import { FlipCard } from '../components/FlipCard'
 import { Quiz } from '../components/Quiz'
@@ -88,7 +88,7 @@ export function LessonPage() {
         <div className="relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="eyebrow">
-              Week {week.number} · Lesson {lesson.order}
+              Week {week.number} · {lessonLabel(lesson)}
             </p>
             <div className="flex flex-wrap gap-1.5">
               <span className="chip" data-tone="teal">

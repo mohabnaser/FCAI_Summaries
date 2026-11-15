@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, BookmarkCheck, Brain, Check, ChevronDown, Lightbulb, MessageCircleQuestionMark, Quote, Scale, Sparkles, TriangleExclamationPoint, X } from 'lucide-react'
+import { ArrowRight, BookmarkCheck, Brain, Check, ChevronDown, Eye, EyeOff, Lightbulb, MessageCircleQuestionMark, PencilLine, Quote, Scale, Sparkles, TriangleExclamationPoint, X } from 'lucide-react'
 import type { Block, Tone } from '../types'
 import { Icon } from './icons'
 import { Inline, Para, Rich } from './Text'
@@ -367,6 +367,9 @@ export function BlockRenderer({ block, partNumber, index }: { block: Block; part
     case 'code':
       return <CodeBlock block={block} />
 
+    case 'practice':
+      return <Practice block={block} index={index} />
+
     case 'asks':
       return (
         <div className="panel overflow-hidden" data-tone="amber">
@@ -489,6 +492,57 @@ function CodeBlock({ block }: { block: Extract<Block, { kind: 'code' }> }) {
         </ul>
       ) : null}
     </figure>
+  )
+}
+
+function Practice({ block, index }: { block: Extract<Block, { kind: 'practice' }>; index: number }) {
+  const [shownHints, setShownHints] = useState(0)
+  const [open, setOpen] = useState(false)
+  const hints = block.hints ?? []
+  const answerId = `practice-answer-${index}`
+  return (
+    <article className="practice" data-tone="violet">
+      <header className="px-5 pt-5">
+        <p className="eyebrow flex items-center gap-1.5">
+          <PencilLine className="h-3.5 w-3.5" /> Your turn · {block.stage}
+        </p>
+        <h3 className="display mt-1 text-[1.3rem] font-bold text-ink">{block.title}</h3>
+        <Para text={block.task} className="reading mt-2" />
+        <p className="mt-2 text-[0.82rem] text-faint">Work it out on paper first, then compare with the model answer.</p>
+      </header>
+      {hints.length > 0 ? (
+        <div className="px-5 pt-4">
+          {hints.slice(0, shownHints).map((hint, i) => (
+            <div key={i} className="practice-hint mb-2 flex items-start gap-2.5">
+              <Lightbulb className="mt-1 h-4 w-4 flex-none" style={{ color: 'var(--se-amber)' }} />
+              <div className="reading text-[0.93rem]">
+                <Inline text={hint} />
+              </div>
+            </div>
+          ))}
+          {shownHints < hints.length ? (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShownHints((n) => n + 1)}>
+              <Lightbulb className="h-4 w-4" style={{ color: 'var(--se-amber)' }} />
+              {shownHints === 0 ? 'Show a hint' : `Show another hint (${hints.length - shownHints} left)`}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="px-5 pb-5 pt-4">
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={answerId}>
+          {open ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          {open ? 'Hide the model answer' : 'Reveal the model answer'}
+        </button>
+        {open ? (
+          <div id={answerId} className="practice-answer mt-4 space-y-5">
+            <p className="eyebrow" data-tone="teal">Model answer</p>
+            {block.answer.map((inner, i) => (
+              <BlockRenderer key={i} block={inner} index={index * 100 + i} />
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </article>
   )
 }
 

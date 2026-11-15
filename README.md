@@ -36,7 +36,7 @@ which mounts it at its own base path and code-splits it.
 | Subject | Route | Code | Source material |
 | --- | --- | --- | --- |
 | Operating Systems (3rd year) | `/3rd-year/os` | `src/subjects/os/` | `sources/3rd-year/os/` |
-| Advanced Software Engineering (3rd year) | `/3rd-year/se` | `src/subjects/se/` | Lecture material (weeks 1–5) |
+| Advanced Software Engineering (3rd year) | `/3rd-year/se` | `src/subjects/se/` | Lecture material (weeks 1–6) |
 
 The Software Engineering subject's content lives in
 `src/subjects/se/data/weekN/` as typed lesson files; each lesson lists the slide
@@ -52,6 +52,11 @@ registered in `quizzes` in `data/course.ts`. Questions go from `recall` to
 `understand` to `apply`, each with four choices and a bilingual explanation;
 `data/course.test.ts` checks that every lesson has one and that it is well
 formed. Answers are not stored — the quiz is practice, not a grade.
+
+A week can also carry **training case studies** (`track: 'training'` on the
+lesson, listed after the lectures and with `slides: []`). They are built from
+`practice` blocks: a task, optional hints, and a model answer that stays hidden
+until the reader reveals it. Week 6 has seven of them.
 
 Rules a subject follows so it stays independent of the rest of the site:
 

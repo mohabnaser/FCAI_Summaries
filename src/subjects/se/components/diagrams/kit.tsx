@@ -105,7 +105,7 @@ export function Box({ x, y, w, h, tone = 'blue', title, lines = [], rx = 12, sol
         </text>
       ) : null}
       {lines.map((line, index) => (
-        <text key={index} x={x + w / 2} y={top + titleH + gap + index * 16 + 12} textAnchor="middle" fontSize={12} className="svg-muted">
+        <text key={index} x={x + w / 2} y={top + titleH + gap + index * 16 + 12} textAnchor="middle" fontSize={12} className={solid ? 'svg-surface' : 'svg-muted'} opacity={solid ? 0.85 : undefined}>
           {line}
         </text>
       ))}
