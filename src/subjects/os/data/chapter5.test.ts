@@ -9,8 +9,8 @@ import type { Block, LText } from '../types'
 const arabicPattern = /[؀-ۿݐ-ݿ]/
 
 describe('Chapter 5 question bank', () => {
-  it('has 23 historical implementations, all owned by Chapter 5', () => {
-    expect(chapter5Questions).toHaveLength(23)
+  it('has 17 final-exam implementations, all owned by Chapter 5', () => {
+    expect(chapter5Questions).toHaveLength(17)
     for (const question of chapter5Questions) {
       expect(question.origin).toBe('historical')
       expect(question.chapterId).toBe('chapter-5')
@@ -26,16 +26,16 @@ describe('Chapter 5 question bank', () => {
 })
 
 describe('Chapter 5 coverage ledger', () => {
-  it('reconciles every paper and the totals', () => {
+  it('reconciles every final paper and the totals', () => {
     expect(chapter5Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter5Coverage.summary).toMatchObject({
-      total: 356,
-      relevant: 31,
-      implemented: 31,
-      excluded: 325,
-      unique: 23,
-      owned: 23,
+      total: 318,
+      relevant: 25,
+      implemented: 25,
+      excluded: 293,
+      unique: 17,
+      owned: 17,
       crossRef: 0,
       duplicatePairs: 8,
       duplicateOccurrences: 8,
@@ -44,7 +44,7 @@ describe('Chapter 5 coverage ledger', () => {
     expect(chapter1Coverage.summary.total).toBe(chapter5Coverage.summary.total)
   })
 
-  it('records the expected relevant items per paper', () => {
+  it('records the expected relevant items per final paper', () => {
     const relevant = Object.fromEntries(chapter5Coverage.examCoverage.map((entry) => [entry.audit.examId, entry.relevant]))
     expect(relevant).toEqual({
       final_2024: 6,
@@ -52,19 +52,17 @@ describe('Chapter 5 coverage ledger', () => {
       final_nodate: 6,
       final_nodate2: 1,
       final_2020: 6,
-      midterm_2022: 4,
-      midterm_2021: 2,
     })
   })
 })
 
 describe('Chapter 5 quizzes', () => {
-  it('has four lessons, each with its own past-exam questions', () => {
+  it('has four lessons, each with its own past-final questions', () => {
     expect(chapter5Sections.map((section) => [section.id, questionsForSection(section.id).length])).toEqual([
-      ['c5-critical-section', 7],
+      ['c5-critical-section', 6],
       ['c5-hardware', 4],
       ['c5-semaphores', 5],
-      ['c5-classic', 7],
+      ['c5-classic', 2],
     ])
   })
 
@@ -77,6 +75,7 @@ describe('Chapter 5 quizzes', () => {
     const chapter = getChapter('chapter-5')
     const questions = chapter5FinalAssessmentQuiz.questionIds.map((id) => getQuestion(id))
     expect(questions).toHaveLength(15)
+    expect(new Set(chapter5FinalAssessmentQuiz.questionIds).size).toBe(15)
     expect(new Set(questions.map((question) => sectionInChapter(chapter, question)?.id)).size).toBe(chapter5Sections.length)
     expect(chapter.meta.theme).toBe('jade')
   })
@@ -89,13 +88,17 @@ function texts(value: unknown): string[] {
   return []
 }
 
-describe('study text never cites slide numbers', () => {
+describe('study text never cites slide numbers or Arabic slide references', () => {
   it.each(chapters.map((chapter) => [chapter.meta.id, chapter] as const))('%s', (_id, chapter) => {
-    const pattern = /\bslides?\s*\d/i
+    const pattern = /(?:\bslides?\s*\d|السلايدز)/i
+    for (const text of [...texts(chapter.meta.lede), ...texts(chapter.meta.checklist)]) {
+      expect(text, `${chapter.meta.id}: ${text}`).not.toMatch(pattern)
+    }
     for (const section of chapter.sections) {
       const all = [
         section.kicker,
         ...texts(section.summary),
+        ...texts(section.tldr),
         ...texts(section.objectives),
         ...texts(section.examFocus),
         ...texts(section.keyTerms),
@@ -104,7 +107,12 @@ describe('study text never cites slide numbers', () => {
       for (const text of all) expect(text, `${section.id}: ${text}`).not.toMatch(pattern)
     }
     for (const question of chapter.ownedQuestions) {
-      const all = [question.prompt, ...texts(question.explanation as LText), ...texts(question.takeaway), ...texts('optionNotes' in question ? question.optionNotes : {})]
+      const all = [
+        question.prompt,
+        ...texts(question.explanation as LText),
+        ...texts(question.takeaway),
+        ...texts('optionNotes' in question ? question.optionNotes : {}),
+      ]
       for (const text of all) expect(text, `${question.id}: ${text}`).not.toMatch(pattern)
     }
   })

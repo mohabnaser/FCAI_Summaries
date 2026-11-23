@@ -7,7 +7,7 @@ import { VisualFrame } from '../VisualFrame'
 type Family = 'user' | 'system'
 
 const services: Array<{ name: string; family: Family; text: LText }> = [
-  { name: 'program execution', family: 'user', text: { en: 'Load a program into memory, run it, and end it normally or abnormally.', ar: 'تحمّل البرنامج في الـ memory وتشغّله وتنهيه normally أو abnormally.' } },
+  { name: 'program execution', family: 'user', text: { en: 'Load a program into memory, run it, and end it normally or abnormally.', ar: 'تحميل البرنامج في الـ memory وتشغيله وإنهاؤه بشكل طبيعي (`normally`) أو غير طبيعي (`abnormally`).' } },
   { name: 'I/O operations', family: 'user', text: { en: 'A running program may need I/O to a file or an I/O device.', ar: 'البرنامج الشغال ممكن يحتاج I/O لـ file أو I/O device.' } },
   { name: 'file systems', family: 'user', text: { en: 'Read, write, create, delete, search and list files and directories; manage permissions.', ar: 'قراءة وكتابة وإنشاء وحذف وبحث وعرض الـ files والـ directories؛ وإدارة الصلاحيات.' } },
   { name: 'communication', family: 'user', text: { en: 'Processes exchange information — via shared memory or message passing.', ar: 'الـ processes بتتبادل معلومات — بالـ shared memory أو الـ message passing.' } },
@@ -42,7 +42,15 @@ export function OsServicesMapVisual({ title, hint }: { title: LText; hint?: LTex
   )
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Click a service, or colour the services by family.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Click any service to inspect it, or colour services by family.',
+          ar: 'اضغط على أي خدمة عشان تشوف دورها، أو لوّنهم حسب العيلتين.',
+        }
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
@@ -121,7 +129,7 @@ export function OsServicesMapVisual({ title, hint }: { title: LText; hint?: LTex
           <BilingualProse
             text={{
               en: 'Read top to bottom: programs use a user interface, every request crosses the system-call layer, a service handles it, and the OS drives the hardware.',
-              ar: 'اقرا من فوق لتحت: البرامج بتستخدم user interface، وكل طلب بيعدّي على طبقة الـ system calls، وخدمة بتتعامل معاه، والـ OS بيشغّل الـ hardware.',
+              ar: 'اقرأ من فوق لتحت: البرامج بتستخدم `user interface`، وكل طلب بيعدّي على طبقة الـ `system calls`، وخدمة بتتعامل معاه، والـ OS بيشغّل الـ `hardware`.',
             }}
             className="text-[0.92rem]"
           />

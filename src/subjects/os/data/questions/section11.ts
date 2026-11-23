@@ -15,15 +15,15 @@ export const section11Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. A virtual machine abstracts the hardware of a single computer into several different execution environments, each appearing to run its own private computer. The statement reverses the direction: it says different computers are abstracted into one environment.',
-      ar: 'غلط. الـ virtual machine بتجرد hardware جهاز واحد إلى أكتر من execution environments، وكل واحدة بتبان كأنها جهاز خاص. الجملة عكست الاتجاه: قالت أجهزة مختلفة تتجرد لبيئة واحدة.',
+      ar: 'غلط. فكرة الـ virtual machine هي تجريد hardware جهاز واحد إلى عدة بيئات تنفيذ (execution environments) مختلفة، وكل بيئة تبان كأنها جهاز مستقل لوحده. الجملة عكست الاتجاه وقالت إن أجهزة مختلفة بتتجرد لبيئة واحدة.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: one computer → several environments, not several computers → one.', ar: 'غلط: جهاز واحد → عدة بيئات، مش العكس.' },
+      true: { en: 'Incorrect: one computer → several environments, not several computers → one.', ar: 'غلط: جهاز واحد بيتقسم لعدة بيئات، مش أجهزة مختلفة في بيئة واحدة.' },
       false: { en: 'Correct: the direction in the statement is reversed.', ar: 'صح: الاتجاه في الجملة معكوس.' },
     },
     takeaway: {
       en: 'Virtualization: one physical machine → multiple isolated execution environments.',
-      ar: 'virtualization: جهاز واحد → عدة بيئات تنفيذ معزولة.',
+      ar: 'الـ virtualization: جهاز فعلي واحد بنطلّع منه عدة بيئات تنفيذ معزولة.',
     },
   },
 ]

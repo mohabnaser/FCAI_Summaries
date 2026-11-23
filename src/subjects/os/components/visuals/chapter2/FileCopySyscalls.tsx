@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, FileText } from 'lucide-react'
 import type { LText } from '../../../types'
-import { BilingualProse } from '../../ui/Text'
+import { useLanguage } from '../../../context/LanguageContext'
+import { BilingualProse, RichText } from '../../ui/Text'
 import { cn } from '../../../lib/cn'
 import { StepControls, VisualFrame } from '../VisualFrame'
 
@@ -10,6 +11,7 @@ type Category = 'device' | 'file' | 'process'
 
 interface Call {
   label: string
+  ar: string
   category: Category
   note?: string
 }
@@ -24,28 +26,54 @@ const BLOCKS = 3
 
 function buildCalls(scenario: Scenario): Call[] {
   const calls: Call[] = [
-    { label: 'Write prompt to screen', category: 'device', note: 'acquire input file name' },
-    { label: 'Accept input', category: 'device', note: 'acquire input file name' },
-    { label: 'Write prompt to screen', category: 'device', note: 'acquire output file name' },
-    { label: 'Accept input', category: 'device', note: 'acquire output file name' },
-    { label: 'Open the input file', category: 'file' },
+    { label: 'Write prompt to screen', ar: 'اطبع رسالة تطلب اسم الملف المصدر على الشاشة', category: 'device', note: 'acquire input file name' },
+    { label: 'Accept input', ar: 'اقرأ اسم الملف المصدر من المستخدم', category: 'device', note: 'acquire input file name' },
+    { label: 'Write prompt to screen', ar: 'اطبع رسالة تطلب اسم الملف الهدف على الشاشة', category: 'device', note: 'acquire output file name' },
+    { label: 'Accept input', ar: 'اقرأ اسم الملف الهدف من المستخدم', category: 'device', note: 'acquire output file name' },
+    { label: 'Open the input file', ar: 'افتح ملف الإدخال (`open`)', category: 'file' },
   ]
   if (scenario === 'missing-input') {
-    return [...calls, { label: 'File doesn’t exist → abort', category: 'process', note: 'abnormal termination' }]
+    return [
+      ...calls,
+      {
+        label: 'File doesn’t exist → abort',
+        ar: 'الملف غير موجود — إنهاء غير طبيعي للبرنامج (`abort`)',
+        category: 'process',
+        note: 'abnormal termination',
+      },
+    ]
   }
-  calls.push({ label: 'Create output file', category: 'file' })
+  calls.push({ label: 'Create output file', ar: 'أنشئ ملف الإخراج (`create`)', category: 'file' })
   if (scenario === 'output-exists') {
-    return [...calls, { label: 'File exists → abort', category: 'process', note: 'abnormal termination' }]
+    return [
+      ...calls,
+      {
+        label: 'File exists → abort',
+        ar: 'ملف الإخراج موجود بالفعل — إنهاء غير طبيعي (`abort`)',
+        category: 'process',
+        note: 'abnormal termination',
+      },
+    ]
   }
   for (let block = 1; block <= BLOCKS; block += 1) {
-    calls.push({ label: `Read from input file (block ${block})`, category: 'file', note: 'loop' })
-    calls.push({ label: `Write to output file (block ${block})`, category: 'file', note: 'loop' })
+    calls.push({
+      label: `Read from input file (block ${block})`,
+      ar: `اقرأ \`block ${block}\` من ملف الإدخال`,
+      category: 'file',
+      note: 'loop',
+    })
+    calls.push({
+      label: `Write to output file (block ${block})`,
+      ar: `اكتب \`block ${block}\` في ملف الإخراج`,
+      category: 'file',
+      note: 'loop',
+    })
   }
   calls.push(
-    { label: 'Read from input file → fails (end of file)', category: 'file', note: 'loop ends: until read fails' },
-    { label: 'Close output file', category: 'file' },
-    { label: 'Write completion message to screen', category: 'device' },
-    { label: 'Terminate normally', category: 'process' },
+    { label: 'Read from input file → fails (end of file)', ar: 'القراءة وصلت لنهاية الملف (`EOF`) فاللوب بتقف', category: 'file', note: 'loop ends: until read fails' },
+    { label: 'Close output file', ar: 'اقفل ملف الإخراج (`close`)', category: 'file' },
+    { label: 'Write completion message to screen', ar: 'اطبع رسالة إتمام النسخ على الشاشة', category: 'device' },
+    { label: 'Terminate normally', ar: 'إنهاء طبيعي للبرنامج (`exit`)', category: 'process' },
   )
   return calls
 }
@@ -55,21 +83,21 @@ const scenarioText: Record<Scenario, { label: string; text: LText }> = {
     label: 'Everything exists',
     text: {
       en: 'A trivial program, yet every step asks the OS for something. Even a 3-block file needs well over a dozen system calls.',
-      ar: 'برنامج بسيط جدًا، ومع ذلك كل خطوة بتطلب حاجة من الـ OS. حتى file فيه 3 blocks محتاج أكتر من 12 system call.',
+      ar: 'برنامج بسيط جدًا، ومع ذلك كل خطوة بتطلب خدمة من الـ OS. حتى ملف فيه 3 `blocks` بيحتاج أكتر من 12 `system call`.',
     },
   },
   'missing-input': {
     label: 'Input file missing',
     text: {
       en: '“If file doesn’t exist, abort” — the program ends abnormally right after open() fails.',
-      ar: '“If file doesn’t exist, abort” — البرنامج بيخلص abnormally على طول بعد ما الـ open() تفشل.',
+      ar: 'لو الملف المصدر مش موجود: البرنامج بيعمل إنهاء غير طبيعي (`abort`) فورًا بعد ما `open()` تفشل.',
     },
   },
   'output-exists': {
     label: 'Output already exists',
     text: {
       en: '“If file exists, abort” — creating the output file fails, so the copy never starts.',
-      ar: '“If file exists, abort” — إنشاء الـ output file بيفشل، فالنسخ مش بيبدأ أصلًا.',
+      ar: 'لو ملف الإخراج موجود أصلًا: إنشاء الملف بيفشل والنسخ مش بيبدأ خالص (`abort`).',
     },
   },
 }
@@ -77,15 +105,35 @@ const scenarioText: Record<Scenario, { label: string; text: LText }> = {
 export function FileCopySyscallsVisual({ title, hint }: { title: LText; hint?: LText }) {
   const [scenario, setScenario] = useState<Scenario>('normal')
   const [step, setStep] = useState(0)
+  const { isArabic } = useLanguage()
   const calls = useMemo(() => buildCalls(scenario), [scenario])
   const done = calls.slice(0, step + 1)
+  const activeRef = useRef<HTMLLIElement | null>(null)
+  const didMountRef = useRef(false)
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
+    activeRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [step, scenario])
+
   const counts = done.reduce<Record<Category, number>>(
     (acc, call) => ({ ...acc, [call.category]: acc[call.category] + 1 }),
     { device: 0, file: 0, process: 0 },
   )
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Pick a scenario and step through the calls.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Pick a scenario and step through every system call.',
+          ar: 'اختار سيناريو وامشي خطوة بخطوة مع كل `system call`.',
+        }
+      }
+    >
       <div className="flex flex-wrap items-center gap-2">
         {(Object.keys(scenarioText) as Scenario[]).map((candidate) => (
           <button
@@ -123,18 +171,27 @@ export function FileCopySyscallsVisual({ title, hint }: { title: LText; hint?: L
           {calls.map((call, index) => (
             <li
               key={`${call.label}-${index}`}
+              ref={index === step ? activeRef : undefined}
+              onClick={() => setStep(index)}
               className={cn(
-                'flex items-center gap-2 rounded-lg px-2 py-1.5 text-[0.82rem] transition-colors',
+                'flex cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 text-[0.82rem] transition-colors hover:bg-ink-900/60',
                 index === step && 'bg-cyan-neon/10 ring-1 ring-cyan-neon/40',
-                index > step && 'opacity-40',
+                index > step && 'opacity-45',
               )}
             >
-              <span className="w-6 flex-none text-right font-mono text-[0.68rem] text-mist-500">{index + 1}</span>
+              <span className="mt-0.5 w-6 flex-none text-right font-mono text-[0.68rem] text-mist-500">{index + 1}</span>
               <span className="min-w-0 flex-1 text-mist-100">
-                {call.label}
-                {call.note ? <span className="ms-1.5 text-[0.7rem] text-mist-500">· {call.note}</span> : null}
+                <span className="block">
+                  {call.label}
+                  {call.note ? <span className="ms-1.5 text-[0.7rem] text-mist-500">· {call.note}</span> : null}
+                </span>
+                {isArabic ? (
+                  <span className="ar-inline !mt-0.5 !text-[0.78rem]" lang="ar" dir="rtl">
+                    <RichText text={call.ar} rtl />
+                  </span>
+                ) : null}
               </span>
-              <span className={cn('hidden flex-none rounded-md border px-1.5 py-0.5 font-mono text-[0.6rem] sm:inline', categoryStyle[call.category].chip)}>
+              <span className={cn('mt-0.5 hidden flex-none rounded-md border px-1.5 py-0.5 font-mono text-[0.6rem] sm:inline', categoryStyle[call.category].chip)}>
                 {call.category}
               </span>
             </li>

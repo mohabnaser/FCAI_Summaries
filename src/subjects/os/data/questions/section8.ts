@@ -15,43 +15,15 @@ export const section8Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. The OS gives a uniform logical view of storage by abstracting physical media into files. It manages the mass-storage media and their device controllers, maps files onto secondary storage, and supports operations such as create, delete, read, and write.',
-      ar: 'صح. الـ OS بيوفر uniform logical view للتخزين عن طريق تحويل الـ physical media لـ files. بيدير الـ mass storage والـ device controllers، وبيحط الـ files على secondary storage، ويدعم create/delete/read/write.',
+      ar: 'صح. الـ OS بيوفّر رؤية منطقية موحّدة للتخزين عن طريق تجريد وسائط التخزين الفعلية في صورة ملفات (files). بيدير الـ mass storage والـ device controllers بتوعها، وبيربط الملفات بالـ secondary storage، ويدعم عمليات زي الإنشاء والحذف والقراءة والكتابة.',
     },
     optionNotes: {
-      true: { en: 'Correct: the file abstraction is implemented on top of managed storage devices.', ar: 'صح: file abstraction مبنية فوق storage devices مُدارة.' },
-      false: { en: 'Incorrect: this is exactly what file-system management does.', ar: 'غلط: ده بالظبط شغل file-system management.' },
+      true: { en: 'Correct: the file abstraction is implemented on top of managed storage devices.', ar: 'صح: تجريد الـ file مبني فوق إدارة أجهزة التخزين.' },
+      false: { en: 'Incorrect: this is exactly what file-system management does.', ar: 'غلط: ده بالظبط دور الـ file-system management.' },
     },
     takeaway: {
       en: 'File = logical unit; the OS hides disk/tape details behind it.',
-      ar: 'الـ file = logical unit، والـ OS بيخفي تفاصيل الـ disk/tape وراها.',
-    },
-  },
-  {
-    id: 's8-filesystem-fill',
-    sectionId: 'resource-management',
-    topic: 'Storage management',
-    concept: 'File-system management activities',
-    difficulty: 'core',
-    type: 'fill',
-    origin: 'historical',
-    prompt:
-      'Mapping files onto secondary storage is one of the activities of the {{1}} component of the OS.',
-    blanks: [
-      {
-        id: 'b1',
-        label: 'Blank 1',
-        accepted: ['file system', 'file-system', 'file system management', 'file-system management', 'file manager'],
-      },
-    ],
-    sourceRefs: [{ examId: 'midterm_2022', question: 'Q2.4' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'Mapping files onto secondary storage is a file-system management activity. The file system also creates and deletes files and directories, supports primitives for manipulating them, and backs files up onto stable storage.',
-      ar: 'تحويل الـ files لـ secondary storage من أنشطة file-system management. الـ file system كمان بيعمل create/delete للfiles والdirectories، ويدعم primitives للتعامل معاها، وبيعمل backup على stable storage.',
-    },
-    takeaway: {
-      en: 'File-system management = files, directories, primitives, mapping, access control, backup.',
-      ar: 'file-system management = files وdirectories وprimitives وmapping وaccess control وbackup.',
+      ar: 'الـ file وحدة منطقية (logical unit)، والـ OS بيخفي تفاصيل الـ disk والـ tape وراها.',
     },
   },
 ]

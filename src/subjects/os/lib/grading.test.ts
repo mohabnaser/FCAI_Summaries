@@ -9,8 +9,9 @@ import { getQuestion } from '../data/questions'
 
 const mcq = getQuestion('s1-kernel-not-true')
 const fill = getQuestion('s1-kernel-fill')
-const short = getQuestion('s1-define-os')
-const flagged = getQuestion('s5-mode-switch-tf')
+const tf = getQuestion('s5-privileged-tf')
+const short = getQuestion('s5-dual-mode-short')
+const flagged = getQuestion('c3-cpu-bound-ready-queue')
 
 describe('normaliseAnswer', () => {
   it('lowercases, strips punctuation, and collapses whitespace', () => {
@@ -27,8 +28,8 @@ describe('gradeQuestion', () => {
   })
 
   it('grades true/false strictly', () => {
-    expect(gradeQuestion(flagged, true).correct).toBe(true)
-    expect(gradeQuestion(flagged, false).correct).toBe(false)
+    expect(gradeQuestion(tf, false).correct).toBe(true)
+    expect(gradeQuestion(tf, true).correct).toBe(false)
   })
 
   it('accepts any listed fill-in variant with lenient normalisation', () => {
@@ -55,13 +56,13 @@ describe('gradeQuestion', () => {
 
   it('grades short answers against concept groups and a pass ratio', () => {
     const strong =
-      'The operating system is an intermediary between the user and the hardware. It provides an environment where programs can execute and acts as a resource allocator and control program.'
+      'Dual-mode operation distinguishes user mode from kernel mode using a mode bit to protect the system. A system call or trap enters the kernel to run privileged instructions such as setting the timer or performing I/O.'
     const detail = gradeQuestion(short, strong)
     expect(detail.correct).toBe(true)
-    expect(detail.matchedGroups?.length).toBeGreaterThanOrEqual(3)
+    expect(detail.matchedGroups?.length).toBeGreaterThanOrEqual(5)
     expect(detail.missedGroups?.length).toBe(0)
 
-    expect(gradeQuestion(short, 'It is a program.').correct).toBe(false)
+    expect(gradeQuestion(short, 'It has two modes.').correct).toBe(false)
   })
 })
 
@@ -80,7 +81,7 @@ describe('buildQuizResult', () => {
   it('excludes flagged items from the score denominator and records them', () => {
     const result = buildQuizResult(
       [mcq, flagged],
-      { [mcq.id]: 'c', [flagged.id]: true },
+      { [mcq.id]: 'c', [flagged.id]: 'b' },
       1234,
     )
     expect(result.score).toBe(1)

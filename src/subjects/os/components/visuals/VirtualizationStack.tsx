@@ -13,7 +13,7 @@ const modes: Array<{ id: Mode; label: string; text: LText }> = [
     label: '(a) Non-virtual machine',
     text: {
       en: 'The usual stack: processes use the **programming interface** (system calls) of **one kernel**, which runs directly on the **hardware**.',
-      ar: 'الـ stack العادي: الـ processes بتستخدم **programming interface** (system calls) بتاعة **kernel واحد**، والـ kernel شغال مباشرة على الـ **hardware**.',
+      ar: 'التصميم التقليدي: الـ processes بتستخدم واجهة البرمجة (`system calls`) بتاعة **kernel واحد** شغّال مباشرة على الـ `hardware`.',
     },
   },
   {
@@ -21,7 +21,7 @@ const modes: Array<{ id: Mode; label: string; text: LText }> = [
     label: '(b) Virtual machines',
     text: {
       en: 'The **virtual machine manager (VMM)** provides virtualization services: it lets **several guest OSs, each with its own kernel and processes, share one physical machine**. Guest and host are natively compiled for the **same CPU**, so guest code runs at near-native speed. A VMM can run natively, in which case it is also the host.',
-      ar: 'الـ **VMM** بيقدم خدمات الـ virtualization: بيخلي **كذا guest OS، كل واحد بالـ kernel والـ processes بتوعه، يشاركوا جهاز فعلي واحد**. الـ guest والـ host متعملهم compile لنفس **الـ CPU**، فكود الـ guest بيشتغل بسرعة قريبة من الطبيعي. والـ VMM ممكن يشتغل natively، وساعتها هو نفسه الـ host.',
+      ar: 'الـ **`VMM`** بيوفر خدمات الـ virtualization: بيخلي **كذا guest OS — كل واحد بالـ kernel والـ processes بتوعه — يتشاركوا جهاز فعلي واحد**. الـ guest والـ host معمول ليهم compile لـ **نفس نوع الـ CPU**، فالكود بيشتغل بسرعة قريبة جدًا من الطبيعي. والـ `VMM` ممكن يشتغل مباشرة على الـ hardware وساعتها بيكون هو نفسه الـ `host`.',
     },
   },
   {
@@ -29,7 +29,7 @@ const modes: Array<{ id: Mode; label: string; text: LText }> = [
     label: 'Emulation',
     text: {
       en: '**Emulation** is used when the **source CPU type differs from the target CPU type** (e.g. PowerPC → Intel x86). Every guest instruction must be translated, so it is **generally the slowest method**. Interpretation is the related case for a language that is not compiled to native code.',
-      ar: 'الـ **Emulation** بتتستخدم لما **نوع الـ CPU الأصلي يختلف عن الـ CPU اللي هنشغّل عليه** (زي PowerPC → Intel x86). كل instruction لازم تتترجم، فهي **عمومًا أبطأ طريقة**. والـ interpretation حالة قريبة لما لغة البرمجة مش متعمل لها compile لـ native code.',
+      ar: 'الـ **`Emulation`** بتُستخدم لما **نوع الـ CPU الأصلي يختلف عن الـ CPU المستهدف** (زي `PowerPC → Intel x86`). كل تعليمة لازم تترجم وقت التشغيل، فبتكون **عمومًا أبطأ طريقة**. والـ `interpretation` حالة مشابهة للغات اللي مش بتتحول لكود آلة مباشر (`native code`).',
     },
   },
 ]
@@ -53,7 +53,15 @@ export function VirtualizationStackVisual({ title, hint }: { title: LText; hint?
   const current = modes.find((entry) => entry.id === mode) ?? modes[1]
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Compare the three ways to run an OS.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Compare native execution, virtual machines, and emulation.',
+          ar: 'قارن بين التشغيل المباشر والـ `virtual machines` والـ `emulation`.',
+        }
+      }
+    >
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Execution model">
         {modes.map((entry) => (
           <button
@@ -125,11 +133,13 @@ export function VirtualizationStackVisual({ title, hint }: { title: LText; hint?
 
       <div className="mt-3 flex items-start gap-2 rounded-lg border border-line-soft bg-ink-900/45 p-3">
         <Layers className="mt-0.5 h-4 w-4 flex-none text-violet-neon" aria-hidden="true" />
-        <p className="text-[0.82rem] leading-relaxed text-mist-300">
-          <span className="font-semibold text-mist-100">Count the boxes:</span> in view (b) there is{' '}
-          <span className="text-mist-50">one</span> hardware layer under <span className="text-mist-50">three</span>{' '}
-          virtual machines. Keep that picture in mind for any “fundamental idea of a virtual machine” question.
-        </p>
+        <BilingualProse
+          text={{
+            en: '**Count the boxes:** in view (b) there is **one** hardware layer under **three** virtual machines — abstracting the hardware of a single computer into several execution environments.',
+            ar: '**عدّ المربعات:** في الشكل `(b)` فيه طبقة **hardware واحدة** تحت **3 virtual machines** — ودي الفكرة الجوهرية للـ VM: تجريد هاردوير جهاز واحد لعدة بيئات تشغيل مستقلة.',
+          }}
+          className="text-[0.84rem] text-mist-300"
+        />
       </div>
     </VisualFrame>
   )

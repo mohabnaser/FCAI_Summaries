@@ -1,7 +1,7 @@
 import type { LText } from '../../types'
 import { useLanguage } from '../../context/LanguageContext'
 import { MousePointerClick, Sparkles } from 'lucide-react'
-import { RichText } from '../ui/Text'
+import { ArabicNote, BilingualInline, RichText } from '../ui/Text'
 
 interface VisualFrameProps {
   title: LText
@@ -16,7 +16,7 @@ export function VisualFrame({ title, hint, children, footer }: VisualFrameProps)
     <div className="panel overflow-hidden rounded-2xl">
       <div className="border-b border-line-soft bg-ink-900/38 px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 flex-none text-cyan-neon" aria-hidden="true" />
               <span className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-cyan-neon">
@@ -27,16 +27,14 @@ export function VisualFrame({ title, hint, children, footer }: VisualFrameProps)
               <RichText text={title.en} />
             </h3>
             {isArabic && title.ar ? (
-              <p className="arabic-note mt-2 text-[0.92rem]" lang="ar" dir="rtl">
-                <RichText text={title.ar} />
-              </p>
+              <ArabicNote text={title.ar} className="mt-2 text-[0.94rem]" />
             ) : null}
           </div>
           {hint ? (
-            <div className="hidden max-w-xs items-start gap-1.5 text-right text-[0.78rem] leading-relaxed text-mist-500 sm:flex">
-              <MousePointerClick className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
-              <span>
-                <RichText text={hint.en} />
+            <div className="flex w-full items-start gap-1.5 rounded-lg border border-line-soft/70 bg-ink-950/35 px-2.5 py-1.5 text-[0.76rem] leading-relaxed text-mist-400 sm:w-auto sm:max-w-xs sm:border-0 sm:bg-transparent sm:p-0 sm:text-right">
+              <MousePointerClick className="mt-0.5 h-3.5 w-3.5 flex-none text-cyan-neon/80" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <BilingualInline text={hint} />
               </span>
             </div>
           ) : null}
@@ -97,6 +95,7 @@ export function StepControls({
   playing,
   onTogglePlay,
   label = 'Step',
+  extra,
 }: {
   step: number
   total: number
@@ -106,10 +105,11 @@ export function StepControls({
   playing?: boolean
   onTogglePlay?: () => void
   label?: string
+  extra?: React.ReactNode
 }) {
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" className="btn btn-secondary btn-sm" onClick={onPrev} disabled={step === 0}>
           Previous
         </button>
@@ -129,6 +129,7 @@ export function StepControls({
         <button type="button" className="btn btn-ghost btn-sm" onClick={onReset}>
           Reset
         </button>
+        {extra}
       </div>
       <span className="font-mono text-[0.76rem] text-mist-500">
         {label} {step + 1} / {total}

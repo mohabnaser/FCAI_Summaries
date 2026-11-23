@@ -43,7 +43,7 @@ describe('application routes', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: /Coverage ledger/i }, { timeout: 8000 }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/356 total/i)).toBeInTheDocument()
+    expect(screen.getByText(/318 total/i)).toBeInTheDocument()
     // Two lazy route chunks load here; jsdom under parallel test load can exceed the 5 s default.
   }, 20000)
 

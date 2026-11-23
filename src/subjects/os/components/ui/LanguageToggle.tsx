@@ -17,28 +17,28 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
         <button
           type="button"
           onClick={() => setLang('en')}
-          className={`rounded-md px-2 py-1 text-[0.7rem] font-semibold transition-colors ${
+          className={`rounded-md px-2.5 py-1 text-[0.72rem] font-semibold transition-colors ${
             lang === 'en'
               ? 'bg-cyan-neon/15 text-cyan-neon'
               : 'text-mist-400 hover:text-mist-100'
           }`}
           aria-pressed={lang === 'en'}
-          title="English mode"
+          title="English only mode"
         >
-          {compact ? 'EN' : 'English'}
+          EN
         </button>
         <button
           type="button"
           onClick={() => setLang('ar')}
-          className={`rounded-md px-2 py-1 text-[0.7rem] font-semibold transition-colors ${
+          className={`rounded-md px-2.5 py-1 text-[0.72rem] font-semibold transition-colors ${
             isArabic
               ? 'bg-teal-neon/15 text-teal-neon'
               : 'text-mist-400 hover:text-mist-100'
           }`}
           aria-pressed={isArabic}
-          title="Arabic explanation mode"
+          title="English + Egyptian Arabic explanation mode"
         >
-          {compact ? 'AR' : 'Arabic explanation'}
+          {compact ? 'عربي' : 'EN + عربي'}
         </button>
       </div>
     </div>

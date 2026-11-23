@@ -11,15 +11,15 @@ const DEFAULT_BURSTS = [6, 4, 6, 4, 13, 13, 13]
 const alphaNote: Record<string, LText> = {
   '0': {
     en: '**α = 0:** τ(n+1) = τ(n). Recent history does not count — the guess never moves from τ0.',
-    ar: '**α = 0:** τ(n+1) = τ(n). التاريخ القريب مالهوش أي وزن — التخمين عمره ما يتحرك من τ0.',
+    ar: '**`α = 0`:** المعادلة بتبقى `τ(n+1) = τ(n)`. التاريخ القريب مالهوش أي وزن — التخمين عمره ما بيتحرك عن `τ0`.',
   },
   '1': {
     en: '**α = 1:** τ(n+1) = t(n). Only the actual last CPU burst counts — the guess just copies it, one step late.',
-    ar: '**α = 1:** τ(n+1) = t(n). آخر CPU burst حقيقي هو بس اللي بيتحسب — التخمين بينسخه متأخر خطوة.',
+    ar: '**`α = 1`:** المعادلة بتبقى `τ(n+1) = t(n)`. آخر CPU burst فعلي هو بس اللي بيتحسب — التخمين بينسخه متأخر خطوة.',
   },
   mid: {
     en: 'Between the two, older bursts still count but with weights (1 − α)^j that **shrink** the further back they are. With α = ½ the guess reacts quickly yet smoothly.',
-    ar: 'في النص، الـ bursts القديمة لسه بتتحسب بس بأوزان (1 − α)^j بتـ**صغر** كل ما ترجع لورا. ومع α = ½ التخمين بيستجيب بسرعة وبنعومة.',
+    ar: 'في النص، الـ bursts القديمة لسه بتتحسب بس بأوزان `(1 − α)^j` **بتصغر** كل ما نرجع لورا. ومع `α = ½` التخمين بيستجيب بسرعة وبنعومة.',
   },
 }
 
@@ -30,16 +30,32 @@ export function BurstPredictorVisual({ title, hint }: { title: LText; hint?: LTe
   const [focus, setFocus] = useState(1)
   const guesses = predictBursts(bursts, alpha, tau0)
   const n = bursts.length
-  const max = Math.max(14, ...bursts, tau0) + 1
-  const X = (i: number) => 40 + (i / n) * 520
-  const Y = (v: number) => 180 - (v / max) * 160
+  const peak = Math.max(14, ...bursts, ...guesses, tau0)
+  const yStep = peak <= 16 ? 4 : peak <= 25 ? 5 : 10
+  const yMax = Math.ceil(peak / yStep) * yStep
+  const yTicks = Array.from({ length: Math.floor(yMax / yStep) + 1 }, (_, i) => i * yStep)
+
+  const plotLeft = 42
+  const plotRight = 564
+  const plotW = plotRight - plotLeft
+  const colW = plotW / (n + 1)
+  const X = (i: number) => plotLeft + i * colW
+  const Y = (v: number) => 180 - (v / yMax) * 158
   const step = bursts.flatMap((burst, i) => [`${i ? 'L' : 'M'} ${X(i)} ${Y(burst)}`, `L ${X(i + 1)} ${Y(burst)}`]).join(' ')
-  const guessPath = guesses.slice(0, n + 1).map((guess, i) => `${i ? 'L' : 'M'} ${X(i) + 520 / n / 2} ${Y(guess)}`).join(' ')
+  const guessPath = guesses.slice(0, n + 1).map((guess, i) => `${i ? 'L' : 'M'} ${X(i) + colW / 2} ${Y(guess)}`).join(' ')
   const f = Math.min(Math.max(1, focus), n)
   const note = alpha === 0 ? alphaNote['0'] : alpha === 1 ? alphaNote['1'] : alphaNote.mid
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Change α, then click a column to see how its guess is computed.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Change α, edit any burst, or click a column to see how its guess is computed.',
+          ar: 'غيّر `α` أو عدّل أي `burst` أو اضغط على أي عمود عشان تشوف حساب التخمين بتاعه.',
+        }
+      }
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-mist-500">α</span>
         <div role="radiogroup" aria-label="Alpha" className="flex flex-wrap gap-1.5">
@@ -73,30 +89,45 @@ export function BurstPredictorVisual({ title, hint }: { title: LText; hint?: LTe
         </label>
       </div>
 
-      <svg viewBox="0 0 580 210" className="mt-3 w-full" role="img" aria-label={`Actual bursts ${bursts.join(', ')}; guesses ${guesses.map((g) => fmt(g)).join(', ')}`}>
-        {[0, 4, 8, 12].filter((v) => v < max).map((v) => (
+      <svg viewBox="0 0 580 212" className="mt-3 w-full" role="img" aria-label={`Actual bursts ${bursts.join(', ')}; guesses ${guesses.map((g) => fmt(g)).join(', ')}`}>
+        {yTicks.map((v) => (
           <g key={v}>
-            <line x1={40} x2={560} y1={Y(v)} y2={Y(v)} strokeWidth={1} style={{ stroke: 'var(--color-line-soft)' }} />
-            <text x={32} y={Y(v) + 4} textAnchor="end" fontSize="11" fontFamily="var(--font-mono)" style={{ fill: 'var(--color-mist-500)' }}>{v}</text>
+            <line x1={plotLeft} x2={plotRight} y1={Y(v)} y2={Y(v)} strokeWidth={1} style={{ stroke: 'var(--color-line-soft)' }} />
+            <text x={plotLeft - 8} y={Y(v) + 4} textAnchor="end" fontSize="11" fontFamily="var(--font-mono)" style={{ fill: 'var(--color-mist-500)' }}>{v}</text>
           </g>
         ))}
-        {bursts.map((_, i) => (
+        {guesses.slice(0, n + 1).map((_, i) => (
           <rect
             key={i}
             x={X(i)}
             y={14}
-            width={520 / n}
+            width={colW}
             height={170}
-            onClick={() => setFocus(i + 1)}
-            style={{ fill: i + 1 === f ? 'color-mix(in srgb, var(--color-cyan-neon) 9%, transparent)' : 'transparent', cursor: 'pointer' }}
+            onClick={() => setFocus(Math.max(1, i))}
+            style={{ fill: i === f ? 'color-mix(in srgb, var(--color-cyan-neon) 10%, transparent)' : 'transparent', cursor: 'pointer' }}
           />
         ))}
         <path d={step} fill="none" strokeWidth={2.4} style={{ stroke: 'var(--color-mist-200)' }} />
         <path d={guessPath} fill="none" strokeWidth={3} strokeLinejoin="round" style={{ stroke: 'var(--color-cyan-neon)' }} />
         {guesses.slice(0, n + 1).map((guess, i) => (
-          <circle key={i} cx={X(i) + 520 / n / 2} cy={Y(guess)} r={4} style={{ fill: 'var(--color-cyan-neon)' }} />
+          <g key={i}>
+            {i === f ? (
+              <circle cx={X(i) + colW / 2} cy={Y(guess)} r={8} fill="none" strokeWidth={1.8} style={{ stroke: 'var(--color-cyan-neon)', opacity: 0.7 }} />
+            ) : null}
+            <circle cx={X(i) + colW / 2} cy={Y(guess)} r={4.2} style={{ fill: 'var(--color-cyan-neon)' }} />
+            <text
+              x={X(i) + colW / 2}
+              y={197}
+              textAnchor="middle"
+              fontSize="10"
+              fontFamily="var(--font-mono)"
+              style={{ fill: i === f ? 'var(--color-cyan-neon)' : 'var(--color-mist-500)' }}
+            >
+              τ{i}
+            </text>
+          </g>
         ))}
-        <text x={560} y={204} textAnchor="end" fontSize="11" fontFamily="var(--font-mono)" style={{ fill: 'var(--color-mist-400)' }}>time →</text>
+        <text x={plotRight} y={209} textAnchor="end" fontSize="10" fontFamily="var(--font-mono)" style={{ fill: 'var(--color-mist-400)' }}>time →</text>
       </svg>
       <div className="flex flex-wrap gap-3 text-[0.74rem] text-mist-400">
         <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-5 bg-mist-200" aria-hidden="true" /> actual CPU burst t(i)</span>

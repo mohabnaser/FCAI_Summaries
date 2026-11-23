@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Activity, Cpu, HardDrive, Pause, Play, RotateCcw } from 'lucide-react'
 import type { LText } from '../../types'
-import { useLanguage } from '../../context/LanguageContext'
-import { RichText } from '../ui/Text'
+import { BilingualProse } from '../ui/Text'
 import { cn } from '../../lib/cn'
 import { VisualFrame } from './VisualFrame'
 
@@ -35,7 +34,7 @@ const schedules: Record<Mode, Schedule> = {
     ],
     explanation: {
       en: 'One job runs at a time. During each I/O wait the CPU has nothing else resident to run, so it sits idle. Same work, more wall-clock time.',
-      ar: 'job واحدة بتشتغل في الوقت. أثناء انتظار الI/O مفيش job تانية resident تشغل الCPU، فتفضل idle. نفس الشغل لكن وقت أطول.',
+      ar: 'مهمة واحدة (`job`) بس بتشتغل في المرة. وقت انتظار الـ I/O مفيش مهمة تانية موجودة في الذاكرة تشغّل الـ CPU، فبيفضل `idle`. نفس الشغل بس وقت أطول.',
     },
   },
   multiprogramming: {
@@ -50,7 +49,7 @@ const schedules: Record<Mode, Schedule> = {
     ],
     explanation: {
       en: 'When A waits for I/O, B is already in memory and ready. The CPU stays busy, so both jobs finish sooner. On one CPU, they are interleaved — not literally executing at the same instant.',
-      ar: 'لما A تستنى الI/O، B موجودة في الmemory وجاهزة. الCPU تفضل مشغولة والjobs تخلص أسرع. على CPU واحدة التنفيذ متبادل — مش بيحصل في نفس اللحظة حرفيًا.',
+      ar: 'لما `A` تستنى الـ I/O، بتكون `B` موجودة في الـ memory وجاهزة. الـ CPU بيفضل مشغول والـ jobs بتخلص أسرع. على CPU واحد التنفيذ متداخل — مش شغالين في نفس اللحظة حرفيًا.',
     },
   },
 }
@@ -78,8 +77,8 @@ function JobLane({
 }) {
   const segments = schedules[mode].segments.filter((segment) => segment.job === job)
   return (
-    <div className="grid grid-cols-[2rem_1fr] items-center gap-2">
-      <span className="font-mono text-[0.75rem] text-mist-400">Job {job}</span>
+    <div className="grid grid-cols-[3.5rem_1fr] items-center gap-2">
+      <span className="whitespace-nowrap font-mono text-[0.75rem] text-mist-400">Job {job}</span>
       <div className="relative h-8 overflow-hidden rounded-md border border-line-soft bg-ink-950/60">
         {segments.map((segment, index) => {
           const active = time >= segment.start && time < segment.end
@@ -109,7 +108,6 @@ export function MultiprogrammingVisual({ title, hint }: { title: LText; hint?: L
   const [mode, setMode] = useState<Mode>('uniprogramming')
   const [time, setTime] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const { isArabic } = useLanguage()
   const schedule = schedules[mode]
   const utilization = Math.round((cpuBusySeconds(mode) / schedule.max) * 100)
 
@@ -172,8 +170,8 @@ export function MultiprogrammingVisual({ title, hint }: { title: LText; hint?: L
       </div>
 
       <div className="mt-3 rounded-xl border border-line-soft bg-ink-950/50 p-3">
-        <div className="mb-2 grid grid-cols-[2rem_1fr] items-center gap-2">
-          <span className="font-mono text-[0.75rem] text-mist-400">CPU</span>
+        <div className="mb-2 grid grid-cols-[3.5rem_1fr] items-center gap-2">
+          <span className="whitespace-nowrap font-mono text-[0.75rem] text-mist-400">CPU</span>
           <div className="relative h-9 overflow-hidden rounded-md border border-line-soft bg-ink-900/70">
             {(() => {
               let cursor = 0
@@ -231,7 +229,7 @@ export function MultiprogrammingVisual({ title, hint }: { title: LText; hint?: L
           <JobLane job="B" mode={mode} time={time} />
         </div>
 
-        <div className="ms-[2.5rem] mt-1 flex justify-between font-mono text-[0.6rem] text-mist-600">
+        <div className="ms-[4rem] mt-1 flex justify-between font-mono text-[0.6rem] text-mist-600">
           <span>0s</span>
           <span>4</span>
           <span>8</span>
@@ -311,12 +309,7 @@ export function MultiprogrammingVisual({ title, hint }: { title: LText; hint?: L
       </div>
 
       <div className="mt-3 rounded-lg border border-cyan-neon/20 bg-cyan-neon/[0.035] p-3">
-        <p className="prose-atlas text-[0.82rem]">{schedule.explanation.en}</p>
-        {isArabic && schedule.explanation.ar ? (
-          <p className="arabic-note mt-2 text-[0.86rem]" lang="ar" dir="rtl">
-            <RichText text={schedule.explanation.ar} />
-          </p>
-        ) : null}
+        <BilingualProse text={schedule.explanation} className="text-[0.86rem]" />
       </div>
     </VisualFrame>
   )

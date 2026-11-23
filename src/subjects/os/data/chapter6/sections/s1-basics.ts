@@ -1,7 +1,7 @@
 import type { Section } from '../../../types'
 import { part, t } from '../../sections/helpers'
 
-/** Basic concepts, the CPU scheduler and its decision points, the dispatcher, the criteria. */
+/** Basic concepts, the CPU scheduler and its decision points, the dispatcher, and the five criteria. */
 export const basics: Section = {
   id: 'c6-basics',
   chapterId: 'chapter-6',
@@ -9,217 +9,302 @@ export const basics: Section = {
   kicker: 'Lesson 01',
   title: 'CPU Scheduling Basics & Criteria',
   shortTitle: 'Basics & Criteria',
-  summary: t(
-    'Why the CPU needs a scheduler at all: the CPU–I/O burst cycle, the short-term scheduler and the four moments it may run (preemptive vs nonpreemptive), the dispatcher and dispatch latency, and the five criteria — with the formulas you will use in every scheduling problem.',
-    'ليه الـ CPU محتاج scheduler أصلًا: دورة الـ CPU–I/O burst، والـ short-term scheduler والأربع لحظات اللي ممكن يشتغل فيهم (preemptive ولا nonpreemptive)، والـ dispatcher والـ dispatch latency، والخمس معايير — ومعاهم المعادلات اللي هتستخدمها في أي مسألة scheduling.',
+  examWeight: 'high',
+  tldr: t(
+    'CPU scheduling keeps the processor busy whenever a process blocks for I/O (==maximum CPU utilization==). Know the 4 decision points (1 & 4 nonpreemptive; 2 & 3 preemptive), ==dispatch latency==, and all 5 scheduling formulas — especially `WT = F − A − B`.',
+    'جدولة المعالج (CPU scheduling) بتحافظ على الـ CPU مشغول كل ما عملية تقف تستنى I/O (==أقصى CPU utilization==). لازم تتقن الأربع نقط للقرار (1 و 4 nonpreemptive؛ و 2 و 3 preemptive)، وتعريف ==dispatch latency==، ومعادلات المعايير الخمسة — وأهمهم `WT = F − A − B`.',
   ),
-  objectives: [
-    t('Explain why CPU scheduling is the basis of multiprogramming, using the CPU–I/O burst cycle.', 'تشرح ليه الـ CPU scheduling هو أساس الـ multiprogramming، باستخدام دورة الـ CPU–I/O burst.'),
-    t('Name the four circumstances of a scheduling decision and say which are preemptive.', 'تذكر الأربع حالات اللي بيحصل فيها قرار scheduling وتقول أنهي منهم preemptive.'),
-    t('Describe the three jobs of the dispatcher and define dispatch latency.', 'توصف التلات مهام بتوع الـ dispatcher وتعرّف الـ dispatch latency.'),
-    t('Define the five criteria and compute turnaround, waiting and response time.', 'تعرّف الخمس معايير وتحسب الـ turnaround والـ waiting والـ response time.'),
-  ],
-  estimatedMinutes: 16,
+  summary: t(
+    'Why the CPU needs a scheduler: the CPU–I/O burst cycle, the short-term scheduler and the four decision points (preemptive vs nonpreemptive), the dispatcher and dispatch latency, and the five scheduling criteria with every exam formula.',
+    'ليه الـ CPU محتاج scheduler: دورة الـ CPU–I/O burst، والـ short-term scheduler والأربع نقط اللي بياخد فيها قرار (preemptive ولا nonpreemptive)، والـ dispatcher والـ dispatch latency، والخمس معايير ومعادلاتهم في كل مسائل الفاينل.',
+  ),
+  estimatedMinutes: 15,
   quizId: 'quiz-c6-basics',
-  crossRefQuestionIds: ['c3-io-bound-bursts', 'c3-short-term-definition', 'c3-ready-queue-selection', 'c3-context-switch-state-fill', 's4-response-fill'],
+  crossRefQuestionIds: ['c3-io-bound-bursts', 'c3-ready-queue-selection', 's4-response-fill'],
   blocks: [
     {
       kind: 'lead',
       text: t(
-        'With multiprogramming several processes sit in memory, but one CPU can run only **one** of them at a time. Whenever the running process has to wait (usually for I/O), the OS hands the CPU to another one, so the CPU is never idle: **maximum CPU utilization**. Choosing *which* ready process gets the CPU next is **CPU scheduling** — the basis of every multiprogrammed operating system.',
-        'مع الـ multiprogramming فيه كذا process في الـ memory، بس الـ CPU الواحد يقدر يشغّل **واحدة بس** في المرة. وكل ما الـ process الشغالة تضطر تستنى (غالبًا I/O)، الـ OS بيدّي الـ CPU لواحدة تانية، فالـ CPU عمره ما يقعد فاضي: **أقصى CPU utilization**. واختيار *أنهي* process جاهزة تاخد الـ CPU بعد كده هو الـ **CPU scheduling** — وده أساس أي multiprogrammed OS.',
-      ),
-    },
-    {
-      kind: 'callout',
-      tone: 'insight',
-      title: t('What this chapter covers', 'الشابتر ده بيغطي إيه'),
-      body: t(
-        'Basic concepts → scheduling criteria → seven scheduling algorithms → multiple-processor scheduling → how to evaluate an algorithm. Thread scheduling, real-time scheduling and the operating-system examples appear greyed out in the lecture’s outline and have no slides.',
-        'المفاهيم الأساسية ← معايير الـ scheduling ← سبع scheduling algorithms ← الـ multiple-processor scheduling ← إزاي تقيّم algorithm. أما الـ thread scheduling والـ real-time scheduling وأمثلة الأنظمة فمكتوبين باهت في الفهرس ومالهمش سلايدز.',
+        'With multiprogramming several processes sit in memory, yet a single CPU executes only **one** at a time. Whenever the running process waits (usually for I/O), the OS switches the CPU to another ready process so the processor never sits idle — achieving ==maximum CPU utilization==. Choosing **which** ready process gets the CPU next is **CPU scheduling**, the foundation of every multiprogrammed OS.',
+        'في الـ multiprogramming بتكون فيه كذا process في الـ memory، لكن الـ CPU الواحد بينفّذ **عملية واحدة بس** في نفس اللحظة. أول ما العملية الشغالة تقف تستنى (غالبًا I/O)، الـ OS بيدّي الـ CPU لعملية جاهزة تانية عشان الـ CPU ما يقعدش فاضي — وده بيحقق ==أقصى CPU utilization==. اختيار **أنهي** process جاهزة تاخد الـ CPU بعد كده هو الـ **CPU scheduling**، وهو أساس أي نظام multiprogramming.',
       ),
     },
 
-    part(t('The CPU–I/O burst cycle', 'دورة الـ CPU–I/O burst'), t('A process alternates between computing and waiting.', 'الـ process بتبدّل بين إنها تحسب وإنها تستنى.')),
+    part(
+      t('The CPU–I/O burst cycle', 'دورة الـ CPU–I/O burst'),
+      t('Every process alternates between computing on the CPU and waiting for I/O.', 'كل process بتبدّل باستمرار بين تنفيذ على الـ CPU وانتظار لـ I/O.'),
+    ),
     {
       kind: 'flow',
-      title: t('One process, from start to exit', 'process واحدة من أولها لآخرها'),
+      title: t('One process from start to exit', 'رحلة process واحدة من البداية حتى الإنهاء'),
       steps: [
-        { icon: 'cpu', label: 'CPU burst', detail: t('load, store, add, read from file', 'load وstore وadd وread from file'), tone: 'cyan' },
-        { icon: 'hourglass', label: 'I/O burst', detail: t('wait for I/O', 'استنى الـ I/O'), tone: 'violet' },
-        { icon: 'cpu', label: 'CPU burst', detail: t('store, increment index, write to file', 'store وincrement index وwrite to file'), tone: 'cyan' },
-        { icon: 'hourglass', label: 'I/O burst', detail: t('wait for I/O', 'استنى الـ I/O'), tone: 'violet' },
-        { icon: 'repeat', label: '…', detail: t('the cycle repeats; the last CPU burst ends with exit', 'الدورة بتتكرر؛ وآخر CPU burst بيخلص بـ exit'), tone: 'teal' },
+        { icon: 'cpu', label: 'CPU burst', detail: t('load, store, add, read from file', 'عمليات حسابية مثل `load`, `store`, `add` وقراءة من ملف'), tone: 'cyan' },
+        { icon: 'hourglass', label: 'I/O burst', detail: t('wait for I/O completion', 'انتظار انتهاء عملية الـ I/O'), tone: 'violet' },
+        { icon: 'cpu', label: 'CPU burst', detail: t('store, increment index, write to file', 'تخزين، زيادة عدّاد، وكتابة في ملف'), tone: 'cyan' },
+        { icon: 'hourglass', label: 'I/O burst', detail: t('wait for I/O completion', 'انتظار انتهاء عملية الـ I/O'), tone: 'violet' },
+        { icon: 'repeat', label: 'Repeat → Exit', detail: t('the cycle repeats until the final CPU burst ends with exit', 'الدورة تتكرر حتى ينتهي آخر CPU burst باستدعاء `exit()`'), tone: 'teal' },
       ],
       caption: t(
-        'Process execution is a **cycle of CPU execution and I/O wait**. A **CPU burst** is a stretch of computing; an **I/O burst** is a stretch of waiting for I/O.',
-        'تنفيذ الـ process عبارة عن **دورة من تنفيذ على الـ CPU وانتظار I/O**. الـ **CPU burst** فترة حسابات؛ والـ **I/O burst** فترة انتظار I/O.',
+        'Process execution is an alternating cycle of **CPU execution** (CPU burst) and **I/O wait** (I/O burst).',
+        'تنفيذ أي process عبارة عن دورة متبادلة بين **تنفيذ على الـ CPU** (CPU burst) **وانتظار للـ I/O** (I/O burst).',
       ),
     },
     {
       kind: 'visual',
       id: 'cpu-io-bursts',
-      title: t('How long are CPU bursts?', 'الـ CPU bursts طولها قد إيه؟'),
+      title: t('Distribution of CPU-burst lengths', 'توزيع أطوال الـ CPU bursts'),
       caption: t(
-        'The distribution of CPU-burst lengths is the main concern of scheduling: there are **very many short bursts and very few long ones**. Switch between an I/O-bound and a CPU-bound program to see where each sits on the curve.',
-        'توزيع أطوال الـ CPU bursts هو أهم حاجة للـ scheduling: فيه **bursts قصيرة كتير جدًا وطويلة قليلة جدًا**. بدّل بين برنامج I/O-bound وبرنامج CPU-bound وشوف كل واحد مكانه فين على المنحنى.',
+        'The distribution of CPU-burst lengths drives scheduler design: there are ==very many short bursts== and very few long ones. An **I/O-bound** program has many very short CPU bursts; a **CPU-bound** program has a few very long CPU bursts.',
+        'توزيع أطوال الـ CPU bursts هو الأساس في تصميم أي scheduler: فيه ==bursts قصيرة كتير جدًا== وطويلة قليلة جدًا. البرنامج الـ **I/O-bound** عنده CPU bursts قصيرة كتير جدًا؛ أما الـ **CPU-bound** فعنده عدد قليل من الـ CPU bursts الطويلة.',
       ),
     },
 
-    part(t('The CPU scheduler', 'الـ CPU scheduler'), t('The short-term scheduler and the four moments it can act.', 'الـ short-term scheduler والأربع لحظات اللي ممكن يتدخل فيهم.')),
+    part(
+      t('The CPU scheduler & decision points', 'الـ CPU scheduler ونقط اتخاذ القرار'),
+      t('Who picks the next process, and the four moments a scheduling decision can occur.', 'مين بيختار العملية الجاية، والأربع لحظات اللي ممكن يتاخد فيها قرار scheduling.'),
+    ),
     {
       kind: 'definition',
       term: 'Short-term scheduler (CPU scheduler)',
       definition: t(
-        'Selects one of the processes in the **ready queue** and allocates the CPU to it.',
-        'بيختار process من الـ processes اللي في الـ **ready queue** ويدّيها الـ CPU.',
+        'Selects one of the processes waiting in the ==ready queue== and allocates the CPU to it.',
+        'بيختار عملية من العمليات الجاهزة في الـ ==ready queue== ويخصص لها الـ CPU.',
       ),
       detail: t(
-        'The ready queue is not necessarily FIFO: it may be ordered in various ways (by arrival, by priority, by burst length…). The ordering *is* the algorithm.',
-        'الـ ready queue مش لازم تبقى FIFO: ممكن تترتب بطرق مختلفة (بالوصول، بالأولوية، بطول الـ burst…). والترتيب ده *هو نفسه* الـ algorithm.',
+        'The ready queue does not have to be FIFO: it can be a priority queue, a tree, or a linked list ordered by arrival, priority, or burst length. That ordering **is** the scheduling algorithm.',
+        'الـ ready queue مش لازم تكون FIFO: ممكن تترتب بالأولوية أو بطول الـ burst أو بترتيب الوصول. وطريقة الترتيب دي **هي نفسها** خوارزمية الـ scheduling.',
       ),
     },
     {
       kind: 'visual',
       id: 'decision-points',
-      title: t('The four scheduling decision points', 'الأربع نقط اللي بيتاخد فيها قرار scheduling'),
+      title: t('The four scheduling decision points', 'الأربع نقط لاتخاذ قرار الـ scheduling'),
       caption: t(
-        'A decision may take place when a process (1) switches from running to waiting, (2) switches from running to ready, (3) switches from waiting to ready, or (4) terminates. Pick a scheduler type to see which arrows wake it up.',
-        'القرار ممكن يحصل لما process (1) تتحول من running لـ waiting، (2) من running لـ ready، (3) من waiting لـ ready، أو (4) تخلص. اختار نوع الـ scheduler وشوف أنهي أسهم بتصحّيه.',
+        'A scheduling decision can occur on four transitions. Toggle between nonpreemptive and preemptive modes to see which arrows wake the scheduler.',
+        'قرار الـ scheduling ممكن يحصل عند 4 انتقالات لحالة العملية. بدّل بين الوضعين وشوف أنهي أسهم بتشغّل الـ scheduler.',
       ),
     },
     {
       kind: 'table',
-      caption: t('The four circumstances', 'الأربع حالات'),
-      headers: ['#', 'Transition', 'Typical cause', 'Kind'],
-      rows: [
-        [t('1'), t('running → waiting'), t('I/O request, wait() for a child', 'طلب I/O، أو wait() لـ child'), t('**Nonpreemptive** — the CPU is free, a choice is required', '**Nonpreemptive** — الـ CPU فضي ولازم نختار')],
-        [t('2'), t('running → ready'), t('Interrupt (timer: quantum expired)', 'Interrupt (الـ timer: الـ quantum خلص)'), t('**Preemptive**', '**Preemptive**')],
-        [t('3'), t('waiting → ready'), t('I/O completion', 'الـ I/O خلص'), t('**Preemptive**', '**Preemptive**')],
-        [t('4'), t('terminates'), t('exit()', 'exit()'), t('**Nonpreemptive** — the CPU is free, a choice is required', '**Nonpreemptive** — الـ CPU فضي ولازم نختار')],
+      caption: t('Decision points matrix: Nonpreemptive (1 & 4) vs Preemptive (1, 2, 3 & 4)', 'مصفوفة نقط القرار: Nonpreemptive (1 و 4) مقابل Preemptive (كل الأربع حالات)'),
+      headers: [
+        t('#', 'رقم'),
+        t('State transition', 'انتقال الحالة'),
+        t('Typical trigger', 'السبب المعتاد'),
+        t('Kind & why', 'النوع والسبب'),
       ],
-    },
-    {
-      kind: 'versus',
-      left: { title: 'Nonpreemptive', icon: 'lock', tone: 'cyan', tagline: t('Decides only in cases 1 and 4', 'بيقرر في الحالتين 1 و4 بس') },
-      right: { title: 'Preemptive', icon: 'zap', tone: 'amber', tagline: t('May also decide in cases 2 and 3', 'ممكن يقرر كمان في الحالتين 2 و3') },
       rows: [
-        { aspect: 'Running process', left: t('Keeps the CPU until it waits or terminates', 'بتفضل ماسكة الـ CPU لحد ما تستنى أو تخلص'), right: t('Can be **interrupted** and sent back to ready', 'ممكن **تتقاطع** وترجع ready') },
-        { aspect: 'Needs', left: t('Nothing special', 'مفيش حاجة خاصة'), right: t('A **timer interrupt** to take the CPU back', '**Timer interrupt** عشان ياخد الـ CPU تاني') },
-        { aspect: 'Strength', left: t('Simple, predictable', 'بسيط وسهل التوقع'), right: t('More responsive for short / urgent work', 'استجابة أحسن للشغل القصير / المستعجل') },
-        { aspect: 'Examples', left: t('FCFS, SJF, non-preemptive priority', 'FCFS وSJF والـ priority الـ non-preemptive'), right: t('SRTF, preemptive priority, round robin', 'SRTF والـ priority الـ preemptive والـ round robin') },
+        [
+          t('1'),
+          t('`running → waiting`', 'من `running` إلى `waiting`'),
+          t('I/O request or `wait()` for a child', 'طلب I/O أو `wait()` لـ child process'),
+          t('==Nonpreemptive== — the process voluntarily leaves the CPU; the OS must pick another.', '==Nonpreemptive== — العملية سابت الـ CPU بنفسها، فلازم الـ OS يختار غيرها.'),
+        ],
+        [
+          t('2'),
+          t('`running → ready`', 'من `running` إلى `ready`'),
+          t('Timer interrupt (quantum expired)', 'مقاطعة timer (انتهاء الـ quantum)'),
+          t('==Preemptive== — a runnable process is forced off the CPU and returned to ready.', '==Preemptive== — عملية لسه تقدر تشتغل اتشالت من على الـ CPU غصب عنها ورجعت `ready`.'),
+        ],
+        [
+          t('3'),
+          t('`waiting → ready`', 'من `waiting` إلى `ready`'),
+          t('I/O or event completion', 'انتهاء الـ I/O أو الحدث المنتظر'),
+          t('==Preemptive== — the newly ready process may have higher priority or a shorter burst than the running process and immediately take the CPU.', '==Preemptive== — العملية اللي بقت جاهزة ممكن تكون أعلى أولوية أو أقصر من الشغالة حاليًا، فيقدر الـ scheduler يوقف الشغالة ويدّيها الـ CPU فورًا.'),
+        ],
+        [
+          t('4'),
+          t('`running → terminated`', 'إنهاء العملية (`terminated`)'),
+          t('`exit()` finishes execution', 'استدعاء `exit()` لإنهاء التنفيذ'),
+          t('==Nonpreemptive== — the process finished, so the CPU is free and a new choice is required.', '==Nonpreemptive== — العملية خلصت والـ CPU فضي، فلازم اختيار عملية جديدة.'),
+        ],
       ],
-      verdict: t(
-        'Taking the CPU away from a process that could still run is **preemption** — “making logically runnable processes temporarily suspended”.',
-        'إنك تاخد الـ CPU من process لسه تقدر تشتغل اسمه **preemption** — “making logically runnable processes temporarily suspended”.',
+      trap: t(
+        '`running → waiting` is **nonpreemptive** (the process gave up the CPU itself). Only cases **2** (`running → ready`) and **3** (`waiting → ready`) are preemptive!',
+        'انتقال `running → waiting` يعتبر **nonpreemptive** لأن العملية سابت الـ CPU بنفسها. حالات الـ preemptive فقط هي **2** (`running → ready`) و **3** (`waiting → ready`)!',
       ),
     },
     {
-      kind: 'callout',
-      tone: 'warning',
-      title: t('Preemption has a price', 'الـ Preemption ليه تمن'),
-      body: t(
-        'The OS must consider: **access to shared data** (a process preempted in the middle of an update leaves the data inconsistent — the race conditions of Chapter 5), **preemption while in kernel mode** (kernel data structures may be half-changed), and **interrupts during crucial OS activities**.',
-        'الـ OS لازم ياخد باله من: **الوصول للداتا المشتركة** (process اتعملها preempt في نص تعديل بتسيب الداتا inconsistent — الـ race conditions بتوع Chapter 5)، و**الـ preemption وهي في kernel mode** (data structures الـ kernel ممكن تكون متعدلة نصها)، و**الـ interrupts أثناء عمليات مهمة في الـ OS**.',
+      kind: 'cards',
+      columns: 2,
+      title: t('Nonpreemptive vs Preemptive scheduling', 'الفرق بين Nonpreemptive و Preemptive'),
+      items: [
+        {
+          icon: 'lock',
+          tag: 'cases 1 & 4 only',
+          title: 'Nonpreemptive scheduling',
+          body: t(
+            'Once a process gets the CPU, it keeps it until it blocks or terminates. **Simple and predictable**, needs no timer preemption. Examples: FCFS, nonpreemptive SJF, nonpreemptive Priority.',
+            'بمجرد ما العملية تاخد الـ CPU بتفضل ماسكاه لحد ما تستنى I/O أو تخلص. **بسيط وسهل التوقع** ومش محتاج timer للمقاطعة. أمثلة: FCFS والـ SJF والـ Priority غير القابلين للمقاطعة.',
+          ),
+          tone: 'cyan',
+        },
+        {
+          icon: 'zap',
+          tag: 'all 4 cases',
+          title: 'Preemptive scheduling',
+          body: t(
+            'Temporarily suspends a ==logically runnable process== (using a **timer interrupt** or a higher-priority arrival). **More responsive** for short or urgent tasks. Examples: SRTF, preemptive Priority, Round Robin.',
+            'يوقف مؤقتًا عملية ==لسه تقدر تشتغل منطقيًا== (بواسطة **timer interrupt** أو وصول عملية أهم). **استجابته أسرع** للمهام القصيرة أو العاجلة. أمثلة: SRTF والـ Priority القابل للمقاطعة والـ Round Robin.',
+          ),
+          tone: 'amber',
+        },
+      ],
+      trap: t(
+        '**Cost of preemption:** the OS must protect **shared data** (race conditions from Chapter 5), handle **preemption during kernel mode** (half-updated kernel structures), and guard **interrupts during crucial OS activities**.',
+        '**تكلفة الـ preemption:** لازم الـ OS يحمي **الداتا المشتركة** (لتجنب الـ race conditions بتاعة Chapter 5)، ويتعامل بحذر مع **المقاطعة أثناء الـ kernel mode** (عشان ما يسيبش هياكل الـ kernel متعدّلة نصها)، ويؤمّن **الـ interrupts أثناء العمليات الحساسة**.',
       ),
     },
 
-    part(t('The dispatcher', 'الـ Dispatcher'), t('The scheduler chooses; the dispatcher hands over the CPU.', 'الـ scheduler بيختار؛ والـ dispatcher بيسلّم الـ CPU.')),
+    part(
+      t('The dispatcher', 'الـ Dispatcher'),
+      t('The scheduler picks the winner; the dispatcher actually hands over the CPU.', 'الـ scheduler بيختار العملية الفايزة؛ أما الـ dispatcher فهو اللي بيسلّمها الـ CPU فعليًا.'),
+    ),
     {
       kind: 'flow',
-      title: t('What the dispatcher module does', 'الـ dispatcher module بيعمل إيه'),
+      title: t('The three jobs of the dispatcher module', 'المهام الثلاث للـ dispatcher module'),
       steps: [
-        { icon: 'refresh', label: 'Switch context', detail: t('save the old process’s state, load the new one’s', 'احفظ حالة الـ process القديمة وحمّل حالة الجديدة'), tone: 'cyan' },
-        { icon: 'user', label: 'Switch to user mode', detail: t('leave kernel mode', 'اخرج من الـ kernel mode'), tone: 'violet' },
-        { icon: 'target', label: 'Jump', detail: t('to the proper location in the user program to restart it', 'للمكان الصح في برنامج المستخدم عشان يكمّل'), tone: 'teal' },
+        { icon: 'refresh', label: 'Switch context', detail: t('save the old process’s state and restore the new one’s', 'حفظ حالة العملية القديمة واسترجاع حالة العملية الجديدة'), tone: 'cyan' },
+        { icon: 'user', label: 'Switch to user mode', detail: t('drop from kernel mode back to user mode', 'الانتقال من kernel mode إلى user mode'), tone: 'violet' },
+        { icon: 'target', label: 'Jump to user PC', detail: t('jump to the proper location in the user program to restart it', 'القفز للمكان الصح في برنامج المستخدم لاستئناف التنفيذ'), tone: 'teal' },
       ],
+      trap: t(
+        'Do not swap the two roles: the **short-term scheduler** **chooses** which process runs next; the **dispatcher** **hands over** control of the CPU.',
+        'ما تخلطش بين الدورين: الـ **short-term scheduler** هو اللي **بيختار** العملية الجاية؛ أما الـ **dispatcher** فهو اللي **بيسلّمها** التحكم في الـ CPU.',
+      ),
     },
     {
       kind: 'definition',
       term: 'Dispatch latency',
       definition: t(
-        'The time it takes for the dispatcher to **stop one process and start another** running.',
-        'الوقت اللي الـ dispatcher بياخده عشان **يوقف process ويشغّل التانية**.',
+        'The time it takes for the dispatcher to ==stop one process and start another== running.',
+        'الوقت اللي بياخده الـ dispatcher عشان ==يوقف عملية ويشغّل عملية تانية==.',
       ),
       detail: t(
-        'Pure overhead: no useful work is done during it. It is why a round-robin quantum must be much larger than a context switch.',
-        'ده overhead صافي: مفيش شغل مفيد بيحصل فيه. وعشان كده الـ quantum في الـ round robin لازم يبقى أكبر بكتير من الـ context switch.',
+        'Pure scheduling overhead — no user instructions run during it. It must be kept as small as possible, and a Round Robin quantum must be much larger than dispatch latency.',
+        'ده overhead صافي — مفيش أي كود مفيد للمستخدم بيتنفذ خلاله. عشان كده لازم يكون أقل ما يمكن، ولازم الـ quantum في Round Robin يكون أكبر منه بكتير.',
       ),
     },
 
-    part(t('Scheduling criteria', 'معايير الـ Scheduling'), t('Five numbers that decide which algorithm is “better”.', 'خمس أرقام بيحددوا أنهي algorithm “أحسن”.')),
+    part(
+      t('Scheduling criteria & exam formulas', 'معايير الـ Scheduling ومعادلات الامتحان'),
+      t('Five metrics that judge every algorithm — and the exact formulas for every calculation.', 'خمس مقاييس بنحكم بيها على أي خوارزمية — ومعادلاتها الدقيقة لكل مسائل الحساب.'),
+    ),
     {
       kind: 'cards',
       columns: 3,
       items: [
-        { icon: 'gauge', tag: 'maximize', title: 'CPU utilization', body: t('Keep the CPU **as busy as possible**.', 'خلّي الـ CPU **مشغول على قد ما تقدر**.'), tone: 'cyan' },
-        { icon: 'trending', tag: 'maximize', title: 'Throughput', body: t('Number of processes that **complete** their execution **per time unit**.', 'عدد الـ processes اللي **بتخلص** تنفيذها **في وحدة الزمن**.'), tone: 'cyan' },
-        { icon: 'clock', tag: 'minimize', title: 'Turnaround time', body: t('Amount of time to **execute a particular process**: from arrival (submission) to completion.', 'الوقت اللازم **لتنفيذ process معينة**: من الوصول (التقديم) لحد ما تخلص.'), tone: 'amber' },
-        { icon: 'hourglass', tag: 'minimize', title: 'Waiting time', body: t('Amount of time a process has been waiting **in the ready queue** (not in I/O).', 'الوقت اللي الـ process قعدته مستنية **في الـ ready queue** (مش في الـ I/O).'), tone: 'amber' },
-        { icon: 'zap', tag: 'minimize', title: 'Response time', body: t('From submission until the **first response** is produced — not until the output is complete (time-sharing).', 'من التقديم لحد ما **أول response** يطلع — مش لحد ما الـ output يخلص (time-sharing).'), tone: 'amber' },
+        { icon: 'gauge', tag: 'maximize ↑', title: 'CPU utilization', body: t('Fraction of time the CPU is **busy** — keep the CPU as busy as possible.', 'نسبة الوقت اللي الـ CPU فيه **مشغول** — الهدف نخليه مشغول على قد ما نقدر.'), tone: 'cyan' },
+        { icon: 'trending', tag: 'maximize ↑', title: 'Throughput', body: t('Number of processes that **complete** execution **per time unit**.', 'عدد العمليات اللي **بتخلص** تنفيذها **في وحدة الزمن**.'), tone: 'cyan' },
+        { icon: 'clock', tag: 'minimize ↓', title: 'Turnaround time', body: t('Total time to execute a process: from **submission (arrival) to completion**.', 'إجمالي الوقت لتنفيذ العملية: من **لحظة التقديم (الوصول) حتى الانتهاء الكامل**.'), tone: 'amber' },
+        { icon: 'hourglass', tag: 'minimize ↓', title: 'Waiting time', body: t('Total time a process spends waiting **in the ready queue** (excludes I/O wait).', 'إجمالي الوقت اللي قضته العملية منتظرة **في الـ ready queue** فقط (لا يشمل انتظار الـ I/O).'), tone: 'amber' },
+        { icon: 'zap', tag: 'minimize ↓', title: 'Response time', body: t('From submission until the ==first response== is produced — crucial in time-sharing.', 'من لحظة التقديم حتى ظهور ==أول رد (first response)== — مهم جدًا في أنظمة الـ time-sharing.'), tone: 'amber' },
       ],
+      trap: t(
+        '**Response time** stops at the ==first response== (NOT when all output finishes — submission to completion is **turnaround time**). And **waiting time** counts ONLY ready-queue wait, never I/O wait.',
+        'الـ **Response time** بيقف عند ==أول رد== (مش لما كل الـ output يخلص — من التقديم للاكتمال ده **turnaround time**). والـ **waiting time** بيحسب الانتظار في الـ ready queue فقط، مش وقت الـ I/O.',
+      ),
     },
     {
-      kind: 'hook',
-      title: t('Which way each criterion goes', 'كل معيار المفروض يروح لفين'),
-      phrase: 'UT up · TWR down',
-      letters: [
-        { letter: 'U', word: 'Utilization — maximize' },
-        { letter: 'T', word: 'Throughput — maximize' },
-        { letter: 'T', word: 'Turnaround — minimize' },
-        { letter: 'W', word: 'Waiting — minimize' },
-        { letter: 'R', word: 'Response — minimize' },
-      ],
-      body: t('The two “amount of work” numbers go up; the three “how long” numbers go down.', 'الرقمين بتوع “كمية الشغل” يطلعوا؛ والتلاتة بتوع “قد إيه وقت” ينزلوا.'),
+      kind: 'compare',
+      left: {
+        title: 'Maximize ↑ (Work Output)',
+        points: [
+          t('**CPU utilization** — keep the processor busy.', '**CPU utilization** — خلّي المعالج مشغول لأقصى درجة.'),
+          t('**Throughput** — complete more processes per unit time.', '**Throughput** — خلّص عدد عمليات أكتر في وحدة الزمن.'),
+        ],
+      },
+      right: {
+        title: 'Minimize ↓ (Process Delay)',
+        points: [
+          t('**Turnaround time** — finish each process faster.', '**Turnaround time** — خلّص كل عملية في إجمالي وقت أقل.'),
+          t('**Waiting time** — spend less time idle in the ready queue.', '**Waiting time** — قلّل وقت الانتظار في الـ ready queue.'),
+          t('**Response time** — produce the first response sooner.', '**Response time** — طلّع أول استجابة للمستخدم أسرع.'),
+        ],
+      },
     },
     {
-      kind: 'stats',
-      title: t('The formulas behind every problem', 'المعادلات اللي ورا أي مسألة'),
-      items: [
-        { value: 'TAT = F − A', label: t('Turnaround = finish (completion) time − arrival time', 'Turnaround = وقت الانتهاء − وقت الوصول'), tone: 'cyan', icon: 'clock' },
-        { value: 'WT = TAT − B', label: t('Waiting = turnaround − burst, i.e. F − (A + B)', 'Waiting = turnaround − burst، يعني F − (A + B)'), tone: 'amber', icon: 'hourglass' },
-        { value: 'RT = S − A', label: t('Response = first time on the CPU − arrival', 'Response = أول مرة على الـ CPU − وقت الوصول'), tone: 'violet', icon: 'zap' },
-        { value: 'avg = Σ / n', label: t('Average over the n processes', 'المتوسط على الـ n processes'), tone: 'teal', icon: 'scale' },
+      kind: 'formula',
+      title: t('All 5 scheduling formulas', 'المعادلات الخمس للـ Scheduling'),
+      formulas: [
+        {
+          expr: 'CPU Utilization = (Busy Time / Total Time) × 100%',
+          label: t('Fraction of time the CPU is doing useful work', 'نسبة الوقت اللي الـ CPU مشغول فيه بشغل فعلي'),
+          note: t('Maximize ↑ · 100% if there are zero idle gaps on the Gantt chart.', 'الهدف تعظيمها ↑ · تساوي 100% لو مفيش أي فترات idle في الـ Gantt chart.'),
+        },
+        {
+          expr: 'Throughput = Completed Processes / Total Time',
+          label: t('Processes completed per unit time', 'عدد العمليات المنتهية في وحدة الزمن'),
+          note: t('Maximize ↑ · e.g., 4 processes finishing in 20 ms → 0.2 proc/ms.', 'الهدف تعظيمه ↑ · مثال: 4 عمليات خلصت في 20 ms يعني 0.2 عملية لكل ms.'),
+        },
+        {
+          expr: 'TAT = Finish − Arrival',
+          label: t('Turnaround time (total time in the system)', 'وقت الدورة الكاملة من الوصول حتى الانتهاء'),
+          note: t('Minimize ↓ · Includes waiting + execution.', 'الهدف تقليله ↓ · يشمل وقت الانتظار بالإضافة لوقت التنفيذ.'),
+        },
+        {
+          expr: 'WT = TAT − Burst = Finish − Arrival − Burst',
+          label: t('Waiting time (time spent in the ready queue)', 'وقت الانتظار داخل الـ ready queue فقط'),
+          note: t('Minimize ↓ · Never negative; works for ALL algorithms.', 'الهدف تقليله ↓ · مستحيل يكون بالسالب، ويشتغل مع كل الخوارزميات.'),
+        },
+        {
+          expr: 'RT = FirstStart − Arrival',
+          label: t('Response time (submission to first CPU start)', 'وقت الاستجابة من الوصول حتى أول تشغيل على الـ CPU'),
+          note: t('Minimize ↓ · Average of any metric = Σ / n.', 'الهدف تقليله ↓ · متوسط أي مقياس = المجموع ÷ عدد العمليات `n`.'),
+        },
       ],
+      trap: t(
+        '==Fatal exam trap:== `Start − Arrival` equals Waiting Time **ONLY in nonpreemptive schedules** (FCFS, nonpreemptive SJF/Priority). In preemptive schedules (SRTF, RR), a process gets preempted and waits again, so `FirstStart − Arrival` is **Response Time** — NOT Waiting Time! Always compute `WT = F − A − B`.',
+        '==فخ قاتل في مسائل الفاينل:== معادلة `Start − Arrival` بتساوي الـ Waiting Time **فقط في الخوارزميات الـ nonpreemptive** (زي FCFS أو SJF غير القابل للمقاطعة). أما في الـ preemptive (زي SRTF أو RR) فالعملية بتتقاطع وتستنى تاني، فـ `FirstStart − Arrival` هو **Response Time** مش Waiting Time! استخدم دايمًا `WT = F − A − B`.',
+      ),
     },
     {
       kind: 'steps',
-      title: t('How to solve any scheduling problem', 'إزاي تحل أي مسألة scheduling'),
+      title: t('Five-step exam playbook for any scheduling problem', 'خطة من 5 خطوات لحل أي مسألة scheduling في الفاينل'),
       steps: [
-        { title: 'Copy the table', body: t('Process, arrival, burst (and priority). Note the rule: preemptive or not, priority direction, quantum.', 'انقل الجدول: process وarrival وburst (والـ priority). واكتب القاعدة: preemptive ولا لأ، واتجاه الأولوية، والـ quantum.') },
-        { title: 'Walk the time line', body: t('At each decision point list **only the processes that have arrived** (arrival ≤ t) and are unfinished.', 'عند كل decision point اكتب **بس الـ processes اللي وصلت** (arrival ≤ t) ولسه مخلصتش.') },
-        { title: 'Apply the rule and draw the Gantt chart', body: t('Pick the process the algorithm says, write its start and end under the bar. Preemptive algorithms re-check at **every arrival**; RR re-checks at every quantum.', 'اختار الـ process اللي الـ algorithm بيقول عليها، واكتب البداية والنهاية تحت الشريط. الـ preemptive بيراجع عند **كل وصول**؛ والـ RR عند كل quantum.') },
-        { title: 'Read finish times, compute TAT and WT', body: t('TAT = F − A, WT = TAT − B for each process. WT is never negative.', 'TAT = F − A وWT = TAT − B لكل process. والـ WT عمره ما يبقى بالسالب.') },
-        { title: 'Average and check', body: t('Average each column. Check: with no idle time the chart ends at Σ bursts (+ first arrival).', 'خد متوسط كل عمود. واتأكد: لو مفيش idle الـ chart بيخلص عند مجموع الـ bursts (+ أول وصول).') },
-      ],
-    },
-    {
-      kind: 'confusions',
-      items: [
         {
-          wrong: t('“Response time is until the whole output is produced.”', '“الـ Response time لحد ما الـ output كله يطلع.”'),
-          right: t('Until the **first** response. Until completion is **turnaround** time.', 'لحد **أول** response. ولحد الانتهاء ده الـ **turnaround** time.'),
+          title: t('Copy the table & lock the rule', 'انسخ الجدول وحدد القاعدة'),
+          body: t(
+            'Write down Process, Arrival, Burst (and Priority). Check whether the algorithm is preemptive, which priority direction applies, and the quantum `q`.',
+            'اكتب العملية والـ arrival والـ burst (والـ priority لو موجودة). وتأكد: هل الخوارزمية preemptive؟ وأنهي رقم يعني أولوية أعلى؟ وما قيمة الـ quantum `q`؟',
+          ),
         },
         {
-          wrong: t('“Waiting time includes time spent doing I/O.”', '“الـ Waiting time فيه الوقت اللي في الـ I/O.”'),
-          right: t('Waiting time counts only time in the **ready queue**.', 'الـ Waiting time بيعدّ الوقت في الـ **ready queue** بس.'),
+          title: t('Filter by arrival at each time `t`', 'فلتر بالوصول عند كل لحظة `t`'),
+          body: t(
+            'At every decision point, list **only unfinished processes** with `arrival ≤ t`. A process cannot be picked before it arrives.',
+            'عند كل نقطة قرار، اعرض **فقط العمليات اللي وصلت** (`arrival ≤ t`) ولسه مخلصتش. مستحيل تختار عملية قبل وقت وصولها.',
+          ),
         },
         {
-          wrong: t('“The dispatcher chooses the next process.”', '“الـ dispatcher هو اللي بيختار الـ process الجاية.”'),
-          right: t('The **scheduler** chooses; the **dispatcher** gives it control (context switch, user mode, jump).', 'الـ **scheduler** بيختار؛ والـ **dispatcher** بيدّيها التحكم (context switch وuser mode وjump).'),
+          title: t('Draw the Gantt chart with every boundary', 'ارسم الـ Gantt chart بكل أوقات الحدود'),
+          body: t(
+            'Write the exact start and end time under every slice. Preemptive algorithms re-check at **every arrival**; Round Robin re-checks at **every quantum expiry**.',
+            'اكتب وقت البداية والنهاية تحت كل شريحة. الخوارزميات الـ preemptive بتراجع عند **كل وصول جديد**؛ والـ Round Robin بيراجع عند **نهاية كل quantum**.',
+          ),
         },
         {
-          wrong: t('“running → waiting is a preemptive decision.”', '“running ← waiting ده قرار preemptive.”'),
-          right: t('The process left the CPU **itself**: nonpreemptive. Preemptive points are running → ready and waiting → ready.', 'الـ process سابت الـ CPU **بنفسها**: nonpreemptive. ونقط الـ preemptive هي running ← ready وwaiting ← ready.'),
+          title: t('Compute `TAT` and `WT` per process', 'احسب `TAT` و `WT` لكل عملية'),
+          body: t(
+            'Read each process’s final Finish time `F`, then compute `TAT = F − A` and `WT = TAT − B`. Double-check that no `WT` is negative.',
+            'اقرأ وقت الانتهاء النهائي `F` لكل عملية، ثم احسب `TAT = F − A` و `WT = TAT − B`. وتأكد إن مفيش أي `WT` طالع بالسالب.',
+          ),
+        },
+        {
+          title: t('Average and sanity-check the end time', 'احسب المتوسط وراجع وقت النهاية'),
+          body: t(
+            'Divide each column sum by `n`. Sanity check: with no idle gaps, the Gantt chart must end at `first arrival + Σ bursts`.',
+            'اقسم مجموع كل عمود على `n`. ومراجعة سريعة: لو مفيش فترات idle، لازم الـ Gantt chart ينتهي عند أول وصول + مجموع الـ bursts (`first arrival + Σ bursts`).',
+          ),
         },
       ],
     },
     {
       kind: 'exam',
-      title: t('Exam radar: definitions and decision points', 'رادار الامتحان: التعريفات ونقط القرار'),
+      title: t('Exam radar: definitions, decision points & criteria', 'رادار الفاينل: التعريفات ونقط القرار والمعايير'),
       body: t(
-        'Thirteen items. The **main objective** (two different MCQs), **dispatch latency** (an MCQ and a T/F that says “dispatcher latency”), what preemption means (two MCQs) and **when** preemptive scheduling occurs (a flagged item: two options are preemptive), and the **response time** definition. Shared with earlier chapters: the short-term scheduler picks from the **ready** queue, the “saves the state … restores the next” fill-in (context switch / dispatcher), I/O-bound programs have **many very short CPU bursts**, and response time must be short in time-sharing.',
-        'تلاتاشر سؤال. **الهدف الأساسي** (سؤالين MCQ مختلفين)، والـ **dispatch latency** (MCQ وT/F مكتوب فيه “dispatcher latency”)، ومعنى الـ preemption (سؤالين) و**إمتى** الـ preemptive scheduling بيحصل (سؤال للمراجعة: فيه اختيارين preemptive)، وتعريف الـ **response time**. ومشتركين مع الشباتر اللي فاتت: الـ short-term scheduler بيختار من الـ **ready** queue، والـ fill-in بتاع “saves the state … restores the next” (context switch / dispatcher)، والبرامج الـ I/O-bound عندها **CPU bursts كتير قصيرة جدًا**، والـ response time لازم يبقى قصير في الـ time-sharing.',
+        'Eleven final-exam items hit this lesson across all four papers: two MCQs on the **main objective** of CPU scheduling, both an MCQ and a T/F on **dispatch latency**, three MCQs on **preemptive vs nonpreemptive** rules and decision points, one MCQ on the **response time** definition, plus three cross-referenced items on the **ready queue**, **I/O-bound CPU bursts**, and **time-sharing response time**.',
+        'أحد عشر سؤال فاينل بيغطوا الدرس ده عبر الأربعة امتحانات: سؤالين MCQ على **الهدف الأساسي** للـ CPU scheduling، وسؤال MCQ وسؤال T/F على **dispatch latency**، وتلات أسئلة على الفرق بين **preemptive و nonpreemptive** ونقط القرار، وسؤال على تعريف **response time**، بالإضافة لتلات أسئلة مشتركة عن الـ **ready queue** والـ **I/O-bound bursts** ووقت الاستجابة في الـ **time-sharing**.',
       ),
       refs: [
         'c6-objective-2024',
@@ -230,9 +315,7 @@ export const basics: Section = {
         'c6-preemptive-definition',
         'c6-preemptive-cases',
         'c6-response-time',
-        'c3-short-term-definition',
         'c3-ready-queue-selection',
-        'c3-context-switch-state-fill',
         'c3-io-bound-bursts',
         's4-response-fill',
       ],
@@ -240,30 +323,28 @@ export const basics: Section = {
     {
       kind: 'recap',
       items: [
-        t('Goal: maximum CPU utilization — run another process whenever one waits.', 'الهدف: أقصى CPU utilization — شغّل process تانية كل ما واحدة تستنى.'),
-        t('CPU–I/O burst cycle; most CPU bursts are short (I/O-bound → many short bursts).', 'دورة CPU–I/O burst؛ وأغلب الـ CPU bursts قصيرة (I/O-bound ← bursts قصيرة كتير).'),
-        t('Short-term scheduler: picks from the ready queue.', 'الـ Short-term scheduler: بيختار من الـ ready queue.'),
-        t('Decision points 1 (run→wait) and 4 (exit) nonpreemptive; 2 (run→ready) and 3 (wait→ready) preemptive.', 'نقط القرار 1 (run←wait) و4 (exit) nonpreemptive؛ و2 (run←ready) و3 (wait←ready) preemptive.'),
-        t('Dispatcher: switch context, user mode, jump. Dispatch latency = stop one, start another.', 'الـ Dispatcher: يبدّل الـ context وuser mode وjump. والـ Dispatch latency = وقّف واحدة وشغّل التانية.'),
-        t('UT up, TWR down. TAT = F − A, WT = TAT − B, RT = S − A.', 'UT لفوق وTWR لتحت. TAT = F − A وWT = TAT − B وRT = S − A.'),
+        t('Main goal: ==maximize CPU utilization== — switch to another ready process whenever one waits.', 'الهدف الأساسي: ==تعظيم الـ CPU utilization== — شغّل عملية جاهزة تانية أول ما الحالية تستنى I/O.'),
+        t('CPU–I/O burst cycle: most CPU bursts are short (I/O-bound = many very short CPU bursts).', 'دورة CPU–I/O burst: أغلب الـ CPU bursts قصيرة (البرامج الـ I/O-bound عندها bursts قصيرة كتير جدًا).'),
+        t('Decision points: `1 (running → waiting)` and `4 (exit)` are nonpreemptive; `2 (running → ready)` and `3 (waiting → ready)` are preemptive.', 'نقط القرار: الحالة 1 (`running → waiting`) والحالة 4 (`exit`) تعتبر nonpreemptive؛ أما 2 (`running → ready`) و 3 (`waiting → ready`) فتعتبر preemptive.'),
+        t('Short-term scheduler chooses from the ready queue; dispatcher does context switch, user mode, and jump (overhead = ==dispatch latency==).', 'الـ short-term scheduler بيختار من الـ ready queue؛ والـ dispatcher بيعمل context switch و user mode و jump (وتكلفته اسمها ==dispatch latency==).'),
+        t('Maximize Utilization & Throughput; minimize Turnaround, Waiting & Response. Always use `WT = F − A − B`.', 'عظّم Utilization و Throughput؛ وقلّل Turnaround و Waiting و Response. واستخدم دايمًا `WT = F − A − B`.'),
       ],
     },
   ],
   examFocus: [
-    t('The main objective is maximum CPU utilization — CPU time is allocated according to criteria.', 'الهدف الأساسي أقصى CPU utilization — والـ CPU بيتوزع حسب معايير.'),
-    t('Dispatch latency: the time to stop one process and start another.', 'الـ Dispatch latency: الوقت اللي بيوقف فيه process ويشغّل التانية.'),
-    t('Preemptive = a runnable process can be interrupted (timer); nonpreemptive decisions happen only on wait and exit.', 'Preemptive = process تقدر تشتغل ممكن تتقاطع (timer)؛ والـ nonpreemptive بيقرر بس عند الـ wait والـ exit.'),
-    t('Response time ends at the first response; turnaround at completion.', 'الـ Response time بيخلص عند أول رد؛ والـ turnaround عند الانتهاء.'),
+    t('Main objective = maximize CPU utilization (allocate CPU time according to criteria).', 'الهدف الأساسي = تعظيم الـ CPU utilization وتوزيع وقت المعالج حسب المعايير.'),
+    t('Dispatch latency = time to stop one process and start another.', 'الـ Dispatch latency = الوقت اللازم لإيقاف عملية وتشغيل أخرى.'),
+    t('Preemptive interrupts a runnable process (timer / arrival); Response ends at first response, Turnaround at completion.', 'الـ Preemptive يقاطع عملية قابلة للتشغيل؛ والـ Response ينتهي عند أول رد، أما الـ Turnaround فعند الاكتمال.'),
   ],
   keyTerms: [
-    { term: 'CPU burst', definition: t('A period during which a process executes on the CPU.', 'فترة الـ process بتتنفّذ فيها على الـ CPU.') },
-    { term: 'I/O burst', definition: t('A period during which a process waits for I/O.', 'فترة الـ process بتستنى فيها I/O.') },
-    { term: 'Short-term scheduler', definition: t('Selects a process from the ready queue and allocates the CPU to it.', 'بيختار process من الـ ready queue ويدّيها الـ CPU.') },
-    { term: 'Preemptive scheduling', definition: t('The CPU can be taken from a running process that could continue.', 'الـ CPU ممكن يتاخد من process شغالة كانت تقدر تكمّل.') },
-    { term: 'Dispatcher', definition: t('Gives the CPU to the chosen process: context switch, user mode, jump.', 'بيدّي الـ CPU للـ process المختارة: context switch وuser mode وjump.') },
-    { term: 'Dispatch latency', definition: t('Time to stop one process and start another.', 'الوقت اللي بيوقف فيه process ويشغّل التانية.') },
-    { term: 'Turnaround time', definition: t('Completion time − arrival time.', 'وقت الانتهاء − وقت الوصول.') },
-    { term: 'Waiting time', definition: t('Time spent in the ready queue = turnaround − burst.', 'الوقت في الـ ready queue = turnaround − burst.') },
-    { term: 'Response time', definition: t('Submission until the first response.', 'من التقديم لحد أول رد.') },
+    { term: 'CPU burst', definition: t('A period during which a process executes instructions on the CPU.', 'فترة تنفّذ فيها العملية تعليمات على الـ CPU.') },
+    { term: 'I/O burst', definition: t('A period during which a process waits for an I/O operation.', 'فترة تنتظر فيها العملية انتهاء عملية I/O.') },
+    { term: 'Short-term scheduler', definition: t('Selects a process from the ready queue and allocates the CPU to it.', 'يختار عملية من الـ ready queue ويخصص لها الـ CPU.') },
+    { term: 'Preemptive scheduling', definition: t('Temporarily suspends a logically runnable process to give the CPU to another.', 'إيقاف مؤقت لعملية قابلة للتشغيل لإعطاء الـ CPU لعملية أخرى.') },
+    { term: 'Dispatcher', definition: t('Hands CPU control to the chosen process: context switch, user mode, jump.', 'يسلّم التحكم في الـ CPU للعملية المختارة: تبديل السياق، وضع المستخدم، والقفز لبداية التنفيذ.') },
+    { term: 'Dispatch latency', definition: t('Time taken by the dispatcher to stop one process and start another.', 'الوقت الذي يستغرقه الـ dispatcher لإيقاف عملية وتشغيل أخرى.') },
+    { term: 'Turnaround time', definition: t('Total time from submission (arrival) to completion: `F − A`.', 'إجمالي الوقت من التقديم (الوصول) حتى الانتهاء: `F − A`.') },
+    { term: 'Waiting time', definition: t('Total time spent waiting in the ready queue: `TAT − B = F − A − B`.', 'إجمالي الوقت الذي قضته العملية في الـ ready queue: `TAT − B = F − A − B`.') },
+    { term: 'Response time', definition: t('Time from submission until the first response is produced: `FirstStart − A`.', 'الوقت من التقديم حتى ظهور أول استجابة: `FirstStart − A`.') },
   ],
 }

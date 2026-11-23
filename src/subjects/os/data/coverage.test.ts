@@ -7,7 +7,11 @@ import {
   getExamCoverage,
   validateCoverage,
 } from '../data/coverage'
-import { exams } from '../data/exams'
+import { examAudits, exams } from '../data/exams'
+import { chapter2ExamAudits } from '../data/chapter2/exams'
+import { chapter3ExamAudits } from '../data/chapter3/exams'
+import { chapter5ExamAudits } from '../data/chapter5/exams'
+import { chapter6ExamAudits } from '../data/chapter6/exams'
 import {
   finalAssessmentQuestionIds,
   getSectionQuiz,
@@ -20,9 +24,33 @@ import { sections } from '../data/sections'
 const arabicPattern = /[\u0600-\u06ff\u0750-\u077f]/
 
 describe('question bank integrity', () => {
-  it('contains exactly 45 Chapter 1 historical questions and no invented items', () => {
-    expect(chapter1Questions).toHaveLength(45)
+  it('contains 28 Chapter 1 and 137 total final-exam questions with no invented items', () => {
+    expect(chapter1Questions).toHaveLength(28)
+    expect(allQuestions).toHaveLength(137)
     expect(allQuestions.every((question) => question.origin === 'historical')).toBe(true)
+  })
+
+  it('contains ZERO midterm exam IDs anywhere in exams, examAudits, or allQuestions', () => {
+    const allExamKeys = Object.keys(exams)
+    expect(allExamKeys).toEqual(['final_2024', 'final_2023', 'final_nodate', 'final_nodate2', 'final_2020'])
+    expect(allExamKeys.some((id) => id.startsWith('midterm'))).toBe(false)
+
+    const allAudits = [
+      ...examAudits,
+      ...chapter2ExamAudits,
+      ...chapter3ExamAudits,
+      ...chapter5ExamAudits,
+      ...chapter6ExamAudits,
+    ]
+    for (const audit of allAudits) {
+      expect(String(audit.examId).startsWith('midterm'), `${audit.chapterId}:${audit.examId}`).toBe(false)
+    }
+
+    for (const question of allQuestions) {
+      for (const ref of question.sourceRefs) {
+        expect(String(ref.examId).startsWith('midterm'), `${question.id}:${ref.examId}`).toBe(false)
+      }
+    }
   })
 
   it('has globally unique question ids', () => {
@@ -107,23 +135,22 @@ describe('question bank integrity', () => {
     expect(duplicateSourceKeyList).toEqual([])
   })
 
-  it('flags exactly two Chapter 1 review items and excludes both from scoring', () => {
+  it('has zero Chapter 1 unscored review items after purging midterm-only papers', () => {
     const review = chapter1Questions.filter((question) => question.answerStatus === 'needs-review')
-    expect(review).toHaveLength(2)
-    expect(review.every((question) => question.unscored === true)).toBe(true)
+    expect(review).toHaveLength(0)
   })
 })
 
 describe('historical coverage', () => {
-  it('reconciles the full ledger', () => {
+  it('reconciles the full final-exam ledger (318 total audited items)', () => {
     expect(validateCoverage()).toEqual([])
     expect(coverageSummary).toMatchObject({
-      total: 356,
-      relevant: 51,
-      implemented: 51,
-      unique: 45,
-      review: 2,
-      excluded: 305,
+      total: 318,
+      relevant: 34,
+      implemented: 34,
+      unique: 28,
+      review: 0,
+      excluded: 284,
       duplicatePairs: 6,
       duplicateOccurrences: 6,
     })
@@ -144,14 +171,15 @@ describe('historical coverage', () => {
     }
   })
 
-  it('keeps every exam audit keyed to a known exam', () => {
+  it('keeps every exam audit keyed to a known final exam', () => {
+    expect(examCoverage).toHaveLength(5)
     for (const entry of examCoverage) {
       expect(exams[entry.audit.examId]).toBeDefined()
       expect(getExamCoverage(entry.audit.examId).audit).toBe(entry.audit)
     }
   })
 
-  it('places all 45 historical questions in their section quiz, with no omissions', () => {
+  it('places all 28 Chapter 1 final questions in their section quiz, with no omissions', () => {
     const historicalIds = new Set(chapter1Questions.map((question) => question.id))
     const quizIds = new Set<string>()
     for (const section of sections) {
@@ -163,38 +191,39 @@ describe('historical coverage', () => {
       for (const id of quiz.questionIds) quizIds.add(id)
     }
     expect(quizIds.size).toBe(chapter1Questions.length)
-    expect(historicalIds.size).toBe(45)
+    expect(historicalIds.size).toBe(28)
     expect(sectionQuizzes).toHaveLength(sections.length)
     expect(sections).toHaveLength(9)
   })
 
-  it('distributes historical questions across the nine sections', () => {
+  it('distributes final-exam questions across the nine sections', () => {
     expect(
       sections.map((section) => [section.id, historicalForSection(section.id).length]),
     ).toEqual([
-      ['os-intro', 3],
-      ['startup-interrupts', 7],
-      ['storage-caching', 3],
-      ['io-structure', 5],
-      ['system-architecture', 4],
-      ['multiprogramming', 11],
-      ['dual-mode', 4],
-      ['resource-management', 7],
+      ['os-intro', 2],
+      ['startup-interrupts', 5],
+      ['storage-caching', 2],
+      ['io-structure', 4],
+      ['system-architecture', 1],
+      ['multiprogramming', 8],
+      ['dual-mode', 3],
+      ['resource-management', 2],
       ['protection-environments', 1],
     ])
   })
 
-  it('gives every section at least one past-exam question', () => {
+  it('gives every section at least one past-final question', () => {
     for (const section of sections) {
       expect(historicalForSection(section.id).length, section.id).toBeGreaterThan(0)
     }
   })
 
-  it('maps Midterm 2022 Q1.6 (one program counter per thread) to Chapter 1', () => {
-    const entry = getExamCoverage('midterm_2022')
-    const mapping = entry.mappings.find((candidate) => candidate.sourceQuestion === 'Q1.6')
-    expect(mapping?.implementationId).toBe('s6-multithread-pc-tf')
-    expect(mapping?.question.sectionId).toBe('resource-management')
+  it('unifies Final 2023 Q2.36 and Undated A Q2.36 into one implementation', () => {
+    const question = getQuestion('s4-timesharing-f23')
+    expect(question.sourceRefs.map((ref) => `${ref.examId}:${ref.question}`)).toEqual([
+      'final_2023:Q2.36',
+      'final_nodate:Q2.36',
+    ])
   })
 
   it('shares one implementation for the near-identical degree-of-multiprogramming MCQs', () => {
@@ -207,9 +236,9 @@ describe('historical coverage', () => {
 })
 
 describe('final assessment', () => {
-  it('is a 25-question historical, scored, cross-section paper', () => {
-    expect(finalAssessmentQuestionIds).toHaveLength(25)
-    expect(new Set(finalAssessmentQuestionIds).size).toBe(25)
+  it('is a 23-question final-only, scored, cross-section paper', () => {
+    expect(finalAssessmentQuestionIds).toHaveLength(23)
+    expect(new Set(finalAssessmentQuestionIds).size).toBe(23)
     const questions = finalAssessmentQuestionIds.map((id) => getQuestion(id))
     expect(questions.every((question) => question.origin === 'historical')).toBe(true)
     expect(questions.every((question) => !question.unscored)).toBe(true)
@@ -223,10 +252,10 @@ describe('final assessment', () => {
       ['startup-interrupts', 4],
       ['storage-caching', 2],
       ['io-structure', 3],
-      ['system-architecture', 2],
+      ['system-architecture', 1],
       ['multiprogramming', 5],
-      ['dual-mode', 2],
-      ['resource-management', 4],
+      ['dual-mode', 3],
+      ['resource-management', 2],
       ['protection-environments', 1],
     ])
   })

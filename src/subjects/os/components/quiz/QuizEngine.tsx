@@ -390,9 +390,9 @@ export function QuizEngine({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="eyebrow">
-                {quiz.id === 'final-assessment'
+                {quiz.kind === 'final'
                   ? 'Chapter-wide assessment'
-                  : quiz.id.startsWith('bookmarked-practice')
+                  : quiz.kind === 'bookmarks' || quiz.id.startsWith('bookmarked-practice')
                     ? 'Personalised revision'
                     : 'Section exam lab'}
               </p>
@@ -593,7 +593,7 @@ export function QuizEngine({
               <div
                 className="relative flex h-28 w-28 items-center justify-center rounded-full"
                 style={{
-                  background: `conic-gradient(#25d8f2 ${percentScore * 3.6}deg, rgba(32,54,83,0.8) 0deg)`,
+                  background: `conic-gradient(var(--color-cyan-neon) ${percentScore * 3.6}deg, color-mix(in srgb, var(--color-line) 75%, transparent) 0deg)`,
                 }}
                 role="img"
                 aria-label={`Score ${result.score} out of ${result.total}, ${percentScore} percent`}

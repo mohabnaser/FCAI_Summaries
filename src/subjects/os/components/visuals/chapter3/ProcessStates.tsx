@@ -8,7 +8,7 @@ import { VisualFrame } from '../VisualFrame'
 type State = 'new' | 'ready' | 'running' | 'waiting' | 'terminated'
 type EventId = 'admitted' | 'dispatch' | 'interrupt' | 'io-wait' | 'io-done' | 'exit'
 
-/** Node positions in the 600 × 300 viewBox, laid out like slide 8. */
+/** Node positions in the 600 × 300 viewBox for the 5-state process diagram. */
 const nodes: Record<State, { x: number; y: number; queue: string }> = {
   new: { x: 80, y: 48, queue: 'job queue' },
   terminated: { x: 520, y: 48, queue: 'resources released' },
@@ -42,7 +42,7 @@ const events: Array<{
     to: 'running',
     path: 'M 238 136 Q 300 104 362 136',
     labelAt: [300, 106],
-    note: { en: 'The **short-term scheduler** picks it and allocates the CPU.', ar: 'الـ **short-term scheduler** اختارها وادّاها الـ CPU.' },
+    note: { en: 'The **short-term scheduler** picks it and allocates the CPU.', ar: 'الـ **`short-term scheduler`** اختارها وخصّص لها الـ CPU.' },
   },
   {
     id: 'interrupt',
@@ -51,7 +51,7 @@ const events: Array<{
     to: 'ready',
     path: 'M 362 164 Q 300 190 238 164',
     labelAt: [300, 196],
-    note: { en: 'An **interrupt** (e.g. its time slice expired) takes it off the CPU. It can still run, so it goes back to **ready**.', ar: '**Interrupt** (زي إن الـ time slice خلص) شالها من على الـ CPU. لسه تقدر تشتغل، فبترجع **ready**.' },
+    note: { en: 'An **interrupt** (e.g. its time slice expired) takes it off the CPU. It can still run, so it goes back to **ready**.', ar: 'حصل **`interrupt`** (زي انتهاء الـ `time slice`) فشالها من على الـ CPU. لسه تقدر تشتغل، فبترجع لحالة **`ready`**.' },
   },
   {
     id: 'io-wait',
@@ -60,7 +60,7 @@ const events: Array<{
     to: 'waiting',
     path: 'M 430 175 L 352 238',
     labelAt: [462, 214],
-    note: { en: 'It requested I/O or must wait for an event, so it **cannot run** until the event occurs: **waiting** (device queue).', ar: 'طلبت I/O أو لازم تستنى حدث، فـ **مش هتقدر تشتغل** لحد ما الحدث يحصل: **waiting** (الـ device queue).' },
+    note: { en: 'It requested I/O or must wait for an event, so it **cannot run** until the event occurs: **waiting** (device queue).', ar: 'طلبت I/O أو لازم تستنى حدث، فـ **مش هتقدر تشتغل** لحد ما الحدث يحصل: **`waiting`** (في الـ `device queue`).' },
   },
   {
     id: 'io-done',
@@ -69,7 +69,7 @@ const events: Array<{
     to: 'ready',
     path: 'M 248 238 L 170 175',
     labelAt: [132, 214],
-    note: { en: 'The event completed. It goes to **ready**, not straight to running — it must wait for dispatch.', ar: 'الحدث خلص. بتروح **ready**، مش running على طول — لازم تستنى الـ dispatch.' },
+    note: { en: 'The event completed. It goes to **ready**, not straight to running — it must wait for dispatch.', ar: 'الحدث خلص. بتروح **`ready`** مش `running` على طول — لازم تستنى الـ `dispatch`.' },
   },
   {
     id: 'exit',
@@ -78,16 +78,16 @@ const events: Array<{
     to: 'terminated',
     path: 'M 452 126 L 492 72',
     labelAt: [494, 108],
-    note: { en: 'It executed its last statement and called **exit()**: terminated, and the OS deallocates its resources.', ar: 'نفّذت آخر سطر ونادت **exit()**: terminated، والـ OS بيرجّع مواردها.' },
+    note: { en: 'It executed its last statement and called **exit()**: terminated, and the OS deallocates its resources.', ar: 'نفّذت آخر سطر ونادت **`exit()`**: بقت `terminated`، والـ OS بيحرّر مواردها.' },
   },
 ]
 
 const stateNote: Record<State, LText> = {
-  new: { en: '**new** — the process is being created.', ar: '**new** — الـ process بتتعمل.' },
-  ready: { en: '**ready** — waiting to be assigned to a processor.', ar: '**ready** — مستنية يتخصصلها processor.' },
-  running: { en: '**running** — instructions are being executed.', ar: '**running** — التعليمات بتتنفّذ.' },
-  waiting: { en: '**waiting** — waiting for some event to occur.', ar: '**waiting** — مستنية حدث يحصل.' },
-  terminated: { en: '**terminated** — the process has finished execution.', ar: '**terminated** — الـ process خلصت تنفيذ.' },
+  new: { en: '**new** — the process is being created.', ar: '**`new`** — الـ process لسه بتتنشئ.' },
+  ready: { en: '**ready** — waiting to be assigned to a processor.', ar: '**`ready`** — مستنية يتخصّص لها `processor`.' },
+  running: { en: '**running** — instructions are being executed.', ar: '**`running`** — تعليماتها بتتنفّذ على الـ CPU.' },
+  waiting: { en: '**waiting** — waiting for some event to occur.', ar: '**`waiting`** — مستنية حدث أو I/O يخلص.' },
+  terminated: { en: '**terminated** — the process has finished execution.', ar: '**`terminated`** — الـ process خلصت تنفيذ.' },
 }
 
 export function ProcessStatesVisual({ title, hint }: { title: LText; hint?: LText }) {
@@ -125,7 +125,15 @@ export function ProcessStatesVisual({ title, hint }: { title: LText; hint?: LTex
   }
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Click a glowing arrow, a reachable state, or an event button.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Click a glowing arrow, a reachable state, or an event button to move the process.',
+          ar: 'اضغط على أي سهم مضيء أو حالة متاحة أو زر حدث عشان تنقل الـ process.',
+        }
+      }
+    >
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
         <svg
           viewBox="0 10 600 280"

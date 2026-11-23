@@ -1,7 +1,7 @@
 import type { Section } from '../../../types'
 import { part, t } from '../../sections/helpers'
 
-/** Mutex locks, semaphores, their implementation without busy waiting, deadlock, starvation and misuse. */
+/** Mutex spinlocks, semaphores, waiting-queue implementation without busy waiting, deadlock, starvation, priority inversion & misuse. */
 export const semaphores: Section = {
   id: 'c5-semaphores',
   chapterId: 'chapter-5',
@@ -9,36 +9,35 @@ export const semaphores: Section = {
   kicker: 'Lesson 03',
   title: 'Mutex Locks & Semaphores',
   shortTitle: 'Mutex & Semaphores',
-  summary: t(
-    'The software tools OS designers give programmers: the mutex lock (a spinlock) and the semaphore — wait() and signal(), counting and binary semaphores, the implementation with a waiting queue instead of busy waiting, and what goes wrong: deadlock, starvation, priority inversion and misuse.',
-    'الأدوات اللي مصممين الـ OS بيدّوها للمبرمجين: الـ mutex lock (spinlock) والـ semaphore — الـ wait() والـ signal()، والـ counting والـ binary semaphores، والتنفيذ بـ waiting queue بدل الـ busy waiting، وإيه اللي ممكن يبوظ: deadlock وstarvation وpriority inversion والاستخدام الغلط.',
+  examWeight: 'high',
+  tldr: t(
+    'Mutex spinlocks busy-wait (wasting CPU cycles on long locks, though avoiding context-switch overhead for very short locks on multiprocessors). Semaphores avoid busy waiting via a waiting queue (block/wakeup, where negative S->value counts waiting processes), but misuse causes broken ME (signal…wait) or deadlock (wait…wait).',
+    'الـ mutex spinlock بيعمل busy waiting وده بيهدر CPU cycles (وإن كان مفيد للأقفال القصيرة جدًا على الـ multiprocessors لتجنّب الـ context switch). أما الـ semaphore فبيتجنّب الـ busy waiting باستخدام waiting queue (`block`/`wakeup` والقيمة السالبة تعدّ المنتظرين)، لكن استخدامه غلط بيكسر الـ ME (`signal…wait`) أو يعمل deadlock (`wait…wait`).',
   ),
-  objectives: [
-    t('Write acquire()/release() and explain why a mutex lock is a spinlock.', 'تكتب acquire()/release() وتشرح ليه الـ mutex lock اسمه spinlock.'),
-    t('Define a semaphore, wait() and signal(), and the counting/binary kinds.', 'تعرّف الـ semaphore والـ wait() والـ signal()، والنوعين counting وbinary.'),
-    t('Explain the waiting-queue implementation with block() and wakeup().', 'تشرح التنفيذ بالـ waiting queue مع block() وwakeup().'),
-    t('Predict the result of signal…wait and wait…wait, and define deadlock, starvation and priority inversion.', 'تتوقع نتيجة signal…wait وwait…wait، وتعرّف الـ deadlock والـ starvation والـ priority inversion.'),
-  ],
+  summary: t(
+    'OS software synchronization tools: mutex locks (spinlocks, busy-waiting cost vs multiprocessor benefit), counting and binary semaphores, execution ordering, waiting-queue implementation with pointer semantics and a 5-step numeric trace, plus deadlock, starvation, priority inversion (and its cure), and semaphore misuse.',
+    'أدوات الـ OS للـ synchronization: الـ mutex lock وتكلفة الـ busy waiting وميزة الـ spinlock، والـ counting والـ binary semaphores، وترتيب التنفيذ، وتنفيذ الـ semaphore بـ waiting queue مع تتبّع رقمي من 5 خطوات، ومشاكل الـ deadlock والـ starvation والـ priority inversion وحلولها، وأخطاء الاستخدام الشائعة.',
+  ),
   estimatedMinutes: 18,
   quizId: 'quiz-c5-semaphores',
   blocks: [
     {
       kind: 'lead',
       text: t(
-        'The hardware solutions are complicated and generally inaccessible to application programmers, so OS designers build **software tools** on top of them. The simplest is the **mutex lock**; the more powerful one is the **semaphore**.',
-        'حلول الـ hardware معقدة وغالبًا مش متاحة لمبرمجي التطبيقات، فمصممين الـ OS بيبنوا **أدوات software** فوقها. أبسطها الـ **mutex lock**؛ والأقوى هو الـ **semaphore**.',
+        'Hardware instructions are complicated and generally inaccessible to application programmers, so OS designers build higher-level **software synchronization tools** on top of them: the **mutex lock** and the **semaphore**.',
+        'تعليمات الـ hardware معقدة وغير متاحة مباشرة لمبرمجي التطبيقات، فعشان كده مصممو أنظمة التشغيل بيبنوا فوقها **أدوات software للـ synchronization**: أبسطها الـ **mutex lock** والأقوى منها الـ **semaphore**.',
       ),
     },
 
-    part(t('Mutex locks', 'الـ Mutex locks'), t('Protect a critical region: acquire() first, then release().', 'احمي الـ critical region: acquire() الأول، وبعدين release().')),
+    part(t('Mutex locks & the cost of busy waiting', 'الـ Mutex Locks وتكلفة الـ Busy Waiting')),
     {
       kind: 'code',
-      title: 'acquire() and release()',
+      title: 'Mutex lock: acquire() and release()',
       language: 'c',
-      code: `/* boolean available: is the lock free? */
+      code: `/* shared: boolean available = true; */
 acquire() {
     while (!available)
-        ;   /* busy wait */
+        ;   /* busy wait (spinning) */
     available = false;
 }
 
@@ -47,188 +46,299 @@ release() {
 }
 
 do {
-    acquire lock
-        critical section
-    release lock
-        remainder section
+    acquire();
+        /* critical section */
+    release();
+        /* remainder section */
 } while (true);`,
       caption: t(
-        'Calls to acquire() and release() must be **atomic** — usually implemented with the hardware atomic instructions. Because a waiting process spins in acquire(), this lock requires **busy waiting** and is called a **spinlock**.',
-        'نداءات acquire() وrelease() لازم تبقى **atomic** — وغالبًا بتتنفّذ بتعليمات الـ hardware الـ atomic. ولأن الـ process المستنية بتلف جوه acquire()، الـ lock ده محتاج **busy waiting** واسمه **spinlock**.',
+        'Both `acquire()` and `release()` must execute **atomically** (usually via hardware `test_and_set` or `compare_and_swap`). Because a waiting process loops continuously in `acquire()`, this mutex lock is called a ==spinlock==.',
+        'لازم عمليتَي `acquire()` مع `release()` يتنفّذوا بشكل **atomic** (باستخدام `test_and_set` أو `compare_and_swap`). ولأن الـ process المنتظرة بتفضل تلف داخل `acquire()`، الـ mutex lock ده اسمه ==spinlock==.',
+      ),
+    },
+    {
+      kind: 'callout',
+      tone: 'warning',
+      title: t('Primary disadvantage of busy waiting — and the one spinlock benefit', 'العيب الرئيسي للـ Busy Waiting — والميزة الوحيدة للـ Spinlock'),
+      body: t(
+        'The primary disadvantage of busy waiting is that it ==wastes CPU cycles while waiting for a resource to become available== — CPU time another process could use productively. Its one **advantage**: on **multiprocessor systems**, when a lock is expected to be held for a **very short time**, spinning avoids the overhead of a **context switch**.',
+        'العيب الأساسي للـ busy waiting إنه ==بيهدر CPU cycles أثناء الانتظار== بدون أي شغل مفيد في حين كان ممكن process تانية تستخدم الـ CPU. أما **ميزته الوحيدة**: على أنظمة الـ **multiprocessors** لما يكون القفل هيتساب في **وقت قصير جدًا**، اللف في المكان بيتجنّب تكلفة الـ **context switch**.',
       ),
     },
 
-    part(t('Semaphores', 'الـ Semaphores'), t('An integer S changed only by two atomic operations.', 'رقم S مبيتغيّرش غير بعمليتين atomic.')),
+    part(t('Semaphores: counting, binary & ordering', 'الـ Semaphores: الأنواع وترتيب التنفيذ')),
     {
       kind: 'code',
-      title: 'wait() and signal() — originally P() and V()',
+      title: 'Logical definition of wait() [P] and signal() [V]',
       language: 'c',
-      code: `wait(S) {
+      code: `/* S is an integer accessed ONLY via two indivisible (atomic) operations */
+wait(S) {        /* originally P() — from Dutch "proberen" (to test) */
     while (S <= 0)
-        ;   /* busy wait */
+        ;        /* conceptual busy wait (replaced by waiting queue in real OS) */
     S--;
 }
 
-signal(S) {
+signal(S) {      /* originally V() — from Dutch "verhogen" (to increment) */
     S++;
 }`,
       caption: t(
-        'A semaphore is a synchronization tool that is **less complicated** than the hardware solutions and, in its real implementation, **does not require busy waiting**. S can only be accessed through these two **indivisible (atomic)** operations.',
-        'الـ semaphore أداة synchronization **أبسط** من حلول الـ hardware، وفي التنفيذ الحقيقي بتاعها **مش محتاجة busy waiting**. والـ S مينفعش يتوصل له غير بالعمليتين دول الـ **indivisible (atomic)**.',
+        'A semaphore is a more flexible synchronization tool than a mutex lock — accessed strictly through the two **atomic** operations `wait()` and `signal()`.',
+        'الـ semaphore أداة synchronization أكثر مرونة من الـ mutex lock — وممنوع تعديل قيمته إلا من خلال العمليتين الـ **atomic**: `wait()` ثم `signal()`.',
+      ),
+      trap: t(
+        'Key T/F check: a semaphore is defined as a synchronization tool that ==does NOT require busy waiting== — its real OS implementation replaces spinning with a **waiting queue** (`block()` and `wakeup()`).',
+        'فخ T/F مهم جدًا: الـ semaphore متعرّف كأداة synchronization ==لا تتطلب busy waiting== — لأن تنفيذها الحقيقي في الـ OS بيستبدل اللف بـ **waiting queue** عبر `block()` و`wakeup()`.',
       ),
     },
     {
       kind: 'versus',
-      left: { title: 'Counting semaphore', icon: 'list', tone: 'cyan', tagline: t('Value over an unrestricted domain', 'قيمته في مدى مفتوح') },
-      right: { title: 'Binary semaphore', icon: 'lock', tone: 'amber', tagline: t('Value only 0 or 1', 'قيمته 0 أو 1 بس') },
+      title: t('Counting semaphore vs Binary semaphore', 'الـ Counting Semaphore مقابل الـ Binary Semaphore'),
+      left: { title: 'Counting semaphore', icon: 'list', tone: 'cyan', tagline: t('Unrestricted integer domain', 'قيمته عدد صحيح في مدى مفتوح') },
+      right: { title: 'Binary semaphore', icon: 'lock', tone: 'amber', tagline: t('Values strictly 0 or 1', 'قيمته 0 أو 1 فقط') },
       rows: [
-        { aspect: 'Used for', left: t('Counting resources (e.g. empty / full buffers)', 'عدّ الموارد (زي الخانات الفاضية / المليانة)'), right: t('Mutual exclusion — it is then a **mutex lock**', 'الـ mutual exclusion — وساعتها بيبقى **mutex lock**') },
-        { aspect: 'Note', left: t('Can be implemented using binary semaphores', 'ممكن يتنفّذ باستخدام binary semaphores'), right: t('Initialized to 1', 'قيمته الأولى 1') },
+        {
+          aspect: t('Typical use', 'الاستخدام الشائع'),
+          left: t('Controls access to a resource with **multiple instances** (e.g. `empty` and `full` buffer counts).', 'تنظيم الوصول لمورد ليه **أكتر من نسخة** (زي عدّادات `empty` و`full` في الـ bounded buffer).'),
+          right: t('Provides **mutual exclusion** — behaves identically to a **mutex lock** (initialized to `1`).', 'تحقيق الـ **mutual exclusion** — وبيشتغل بنفس وظيفة الـ **mutex lock** (قيمته الأولية `1`).'),
+        },
+        {
+          aspect: t('Relationship', 'العلاقة بينهم'),
+          left: t('A counting semaphore can be implemented using binary semaphores.', 'يمكن بناء الـ counting semaphore باستخدام binary semaphores.'),
+          right: t('Simpler to implement on systems that lack built-in mutex locks.', 'أبسط في التنفيذ في الأنظمة اللي مفيهاش mutex locks جاهزة.'),
+        },
       ],
     },
     {
       kind: 'code',
-      title: 'Ordering two statements: S2 only after S1',
+      title: 'Execution ordering: force S2 in P2 to run strictly after S1 in P1',
       language: 'c',
       code: `/* shared: semaphore synch = 0; */
 
-/* P1 */            /* P2 */
-S1;                 wait(synch);
-signal(synch);      S2;`,
+/* P1 */                 /* P2 */
+S1;                      wait(synch);   /* blocks until P1 calls signal */
+signal(synch);           S2;`,
       caption: t(
-        'synch starts at 0, so P2 blocks in wait(synch) until P1 has finished S1 and signalled. Semaphores solve ordering problems as well as mutual exclusion.',
-        'الـ synch بيبدأ بـ 0، فالـ P2 بتتعطّل في wait(synch) لحد ما P1 تخلص S1 وتعمل signal. الـ semaphores بتحل مشاكل الترتيب كمان، مش الـ mutual exclusion بس.',
+        'Initializing `synch = 0` ensures `P2` cannot execute `S2` until `P1` completes `S1` and calls `signal(synch)`.',
+        'تعيين `synch = 0` في البداية يضمن إن `P2` تستنى عند `wait(synch)` لحد ما `P1` تخلص `S1` وتنادي `signal(synch)`.',
       ),
     },
 
-    part(t('Implementation without busy waiting', 'التنفيذ من غير busy waiting'), t('No two processes may run wait() and signal() on the same semaphore at the same time.', 'مينفعش اتنين processes يشغّلوا wait() وsignal() على نفس الـ semaphore في نفس الوقت.')),
+    part(t('Implementation without busy waiting', 'التنفيذ الحقيقي بدون Busy Waiting'), t('Replacing spinning with a waiting queue, block(), and wakeup().', 'استبدال اللف في المكان بـ waiting queue ودالتَي `block()` و`wakeup()`.')),
     {
       kind: 'lead',
       text: t(
-        'So the implementation itself is a critical-section problem. Busy waiting inside wait()/signal() is acceptable only because that code is short and rarely occupied — but **applications may spend lots of time in their critical sections**, so spinning there is not a good solution. Instead, each semaphore gets a **waiting queue**.',
-        'يبقى التنفيذ نفسه مشكلة critical section. والـ busy waiting جوه wait()/signal() مقبول بس لأن الكود ده قصير ونادرًا ما حد بيبقى جواه — لكن **التطبيقات ممكن تقعد وقت طويل في الـ critical sections بتاعتها**، فاللف هناك مش حل كويس. بدل كده، كل semaphore بياخد **waiting queue**.',
+        'No two processes may execute `wait()` and `signal()` on the same semaphore simultaneously — so the semaphore implementation itself is a short critical section. Because **application critical sections can be long**, each semaphore attaches a **waiting queue** so waiting processes sleep instead of burning CPU cycles.',
+        'ممنوع عمليتين ينفّذوا `wait()` أو `signal()` على نفس الـ semaphore في نفس اللحظة — فتنفيذ الـ semaphore نفسه critical section قصير جدًا. ولأن **الـ critical sections بتاعة التطبيقات ممكن تكون طويلة**، كل semaphore ليه **waiting queue** بتخلّي الـ processes المنتظرة تنام بدل ما تهدر الـ CPU.',
       ),
     },
     {
       kind: 'code',
-      title: 'Semaphore with a waiting queue',
+      title: 'Semaphore with waiting queue (C pointer implementation)',
       language: 'c',
       code: `typedef struct {
     int value;
-    struct process *list;      /* the waiting queue */
+    struct process *list;        /* waiting queue of blocked PCBs */
 } semaphore;
 
-wait(semaphore S) {
-    S.value--;
-    if (S.value < 0) {
-        add this process to S.list;
-        block();               /* sleep in the waiting queue: no spinning */
+void wait(semaphore *S) {
+    S->value--;
+    if (S->value < 0) {
+        add this process to S->list;
+        block();                 /* suspend calling process in waiting queue */
     }
 }
 
-signal(semaphore S) {
-    S.value++;
-    if (S.value <= 0) {
-        remove a process P from S.list;
-        wakeup(P);             /* move P to the ready queue */
+void signal(semaphore *S) {
+    S->value++;
+    if (S->value <= 0) {
+        remove a process P from S->list;
+        wakeup(P);               /* move P from waiting queue to ready queue */
     }
 }`,
       caption: t(
-        '**block** places the calling process on the semaphore’s waiting queue; **wakeup** removes one process from it and places it in the ready queue. A **negative value** tells how many processes are waiting.',
-        'الـ **block** بتحط الـ process اللي نادت في الـ waiting queue بتاع الـ semaphore؛ والـ **wakeup** بتشيل process واحدة منه وتحطها في الـ ready queue. والـ **قيمة السالبة** بتقول كام process مستنية.',
+        'Passing `semaphore *S` by pointer updates the shared struct directly. **`block()`** suspends the caller in `S->list`; **`wakeup(P)`** moves one waiting process to the ready queue. Whenever `S->value` is **negative**, `|S->value|` equals the exact number of processes waiting on `S`.',
+        'تمرير المؤشر `semaphore *S` بيعدّل على الـ struct المشترك مباشرة. دالة **`block()`** بتعلّق الـ process في الـ waiting queue (`S->list`)؛ ودالة **`wakeup(P)`** بتنقل process واحدة منها إلى الـ ready queue. وكل ما تكون **القيمة السالبة** لـ `S->value` موجودة، فمقدارها `|S->value|` بيساوي عدد الـ processes المنتظرة بالظبط.',
+      ),
+    },
+    {
+      kind: 'trace',
+      title: t('5-step numeric trace: why wait checks < 0 and signal checks <= 0', 'تتبّع رقمي من 5 خطوات: ليه `wait` بيفحص `< 0` و`signal` بيفحص `<= 0`'),
+      headers: [
+        t('Step', 'الخطوة'),
+        t('Operation', 'العملية'),
+        t('S->value', 'قيمة S->value'),
+        t('Condition check', 'فحص الشرط'),
+        t('Waiting queue & outcome', 'الـ Waiting queue والنتيجة'),
+      ],
+      rows: [
+        {
+          cells: [
+            t('Start', 'البداية'),
+            t('Initialize mutex semaphore', 'تهيئة الـ semaphore'),
+            t('`1`', 'القيمة `1`'),
+            t('—', 'لا يوجد'),
+            t('Queue: `[]` (resource free)', 'الطابور: `[]` (المورد فاضي)'),
+          ],
+        },
+        {
+          cells: [
+            t('1', 'الخطوة 1'),
+            t('`P1` calls `wait(&S)`', '`P1` تنادي `wait(&S)`'),
+            t('`1 → 0`', 'من `1` إلى `0`'),
+            t('`0 < 0` is false', '`0 < 0` غير متحقق'),
+            t('Queue: `[]` → **`P1` enters CS**', 'الطابور: `[]` — **`P1` تدخل الـ CS**'),
+          ],
+        },
+        {
+          highlight: true,
+          cells: [
+            t('2', 'الخطوة 2'),
+            t('`P2` calls `wait(&S)`', '`P2` تنادي `wait(&S)`'),
+            t('`0 → -1`', 'من `0` إلى `-1`'),
+            t('`-1 < 0` is **true**', '`-1 < 0` **متحقق**'),
+            t('Queue: `[P2]` → **`P2` calls `block()`** (1 waiting)', 'الطابور: `[P2]` — **`P2` تتعلّق بـ `block()`** (منتظرة 1)'),
+          ],
+        },
+        {
+          highlight: true,
+          cells: [
+            t('3', 'الخطوة 3'),
+            t('`P3` calls `wait(&S)`', '`P3` تنادي `wait(&S)`'),
+            t('`-1 → -2`', 'من `-1` إلى `-2`'),
+            t('`-2 < 0` is **true**', '`-2 < 0` **متحقق**'),
+            t('Queue: `[P2, P3]` → **`P3` calls `block()`** (2 waiting)', 'الطابور: `[P2, P3]` — **`P3` تتعلّق بـ `block()`** (منتظرتان)'),
+          ],
+        },
+        {
+          highlight: true,
+          cells: [
+            t('4', 'الخطوة 4'),
+            t('`P1` exits & calls `signal(&S)`', '`P1` تخرج وتنادي `signal(&S)`'),
+            t('`-2 → -1`', 'من `-2` إلى `-1`'),
+            t('`-1 <= 0` is **true**', '`-1 <= 0` **متحقق**'),
+            t('Queue: `[P3]` → **`wakeup(P2)`** (`P2` moves to ready; 1 still waiting)', 'الطابور: `[P3]` — **`wakeup(P2)`** (`P2` تروح للـ ready وبقي 1 منتظرة)'),
+          ],
+        },
+      ],
+      caption: t(
+        'Notice the asymmetry: `wait` decrements first and blocks on `< 0` (meaning the resource was already `0` or negative). `signal` increments first and wakes someone on `<= 0` (because even `-1 → 0` means one process was still asleep in `S->list`).',
+        'لاحظ الدقة: `wait` بينقّص الأول ويعمل block لو الناتج `< 0` (لأن المورد كان محجوز فعلًا). أما `signal` بيزوّد الأول ويصحّي حد لو الناتج `<= 0` (لأن حتى الانتقال من `-1` إلى `0` معناه كان فيه process نايمة في الطابور ولازم تصحى).',
       ),
     },
     {
       kind: 'visual',
       id: 'semaphore-lab',
-      title: t('Semaphore lab: right order, wrong order', 'معمل الـ Semaphore: الترتيب الصح والغلط'),
+      title: t('Semaphore lab: right order vs faulty orders', 'معمل الـ Semaphore: الترتيب السليم والأخطاء القاتلة'),
       caption: t(
-        'Run processes through wait(mutex) … signal(mutex) and watch S.value and the waiting queue. Then try the two faulty orders the exams ask about.',
-        'مشّي processes في wait(mutex) … signal(mutex) وشوف S.value والـ waiting queue. وبعدين جرّب الترتيبين الغلط اللي الامتحانات بتسأل عنهم.',
+        'Watch `S->value` and the waiting queue under proper `wait…signal`, then test the two classic exam misuses.',
+        'تابع `S->value` والـ waiting queue مع الاستخدام السليم `wait…signal`، وبعدها جرّب الترتيبين الغلط اللي بييجوا في الامتحان.',
       ),
     },
 
-    part(t('Deadlock, starvation, priority inversion', 'الـ Deadlock والـ Starvation والـ Priority inversion'), t('What can still go wrong.', 'إيه اللي لسه ممكن يبوظ.')),
+    part(t('Deadlock, starvation, priority inversion & misuse', 'الـ Deadlock والـ Starvation والـ Priority Inversion وأخطاء الاستخدام')),
     {
       kind: 'code',
-      title: 'Deadlock with two semaphores S and Q (both = 1)',
+      title: 'Deadlock with two semaphores S = 1 and Q = 1',
       language: 'c',
-      code: `/* P0 */            /* P1 */
-wait(S);            wait(Q);
-wait(Q);            wait(S);     /* each now waits for the other */
-  ...                 ...
-signal(S);          signal(Q);
-signal(Q);          signal(S);`,
+      code: `/* P0 */                /* P1 */
+wait(S);                wait(Q);
+wait(Q);                wait(S);   /* circular wait: each holds what the other needs */
+  ...                     ...
+signal(S);              signal(Q);
+signal(Q);              signal(S);`,
+      caption: t(
+        'If `P0` executes `wait(S)` and `P1` executes `wait(Q)`, both block forever on the next `wait`. **Cure — Lock Ordering:** require every process to acquire semaphores in the **same fixed global order** (e.g. always `wait(S)` before `wait(Q)`).',
+        'لو `P0` خدت `S` و`P1` خدت `Q`، الاتنين بيتعطّلوا للأبد عند الـ `wait` التانية. **العلاج (Lock Ordering):** إلزام كل الـ processes إنها تاخد الـ semaphores بـ **نفس الترتيب الثابت** (مثلًا دايمًا `S` قبل `Q`).',
+      ),
     },
     {
       kind: 'cards',
       columns: 3,
       items: [
-        { icon: 'link', title: 'Deadlock', body: t('Two or more processes wait **indefinitely for an event that only one of the waiting processes can cause**.', 'اتنين processes أو أكتر بيستنوا **للأبد حدث محدش يقدر يعمله غير واحدة من الـ processes المستنية نفسها**.'), tone: 'rose' },
-        { icon: 'hourglass', title: 'Starvation', body: t('**Indefinite blocking**: a process may never be removed from the semaphore queue in which it is suspended.', '**Blocking للأبد**: process ممكن عمرها ما تطلع من الـ semaphore queue اللي متعلّقة فيها.'), tone: 'amber' },
-        { icon: 'trending', title: 'Priority inversion', body: t('A **scheduling problem**: a lower-priority process holds a lock needed by a higher-priority process.', '**مشكلة scheduling**: process أولويتها أقل ماسكة lock محتاجاه process أولويتها أعلى.'), tone: 'violet' },
+        {
+          icon: 'link',
+          title: 'Deadlock',
+          body: t(
+            'Two or more processes wait **indefinitely for an event that can be caused only by one of the waiting processes**. Prevented by consistent **lock ordering**.',
+            'عمليتان أو أكتر بيستنوا **للأبد حدث مفيش حد يقدر يعمله غير واحدة من الـ processes المستنية نفسها**. بيتمنع بتوحيد **ترتيب أخذ الأقفال (lock ordering)**.',
+          ),
+          tone: 'rose',
+        },
+        {
+          icon: 'hourglass',
+          title: 'Starvation (indefinite blocking)',
+          body: t(
+            'A process may **never be removed from the semaphore queue** in which it is suspended — e.g. when the queue removes waiting processes in **LIFO (last-in, first-out)** order instead of FIFO.',
+            'الـ process ممكن **عمرها ما تخرج من الـ semaphore queue** اللي متعلّقة فيها — وده بيحصل مثلًا لما الطابور يطلّع الـ processes بترتيب **LIFO** بدل FIFO.',
+          ),
+          tone: 'amber',
+        },
+        {
+          icon: 'trending',
+          title: 'Priority inversion',
+          body: t(
+            'A **scheduling problem**: a lower-priority process holds a lock needed by a higher-priority process (and gets preempted by medium-priority work). **Cure — ==Priority-Inheritance Protocol==:** the low-priority holder temporarily inherits the highest waiting priority until it releases the lock.',
+            '**مشكلة scheduling**: process أولويتها منخفضة ماسكة lock محتاجاه process أولويتها عالية. **العلاج — ==Priority-Inheritance Protocol==:** صاحبة الأولوية الأقل بتورث مؤقتًا أولوية الأعلى لحد ما تخلص وتسيب الـ lock، وبعدين ترجع لأولويتها الأصلية.',
+          ),
+          tone: 'violet',
+        },
       ],
     },
     {
       kind: 'table',
-      caption: t('Incorrect use of semaphore operations', 'الاستخدام الغلط لعمليات الـ semaphore'),
-      headers: ['Mistake', 'Result'],
+      caption: t('Incorrect use of semaphore operations (all assume binary mutex initialized to 1)', 'أخطاء استخدام الـ Semaphore (بافتراض `mutex = 1`)'),
+      headers: [t('Faulty code pattern', 'نمط الكود الغلط'), t('Exact consequence', 'النتيجة الفعلية')],
       rows: [
-        [t('signal(mutex) … critical section … wait(mutex)'), t('**Several processes** may be in their critical sections at once — mutual exclusion is broken.', '**كذا process** ممكن يبقوا في الـ critical section مع بعض — الـ mutual exclusion اتكسر.')],
-        [t('wait(mutex) … critical section … wait(mutex)'), t('**Deadlock** — the second wait blocks forever.', '**Deadlock** — الـ wait التانية بتتعطّل للأبد.')],
-        [t('Omitting wait(mutex) or signal(mutex) (or both)'), t('Mutual exclusion is violated, or processes block forever.', 'الـ mutual exclusion بيتكسر، أو الـ processes بتتعطّل للأبد.')],
+        [
+          t('`signal(mutex);` … critical section … `wait(mutex);`', 'تبديل الترتيب: `signal(mutex)` قبل `wait(mutex)`'),
+          t('==Several processes may be executing in their critical sections simultaneously== (`mutex` becomes `2+` → mutual exclusion violated).', '==أكتر من process ممكن يدخلوا الـ critical section في نفس الوقت== (قيمة `mutex` بتزيد إلى `2` فأكتر، مما يكسر الـ mutual exclusion).'),
+        ],
+        [
+          t('`wait(mutex);` … critical section … `wait(mutex);`', 'تكرار `wait(mutex)` مرتين بدون `signal`'),
+          t('==Deadlock== — the second `wait(mutex)` blocks forever because only this same blocked process could release it.', '==Deadlock== — الـ `wait(mutex)` التانية بتعلّق الـ process للأبد ومحدش غيرها يقدر يفك القفل.'),
+        ],
+        [
+          t('Omitting `wait(mutex)`, or `signal(mutex)`, or both', 'نسيان `wait(mutex)` أو `signal(mutex)` أو الاتنين'),
+          t('Either **mutual exclusion is violated** (missing `wait`) or **processes block forever / deadlock** (missing `signal`).', 'إما **كسر الـ mutual exclusion** (لو نسيت `wait`) أو **تعليق للأبد / deadlock** (لو نسيت `signal`).'),
+        ],
       ],
+      trap: t(
+        'Never swap the two classic misuse outcomes: ==`signal … wait`== breaks mutual exclusion (multiple processes enter); ==`wait … wait`== causes **deadlock**!',
+        'أوعى تبدّل نتيجتَي الخطأين دول: ==`signal … wait`== بيدخّل أكتر من process معًا (يكسر الـ mutual exclusion)؛ أما ==`wait … wait`== فبيعمل **deadlock**!',
+      ),
     },
-    {
-      kind: 'confusions',
-      items: [
-        {
-          wrong: t('“A semaphore requires busy waiting.”', '“الـ semaphore محتاج busy waiting.”'),
-          right: t('It is defined to **not** require busy waiting: the waiting queue + block() replace spinning. The **mutex spinlock** is the one that spins.', 'متعرّف إنه **مش** محتاج busy waiting: الـ waiting queue مع block() بيحلّوا محل اللف. والـ **mutex spinlock** هو اللي بيلف.'),
-        },
-        {
-          wrong: t('“signal … wait causes a deadlock.”', '“الـ signal … wait بيعمل deadlock.”'),
-          right: t('signal … wait lets **several processes in**; **wait … wait** is the deadlock.', 'الـ signal … wait بيدخّل **كذا process**؛ والـ **wait … wait** هو الـ deadlock.'),
-        },
-        {
-          wrong: t('“Busy waiting’s main cost is code complexity.”', '“العيب الأساسي للـ busy waiting هو تعقيد الكود.”'),
-          right: t('Its cost is **wasted CPU cycles** while waiting.', 'عيبه هو **CPU cycles ضايعة** وهو مستني.'),
-        },
-      ],
-    },
+
     {
       kind: 'exam',
-      title: t('Exam radar: the two wrong orders', 'رادار الامتحان: الترتيبين الغلط'),
+      title: t('Final exam radar: busy waiting & semaphore misuse', 'رادار الفاينل: تكلفة الـ Busy Waiting وأخطاء الـ Semaphore'),
       body: t(
-        'Five items, two of them in two papers each. **signal … wait** → several processes in the critical section; **wait … wait** → deadlock. Also: busy waiting wastes CPU cycles, “semaphores require busy waiting” (false) and “incorrect use might lead to deadlock” (true).',
-        'خمس أسئلة، اتنين منهم جم في امتحانين. **signal … wait** ← كذا process في الـ critical section؛ و**wait … wait** ← deadlock. وكمان: الـ busy waiting بيضيّع CPU cycles، و“الـ semaphores محتاجة busy waiting” (غلط)، و“الاستخدام الغلط ممكن يعمل deadlock” (صح).',
+        'Five final-exam questions (with the two misuse patterns appearing across multiple papers): identifying the primary disadvantage of busy waiting, verifying whether semaphores require busy waiting, predicting the exact outcome of `signal…wait` vs `wait…wait`, and checking whether incorrect semaphore usage can cause deadlock.',
+        'خمس أسئلة فاينل (ومنهم نمطا الاستخدام الغلط اللي اتكرروا في أكتر من فاينل): تحديد العيب الرئيسي للـ busy waiting، وهل الـ semaphore بيتطلب busy waiting، وتوقّع نتيجة `signal…wait` مقابل `wait…wait`، وتأثير الاستخدام غير السليم على حدوث الـ deadlock.',
       ),
       refs: ['c5-busy-waiting-cost', 'c5-semaphore-busy-waiting-tf', 'c5-signal-then-wait', 'c5-wait-then-wait', 'c5-incorrect-use-tf'],
     },
     {
       kind: 'recap',
       items: [
-        t('Mutex lock: acquire() / release(), atomic, busy waits → spinlock.', 'الـ Mutex lock: acquire() / release()، atomic، وبيعمل busy wait ← spinlock.'),
-        t('Semaphore S: wait() (P) and signal() (V), atomic; counting or binary (= mutex).', 'الـ Semaphore S: wait() (P) وsignal() (V)، atomic؛ counting أو binary (= mutex).'),
-        t('Ordering: signal(synch) after S1, wait(synch) before S2, synch = 0.', 'الترتيب: signal(synch) بعد S1، وwait(synch) قبل S2، والـ synch = 0.'),
-        t('No busy waiting: waiting queue, block() in wait, wakeup() in signal.', 'من غير busy waiting: waiting queue، وblock() في الـ wait، وwakeup() في الـ signal.'),
-        t('Deadlock (wait forever for each other) · starvation (indefinite blocking) · priority inversion.', 'Deadlock (كل واحدة مستنية التانية للأبد) · starvation (blocking للأبد) · priority inversion.'),
-        t('signal…wait → many inside; wait…wait → deadlock.', 'signal…wait ← كتير جوه؛ wait…wait ← deadlock.'),
+        t('Mutex lock (`acquire`/`release`) is atomic and busy-waits (spinlock): wastes CPU cycles, though useful for very short locks on multiprocessors.', 'الـ Mutex lock (`acquire`/`release`) هو spinlock بيعمل busy waiting: بيهدر CPU cycles، ومفيد فقط للأقفال القصيرة جدًا على الـ multiprocessors.'),
+        t('Semaphore `S` uses atomic `wait()` (`P`) and `signal()` (`V`): counting (resource count) or binary (`0`/`1`, mutex).', 'الـ Semaphore بيُدار بعمليتَي `wait()` (`P`) مع `signal()` (`V`) الـ atomic: إما counting للعدّ أو binary (`0`/`1`).'),
+        t('Real OS semaphore avoids busy waiting via waiting queue (`semaphore *S`): `wait` blocks on `S->value < 0`; `signal` wakes on `S->value <= 0`.', 'التنفيذ الحقيقي بيتجنّب الـ busy waiting بالـ waiting queue (`semaphore *S`): `wait` يعلّق عند `S->value < 0` و`signal` يصحّي عند `S->value <= 0`.'),
+        t('Deadlock (cure: lock ordering) · Starvation (LIFO queue) · Priority inversion (cure: Priority-Inheritance Protocol).', 'الـ Deadlock (حله توحيد ترتيب الأقفال) · الـ Starvation (طابور LIFO) · الـ Priority inversion (حله الـ Priority-Inheritance Protocol).'),
+        t('Misuse: `signal…wait` → multiple processes in CS (ME broken); `wait…wait` → deadlock.', 'أخطاء الاستخدام: `signal…wait` يكسر الـ ME ويدخّل كذا process؛ أما `wait…wait` فيعمل deadlock.'),
       ],
     },
   ],
   examFocus: [
-    t('Busy waiting wastes CPU cycles; a semaphore with a waiting queue avoids it.', 'الـ busy waiting بيضيّع CPU cycles؛ والـ semaphore بالـ waiting queue بيتجنّبه.'),
-    t('signal(mutex) … wait(mutex): several processes may be in their critical sections. wait … wait: deadlock.', 'signal(mutex) … wait(mutex): كذا process ممكن يبقوا في الـ critical section. wait … wait: deadlock.'),
-    t('Incorrect use of semaphore operations can lead to deadlock and starvation.', 'الاستخدام الغلط لعمليات الـ semaphore ممكن يعمل deadlock وstarvation.'),
+    t('Busy waiting wastes CPU cycles; a semaphore avoids busy waiting by using a waiting queue (`block`/`wakeup`).', 'الـ busy waiting بيهدر CPU cycles؛ والـ semaphore بيتجنّبه باستخدام waiting queue (`block`/`wakeup`).'),
+    t('`signal(mutex) … wait(mutex)` allows several processes in the critical section; `wait(mutex) … wait(mutex)` causes deadlock.', 'ترتيب `signal(mutex) … wait(mutex)` بيدخّل عدة processes في الـ CS؛ وترتيب `wait(mutex) … wait(mutex)` بيعمل deadlock.'),
+    t('Incorrect semaphore usage can lead to deadlock and starvation; priority inversion is solved by the priority-inheritance protocol.', 'الاستخدام الغلط للـ semaphores قد يسبب الـ deadlock والـ starvation؛ والـ priority inversion بيتحل بالـ priority-inheritance protocol.'),
   ],
   keyTerms: [
-    { term: 'Mutex lock', definition: t('Boolean lock taken with acquire() and released with release().', 'Lock من نوع boolean بيتاخد بـ acquire() ويتساب بـ release().') },
-    { term: 'Spinlock', definition: t('A lock whose waiting processes busy-wait.', 'Lock الـ processes المستنية عليه بتعمل busy wait.') },
-    { term: 'Semaphore', definition: t('Integer accessed only through atomic wait() and signal().', 'رقم مبيتوصلّوش غير بـ wait() وsignal() الـ atomic.') },
-    { term: 'Binary semaphore', definition: t('Semaphore whose value is only 0 or 1 — a mutex lock.', 'Semaphore قيمته 0 أو 1 بس — يعني mutex lock.') },
-    { term: 'block / wakeup', definition: t('Put the caller on the waiting queue / move one waiting process to the ready queue.', 'حط اللي بينادي في الـ waiting queue / انقل process مستنية للـ ready queue.') },
-    { term: 'Deadlock', definition: t('Processes waiting indefinitely for an event only one of them can cause.', 'Processes بتستنى للأبد حدث مفيش غير واحدة منهم تقدر تعمله.') },
-    { term: 'Starvation', definition: t('Indefinite blocking in a semaphore queue.', 'Blocking للأبد في الـ semaphore queue.') },
+    { term: 'Mutex lock', definition: t('Boolean lock acquired via atomic `acquire()` and released via `release()`.', 'قفل منطقي (boolean) بيُحجز بـ `acquire()` ويُحرر بـ `release()` بشكل atomic.') },
+    { term: 'Spinlock', definition: t('A lock where waiting processes busy-wait in a loop, wasting CPU cycles.', 'قفل بتفضل فيه الـ processes المنتظرة تلف في حلقة (busy wait) مما يهدر دورات الـ CPU.') },
+    { term: 'Semaphore', definition: t('Synchronization tool accessed only via atomic `wait()` and `signal()`; avoids busy waiting via a waiting queue.', 'أداة synchronization بتُدار فقط عبر `wait()` مع `signal()` وتتجنّب الـ busy waiting بـ waiting queue.') },
+    { term: 'Binary semaphore', definition: t('Semaphore ranging only over 0 and 1, equivalent to a mutex lock.', 'Semaphore قيمته 0 أو 1 فقط ويقوم بوظيفة الـ mutex lock.') },
+    { term: 'block() / wakeup()', definition: t('Suspends a process on a semaphore’s waiting queue / moves one waiting process back to the ready queue.', 'تجميد الـ process في الـ waiting queue / إعادة process منتظرة إلى الـ ready queue.') },
+    { term: 'Priority-inheritance protocol', definition: t('Temporarily raises a low-priority lock holder’s priority to match the highest-priority process waiting on it.', 'رفع أولوية الـ process الماسكة للقفل مؤقتًا لتساوي أعلى process منتظرة لحد ما تسيب القفل.') },
   ],
 }

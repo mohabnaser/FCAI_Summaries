@@ -205,7 +205,7 @@ export function TakingQuestion({
               Need a nudge?
             </summary>
             <div id={hintId} className="mt-2 text-[0.95rem]">
-              <FeedbackText text={question.hint} />
+              <FeedbackText text={question.hint} compact />
             </div>
           </details>
         ) : null}

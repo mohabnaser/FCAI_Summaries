@@ -100,17 +100,26 @@ const fresh = (preset: LabPreset): LabState => ({
 function explain(decision: Decision, algorithm: Algorithm, quantum: number): LText {
   const t = `t = ${decision.time}`
   if (decision.cause === 'idle' || !decision.chosen) {
-    return { en: `${t} · Nothing has arrived yet, so the CPU is **idle** until the next arrival.`, ar: `${t} · مفيش process وصلت لسه، فالـ CPU **فاضي (idle)** لحد أول وصول.` }
+    return {
+      en: `${t} · Nothing has arrived yet, so the CPU is **idle** until the next arrival.`,
+      ar: `\`${t}\` · مفيش process وصلت لسه، فالـ CPU **فاضي (\`idle\`)** لحد أول وصول.`,
+    }
   }
   const chosen = decision.chosen
   const prev = decision.previous
   const why: Record<string, LText> = {
     start: { en: 'The CPU is free.', ar: 'الـ CPU فاضي.' },
-    complete: { en: `${prev ?? 'The running process'} has **finished**.`, ar: `${prev ?? 'الـ process الشغالة'} **خلصت**.` },
-    quantum: { en: `${prev}'s quantum (${quantum}) **expired** — it goes to the **tail** of the ready queue.`, ar: `الـ quantum بتاع ${prev} (${quantum}) **خلص** — فبيروح **آخر** الـ ready queue.` },
+    complete: {
+      en: `${prev ?? 'The running process'} has **finished**.`,
+      ar: `${prev ? `\`${prev}\`` : 'الـ process الشغالة'} **خلصت**.`,
+    },
+    quantum: {
+      en: `${prev}'s quantum (${quantum}) **expired** — it goes to the **tail** of the ready queue.`,
+      ar: `الـ quantum بتاع \`${prev}\` (${quantum}) **خلص** — فبترجع **آخر** الـ ready queue.`,
+    },
     arrival: prev
-      ? { en: `A new process arrived while ${prev} was running.`, ar: `process جديدة وصلت و${prev} شغالة.` }
-      : { en: 'A process arrived.', ar: 'process وصلت.' },
+      ? { en: `A new process arrived while ${prev} was running.`, ar: `وصلت process جديدة بينما \`${prev}\` شغالة.` }
+      : { en: 'A process arrived.', ar: 'وصلت process جديدة.' },
   }
   const reason = why[decision.cause] ?? why.start
   const listing = decision.ready
@@ -125,20 +134,37 @@ function explain(decision: Decision, algorithm: Algorithm, quantum: number): LTe
   const queueLabel = algorithm === 'rr' ? 'Ready queue (head → tail)' : 'Ready'
   const queueLabelAr = algorithm === 'rr' ? 'الـ Ready queue (من الأول للآخر)' : 'الجاهزين'
   const rule: Record<Algorithm, LText> = {
-    fcfs: { en: `**${chosen}** came first, so it runs to completion.`, ar: `**${chosen}** وصلت الأول، فبتشتغل لحد ما تخلص.` },
-    sjf: { en: `**${chosen}** has the shortest next CPU burst; nonpreemptive, so it keeps the CPU until it finishes.`, ar: `**${chosen}** عندها أقصر CPU burst؛ ومفيش preemption، فبتفضل ماسكة الـ CPU لحد ما تخلص.` },
-    srtf: prev && decision.cause === 'arrival'
-      ? { en: `**${chosen}** needs less than ${prev}'s remaining time, so it **preempts** ${prev}.`, ar: `**${chosen}** محتاجة وقت أقل من الباقي لـ ${prev}، فبتعمل **preempt** لـ ${prev}.` }
-      : { en: `**${chosen}** has the shortest remaining time.`, ar: `**${chosen}** الباقي ليها أقل وقت.` },
-    priority: { en: `**${chosen}** has the highest priority (smallest number); it runs to completion.`, ar: `**${chosen}** أولويتها الأعلى (أصغر رقم)؛ وبتشتغل لحد ما تخلص.` },
-    'priority-p': prev && decision.cause === 'arrival'
-      ? { en: `**${chosen}** has a higher priority than ${prev}, so it **preempts** it.`, ar: `**${chosen}** أولويتها أعلى من ${prev}، فبتعمل لها **preempt**.` }
-      : { en: `**${chosen}** has the highest priority (smallest number).`, ar: `**${chosen}** أولويتها الأعلى (أصغر رقم).` },
-    rr: { en: `**${chosen}** is at the head of the queue and gets up to **${quantum}** time units.`, ar: `**${chosen}** في أول الـ queue وبتاخد لحد **${quantum}** وحدة زمن.` },
+    fcfs: { en: `**${chosen}** came first, so it runs to completion.`, ar: `**\`${chosen}\`** وصلت الأول، فبتشتغل لحد ما تخلص.` },
+    sjf: {
+      en: `**${chosen}** has the shortest next CPU burst; nonpreemptive, so it keeps the CPU until it finishes.`,
+      ar: `**\`${chosen}\`** عندها أقصر CPU burst؛ وبدون preemption بتفضل ماسكة الـ CPU لحد ما تخلص.`,
+    },
+    srtf:
+      prev && decision.cause === 'arrival'
+        ? {
+            en: `**${chosen}** needs less than ${prev}'s remaining time, so it **preempts** ${prev}.`,
+            ar: `**\`${chosen}\`** محتاجة وقت أقل من الباقي لـ \`${prev}\`، فبتعمل **preempt** لـ \`${prev}\`.`,
+          }
+        : { en: `**${chosen}** has the shortest remaining time.`, ar: `**\`${chosen}\`** عندها أقل وقت متبقي.` },
+    priority: {
+      en: `**${chosen}** has the highest priority (smallest number); it runs to completion.`,
+      ar: `**\`${chosen}\`** أولويتها الأعلى (أصغر رقم)؛ وبتشتغل لحد ما تخلص.`,
+    },
+    'priority-p':
+      prev && decision.cause === 'arrival'
+        ? {
+            en: `**${chosen}** has a higher priority than ${prev}, so it **preempts** it.`,
+            ar: `**\`${chosen}\`** أولويتها أعلى من \`${prev}\`، فبتعمل لها **preempt**.`,
+          }
+        : { en: `**${chosen}** has the highest priority (smallest number).`, ar: `**\`${chosen}\`** أولويتها الأعلى (أصغر رقم).` },
+    rr: {
+      en: `**${chosen}** is at the head of the queue and gets up to **${quantum}** time units.`,
+      ar: `**\`${chosen}\`** في أول الـ queue وبتاخد لحد **${quantum}** وحدة زمن.`,
+    },
   }
   return {
     en: `${t} · ${reason.en} ${queueLabel}: ${listing}. ${rule[algorithm].en}`,
-    ar: `${t} · ${reason.ar} ${queueLabelAr}: ${listing}. ${rule[algorithm].ar}`,
+    ar: `\`${t}\` · ${reason.ar} ${queueLabelAr}: \`${listing}\`. ${rule[algorithm].ar}`,
   }
 }
 
@@ -161,21 +187,24 @@ function NumberField({ value, onChange, label, min = 0 }: { value: number; onCha
 }
 
 function CompareTable({ processes, quantum, rrTie }: { processes: ProcSpec[]; quantum: number; rrTie: RrTieRule }) {
-  const rows = (['fcfs', 'sjf', 'srtf', 'priority', 'rr'] as Algorithm[]).map((algorithm) => ({
+  const rows = (['fcfs', 'sjf', 'srtf', 'priority', 'priority-p', 'rr'] as Algorithm[]).map((algorithm) => ({
     algorithm,
     result: schedule(processes, algorithm, { quantum, rrTie }),
   }))
   const bestWait = Math.min(...rows.map((row) => row.result.avgWaiting))
   const bestTat = Math.min(...rows.map((row) => row.result.avgTurnaround))
+  const bestResp = Math.min(...rows.map((row) => row.result.avgResponse))
   const maxWait = Math.max(...rows.map((row) => row.result.avgWaiting)) || 1
   return (
-    <div className="overflow-x-auto rounded-xl border border-line">
-      <table className="w-full min-w-[28rem] border-collapse text-left text-[0.86rem]">
+    <div className="overflow-x-auto rounded-xl border border-line print:overflow-visible">
+      <table className="w-full min-w-[34rem] border-collapse text-left text-[0.84rem] print:min-w-0">
         <thead>
-          <tr className="border-b border-line bg-ink-800/80 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-mist-300">
+          <tr className="border-b border-line bg-ink-800/80 font-mono text-[0.66rem] uppercase tracking-[0.08em] text-mist-300">
             <th scope="col" className="px-3 py-2.5">Algorithm</th>
-            <th scope="col" className="px-3 py-2.5">Avg waiting</th>
-            <th scope="col" className="px-3 py-2.5">Avg turnaround</th>
+            <th scope="col" className="px-2.5 py-2.5">Avg waiting</th>
+            <th scope="col" className="px-2.5 py-2.5">Avg TAT</th>
+            <th scope="col" className="px-2.5 py-2.5">Avg response</th>
+            <th scope="col" className="px-2.5 py-2.5">Ctx switches</th>
             <th scope="col" className="hidden px-3 py-2.5 sm:table-cell">Waiting, relative</th>
           </tr>
         </thead>
@@ -185,14 +214,19 @@ function CompareTable({ processes, quantum, rrTie }: { processes: ProcSpec[]; qu
               <th scope="row" className="px-3 py-2 font-medium text-mist-100">
                 {algorithm === 'rr' ? `RR (q = ${quantum})` : algorithmLabels[algorithm]}
               </th>
-              <td className={cn('px-3 py-2 font-mono', result.avgWaiting === bestWait ? 'font-bold text-teal-neon' : 'text-mist-200')}>
+              <td className={cn('px-2.5 py-2 font-mono', result.avgWaiting === bestWait ? 'font-bold text-teal-neon' : 'text-mist-200')}>
                 {fmt(result.avgWaiting)}
                 {result.avgWaiting === bestWait ? ' ★' : ''}
               </td>
-              <td className={cn('px-3 py-2 font-mono', result.avgTurnaround === bestTat ? 'font-bold text-teal-neon' : 'text-mist-200')}>
+              <td className={cn('px-2.5 py-2 font-mono', result.avgTurnaround === bestTat ? 'font-bold text-teal-neon' : 'text-mist-200')}>
                 {fmt(result.avgTurnaround)}
                 {result.avgTurnaround === bestTat ? ' ★' : ''}
               </td>
+              <td className={cn('px-2.5 py-2 font-mono', result.avgResponse === bestResp ? 'font-bold text-cyan-neon' : 'text-mist-200')}>
+                {fmt(result.avgResponse)}
+                {result.avgResponse === bestResp ? ' ★' : ''}
+              </td>
+              <td className="px-2.5 py-2 font-mono text-mist-300">{result.contextSwitches}</td>
               <td className="hidden px-3 py-2 sm:table-cell">
                 <span className="block h-2 rounded-full bg-cyan-neon/70" style={{ width: `${(result.avgWaiting / maxWait) * 100}%` }} aria-hidden="true" />
               </td>
@@ -232,6 +266,8 @@ export function SchedulingLab({
   const algorithm = algorithms.includes(state.algorithm) ? state.algorithm : algorithms[0]
   const usesPriority = algorithm === 'priority' || algorithm === 'priority-p'
   const [compare, setCompare] = useState(false)
+  const [responseOverride, setResponseOverride] = useState<boolean | null>(null)
+  const showResponse = responseOverride ?? (algorithm === 'rr')
   const editPriority = usesPriority || compare
   const showArrival = state.processes.some((process) => process.arrival !== 0) || presetId === 'custom'
   const result: Schedule = useMemo(
@@ -281,7 +317,15 @@ export function SchedulingLab({
   ].filter((group) => group.ids.length)
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Pick a set and an algorithm, then press Next to see each decision.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Pick a set and an algorithm, then press Next to see each decision.',
+          ar: 'اختار مجموعة عمليات وخوارزمية، واضغط Next عشان تتابع كل قرار جدولة.',
+        }
+      }
+    >
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div className="space-y-3">
           <div>
@@ -430,7 +474,7 @@ export function SchedulingLab({
                 className="text-[0.86rem]"
                 text={{
                   en: 'This is **deterministic modeling**: one fixed workload, every algorithm computed exactly. ★ marks the minimum. SJF gives the minimum average waiting time for a set that arrives together; with arrivals, preemptive SJF (SRTF) usually wins.',
-                  ar: 'ده **deterministic modeling**: workload واحدة ثابتة، وكل algorithm بتتحسب بالظبط. النجمة ★ على الأقل. الـ SJF بيدّي أقل متوسط waiting time لو الكل وصل مع بعض؛ ولو فيه arrival times، الـ SJF الـ preemptive (SRTF) غالبًا هو الأحسن.',
+                  ar: 'ده **الـ `deterministic modeling`**: نفس مجموعة العمليات الثابتة بنحسب عليها كل خوارزمية بدقة. النجمة `★` على القيمة الأقل. خوارزمية `SJF` بتدي أقل متوسط `waiting time` لو الكل وصل مع بعض؛ ومع وجود `arrival times`، الـ `SRTF` غالبًا الأفضل.',
                 }}
               />
             </>
@@ -438,7 +482,9 @@ export function SchedulingLab({
             <div className="rounded-xl border border-line bg-ink-850 p-3" aria-live="polite">
               {decision ? <BilingualProse text={explain(decision, algorithm, state.quantum)} className="text-[0.88rem]" /> : null}
               {!nextDecision ? (
-                <p className="mt-2 text-[0.8rem] font-semibold text-teal-neon">All processes finished at t = {result.makespan}.</p>
+                <p className="mt-2 text-[0.8rem] font-semibold text-teal-neon">
+                  All processes finished at t = {result.makespan} · {result.contextSwitches} context switches.
+                </p>
               ) : null}
             </div>
           )}
@@ -455,19 +501,42 @@ export function SchedulingLab({
             onNext={() => setStep(Math.min(decisions.length - 1, current + 1))}
             onReset={() => setStep(0)}
             label="Decision"
+            extra={
+              nextDecision ? (
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setStep(Number.MAX_SAFE_INTEGER)}>
+                  <SkipForward className="h-3.5 w-3.5" aria-hidden="true" /> Show full solution
+                </button>
+              ) : null
+            }
           />
-          {nextDecision ? (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStep(Number.MAX_SAFE_INTEGER)}>
-              <SkipForward className="h-3.5 w-3.5" aria-hidden="true" /> Show the full solution
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setResponseOverride(!showResponse)}
+              aria-pressed={showResponse}
+              className={cn(
+                'rounded-lg border px-2.5 py-1 text-[0.76rem] font-medium transition-colors',
+                showResponse
+                  ? 'border-teal-neon/50 bg-teal-neon/10 text-teal-neon'
+                  : 'border-line bg-ink-900/60 text-mist-400 hover:text-mist-100',
+              )}
+            >
+              {showResponse ? '✓ Showing Response Time' : 'Show Response Time'}
             </button>
-          ) : null}
-          <ResultsTable schedule={result} showArrival={showArrival} showPriority={usesPriority} showResponse={algorithm === 'rr'} finishedBy={finishedBy} />
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => choosePreset(presetId === 'custom' ? initial : presetId)}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset the set
+            </button>
+          </div>
+          <ResultsTable schedule={result} showArrival={showArrival} showPriority={usesPriority} showResponse={showResponse} finishedBy={finishedBy} />
           {presetId !== 'custom' && preset.exam && step === 0 ? (
-            <p className="text-[0.78rem] text-amber-neon">Exam set: solve it on paper first, then step through to check.</p>
+            <BilingualProse
+              className="text-[0.82rem] text-amber-neon"
+              text={{
+                en: 'Exam set: solve it on paper first, then step through to check.',
+                ar: 'مسألة امتحان: حلّها في ورقة الأول، وبعدين امشي خطوة بخطوة عشان تراجع إجابتك.',
+              }}
+            />
           ) : null}
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => choosePreset(presetId === 'custom' ? initial : presetId)}>
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset the set
-          </button>
         </div>
       ) : null}
     </VisualFrame>

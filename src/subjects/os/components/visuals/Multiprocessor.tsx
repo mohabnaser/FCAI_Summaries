@@ -37,7 +37,7 @@ const notes: Record<Tab, { shared: string; private: string; text: LText }> = {
     private: 'registers + cache per CPU',
     text: {
       en: '**Symmetric multiprocessing:** every CPU is a peer that can run any task. Each has its **own registers and cache**; all share **one memory**. Try failing a CPU.',
-      ar: '**Symmetric multiprocessing:** كل CPU زي التانية وتقدر تشغّل أي task. كل واحدة ليها **registers وcache خاصين بيها**؛ وكلهم بيشاركوا **memory واحدة**. جرّب توقّع CPU.',
+      ar: '**`Symmetric multiprocessing`:** كل CPU متكافئ مع الباقيين ويقدر يشغّل أي مهمة. كل واحد ليه **`registers` و `cache` خاصين بيه**؛ وكلهم بيشاركوا **`memory` واحدة**. جرّب توقّع CPU.',
     },
   },
   dualcore: {
@@ -150,7 +150,15 @@ export function MultiprocessorVisual({ title, hint }: { title: LText; hint?: LTe
   }
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Switch architectures; click CPUs or nodes to fail them.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Switch architectures; click CPUs or cluster nodes to simulate failures.',
+          ar: 'بدّل بين المعماريات؛ واضغط على أي CPU أو node عشان تجرّب الأعطال.',
+        }
+      }
+    >
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Architecture">
         {tabs.map((entry) => (
           <button

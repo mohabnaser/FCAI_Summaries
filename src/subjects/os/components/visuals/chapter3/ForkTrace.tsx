@@ -53,31 +53,46 @@ const steps: Step[] = [
     parent: { line: 11, state: 'running', pidVar: String(CHILD), program: 'a.out' },
     child: { line: 8, state: 'running', pidVar: '0', program: 'a.out (copy)' },
     output: [],
-    note: { en: `fork() returns **twice**: ${CHILD} (the child’s pid) in the parent, so it takes the else branch; **0** in the child, so it takes the pid == 0 branch. Both now run concurrently.`, ar: `الـ fork() بترجّع **مرتين**: ${CHILD} (الـ pid بتاع الابن) في الأب، فبيدخل الـ else؛ و**0** في الابن، فبيدخل فرع pid == 0. والاتنين شغالين مع بعض دلوقتي.` },
+    note: {
+      en: `fork() returns **twice**: ${CHILD} (the child’s pid) in the parent, so it takes the else branch; **0** in the child, so it takes the pid == 0 branch. Both now run concurrently.`,
+      ar: `دالة \`fork()\` بترجّع **مرتين**: \`${CHILD}\` (الـ \`pid\` بتاع الابن) في الأب فبيدخل فرع \`else\`، و \`0\` في الابن فبيدخل فرع \`pid == 0\`. والاتنين شغالين مع بعض دلوقتي.`,
+    },
   },
   {
     parent: { line: 12, state: 'waiting', pidVar: String(CHILD), program: 'a.out' },
     child: { line: 9, state: 'running', pidVar: '—', program: '/bin/ls' },
     output: [],
-    note: { en: 'The parent calls **wait(NULL)** and blocks until the child finishes. The child calls **execlp()**: its memory space is **replaced with a new program**, ls — the rest of a.out is gone from the child.', ar: 'الأب بينادي **wait(NULL)** وبيقف لحد ما الابن يخلص. والابن بينادي **execlp()**: الـ memory space بتاعته **بتتبدّل ببرنامج جديد**، اللي هو ls — وباقي a.out مبقاش موجود في الابن.' },
+    note: {
+      en: 'The parent calls **wait(NULL)** and blocks until the child finishes. The child calls **execlp()**: its memory space is **replaced with a new program**, ls — the rest of a.out is gone from the child.',
+      ar: 'الأب بينادي `wait(NULL)` ويتوقف لحد ما الابن يخلص. والابن بينادي `execlp()`: مساحة ذاكرته **بتتبدّل ببرنامج جديد** هو `/bin/ls` — وباقي `a.out` ما بقاش موجود في الابن.',
+    },
   },
   {
     parent: { line: 12, state: 'waiting → ready', pidVar: String(CHILD), program: 'a.out' },
     child: { line: null, state: 'terminated', pidVar: '—', program: '/bin/ls' },
     output: ['chapter3.md  notes.txt  a.out'],
-    note: { en: 'ls lists the directory and exits. The OS deallocates its resources and returns its **status to the parent via wait()**. The waiting event has completed, so the parent becomes ready.', ar: 'الـ ls بيعرض الـ directory ويخلص. الـ OS بيرجّع مواردها وبيرجّع **الـ status للأب عن طريق الـ wait()**. الحدث اللي الأب كان مستنيه خلص، فالأب بقى ready.' },
+    note: {
+      en: 'ls lists the directory and exits. The OS deallocates its resources and returns its **status to the parent via wait()**. The waiting event has completed, so the parent becomes ready.',
+      ar: 'البرنامج `ls` بيعرض المجلد ويخلص. الـ OS بيحرّر موارده ويرجّع **حالة الانتهاء (`status`) للأب عن طريق `wait()`**. الحدث اللي الأب كان مستنيه خلص، فالأب بقى `ready`.',
+    },
   },
   {
     parent: { line: 13, state: 'running', pidVar: String(CHILD), program: 'a.out' },
     child: null,
     output: ['chapter3.md  notes.txt  a.out', 'Child Complete'],
-    note: { en: 'The parent resumes after wait() and prints “Child Complete”. It only ever runs after the child, because it waited.', ar: 'الأب بيكمّل بعد الـ wait() وبيطبع “Child Complete”. ودايمًا بيطبعها بعد الابن، لأنه استناه.' },
+    note: {
+      en: 'The parent resumes after wait() and prints “Child Complete”. It only ever runs after the child, because it waited.',
+      ar: 'الأب بيكمل بعد `wait()` ويطبع `Child Complete` — ودايمًا بيطبعها بعد الابن لأنه استناه.',
+    },
   },
   {
     parent: { line: 15, state: 'terminated', pidVar: String(CHILD), program: 'a.out' },
     child: null,
     output: ['chapter3.md  notes.txt  a.out', 'Child Complete'],
-    note: { en: 'return 0 ends main(): the parent exits too. Summary — **fork()** created, **exec()** replaced, **wait()** synchronized, **exit** ended both.', ar: 'الـ return 0 بتنهي main(): والأب بيخلص هو كمان. الخلاصة — **fork()** عملت، و**exec()** بدّلت، و**wait()** نظّمت، و**exit** أنهت الاتنين.' },
+    note: {
+      en: 'return 0 ends main(): the parent exits too. Summary — **fork()** created, **exec()** replaced, **wait()** synchronized, **exit** ended both.',
+      ar: 'جملة `return 0` بتنهي `main()` والأب بيخلص هو كمان. الخلاصة: **`fork()`** أنشأت، و **`exec()`** بدّلت، و **`wait()`** نظّمت الانتظار، و **`exit`** أنهت الاتنين.',
+    },
   },
 ]
 
@@ -110,7 +125,15 @@ export function ForkTraceVisual({ title, hint }: { title: LText; hint?: LText })
   const current = steps[step]
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Step through the program.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Step through fork(), execlp(), wait(), and exit() line by line.',
+          ar: 'امشي سطر بسطر مع `fork()` و `execlp()` و `wait()` و `exit()`.',
+        }
+      }
+    >
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <pre className="overflow-x-auto rounded-xl border border-line bg-ink-950/80 py-3 font-mono text-[0.76rem] leading-[1.7] text-mist-300">
           {code.map((line, index) => {

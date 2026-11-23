@@ -1,7 +1,7 @@
 import type { Section } from '../../../types'
 import { part, t } from '../../sections/helpers'
 
-/** Slides 13–19: system calls, APIs, the read() example, implementation, parameter passing. */
+/** Chapter 2, Lesson 2: system calls, APIs, file copy sequence, read() API, implementation, parameter passing. */
 export const systemCalls: Section = {
   id: 'c2-system-calls',
   chapterId: 'chapter-2',
@@ -9,83 +9,145 @@ export const systemCalls: Section = {
   kicker: 'Lesson 02',
   title: 'System Calls, APIs & Parameter Passing',
   shortTitle: 'System Calls & API',
-  summary: t(
-    'The doorway between a program and the kernel: what a system call is, why programs use an API instead, how one call is looked up by number and run in kernel mode, and the three ways its parameters reach the OS.',
-    'الباب بين البرنامج والـ kernel: يعني إيه system call، ليه البرامج بتستخدم API بدلها، إزاي الـ call بتتدوّر برقمها وتتنفّذ في kernel mode، والتلات طرق اللي الـ parameters بتوصل بيها للـ OS.',
+  examWeight: 'high',
+  tldr: t(
+    'A **system call** is the programming interface to OS services, mostly accessed via a high-level ==API== (Win32, POSIX, Java). Each call maps by number in a kernel table across a dual-mode trap (`1 → 0 → 1`), and parameters travel via **registers**, a **memory block/table** (Linux, Solaris), or the **stack**.',
+    'الـ **system call** هي الواجهة البرمجية لخدمات الـ OS، والبرامج غالبًا بتوصلها عبر ==API== عالية المستوى (Win32، POSIX، Java). كل call ليها رقم في جدول داخل الـ kernel مع انتقال dual-mode (`1 → 0 → 1`)، والـ parameters بتتبعت عبر **registers** أو **block/table في الـ memory** (Linux، Solaris) أو الـ **stack**.',
   ),
-  objectives: [
-    t('Define a system call and name the three common APIs.', 'تعرّف الـ system call وتذكر أشهر تلات APIs.'),
-    t('Explain why programs use an API rather than calling system calls directly.', 'تشرح ليه البرامج بتستخدم API بدل ما تنادي الـ system calls مباشرة.'),
-    t('Read the read() API: return value, function name and parameters.', 'تقرا الـ read() API: الـ return value واسم الـ function والـ parameters.'),
-    t('Trace a call through the system-call interface and its table.', 'تتابع call جوه الـ system-call interface والجدول بتاعه.'),
-    t('Describe the three parameter-passing methods and their limits.', 'توصف التلات طرق لتمرير الـ parameters وحدود كل واحدة.'),
-  ],
-  estimatedMinutes: 18,
+  summary: t(
+    'How user programs request OS services through APIs, how a file copy unfolds into a sequence of system calls, how the kernel dispatches calls by number, and the three ways parameters cross into the OS.',
+    'إزاي البرامج بتطلب خدمات الـ OS عن طريق الـ APIs، وإزاي نسخ ملف واحد بيتحوّل لسلسلة system calls، وإزاي الـ kernel بينفّذ كل call برقمها، مع التلات طرق لتمرير الـ parameters.',
+  ),
+  estimatedMinutes: 16,
   quizId: 'quiz-c2-system-calls',
   blocks: [
     part(
-      t('What a system call is', 'يعني إيه system call'),
-      t('Three facts, then a question the lecture leaves for you.', 'تلات حقائق، وبعدين سؤال المحاضرة سايبه ليك.'),
+      t('System calls and APIs', 'الـ System calls والـ APIs'),
+      t(
+        'Programs need OS services, but rarely invoke raw system calls directly.',
+        'البرامج بتحتاج خدمات الـ OS، لكنها نادرًا ما بتنادي الـ system calls الخام مباشرة.',
+      ),
     ),
     {
       kind: 'definition',
       term: 'System call',
       definition: t(
-        'The **programming interface to the services provided by the OS**. Typically written in a high-level language (C or C++).',
-        'الـ **programming interface لخدمات الـ OS**. وغالبًا مكتوبة بلغة high-level (C أو C++).',
+        'The ==programming interface to the services provided by the OS==. Typically written in a high-level language (C or C++).',
+        'هي ==الواجهة البرمجية (programming interface) للخدمات اللي بيقدّمها الـ OS==، وغالبًا بتتكتب بلغة عالية المستوى (C أو C++).',
       ),
       detail: t(
-        'System calls are **mostly accessed by programs via a high-level Application Programming Interface (API)** rather than direct system call use.',
-        'الـ system calls **غالبًا البرامج بتوصلها عن طريق Application Programming Interface (API) عالية المستوى** بدل ما تناديها مباشرة.',
+        'System calls are **mostly accessed by programs via a high-level ==Application Programming Interface (API)==** rather than direct system call use.',
+        'البرامج غالبًا بتوصل للـ system calls عن طريق ==واجهة برمجة تطبيقات عالية المستوى (API)== بدل ما تنادي الـ system call مباشرة.',
+      ),
+      trap: t(
+        'Fill-in trigger: system calls are mostly accessed via an ==API== — NOT called directly. Remember the three standard APIs below!',
+        'كلمة مفتاحية لأسئلة الـ Fill-in: البرامج غالبًا بتوصل للـ system calls عن طريق ==API== ومش بشكل مباشر. احفظ أشهر تلات APIs تحت!',
       ),
     },
     {
       kind: 'cards',
-      title: t('The three most common APIs', 'أشهر تلات APIs'),
+      title: t('The three most common APIs', 'أشهر ثلاث APIs'),
       columns: 3,
       items: [
-        { icon: 'monitor', tag: 'Windows', title: 'Win32 API', body: t('For Windows.', 'لـ Windows.'), tone: 'cyan' },
-        { icon: 'terminal', tag: 'POSIX-based', title: 'POSIX API', body: t('For POSIX-based systems — virtually all versions of **UNIX, Linux and Mac OS X**.', 'للأنظمة المبنية على POSIX — تقريبًا كل نسخ **UNIX وLinux وMac OS X**.'), tone: 'teal' },
-        { icon: 'code', tag: 'JVM', title: 'Java API', body: t('For the **Java virtual machine (JVM)**.', 'للـ **Java virtual machine (JVM)**.'), tone: 'amber' },
+        {
+          icon: 'monitor',
+          tag: 'Windows',
+          title: 'Win32 API',
+          body: t('Standard API for **Windows** systems.', 'الـ API القياسية لأنظمة **Windows**.'),
+          tone: 'cyan',
+        },
+        {
+          icon: 'terminal',
+          tag: 'POSIX-based',
+          title: 'POSIX API',
+          body: t(
+            'For POSIX-based systems — virtually all versions of **UNIX, Linux, and Mac OS X**.',
+            'للأنظمة المتوافقة مع POSIX — تقريبًا كل نسخ **UNIX و Linux و Mac OS X**.',
+          ),
+          tone: 'teal',
+        },
+        {
+          icon: 'code',
+          tag: 'JVM',
+          title: 'Java API',
+          body: t('For programs running on the **Java Virtual Machine (JVM)**.', 'للبرامج اللي بتشتغل على الـ **Java Virtual Machine (JVM)**.'),
+          tone: 'amber',
+        },
       ],
     },
     {
       kind: 'versus',
-      title: t('The lecture asks: why use APIs rather than system calls?', 'المحاضرة بتسأل: ليه نستخدم APIs بدل الـ system calls؟'),
-      left: { title: 'Calling the API', icon: 'code', tone: 'teal', tagline: t('What programs usually do', 'اللي البرامج بتعمله عادة') },
-      right: { title: 'Calling the system call directly', icon: 'chip', tone: 'rose', tagline: t('Possible, but rarely done', 'ممكن، بس نادرًا') },
+      title: t('Why use APIs rather than direct system calls?', 'ليه بنستخدم APIs بدل الـ system calls مباشرة؟'),
+      left: { title: 'High-level API', icon: 'code', tone: 'teal', tagline: t('Standard practice', 'الطريقة المعتادة') },
+      right: { title: 'Direct system call', icon: 'chip', tone: 'rose', tagline: t('Rarely used directly', 'نادر الاستخدام مباشرة') },
       rows: [
-        { aspect: 'Portability', left: t('The same program compiles on any system supporting the API', 'نفس البرنامج بيتعمل له compile على أي نظام بيدعم الـ API'), right: t('Tied to one kernel’s call numbers and conventions', 'مربوط بأرقام وطريقة kernel واحد') },
-        { aspect: 'Ease of use', left: t('Simple, documented functions (e.g. `read()`)', 'Functions بسيطة وموثّقة (زي `read()`)'), right: t('More detailed and harder to work with', 'تفاصيل أكتر وأصعب في الاستخدام') },
-        { aspect: 'Details', left: t('**Most details of the OS interface are hidden** by the API', '**معظم تفاصيل واجهة الـ OS مستخبية** ورا الـ API'), right: t('The programmer handles them all', 'المبرمج بيتعامل معاها كلها') },
+        {
+          aspect: t('Portability', 'قابلية النقل'),
+          left: t('Same code compiles on any OS supporting that API', 'نفس الكود بيتعمل له compile على أي نظام بيدعم نفس الـ API'),
+          right: t('Tied to one kernel’s call numbers and conventions', 'مرتبط بأرقام وتفاصيل kernel واحد فقط'),
+        },
+        {
+          aspect: t('Simplicity', 'البساطة'),
+          left: t('Clean, documented functions (e.g. `read()`)', 'دوال واضحة وموثّقة زي `read()`'),
+          right: t('More complex and error-prone to invoke', 'أعقد بكتير وأصعب في الاستخدام'),
+        },
+        {
+          aspect: t('Hidden details', 'إخفاء التفاصيل'),
+          left: t('**Run-time support libraries** (included with the compiler) hide OS interface details', '**مكتبات الدعم (run-time libraries)** اللي مع الـ compiler بتخفي تفاصيل واجهة الـ OS'),
+          right: t('Programmer must manage low-level kernel details manually', 'المبرمج بيضطر يتعامل مع كل تفاصيل الـ kernel يدويًا'),
+        },
       ],
-      verdict: t(
-        'The lecture only poses the question; portability and simplicity are the textbook’s answer.',
-        'المحاضرة بتطرح السؤال بس؛ والـ portability والبساطة هما إجابة الكتاب.',
-      ),
     },
 
     part(
-      t('A system-call sequence, step by step', 'سلسلة system calls خطوة بخطوة'),
-      t('Even copying one file needs a long sequence of system calls.', 'حتى نسخ file واحد محتاج سلسلة طويلة من الـ system calls.'),
+      t('File copy sequence & read() API', 'سلسلة نسخ ملف ومثال الـ read() API'),
+      t(
+        'Even copying one file triggers a multi-stage chain of system calls.',
+        'حتى عملية بسيطة زي نسخ ملف واحد بتتحوّل لسلسلة كاملة من الـ system calls.',
+      ),
     ),
+    {
+      kind: 'flow',
+      title: t('File copy in four stages', 'نسخ ملف في أربع مراحل'),
+      steps: [
+        {
+          icon: 'keyboard',
+          label: '1. Acquire names',
+          detail: t('Write prompts to screen and accept input & output file names.', 'عرض رسائل طلب على الشاشة واستقبال اسمي ملف الإدخال والإخراج.'),
+          tone: 'cyan',
+        },
+        {
+          icon: 'folder',
+          label: '2. Open & create',
+          detail: t('Open input file (abort if missing); create output file (abort if it already exists).', 'فتح ملف الإدخال (إلغاء لو مش موجود)؛ وإنشاء ملف الإخراج (إلغاء لو موجود بالفعل).'),
+          tone: 'violet',
+        },
+        {
+          icon: 'repeat',
+          label: '3. Read / write loop',
+          detail: t('Loop: read from input file and write to output file **until read fails** (EOF).', 'حلقة تكرار: قراءة من ملف الإدخال وكتابة في ملف الإخراج **حتى تفشل القراءة** (نهاية الملف).'),
+          tone: 'amber',
+        },
+        {
+          icon: 'check',
+          label: '4. Close & exit',
+          detail: t('Close output file, write completion message to screen, and **terminate normally**.', 'إغلاق ملف الإخراج، وطباعة رسالة الاكتمال على الشاشة، ثم **الإنهاء الطبيعي**.'),
+          tone: 'teal',
+        },
+      ],
+    },
     {
       kind: 'visual',
       id: 'file-copy-syscalls',
-      title: t('Copy one file into another: count the system calls', 'انسخ file لـ file تاني: عِد الـ system calls'),
+      title: t('Interactive file-copy system-call trace', 'تتبّع تفاعلي لنسخ ملف بالـ system calls'),
       caption: t(
-        'Run it once with a missing input file and once normally. Every step talks to the OS — prompts, input, open, create, read, write, close, exit.',
-        'شغّلها مرة والـ input file مش موجود ومرة عادي. كل خطوة بتكلّم الـ OS — prompts وinput وopen وcreate وread وwrite وclose وexit.',
+        'Try both a normal copy and a missing input file to see every individual call to the OS.',
+        'جرّب النسخ العادي وحالة الملف المفقود عشان تشوف كل نداء فردي رايح للـ OS.',
       ),
     },
-
-    part(
-      t('Reading an API: read()', 'قراءة API: read()'),
-      t('The UNIX/Linux `read()` function, from its man page (`man read`).', 'الـ function `read()` في UNIX/Linux، من الـ man page بتاعتها (`man read`).'),
-    ),
     {
       kind: 'code',
-      title: 'man read — standard API',
+      title: 'man read — standard UNIX/Linux API',
       language: 'c',
       code: `#include <unistd.h>
 
@@ -93,168 +155,176 @@ ssize_t   read(int fd, void *buf, size_t count);
 // return    function
 // value     name      ─────── parameters ───────`,
       caption: t(
-        'The program must include `unistd.h`, which defines the `ssize_t` and `size_t` data types.',
-        'البرنامج لازم يعمل include لـ `unistd.h`، اللي فيها تعريف الأنواع `ssize_t` و`size_t`.',
+        'Requires `<unistd.h>` for `ssize_t` and `size_t`. Parameters: `fd` = file descriptor, `buf` = destination buffer, `count` = **maximum** bytes to read.',
+        'لازم تضمين `<unistd.h>` لأنه بيعرّف `ssize_t` و `size_t`. الـ parameters: `fd` هو معرف الملف، `buf` هو الـ buffer اللي هتتقرى فيه البيانات، و `count` هو **أقصى** عدد bytes للقراءة.',
       ),
     },
     {
-      kind: 'cards',
-      columns: 3,
-      items: [
-        { icon: 'file', tag: 'int fd', title: 'File descriptor', body: t('The file to be read.', 'الـ file اللي هيتقري.'), tone: 'cyan' },
-        { icon: 'inbox', tag: 'void *buf', title: 'Buffer', body: t('Where the data will be read into.', 'المكان اللي الداتا هتتقري فيه.'), tone: 'violet' },
-        { icon: 'gauge', tag: 'size_t count', title: 'Count', body: t('The **maximum** number of bytes to read into the buffer.', '**أقصى** عدد bytes يتقري في الـ buffer.'), tone: 'amber' },
-      ],
-    },
-    {
       kind: 'stats',
-      title: t('What read() returns', 'الـ read() بترجع إيه'),
+      title: t('Return values of read()', 'القيم الراجعة من read()'),
       items: [
-        { value: 'n > 0', label: t('success: the number of bytes read', 'نجاح: عدد الـ bytes اللي اتقرت'), icon: 'check', tone: 'teal' },
-        { value: '0', label: t('end of file', 'نهاية الـ file'), icon: 'file', tone: 'amber' },
-        { value: '−1', label: t('an error occurred', 'حصل error'), icon: 'alert', tone: 'rose' },
+        { value: 'n > 0', label: t('Success: number of bytes actually read', 'نجاح: عدد الـ bytes اللي اتقرت فعلًا'), icon: 'check', tone: 'teal' },
+        { value: '0', label: t('End of file (EOF)', 'الوصول لنهاية الملف (EOF)'), icon: 'file', tone: 'amber' },
+        { value: '−1', label: t('An error occurred', 'حدوث خطأ (error)'), icon: 'alert', tone: 'rose' },
       ],
     },
 
     part(
-      t('How a system call is implemented', 'الـ system call بتتنفّذ إزاي'),
-      t('A number, a table, and a crossing into kernel mode.', 'رقم، وجدول، وعبور لـ kernel mode.'),
+      t('System-call implementation & dual-mode trap', 'تنفيذ الـ system call والـ dual-mode trap'),
+      t(
+        'A unique number, an indexed table, and a controlled mode switch (`1 → 0 → 1`).',
+        'رقم مميز لكل call، وجدول مفهرس، وانتقال آمن في وضع المعالج (`1 → 0 → 1`).',
+      ),
     ),
     {
       kind: 'flow',
+      title: t('From API call to kernel execution and back', 'من نداء الـ API إلى تنفيذ الـ kernel والرجوع'),
       steps: [
-        { icon: 'list', label: 'A number per call', detail: t('Typically **a number is associated with each system call**.', 'عادةً **كل system call ليها رقم**.'), tone: 'violet' },
-        { icon: 'database', label: 'A table indexed by number', detail: t('The **system-call interface maintains a table** indexed by these numbers.', 'الـ **system-call interface عنده جدول** مترتب بالأرقام دي.'), tone: 'cyan' },
-        { icon: 'shield', label: 'Invoke in the kernel', detail: t('It **invokes the intended system call in the OS kernel**.', 'بي**نادي الـ system call المطلوبة في الـ kernel**.'), tone: 'amber' },
-        { icon: 'refresh', label: 'Return status + values', detail: t('It **returns the status of the system call and any return values**.', 'بي**رجّع حالة الـ system call وأي return values**.'), tone: 'teal' },
+        {
+          icon: 'list',
+          label: '1. Call number',
+          detail: t('Typically **a unique number is associated with each system call** (e.g. index `i` for `open()`).', 'عادةً **كل system call بيكون ليها رقم خاص** (زي رقم `i` لدالة `open()`).'),
+          tone: 'violet',
+        },
+        {
+          icon: 'shield',
+          label: '2. Trap (1 → 0) & table',
+          detail: t('Software trap switches ==mode bit `1 → 0`== (user → kernel); the **system-call interface** looks up the number in its indexed table.', 'الـ trap بيحوّل ==الـ mode bit من `1 → 0`== (من user إلى kernel)، والـ **system-call interface** بيبحث بالرقم في الجدول المفهرس.'),
+          tone: 'cyan',
+        },
+        {
+          icon: 'chip',
+          label: '3. Kernel execution',
+          detail: t('**Invokes the intended system call** implementation inside the OS kernel.', '**بينادي تنفيذ الـ system call المطلوبة** جوه الـ kernel.'),
+          tone: 'amber',
+        },
+        {
+          icon: 'refresh',
+          label: '4. Return (0 → 1)',
+          detail: t('**Returns status and return values** and restores ==mode bit `0 → 1`== back to user mode.', '**بيرجّع حالة الـ system call وأي قيم راجعة**، ويعيد ==الـ mode bit من `0 → 1`== للـ user mode.'),
+          tone: 'teal',
+        },
       ],
       caption: t(
-        'The caller **need know nothing** about how the call is implemented — just obey the API and understand what the OS will do.',
-        'اللي بينادي **مش محتاج يعرف أي حاجة** عن طريقة التنفيذ — بس يمشي على الـ API ويفهم الـ OS هيعمل إيه.',
+        'The caller **need know nothing** about internal implementation — just obey the API and understand what the OS will do. Compiler run-time libraries manage the interface details.',
+        'المبرمج **مش محتاج يعرف أي حاجة** عن طريقة التنفيذ الداخلية — يلتزم بالـ API ويفهم نتيجة الـ OS بس، والمكتبات المدمجة مع الـ compiler بتدير التفاصيل.',
       ),
     },
     {
       kind: 'visual',
       id: 'system-call-flow',
-      title: t('API → system-call interface → kernel, and back', 'API ← system-call interface ← kernel، والرجوع'),
+      title: t('API → system-call interface → kernel', 'مسار التنفيذ: `API → system-call interface → kernel`'),
       caption: t(
-        'Two examples: open() called directly, and printf() through the C library. Watch the user/kernel line: the program never crosses it itself.',
-        'مثالين: open() مباشرة، وprintf() عن طريق الـ C library. ركّز على خط user/kernel: البرنامج عمره ما بيعدّيه بنفسه.',
-      ),
-    },
-    {
-      kind: 'callout',
-      tone: 'insight',
-      title: t('Who hides the details?', 'مين اللي بيخبّي التفاصيل؟'),
-      body: t(
-        'Most details of the OS interface are hidden by the API and **managed by a set of functions built into libraries included with the compiler** (the run-time support library).',
-        'معظم تفاصيل واجهة الـ OS مستخبية ورا الـ API و**بتديرها مجموعة functions موجودة في libraries جاية مع الـ compiler** (الـ run-time support library).',
+        'Compare `open()` and `printf()` crossing the user/kernel boundary. User code never crosses into kernel mode on its own.',
+        'قارن بين `open()` و `printf()` عند عبور خط user/kernel. كود المستخدم لا يعبر لـ kernel mode بنفسه أبدًا.',
       ),
     },
 
     part(
       t('Passing parameters to the OS', 'تمرير الـ parameters للـ OS'),
       t(
-        'Often more information is needed than just which call — the exact type and amount vary by OS and call.',
-        'كتير بنحتاج معلومات أكتر من مجرد رقم الـ call — ونوعها وكميتها بيختلفوا حسب الـ OS والـ call.',
+        'Often more information is needed than just the call identity — exact type and amount vary by OS and call.',
+        'غالبًا بنحتاج نبعت بيانات إضافية مع رقم الـ call، ونوعها وحجمها بيختلفوا حسب الـ OS ونوع الـ call.',
       ),
     ),
     {
-      kind: 'cards',
-      title: t('Three general methods', 'تلات طرق عامة'),
-      columns: 3,
-      items: [
-        {
-          icon: 'cpu',
-          tag: '1 · simplest',
-          title: 'Registers',
-          body: t('Pass the parameters **in registers**. In some cases there may be **more parameters than registers**.', 'مرّر الـ parameters **في registers**. وساعات يبقى فيه **parameters أكتر من الـ registers**.'),
-          tone: 'cyan',
-        },
-        {
-          icon: 'database',
-          tag: '2 · Linux, Solaris',
-          title: 'Block / table',
-          body: t('Store the parameters in a **block or table in memory**; pass **the address of the block in a register**.', 'خزّن الـ parameters في **block أو table في الـ memory**؛ ومرّر **عنوان الـ block في register**.'),
-          tone: 'violet',
-        },
-        {
-          icon: 'layers',
-          tag: '3',
-          title: 'Stack',
-          body: t('Parameters are **pushed onto the stack by the program** and **popped off by the operating system**.', 'الـ parameters **البرنامج بيعملها push على الـ stack** و**الـ OS بيعملها pop**.'),
-          tone: 'amber',
-        },
+      kind: 'table',
+      caption: t('Three general methods for passing system-call parameters', 'الطرق الثلاث العامة لتمرير parameters الـ system calls'),
+      headers: [
+        t('Method', 'الطريقة'),
+        t('Mechanism', 'آلية العمل'),
+        t('Limit', 'الحد الأقصى'),
+        t('OS / Note', 'أمثلة وملاحظة'),
       ],
+      rows: [
+        [
+          t('1. Registers', '1. الـ Registers'),
+          t('Pass parameters directly in CPU registers (**simplest method**)', 'تمرير الـ parameters مباشرة في registers الـ CPU (**أبسط طريقة**)'),
+          t('**Limited** — may be more parameters than available registers', '**محدودة** — ممكن عدد الـ parameters يتجاوز عدد الـ registers'),
+          t('Fastest for small calls', 'الأسرع لما البيانات قليلة'),
+        ],
+        [
+          t('2. Block / table in memory', '2. Block أو Table في الـ memory'),
+          t('Store parameters in a memory block/table; pass **only the block address** in a register (e.g. `load address X`, `system call 13`)', 'تخزين الـ parameters في block/table في الـ memory، وإرسال **عنوان الـ block فقط** في register (زي `load address X` ثم `system call 13`)'),
+          t('==No limit== on number or length of parameters', '==بلا حد== لعدد أو طول الـ parameters'),
+          t('Used by ==Linux & Solaris==', 'تُستخدم في ==Linux و Solaris=='),
+        ],
+        [
+          t('3. Stack', '3. الـ Stack'),
+          t('Parameters are ==pushed onto the stack by the program== and ==popped off by the OS==', '==البرنامج بيعمل push== للـ parameters على الـ stack، و ==الـ OS بيعمل لها pop=='),
+          t('==No limit== on number or length of parameters', '==بلا حد== لعدد أو طول الـ parameters'),
+          t('Flexible for variable arguments', 'مرنة للأعداد المتغيرة'),
+        ],
+      ],
+      trap: t(
+        'Two traps to watch: (1) In the **block/table** method, ONLY the ==block address== goes in a register — never the entire table. (2) In the **stack** method, the ==program pushes== and the ==OS pops== — never the reverse. Remember: **block and stack do NOT limit the number or length of parameters**.',
+        'انتبه لفخّين: (1) في طريقة الـ **block/table** اللي بيتحط في الـ register هو ==عنوان الـ block فقط==، مش الجدول كله. (2) في طريقة الـ **stack** ==البرنامج بيعمل push== و ==الـ OS بيعمل pop==، وممنوع تعكسهم. وافتكر: طريقتا الـ **block والـ stack** لا تقيّدان عدد أو طول الـ parameters.',
+      ),
     },
     {
       kind: 'visual',
       id: 'parameter-passing',
-      title: t('Parameter passing, three ways (“system call 13”)', 'تمرير الـ parameters بتلات طرق (“system call 13”)'),
-      caption: t('Raise the number of parameters and see which method runs out of room.', 'زوّد عدد الـ parameters وشوف أنهي طريقة المكان بيخلص منها.'),
-    },
-    {
-      kind: 'hook',
-      title: t('Three methods, one limit', 'تلات طرق، وحد واحد'),
-      phrase: 'Registers run out; Block and Stack don’t.',
-      letters: [
-        { letter: 'R', word: 'Registers — simplest, limited' },
-        { letter: 'B', word: 'Block/table — address in a register' },
-        { letter: 'S', word: 'Stack — push by program, pop by OS' },
-      ],
-      body: t(
-        '“Block and stack methods do not limit the number or length of parameters being passed.”',
-        '“Block and stack methods do not limit the number or length of parameters being passed.”',
+      title: t('Parameter passing simulator (“system call 13”)', 'محاكي تمرير الـ parameters (مثال `system call 13`)'),
+      caption: t(
+        'Increase the parameter count and watch registers fill up while block/table and stack keep working.',
+        'زوّد عدد الـ parameters وشوف إزاي الـ registers بتتملي بينما طريقتا الـ block والـ stack بيكملوا عادي.',
       ),
     },
     {
-      kind: 'confusions',
-      items: [
-        {
-          wrong: t('“Programs normally call system calls directly.”', '“البرامج عادة بتنادي الـ system calls مباشرة.”'),
-          right: t('Programs **mostly use an API** (Win32, POSIX, Java); the API calls the system calls.', 'البرامج **غالبًا بتستخدم API** (Win32 وPOSIX وJava)؛ والـ API هي اللي بتنادي الـ system calls.'),
-        },
-        {
-          wrong: t('“In the table method, the whole table is copied into registers.”', '“في طريقة الـ table، الجدول كله بيتنسخ في الـ registers.”'),
-          right: t('Only the **address** of the block goes in a register.', 'بس **عنوان** الـ block هو اللي بيتحط في register.'),
-        },
-        {
-          wrong: t('“The OS pushes parameters and the program pops them.”', '“الـ OS بيعمل push للـ parameters والبرنامج بيعمل pop.”'),
-          right: t('The **program pushes**, the **OS pops**.', '**البرنامج بيعمل push**، و**الـ OS بيعمل pop**.'),
-        },
-      ],
+      kind: 'callout',
+      tone: 'exam',
+      title: t('6-mark final essay blueprint (3 labelled parts)', 'قالب إجابة سؤال المقال بـ 6 درجات (3 أجزاء مرقّمة)'),
+      body: t(
+        'When asked all three in one final essay, answer with three clear headings: **(1) Purpose of system calls** — programming interface to OS services (usually accessed via an API). **(2) Purpose of system programs** (Lesson 04) — convenient environment for program development and execution (from thin wrappers to complex tools). **(3) Three parameter-passing methods** — Registers (simplest, limited), Block/table in memory with address in register (**Linux & Solaris**), Stack (pushed by program, popped by OS) — and close with: **block & stack do not limit the number or length of parameters**.',
+        'لو جالك سؤال المقال الثلاثي في الفاينل، قسّم إجابتك لـ 3 عناوين واضحة: **(1) هدف الـ system calls**: الواجهة البرمجية لخدمات الـ OS (وغالبًا عبر API). **(2) هدف الـ system programs** (الدرس الرابع): توفير بيئة مريحة لتطوير وتنفيذ البرامج (من واجهات بسيطة لأدوات معقّدة). **(3) الطرق الثلاث لتمرير الـ parameters**: الـ registers (الأبسط لكن محدودة)، الـ block/table وعنوانها في register (**Linux و Solaris**)، والـ stack (البرنامج يعمل push والـ OS يعمل pop) — واختم بجملة: **طريقتا الـ block والـ stack لا تقيّدان عدد أو طول الـ parameters**.',
+      ),
+      refs: ['c2-system-calls-essay'],
     },
     {
       kind: 'exam',
-      title: t('Exam radar: system calls', 'رادار الامتحان: الـ system calls'),
+      title: t('Final exam radar', 'رادار الفاينل'),
       body: t(
-        'Two fill-ins quote the lecture directly — what system calls are **mostly accessed via**, and what **provides an interface to the services** of the OS. Two written questions ask for the **three parameter-passing methods**; the longer one also asks for the purpose of system calls and of system programs (Section 4), so answer it in three labelled parts.',
-        'اتنين fill-in بيقتبسوا المحاضرة بالحرف — الـ system calls **غالبًا بنوصلها عن طريق إيه**، وإيه اللي **بيوفّر interface لخدمات** الـ OS. وسؤالين مكتوبين بيطلبوا **التلات طرق لتمرير الـ parameters**؛ والأطول فيهم بيسأل كمان عن هدف الـ system calls والـ system programs (Section 4)، فجاوبه في تلات أجزاء متعلّمة.',
+        'Two high-value final items come straight from this lesson: a fill-in on **how programs mostly access system calls**, and a **three-part essay** combining the purpose of system calls, the purpose of system programs, and all three parameter-passing methods.',
+        'سؤالان مهمان في الفاينل من الدرس ده: سؤال fill-in عن **الوسيلة اللي البرامج غالبًا بتوصل بيها للـ system calls**، وسؤال **مقال من ثلاثة أجزاء** بيجمع هدف الـ system calls وهدف الـ system programs والطرق الثلاث لتمرير الـ parameters.',
       ),
-      refs: ['c2-api-fill', 'c2-system-call-interface-fill', 'c2-parameter-methods-short', 'c2-system-calls-essay'],
+      refs: ['c2-api-fill', 'c2-system-calls-essay'],
     },
     {
       kind: 'recap',
       items: [
-        t('System call = programming interface to OS services, usually in C/C++.', 'الـ system call = programming interface لخدمات الـ OS، غالبًا بـ C/C++.'),
-        t('Programs use an API: Win32, POSIX, Java API.', 'البرامج بتستخدم API: Win32 وPOSIX وJava API.'),
-        t('read(fd, buf, count) returns bytes read, 0 at EOF, −1 on error.', 'الـ read(fd, buf, count) بترجع عدد الـ bytes، و0 عند EOF، و−1 لو error.'),
-        t('Each call has a number; the system-call interface indexes a table and runs the kernel code.', 'كل call ليها رقم؛ والـ system-call interface بيدخل الجدول ويشغّل كود الـ kernel.'),
-        t('The caller only follows the API; libraries hide the details.', 'اللي بينادي بيمشي على الـ API بس؛ والـ libraries بتخبّي التفاصيل.'),
-        t('Parameters: registers, block/table (address in a register), stack (push/pop).', 'الـ parameters: registers، block/table (العنوان في register)، stack (push/pop).'),
+        t('System call = programming interface to OS services (usually C/C++), accessed mostly via an **API** (Win32, POSIX, Java).', 'الـ system call = الواجهة البرمجية لخدمات الـ OS (غالبًا بـ C/C++)، وبنوصلها غالبًا عن طريق **API** (Win32 أو POSIX أو Java).'),
+        t('File copy = 4 stages of syscalls: acquire names → open/create → read/write loop → close & terminate.', 'نسخ ملف = 4 مراحل من الـ system calls: استقبال الأسماء، ثم الفتح والإنشاء، ثم حلقة القراءة والكتابة، ثم الإغلاق والإنهاء.'),
+        t('`read(fd, buf, count)` needs `<unistd.h>` and returns `n > 0` (bytes read), `0` (EOF), or `−1` (error).', 'دالة `read(fd, buf, count)` تحتاج `<unistd.h>` وبترجّع `n > 0` (عدد الـ bytes) أو `0` (EOF) أو `−1` (خطأ).'),
+        t('Each call has a number; the system-call interface indexes a kernel table across a dual-mode trap (`1 → 0 → 1`).', 'كل call ليها رقم؛ والـ system-call interface بيبحث في جدول الـ kernel عبر انتقال dual-mode (`1 → 0 → 1`).'),
+        t('Parameters: **registers** (limited), **block/table** (address in register; Linux/Solaris), **stack** (program pushes, OS pops) — block & stack have no size limit.', 'الـ parameters: **registers** (محدودة)، **block/table** (العنوان في register؛ Linux/Solaris)، **stack** (البرنامج يعمل push والـ OS يعمل pop) — والـ block والـ stack بلا حد.'),
       ],
     },
   ],
   examFocus: [
-    t('System calls provide the interface to OS services and are mostly accessed via an API.', 'الـ system calls بتوفّر الواجهة لخدمات الـ OS وغالبًا بنوصلها عن طريق API.'),
-    t('The system-call interface uses a table indexed by call number and returns status and values.', 'الـ system-call interface بيستخدم جدول بأرقام الـ calls وبيرجّع الحالة والقيم.'),
-    t('Three parameter methods: registers; block/table with its address in a register (Linux, Solaris); stack pushed by the program, popped by the OS.', 'تلات طرق للـ parameters: registers؛ block/table وعنوانه في register (Linux وSolaris)؛ stack البرنامج بيعمل push والـ OS بيعمل pop.'),
+    t('System calls are mostly accessed via a high-level API (Win32, POSIX, Java) for portability and simplicity.', 'البرامج غالبًا بتوصل للـ system calls عبر API عالية المستوى (Win32، POSIX، Java) عشان الـ portability والبساطة.'),
+    t('The system-call interface dispatches by call number through an indexed table in kernel mode and returns status and values.', 'الـ system-call interface بيوجّه الـ call برقمها من جدول مفهرس في kernel mode ويرجّع الحالة والقيم.'),
+    t('Know the 3-part essay template cold: syscall purpose + system-program purpose + all 3 parameter methods (with Linux/Solaris & no-limit rule).', 'احفظ قالب المقال الثلاثي كويس: هدف الـ system calls + هدف الـ system programs + طرق تمرير الـ parameters الثلاث (مع Linux/Solaris وقاعدة عدم التقييد).'),
   ],
   keyTerms: [
-    { term: 'System call', definition: t('Programming interface to the services provided by the OS.', 'Programming interface لخدمات الـ OS.') },
-    { term: 'API', definition: t('Application Programming Interface — the functions programs use instead of raw system calls.', 'Application Programming Interface — الـ functions اللي البرامج بتستخدمها بدل الـ system calls الخام.') },
-    { term: 'POSIX', definition: t('API for UNIX, Linux and Mac OS X.', 'API لـ UNIX وLinux وMac OS X.') },
-    { term: 'System-call interface', definition: t('Dispatches a call by its number through a table and returns its status.', 'بيوجّه الـ call برقمها عن طريق جدول ويرجّع حالتها.') },
-    { term: 'Parameter block', definition: t('Parameters stored in memory; only the block address is passed in a register.', 'Parameters متخزنة في الـ memory؛ وبيتبعت عنوان الـ block بس في register.') },
+    {
+      term: 'System call',
+      definition: t('Programming interface to the services provided by the operating system.', 'الواجهة البرمجية للخدمات اللي بيقدّمها نظام التشغيل.'),
+    },
+    {
+      term: 'API',
+      definition: t('High-level Application Programming Interface (Win32, POSIX, Java) that programs call instead of raw system calls.', 'واجهة برمجة تطبيقات عالية المستوى (Win32، POSIX، Java) بتستخدمها البرامج بدل الـ system calls الخام.'),
+    },
+    {
+      term: 'POSIX',
+      definition: t('Standard API for virtually all versions of UNIX, Linux, and Mac OS X.', 'الـ API القياسية لتقريبًا كل نسخ UNIX و Linux و Mac OS X.'),
+    },
+    {
+      term: 'System-call interface',
+      definition: t('Maintains an indexed table of call numbers, invokes the kernel handler, and returns status and values.', 'يحتفظ بجدول مفهرس بأرقام الـ calls، وينادي التنفيذ في الـ kernel، ويرجّع الحالة والقيم.'),
+    },
+    {
+      term: 'Parameter block',
+      definition: t('Memory block/table holding parameters whose address is passed in a register (Linux, Solaris).', 'كتلة أو جدول في الـ memory يحمل الـ parameters ويتبعت عنوانه فقط في register (Linux و Solaris).'),
+    },
   ],
 }

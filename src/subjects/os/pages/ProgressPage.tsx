@@ -64,9 +64,10 @@ export function ProgressPage() {
   const attempts = useMemo(
     () =>
       Object.entries(progress.quizzes)
+        .filter(([quizId]) => chapterOfQuiz(quizId)?.meta.id === chapter.meta.id)
         .map(([quizId, attempt]) => ({ quizId, attempt }))
         .sort((a, b) => b.attempt.attemptedAt - a.attempt.attemptedAt),
-    [progress.quizzes],
+    [progress.quizzes, chapter.meta.id],
   )
 
   const nextSection =

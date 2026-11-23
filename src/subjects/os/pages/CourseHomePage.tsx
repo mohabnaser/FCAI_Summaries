@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Layers,
   Play,
+  ScrollText,
   Sparkles,
 } from 'lucide-react'
 import { chapters } from '../data/chapters'
@@ -36,10 +37,20 @@ export function CourseHomePage() {
           <div className="lesson-lede mt-5 max-w-3xl">
             <BilingualProse
               text={{
-                en: `Chapters ${chapterList} of Operating System Concepts (Silberschatz, Galvin and Gagne, 9th edition), with the questions of past examinations arranged by section.`,
-                ar: `الفصول ${chapterList} من كتاب Operating System Concepts (Silberschatz وGalvin وGagne، الطبعة التاسعة)، مع أسئلة الامتحانات السابقة مرتبة حسب الأقسام.`,
+                en: `Chapters ${chapterList} of Operating System Concepts (Silberschatz, Galvin and Gagne, 9th edition), with past final-exam questions mapped directly to each section.`,
+                ar: `شباتر ${chapterList} من كتاب Operating System Concepts (Silberschatz، و Galvin، و Gagne — الطبعة التاسعة)، مع أسئلة امتحانات الفاينل السابقة مترتبة على كل سكشن.`,
               }}
             />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <Link to={osPath('/cheat-sheet/all')} className="btn btn-primary">
+              <ScrollText className="h-4 w-4" aria-hidden="true" />
+              Full-course master cheat sheet
+            </Link>
+            <Link to={osPath('/progress')} className="btn btn-secondary">
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+              Progress dashboard
+            </Link>
           </div>
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line/60 pt-6 sm:grid-cols-4">
             {[
@@ -132,11 +143,12 @@ export function CourseHomePage() {
         </div>
       </section>
 
-      <section className="mt-10 grid gap-3 sm:grid-cols-3">
+      <section className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
+          { to: osPath('/cheat-sheet/all'), title: 'Master cheat sheet', body: 'All 5 chapters on one printable A4 final-night revision sheet.', icon: ScrollText },
           { to: osPath('/progress'), title: 'Progress dashboard', body: 'Study time, scores and weak topics across every chapter.', icon: LayoutDashboard },
           { to: osPath('/bookmarks'), title: 'Bookmarks & revision', body: 'Saved sections and questions from any chapter.', icon: BookMarked },
-          { to: chapters[chapters.length - 1].path, title: 'Newest chapter', body: `Chapter ${Number(chapters[chapters.length - 1].meta.number)}: ${chapters[chapters.length - 1].meta.title}.`, icon: Sparkles },
+          { to: chapters[chapters.length - 1].path, title: 'Highest-yield chapter', body: `Chapter ${Number(chapters[chapters.length - 1].meta.number)}: ${chapters[chapters.length - 1].meta.title}.`, icon: Sparkles },
         ].map((tool) => (
           <Link key={tool.to} to={tool.to} className="group panel flex items-start gap-3.5 p-4 hover:border-line">
             <span className="mt-0.5 flex h-10 w-10 flex-none items-center justify-center rounded-xl border border-line bg-ink-950/45 text-cyan-neon">

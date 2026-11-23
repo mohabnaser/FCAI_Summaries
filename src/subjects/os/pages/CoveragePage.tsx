@@ -19,6 +19,7 @@ import { chaptersById, getChapter, sectionInChapter } from '../data/chapters'
 import { NotFoundPage } from './NotFoundPage'
 import { getQuestionTypeLabel, getStatusLabel } from '../lib/progress'
 import { QuestionSources } from '../components/quiz/QuestionMeta'
+import { FeedbackText } from '../components/ui/Text'
 import { cn } from '../lib/cn'
 import { osPath } from '../paths'
 
@@ -28,6 +29,7 @@ export function CoveragePage() {
   const chapter = getChapter(chapterId)
   const chapterNumber = Number(chapter.meta.number)
   const { examCoverage, summary: coverageSummary, validate: validateCoverage } = chapter.coverage
+  const examCount = examCoverage.length
   const sectionShort = new Map(chapter.sections.map((section) => [section.id, section.shortTitle]))
   const [examFilter, setExamFilter] = useState<ExamId | 'all'>('all')
   const [query, setQuery] = useState('')
@@ -74,7 +76,8 @@ export function CoveragePage() {
               <p className="eyebrow">Chapter {chapterNumber}</p>
               <h1 className="section-title mt-2">Coverage ledger</h1>
               <p className="mt-2 max-w-3xl text-[0.98rem] leading-relaxed text-mist-300">
-                Every question in the seven past papers, with its source and either the section that
+                Every question across the {examCount} past final{' '}
+                {examCount === 1 ? 'paper' : 'papers'}, with its source and either the section that
                 covers it or the reason it is excluded.
               </p>
             </div>
@@ -172,8 +175,8 @@ export function CoveragePage() {
             <li className="flex items-start gap-2">
               <span className="mt-1.5 h-1 w-1 flex-none rounded-full bg-cyan-neon" aria-hidden="true" />
               <span>
-                An item is <strong className="text-mist-200">relevant</strong> when it tests Chapter {chapterNumber}
-                material, including foundation statements used as setup for a later-chapter problem.
+                An item is <strong className="text-mist-200">relevant</strong> when it tests Chapter {chapterNumber}{' '}
+                material, including foundation statements used as setup for other chapters.
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -186,7 +189,7 @@ export function CoveragePage() {
             </li>
             <li className="flex items-start gap-2">
               <span className="mt-1.5 h-1 w-1 flex-none rounded-full bg-cyan-neon" aria-hidden="true" />
-              <span>Each excluded item lists the later-chapter topic it belongs to.</span>
+              <span>Each excluded item lists the other chapter or topic it belongs to.</span>
             </li>
           </ul>
         </div>
@@ -212,7 +215,7 @@ export function CoveragePage() {
             ))}
           </div>
           <p className="mt-2 text-[0.62rem] leading-relaxed text-mist-600">
-            Full-course papers also contain questions on later chapters; these are included in the
+            Full-course papers also contain questions on other chapters; these are included in the
             total count.
           </p>
         </div>
@@ -233,7 +236,7 @@ export function CoveragePage() {
               className="field"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="e.g. Q1.44, kernel, dma…"
+              placeholder="e.g. Q1.44, kernel, scheduling…"
               autoComplete="off"
             />
           </div>
@@ -250,7 +253,7 @@ export function CoveragePage() {
               value={examFilter}
               onChange={(event) => setExamFilter(event.target.value as ExamId | 'all')}
             >
-              <option value="all">All seven exams</option>
+              <option value="all">All {examCount} exams</option>
               {examCoverage.map((entry) => (
                 <option key={entry.audit.examId} value={entry.audit.examId}>
                   {exams[entry.audit.examId].shortLabel}
@@ -281,7 +284,7 @@ export function CoveragePage() {
               No ledger entries match
             </h2>
             <p className="mt-1 text-sm text-mist-500">
-              Clear the search or choose “All seven exams” to restore the full audit.
+              Clear the search or choose “All {examCount} exams” to restore the full audit.
             </p>
             <button
               type="button"
@@ -375,8 +378,8 @@ export function CoveragePage() {
 
                 {matches ? (
                   <div className="mt-3 rounded-lg border border-line-soft bg-ink-950/25 p-3 text-[0.72rem] text-mist-500">
-                    No Chapter {chapterNumber} item was identified in this paper. Every item belongs to a later
-                    chapter; the exclusions below account for the complete paper.
+                    No Chapter {chapterNumber} item was identified in this paper. Every item belongs to
+                    other chapters; the exclusions below account for the complete paper.
                   </div>
                 ) : null}
 
@@ -417,7 +420,9 @@ export function CoveragePage() {
                                 <span className="badge badge-amber">Past exam</span>
                               ) : null}
                               {mapping.crossRef ? (
-                                <span className="badge badge-violet">Shared with Chapter {Number(mapping.question.chapterId?.split('-')[1] ?? 1)}</span>
+                                <span className="badge badge-violet">
+                                  Shared with Chapter {Number(mapping.question.chapterId?.split('-')[1] ?? 1)}
+                                </span>
                               ) : null}
                             </div>
                             <span className="font-mono text-[0.56rem] text-mist-600">
@@ -456,7 +461,7 @@ export function CoveragePage() {
                       <Layers className="h-3.5 w-3.5 text-violet-neon" aria-hidden="true" />
                       Documented exclusions ({entry.excluded})
                       <span className="font-mono text-[0.56rem] text-mist-600">
-                        later-chapter material
+                        other chapters
                       </span>
                     </summary>
                     <div className="border-t border-line-soft px-3 py-2.5">
@@ -490,7 +495,7 @@ export function CoveragePage() {
         })}
       </div>
 
-      <section className="mt-6 grid gap-3 lg:grid-cols-2">
+      <section className={cn('mt-6 grid gap-3', reviewItems.length > 0 && 'lg:grid-cols-2')}>
         <div className="panel p-4 sm:p-5" aria-labelledby="duplicates-heading">
           <div className="flex items-center gap-2">
             <Copy className="h-4 w-4 text-violet-neon" aria-hidden="true" />
@@ -522,50 +527,52 @@ export function CoveragePage() {
           </div>
         </div>
 
-        <div className="panel p-4 sm:p-5" aria-labelledby="review-heading">
-          <div className="flex items-center gap-2">
-            <Flag className="h-4 w-4 text-amber-neon" aria-hidden="true" />
-            <h2 id="review-heading" className="font-display text-base font-semibold text-mist-50">
-              Flagged review items ({reviewItems.length})
-            </h2>
-          </div>
-          <p className="mt-2 text-[0.76rem] leading-relaxed text-mist-500">
-            The scan or wording does not support a single defensible answer with full confidence.
-            These items stay visible in their section quizzes with the best-supported reading, but are
-            excluded from every score denominator.
-          </p>
-          <div className="mt-2.5 space-y-2">
-            {reviewItems.map((question) => (
-              <div
-                key={question.id}
-                className="rounded-lg border border-amber-neon/25 bg-amber-neon/[0.04] p-2.5"
-              >
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="badge badge-rose">
-                    <Flag className="h-2.5 w-2.5" aria-hidden="true" />
-                    Unscored
-                  </span>
-                  <span className="badge">{sectionShort.get(question.sectionId)}</span>
+        {reviewItems.length > 0 ? (
+          <div className="panel p-4 sm:p-5" aria-labelledby="review-heading">
+            <div className="flex items-center gap-2">
+              <Flag className="h-4 w-4 text-amber-neon" aria-hidden="true" />
+              <h2 id="review-heading" className="font-display text-base font-semibold text-mist-50">
+                Flagged review items ({reviewItems.length})
+              </h2>
+            </div>
+            <p className="mt-2 text-[0.76rem] leading-relaxed text-mist-500">
+              The scan or wording does not support a single defensible answer with full confidence.
+              These items stay visible in their section quizzes with the best-supported reading, but
+              are excluded from every score denominator.
+            </p>
+            <div className="mt-2.5 space-y-2">
+              {reviewItems.map((question) => (
+                <div
+                  key={question.id}
+                  className="rounded-lg border border-amber-neon/25 bg-amber-neon/[0.04] p-2.5"
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="badge badge-rose">
+                      <Flag className="h-2.5 w-2.5" aria-hidden="true" />
+                      Unscored
+                    </span>
+                    <span className="badge">{sectionShort.get(question.sectionId)}</span>
+                  </div>
+                  <p className="mt-1.5 text-[0.78rem] leading-relaxed text-mist-200">
+                    {question.prompt.replace(/\{\{\d+\}\}/g, '____')}
+                  </p>
+                  <div className="mt-1.5 text-[0.76rem]">
+                    <FeedbackText text={question.explanation} compact />
+                  </div>
+                  <div className="mt-1.5">
+                    <QuestionSources question={question} />
+                  </div>
                 </div>
-                <p className="mt-1.5 text-[0.74rem] leading-relaxed text-mist-200">
-                  {question.prompt.replace(/\{\{\d+\}\}/g, '____')}
-                </p>
-                <p className="mt-1 text-[0.66rem] leading-relaxed text-mist-500">
-                  {question.explanation.en}
-                </p>
-                <div className="mt-1.5">
-                  <QuestionSources question={question} />
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
       </section>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line-soft bg-ink-900/35 px-4 py-3 text-[0.68rem] text-mist-500">
         <span>
           Completeness claim: all {coverageSummary.relevant} relevant occurrences across{' '}
-          {examCoverage.length} papers are implemented. Section quizzes contain all historical items
+          {examCount} papers are implemented. Section quizzes contain all historical items
           assigned to their sections.
         </span>
         <Link to={`${chapter.path}/review`} className="link-arrow shrink-0 text-[0.7rem]">

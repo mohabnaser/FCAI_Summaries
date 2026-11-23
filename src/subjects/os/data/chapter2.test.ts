@@ -8,8 +8,8 @@ import { getChapter, sectionInChapter } from './chapters'
 const arabicPattern = /[؀-ۿݐ-ݿ]/
 
 describe('Chapter 2 question bank', () => {
-  it('has 24 historical implementations, all owned by Chapter 2', () => {
-    expect(chapter2Questions).toHaveLength(24)
+  it('has 19 final-exam implementations, all owned by Chapter 2', () => {
+    expect(chapter2Questions).toHaveLength(19)
     for (const question of chapter2Questions) {
       expect(question.origin).toBe('historical')
       expect(question.chapterId).toBe('chapter-2')
@@ -28,33 +28,33 @@ describe('Chapter 2 question bank', () => {
     }
   })
 
-  it('scores every Chapter 2 item now that Chapter 3 teaches direct vs indirect (Midterm 2022 Q4)', () => {
+  it('scores every Chapter 2 final-exam item', () => {
     expect(chapter2Questions.filter((question) => question.answerStatus === 'needs-review')).toEqual([])
     expect(chapter2Questions.some((question) => question.unscored)).toBe(false)
   })
 })
 
 describe('Chapter 2 coverage ledger', () => {
-  it('reconciles every paper and the totals', () => {
+  it('reconciles every final paper and the totals', () => {
     expect(chapter2Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter2Coverage.summary).toMatchObject({
-      total: 356,
-      relevant: 36,
-      implemented: 36,
-      excluded: 320,
-      unique: 29,
-      owned: 24,
-      crossRef: 7,
+      total: 318,
+      relevant: 30,
+      implemented: 30,
+      excluded: 288,
+      unique: 23,
+      owned: 19,
+      crossRef: 6,
       duplicatePairs: 7,
       duplicateOccurrences: 7,
       review: 0,
     })
-    // Both chapters audit the same 356 items.
+    // Both chapters audit the same 318 final-exam items.
     expect(chapter1Coverage.summary.total).toBe(chapter2Coverage.summary.total)
   })
 
-  it('records the expected relevant items per paper', () => {
+  it('records the expected relevant items per final paper', () => {
     const relevant = Object.fromEntries(chapter2Coverage.examCoverage.map((entry) => [entry.audit.examId, entry.relevant]))
     expect(relevant).toEqual({
       final_2024: 6,
@@ -62,8 +62,6 @@ describe('Chapter 2 coverage ledger', () => {
       final_nodate: 7,
       final_nodate2: 3,
       final_2020: 7,
-      midterm_2022: 2,
-      midterm_2021: 4,
     })
   })
 
@@ -80,22 +78,21 @@ describe('Chapter 2 coverage ledger', () => {
         'final_nodate2:Q1.10→s2-bootstrap-fill',
         'final_nodate:Q2.31→s1-kernel-not-true',
         'final_nodate:Q2.41→s2-system-boot',
-        'midterm_2022:Q2.2→s2-firmware-fill',
       ].sort(),
     )
   })
 })
 
 describe('Chapter 2 quizzes', () => {
-  it('has six sections, each with at least one past-exam question', () => {
+  it('has six sections, each with at least one past-final question', () => {
     expect(chapter2Sections).toHaveLength(6)
     expect(chapter2Sections.map((section) => [section.id, questionsForSection(section.id).length])).toEqual([
       ['c2-services-interfaces', 5],
-      ['c2-system-calls', 4],
-      ['c2-syscall-types', 8],
-      ['c2-programs-design', 3],
-      ['c2-structures', 5],
-      ['c2-debug-boot', 4],
+      ['c2-system-calls', 2],
+      ['c2-syscall-types', 7],
+      ['c2-programs-design', 2],
+      ['c2-structures', 4],
+      ['c2-debug-boot', 3],
     ])
   })
 
@@ -106,11 +103,11 @@ describe('Chapter 2 quizzes', () => {
     }
   })
 
-  it('has a final assessment that samples every section with scored historical items', () => {
+  it('has a final assessment that samples every section with scored final-exam items', () => {
     const chapter = getChapter('chapter-2')
     const questions = chapter2FinalAssessmentQuiz.questionIds.map((id) => getQuestion(id))
-    expect(questions).toHaveLength(16)
-    expect(new Set(chapter2FinalAssessmentQuiz.questionIds).size).toBe(16)
+    expect(questions).toHaveLength(15)
+    expect(new Set(chapter2FinalAssessmentQuiz.questionIds).size).toBe(15)
     expect(questions.every((question) => !question.unscored)).toBe(true)
     const sampled = new Set(questions.map((question) => sectionInChapter(chapter, question)?.id))
     expect(sampled.size).toBe(chapter2Sections.length)

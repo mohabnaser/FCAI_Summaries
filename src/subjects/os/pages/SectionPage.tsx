@@ -11,11 +11,16 @@ import {
   Circle,
   ClipboardCheck,
   Clock3,
+  Flame,
   GraduationCap,
   ListTree,
+  Pin,
+  RotateCcw,
+  Sparkles,
   Target,
+  Zap,
 } from 'lucide-react'
-import type { Block } from '../types'
+import type { Block, ExamWeight } from '../types'
 import { useScrollReveal } from '../lib/useScrollReveal'
 import { chapterOfSection, resolveSectionId } from '../data/chapters'
 import {
@@ -27,6 +32,7 @@ import {
 import { useProgress } from '../context/ProgressContext'
 import { StudyTimer } from '../components/study/StudyTimer'
 import { BlockRenderer } from '../components/content/BlockRenderer'
+import { FlipCard } from '../components/content/FlipCard'
 import { BilingualInline, BilingualProse } from '../components/ui/Text'
 import { QuizEngine } from '../components/quiz/QuizEngine'
 import { formatDuration } from '../lib/progress'
@@ -43,6 +49,7 @@ function outlineLabel(block: Block): string | null {
   switch (block.kind) {
     case 'subsection':
     case 'hook':
+    case 'details':
       return block.title.en
     case 'prose':
     case 'list':
@@ -52,9 +59,12 @@ function outlineLabel(block: Block): string | null {
     case 'layers':
     case 'versus':
     case 'stats':
-    case 'confusions':
     case 'recap':
       return block.title?.en ?? null
+    case 'formula':
+      return block.title?.en ?? 'Formulas'
+    case 'trace':
+      return block.title?.en ?? 'Step-by-step trace'
     case 'lead':
       return null
     case 'definition':
@@ -75,6 +85,32 @@ function outlineLabel(block: Block): string | null {
     case 'gantt':
       return block.title?.en ?? 'Worked example'
   }
+}
+
+const examWeightMeta: Record<ExamWeight, { label: string; badgeClass: string; icon: typeof Flame }> = {
+  high: {
+    label: 'High-Yield Final',
+    badgeClass: 'badge-amber',
+    icon: Flame,
+  },
+  core: {
+    label: 'Core Concept',
+    badgeClass: 'badge-cyan',
+    icon: Zap,
+  },
+  light: {
+    label: 'Reference',
+    badgeClass: 'badge',
+    icon: Pin,
+  },
+}
+
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[*`=_~]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 function LessonOutline({ items }: { items: OutlineItem[] }) {
@@ -124,9 +160,14 @@ export function SectionPage() {
   const sections = chapter?.sections ?? []
   const section = sections.find((candidate) => candidate.id === sectionId)
   const bodyRef = useRef<HTMLDivElement>(null)
+  const [revealAllTerms, setRevealAllTerms] = useState(false)
   useScrollReveal(bodyRef, section?.id)
   const { progress, visitSection, setSectionCompleted, isSectionBookmarked, toggleSectionBookmark } =
     useProgress()
+
+  useEffect(() => {
+    setRevealAllTerms(false)
+  }, [section?.id])
 
   useEffect(() => {
     if (!section) return
@@ -148,15 +189,25 @@ export function SectionPage() {
     })
   }, [section])
 
+  const distinctExamFocus = useMemo(() => {
+    if (!section?.examFocus?.length) return []
+    const recapItems = new Set(
+      section.blocks.flatMap((block) =>
+        block.kind === 'recap' ? block.items.map((item) => normalizeText(item.en)) : [],
+      ),
+    )
+    return section.examFocus.filter((item) => !recapItems.has(normalizeText(item.en)))
+  }, [section])
+
   const outline = useMemo<OutlineItem[]>(() => {
     if (!section) return []
     return [
       ...subsections,
-      { id: 'exam-focus', label: 'Exam focus' },
-      { id: 'key-terms', label: 'Key terms' },
+      ...(distinctExamFocus.length > 0 ? [{ id: 'exam-focus', label: 'Exam focus' }] : []),
+      ...(section.keyTerms.length > 0 ? [{ id: 'key-terms', label: 'Key terms' }] : []),
       { id: 'quiz', label: 'Exam practice' },
     ]
-  }, [section, subsections])
+  }, [section, subsections, distinctExamFocus.length])
 
   if (!section || !chapter) return <NotFoundPage />
   if (requestedSectionId !== section.id) {
@@ -176,6 +227,12 @@ export function SectionPage() {
   const completed = sectionProgress?.completed ?? false
   const studiedSeconds = sectionProgress?.elapsedSeconds ?? 0
 
+  const weight: ExamWeight =
+    section.examWeight ?? (historical.length >= 4 ? 'high' : historical.length >= 2 ? 'core' : 'light')
+  const weightBadge = examWeightMeta[weight]
+  const WeightIcon = weightBadge.icon
+  const heroTldr = section.tldr ?? section.summary
+
   return (
     // Remount all section-scoped state when the route moves to another section.
     // Without this boundary, QuizEngine keeps the previous section's question
@@ -190,6 +247,10 @@ export function SectionPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="eyebrow">{section.kicker}</p>
             <div className="lesson-meta">
+              <span className={cn('badge', weightBadge.badgeClass)}>
+                <WeightIcon className="h-3 w-3" aria-hidden="true" />
+                {weightBadge.label}
+              </span>
               <span className="badge">
                 <Clock3 className="h-3 w-3" aria-hidden="true" />~{section.estimatedMinutes} min
               </span>
@@ -208,14 +269,17 @@ export function SectionPage() {
             </div>
           </div>
 
-          <h1 className="lesson-title mt-5 max-w-5xl">{section.title}</h1>
-          <div className="lesson-lede mt-4">
-            <BilingualProse text={section.summary} />
+          <h1 className="lesson-title mt-4 max-w-5xl">{section.title}</h1>
+
+          <div className="hero-tldr mt-4">
+            <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-cyan-neon">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              TL;DR — The core idea
+            </p>
+            <BilingualProse text={heroTldr} className="text-[0.98rem] leading-relaxed text-mist-100" />
           </div>
 
-          <hr className="lesson-divider my-6 sm:my-7" />
-
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="mt-5 flex flex-wrap items-start gap-2">
             <a href="#quiz" className="btn btn-primary">
               <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
               Jump to exam practice
@@ -231,7 +295,7 @@ export function SectionPage() {
               ) : (
                 <Bookmark className="h-4 w-4" aria-hidden="true" />
               )}
-              {bookmarked ? 'Section bookmarked' : 'Bookmark section'}
+              {bookmarked ? 'Bookmarked' : 'Bookmark'}
             </button>
             <button
               type="button"
@@ -244,12 +308,15 @@ export function SectionPage() {
               ) : (
                 <Circle className="h-4 w-4" aria-hidden="true" />
               )}
-              {completed ? 'Mark as not completed' : 'Mark section complete'}
+              {completed ? 'Completed' : 'Mark complete'}
             </button>
+            <div className="no-print">
+              <StudyTimer sectionId={section.id} estimatedMinutes={section.estimatedMinutes} compact />
+            </div>
             {studiedSeconds > 0 ? (
-              <span className="inline-flex items-center gap-1.5 text-[0.78rem] text-mist-500">
+              <span className="inline-flex min-h-[2.6rem] items-center gap-1.5 px-1 text-[0.78rem] text-mist-500">
                 <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-                {formatDuration(studiedSeconds)} recorded
+                {formatDuration(studiedSeconds)} logged
               </span>
             ) : null}
           </div>
@@ -260,11 +327,11 @@ export function SectionPage() {
         <nav className="section-map mt-4" aria-label="Subsections in this lesson">
           <p className="block-label shrink-0">In this section</p>
           <ol className="section-map-list">
-            {subsections.map((item, index) => (
+            {subsections.map((item, subIndex) => (
               <li key={item.id}>
                 <a href={`#${item.id}`} className="section-map-link">
                   <span className="font-mono text-[0.62rem] text-cyan-neon/75">
-                    {String(index + 1).padStart(2, '0')}
+                    {String(subIndex + 1).padStart(2, '0')}
                   </span>
                   <span>{item.label}</span>
                 </a>
@@ -274,34 +341,7 @@ export function SectionPage() {
         </nav>
       ) : null}
 
-      <section className="study-band mt-6" aria-label="Your study plan for this section">
-        <div className="concept-card">
-          <div className="flex items-center gap-2">
-            <Target className="h-4 w-4 text-cyan-neon" aria-hidden="true" />
-            <p className="block-label text-cyan-neon">Learning objectives</p>
-          </div>
-          <p className="mt-2 max-w-3xl text-[0.88rem] leading-relaxed text-mist-400">
-            By the end of this section, you should be able to explain each of these ideas in your own
-            words and recognise them in an exam question.
-          </p>
-          <ol className="mt-4 grid gap-x-8 gap-y-3 md:grid-cols-2">
-            {section.objectives.map((objective, objectiveIndex) => (
-              <li key={objectiveIndex} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-md border border-cyan-neon/25 bg-cyan-neon/[0.07] font-mono text-[0.68rem] font-semibold text-cyan-neon">
-                  {objectiveIndex + 1}
-                </span>
-                <span className="text-[0.95rem] leading-relaxed text-mist-200">
-                  <BilingualInline text={objective} />
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <StudyTimer sectionId={section.id} estimatedMinutes={section.estimatedMinutes} />
-      </section>
-
-      <div className="lesson-layout mt-10">
+      <div className="lesson-layout mt-7">
         <div className="lesson-body" ref={bodyRef}>
           {section.blocks.map((block, blockIndex) => (
             <div
@@ -322,76 +362,82 @@ export function SectionPage() {
             </div>
           ))}
 
-          <section id="exam-focus" className="exam-focus-card scroll-mt-28" data-reveal="">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <GraduationCap className="h-5 w-5 text-amber-neon" aria-hidden="true" />
-                <p className="block-label text-amber-neon">Exam focus</p>
-              </div>
-              <span className="badge badge-amber">{section.examFocus.length} must-answer ideas</span>
-            </div>
-            <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight text-mist-50 sm:text-3xl">
-              What this section must be able to answer
-            </h2>
-            <p className="mt-2 max-w-4xl text-[0.98rem] leading-relaxed text-mist-300">
-              If you can answer these without notes, you have the section under control. They mirror
-              the wording and distinctions that recur in the past papers.
-            </p>
-            <ul className="mt-5 grid gap-3 md:grid-cols-2">
-              {section.examFocus.map((focus, focusIndex) => (
-                <li
-                  key={focusIndex}
-                  className="flex items-start gap-3 rounded-xl border border-amber-neon/15 bg-ink-950/25 p-3.5"
-                >
-                  <Target className="mt-1 h-4 w-4 flex-none text-amber-neon" aria-hidden="true" />
-                  <span className="text-[0.95rem] leading-relaxed text-mist-200">
-                    <BilingualInline text={focus} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section id="key-terms" className="scroll-mt-28">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="eyebrow">Vocabulary</p>
-                <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-mist-50 sm:text-3xl">
-                  Key terms to keep precise
-                </h2>
-                <p className="mt-1.5 max-w-3xl text-[0.95rem] leading-relaxed text-mist-400">
-                  Exams reward exact terminology. Read each definition, then say it back without
-                  looking.
-                </p>
-              </div>
-              <span className="badge badge-violet">{section.keyTerms.length} terms</span>
-            </div>
-            <dl className="grid gap-3 md:grid-cols-2">
-              {section.keyTerms.map((term) => (
-                <div key={term.term} className="glossary-card">
-                  <dt className="font-display text-[1.02rem] font-semibold tracking-tight text-mist-50">
-                    {term.term}
-                  </dt>
-                  <dd className="mt-1.5 text-[0.93rem] leading-relaxed text-mist-300">
-                    <BilingualInline text={term.definition} />
-                  </dd>
+          {distinctExamFocus.length > 0 ? (
+            <section id="exam-focus" className="exam-focus-card scroll-mt-28" data-reveal="">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <GraduationCap className="h-4.5 w-4.5 text-amber-neon" aria-hidden="true" />
+                  <p className="block-label text-amber-neon">Exam focus</p>
                 </div>
-              ))}
-            </dl>
-          </section>
+                <span className="badge badge-amber">
+                  {distinctExamFocus.length} must-answer {distinctExamFocus.length === 1 ? 'idea' : 'ideas'}
+                </span>
+              </div>
+              <ul className="mt-4 grid gap-2.5 md:grid-cols-2">
+                {distinctExamFocus.map((focus, focusIndex) => (
+                  <li
+                    key={focusIndex}
+                    className="flex items-start gap-3 rounded-xl border border-amber-neon/15 bg-ink-950/25 p-3"
+                  >
+                    <Target className="mt-1 h-4 w-4 flex-none text-amber-neon" aria-hidden="true" />
+                    <span className="text-[0.93rem] leading-relaxed text-mist-200">
+                      <BilingualInline text={focus} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {section.keyTerms.length > 0 ? (
+            <section id="key-terms" className="scroll-mt-28">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="eyebrow">Active recall</p>
+                  <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-mist-50 sm:text-3xl">
+                    Key terms to keep precise
+                  </h2>
+                  <p className="mt-1.5 max-w-3xl text-[0.94rem] leading-relaxed text-mist-400">
+                    Read each term, say the definition back without looking, then click the card to check.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="badge badge-violet">{section.keyTerms.length} cards</span>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setRevealAllTerms((value) => !value)}
+                    aria-pressed={revealAllTerms}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    {revealAllTerms ? 'Reset all' : 'Flip all'}
+                  </button>
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                {section.keyTerms.map((term, termIndex) => (
+                  <FlipCard
+                    key={term.term}
+                    term={term}
+                    revealAll={revealAllTerms}
+                    index={termIndex}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           <section className="scroll-mt-28">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="eyebrow">Exam practice</p>
                 <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-mist-50 sm:text-3xl">
-                  Every question mapped to this section
+                  Every final-exam question for this section
                 </h2>
                 <p className="mt-2 max-w-3xl text-[0.95rem] leading-relaxed text-mist-400">
                   All {questions.length} historical Chapter {chapterNumber}{' '}
                   {questions.length === 1 ? 'question' : 'questions'} assigned to this section,
-                  preserved with their original wording and exam provenance. There are no invented
-                  practice items.
+                  preserved with their original wording and exam provenance.
                   {shared.length > 0
                     ? ` ${shared.length} of them ${shared.length === 1 ? 'is' : 'are'} shared with another chapter that also teaches the idea — same implementation, same exam source.`
                     : null}
@@ -526,6 +572,10 @@ export function SectionPage() {
                 <Link to={`${chapter.path}/cheat-sheet`} className="rail-link border-0 ps-0 hover:text-cyan-neon">
                   <BookMarked className="mt-0.5 h-3.5 w-3.5 flex-none" aria-hidden="true" />
                   <span>Cheat sheet</span>
+                </Link>
+                <Link to={osPath('/cheat-sheet/all')} className="rail-link border-0 ps-0 hover:text-cyan-neon">
+                  <Sparkles className="mt-0.5 h-3.5 w-3.5 flex-none" aria-hidden="true" />
+                  <span>Full-course sheet</span>
                 </Link>
                 <Link to={osPath('/bookmarks')} className="rail-link border-0 ps-0 hover:text-cyan-neon">
                   <Bookmark className="mt-0.5 h-3.5 w-3.5 flex-none" aria-hidden="true" />

@@ -1,7 +1,7 @@
 import type { Section } from '../../../types'
 import { part, t } from '../../sections/helpers'
 
-/** Slides 11–18: scheduling queues, the three schedulers, process mix and the context switch. */
+/** Scheduling queues, queueing diagram, the three schedulers, process mix, and context switch. */
 export const scheduling: Section = {
   id: 'c3-scheduling',
   chapterId: 'chapter-3',
@@ -9,16 +9,15 @@ export const scheduling: Section = {
   kicker: 'Lesson 02',
   title: 'Process Scheduling & Context Switch',
   shortTitle: 'Scheduling & Context Switch',
-  summary: t(
-    'How the OS keeps the CPU busy: the job, ready and device queues, the long-, short- and medium-term schedulers, why it wants a good mix of I/O-bound and CPU-bound processes, and what a context switch saves and costs.',
-    'إزاي الـ OS بيخلي الـ CPU مشغول على طول: الـ job والـ ready والـ device queues، والـ long والـ short والـ medium-term schedulers، وليه عايز mix كويس من I/O-bound وCPU-bound، والـ context switch بيحفظ إيه وبيكلّف قد إيه.',
+  examWeight: 'high',
+  tldr: t(
+    'Processes cycle among job, ready, and device queues under three schedulers (long-term controls degree of multiprogramming, short-term dispatches the CPU in milliseconds, medium-term swaps). Switching the CPU saves PC and registers in the PCB (never needing the TLB) — pure overhead.',
+    'الـ processes بتتنقل بين الـ job والـ ready والـ device queues تحت إدارة 3 schedulers (الـ long-term بيتحكم في الـ degree of multiprogramming، والـ short-term بيشغّل الـ CPU كل milliseconds، والـ medium-term بيعمل swapping)، وتبديل الـ CPU (context switch) بيحفظ الـ PC والـ registers في الـ PCB بدون حاجة لحفظ الـ TLB وده overhead صافي.',
   ),
-  objectives: [
-    t('Name the three scheduling queues and what each holds.', 'تذكر الـ scheduling queues التلاتة وكل واحدة فيها إيه.'),
-    t('Compare the long-, short- and medium-term schedulers by decision and frequency.', 'تقارن الـ long والـ short والـ medium-term schedulers بالقرار وعدد مرات التشغيل.'),
-    t('Describe I/O-bound and CPU-bound processes and why a good mix matters.', 'توصف الـ I/O-bound والـ CPU-bound وليه الـ mix الكويس مهم.'),
-    t('Explain what a context switch saves, where, and why it is overhead.', 'تشرح الـ context switch بيحفظ إيه، وفين، وليه هو overhead.'),
-  ],
+  summary: t(
+    'How the OS keeps the CPU busy: job, ready, and device queues; the branching queueing diagram; long-, short-, and medium-term schedulers; degree of multiprogramming and I/O-bound vs CPU-bound process mix; and context switching (hardware register sets, TLB, and overhead).',
+    'إزاي الـ OS بيستغل الـ CPU بأقصى كفاءة: الـ scheduling queues التلاتة، ومسارات الـ queueing diagram، ومقارنة الـ 3 schedulers، وتعريف الـ degree of multiprogramming وتوازن الـ I/O-bound مع الـ CPU-bound، وكل تفاصيل الـ context switch وتكلفته.',
+  ),
   estimatedMinutes: 15,
   quizId: 'quiz-c3-scheduling',
   crossRefQuestionIds: ['s4-degree-mcq'],
@@ -26,141 +25,183 @@ export const scheduling: Section = {
     {
       kind: 'lead',
       text: t(
-        'Goal of process scheduling: **maximize CPU use** and **quickly switch processes onto the CPU** for time sharing. The **process scheduler** selects among the available processes for the next execution on the CPU.',
-        'هدف الـ process scheduling: **أقصى استخدام للـ CPU** و**تبديل الـ processes على الـ CPU بسرعة** عشان الـ time sharing. والـ **process scheduler** بيختار من الـ processes المتاحة مين يشتغل بعد كده على الـ CPU.',
+        'Process scheduling aims to **maximize CPU utilization** and **rapidly switch processes onto the CPU** for time sharing. The **process scheduler** selects among available processes for the next execution on the CPU.',
+        'هدف الـ process scheduling هو **تعظيم استغلال الـ CPU** مع **التبديل السريع بين الـ processes** في أنظمة الـ time sharing. والـ **process scheduler** بيختار من الـ processes المتاحة مين يتنفّذ بعد كده على الـ CPU.',
       ),
     },
 
-    part(t('Scheduling queues', 'الـ Scheduling queues'), t('Processes migrate among the queues.', 'الـ processes بتتنقل بين الـ queues.')),
-    {
-      kind: 'cards',
-      columns: 3,
-      items: [
-        { icon: 'users', tag: 'all', title: 'Job queue', body: t('Set of **all processes in the system**.', 'كل **الـ processes اللي في النظام**.'), tone: 'violet' },
-        { icon: 'hourglass', tag: 'state: ready', title: 'Ready queue', body: t('Processes **residing in main memory**, ready and waiting to execute.', 'الـ processes **اللي في الـ main memory**، جاهزة ومستنية تتنفّذ.'), tone: 'amber' },
-        { icon: 'disk', tag: 'state: waiting', title: 'Device queues', body: t('Processes **waiting for an I/O device** — one queue per device.', 'الـ processes **المستنية جهاز I/O** — queue لكل جهاز.'), tone: 'rose' },
-      ],
-    },
-    {
-      kind: 'flow',
-      title: t('The queueing diagram', 'الـ Queueing diagram'),
-      caption: t(
-        'Each queue is a linked list of PCBs with head and tail pointers. A process cycles through until it terminates.',
-        'كل queue عبارة عن linked list من الـ PCBs ليها head وtail. والـ process بتلف في الدورة دي لحد ما تخلص.',
-      ),
-      steps: [
-        { icon: 'hourglass', label: 'Ready queue', detail: t('Waits for the CPU.', 'مستنية الـ CPU.'), tone: 'amber' },
-        { icon: 'cpu', label: 'CPU', detail: t('Short-term scheduler dispatches it.', 'الـ short-term scheduler بيشغّلها.'), tone: 'cyan' },
-        { icon: 'disk', label: 'I/O request → I/O queue', detail: t('Waits in the device queue; on **I/O completion** returns to ready.', 'بتستنى في الـ device queue؛ ولما **الـ I/O يخلص** بترجع ready.'), tone: 'rose' },
-        { icon: 'timer', label: 'Time slice expired', detail: t('Goes straight back to the **ready queue**.', 'بترجع على طول للـ **ready queue**.'), tone: 'violet' },
-      ],
-    },
-
-    part(t('Three schedulers', 'التلات Schedulers')),
+    part(t('Scheduling queues & queueing diagram', 'طوابير الجدولة ومسار الـ Process'), t('Each queue is a linked list of PCBs with head and tail pointers.', 'كل queue عبارة عن linked list من الـ PCBs ليها مؤشر head ومؤشر tail.')),
     {
       kind: 'cards',
       columns: 3,
       items: [
         {
-          icon: 'inbox',
-          tag: 'job scheduler',
-          title: 'Long-term',
-          body: t('Selects which processes are **brought into the ready queue**. Invoked **very infrequently** (seconds, minutes) — may be slow. **Controls the degree of multiprogramming** and strives for a good process mix.', 'بيختار أنهي processes **تدخل الـ ready queue**. بيشتغل **نادرًا جدًا** (ثواني، دقايق) — ممكن يكون بطيء. **بيتحكم في الـ degree of multiprogramming** وبيحاول يعمل process mix كويس.'),
-          chips: ['seconds–minutes', 'may be slow'],
+          icon: 'users',
+          tag: 'all processes',
+          title: 'Job queue',
+          body: t('Set of **all processes in the system**.', 'مجموعة **كل الـ processes الموجودة في النظام**.'),
           tone: 'violet',
         },
         {
-          icon: 'zap',
-          tag: 'CPU scheduler',
-          title: 'Short-term',
-          body: t('Selects which process is **executed next and allocates the CPU**. Invoked **very frequently** (milliseconds) — must be fast. Sometimes the only scheduler in a system.', 'بيختار أنهي process **تتنفّذ بعد كده وبيدّيها الـ CPU**. بيشتغل **كتير جدًا** (milliseconds) — لازم يكون سريع. وساعات بيبقى الـ scheduler الوحيد في النظام.'),
-          chips: ['milliseconds', 'must be fast'],
-          tone: 'cyan',
+          icon: 'hourglass',
+          tag: 'state: ready',
+          title: 'Ready queue',
+          body: t('Processes **residing in main memory**, ready and waiting to execute on the CPU.', 'الـ processes الموجودة في **الـ main memory** وجاهزة ومستنية دورها على الـ CPU.'),
+          tone: 'amber',
         },
         {
-          icon: 'refresh',
-          tag: 'swapping',
-          title: 'Medium-term',
-          body: t('Added when the degree of multiprogramming must **decrease**: removes a process from memory, stores it on disk, and later brings it back to continue — **swapping**.', 'بيتضاف لما الـ degree of multiprogramming لازم **يقل**: بيشيل process من الذاكرة، يخزّنها على الـ disk، ويرجّعها بعدين تكمّل — ده الـ **swapping**.'),
-          chips: ['swap out', 'swap in'],
-          tone: 'teal',
+          icon: 'disk',
+          tag: 'state: waiting',
+          title: 'Device queues',
+          body: t('Processes **waiting for a particular I/O device** — each device maintains its own queue.', 'الـ processes اللي **مستنية جهاز I/O معيّن** — ولكل جهاز queue خاصة بيه.'),
+          tone: 'rose',
         },
       ],
     },
     {
-      kind: 'stats',
-      title: t('The primary distinction is frequency', 'الفرق الأساسي هو عدد مرات التشغيل'),
-      items: [
-        { value: 'ms', label: t('Short-term scheduler: invoked very frequently, must be fast', 'الـ Short-term: بيشتغل كتير جدًا، لازم سريع'), tone: 'cyan', icon: 'zap' },
-        { value: 's – min', label: t('Long-term scheduler: invoked very infrequently, may be slow', 'الـ Long-term: بيشتغل نادرًا جدًا، ممكن بطيء'), tone: 'violet', icon: 'clock' },
+      kind: 'table',
+      caption: t('Branching queueing diagram: after dispatch from Ready queue → CPU, a process leaves the CPU via one of five branches', 'مخطط التفرع (Queueing Diagram): بعد ما الـ process تخرج من الـ Ready queue وتدخل الـ CPU، بتخرج منه عبر مسار من الخمسة دول'),
+      headers: [t('Event on CPU', 'الحدث أثناء التشغيل'), t('Immediate branch', 'المسار المباشر'), t('Where it goes next', 'الخطوة التالية')],
+      rows: [
+        [t('**I/O request**', '**طلب I/O**'), t('Enters the **I/O device queue** → served by the I/O device', 'بتدخل الـ **I/O device queue** ثم يخدمها الجهاز'), t('Returns to **Ready queue** on I/O completion', 'بترجع إلى **Ready queue** عند اكتمال الـ I/O')],
+        [t('**Time slice expired**', '**انتهاء الـ Time slice**'), t('Preempted by timer interrupt', 'الـ timer interrupt بيسحب منها الـ CPU'), t('Returns straight to **Ready queue**', 'بترجع فورًا إلى **Ready queue**')],
+        [t('**Fork a child**', '**إنشاء ابن (`fork`)**'), t('Creates a child process and waits if needed', 'بتنشئ process ابن وممكن تستنى انتهاءها'), t('Returns to **Ready queue** once child finishes', 'بترجع إلى **Ready queue** لما الابن يخلص')],
+        [t('**Wait for an interrupt**', '**انتظار interrupt**'), t('Blocks waiting for a specific interrupt/event', 'بتتوقف مستنية الـ interrupt أو الحدث'), t('Returns to **Ready queue** when interrupt occurs', 'بترجع إلى **Ready queue** عند حدوث الـ interrupt')],
+        [t('**Process finishes**', '**انتهاء التنفيذ**'), t('Exits the queueing cycle', 'بتخرج من دائرة الطوابير بالكامل'), t('Resources deallocated (**Terminated**)', 'بيتم تحرير مواردها (**Terminated**)')],
       ],
     },
 
-    part(t('I/O-bound vs CPU-bound', 'الـ I/O-bound والـ CPU-bound'), t('The long-term scheduler wants a good mix.', 'الـ long-term scheduler عايز mix كويس.')),
+    part(t('The three schedulers', 'الـ Schedulers التلاتة'), t('Distinguished by what they decide and how often they run.', 'الفرق بينهم في نوع القرار وعدد مرات التشغيل.')),
     {
-      kind: 'versus',
-      left: { title: 'I/O-bound', icon: 'disk', tone: 'rose', tagline: t('More time doing I/O', 'وقت أكتر في الـ I/O') },
-      right: { title: 'CPU-bound', icon: 'cpu', tone: 'amber', tagline: t('More time computing', 'وقت أكتر في الحساب') },
-      rows: [
-        { aspect: 'CPU bursts', left: t('**Many short** CPU bursts', 'CPU bursts **كتير وقصيرة**'), right: t('**Few very long** CPU bursts', 'CPU bursts **قليلة وطويلة جدًا**') },
-        { aspect: 'If all are this kind', left: t('Ready queue almost always **empty**; short-term scheduler has **little** to do; CPU idle', 'الـ ready queue **فاضية** تقريبًا دايمًا؛ الـ short-term scheduler عنده **شغل قليل**؛ الـ CPU فاضي'), right: t('Ready queue almost always **full**; device queues empty; devices idle', 'الـ ready queue **مليانة** تقريبًا دايمًا؛ الـ device queues فاضية؛ الأجهزة عاطلة') },
+      kind: 'definition',
+      term: 'Degree of multiprogramming',
+      definition: t(
+        'The ==number of processes currently residing in main memory==. Controlled by the **long-term scheduler** (admitting processes) and reduced when needed by the **medium-term scheduler** (swapping).',
+        'هو ==عدد الـ processes الموجودة حاليًا في الـ main memory==. اللي بيتحكم فيه هو الـ **long-term scheduler** (عن طريق قبول processes جديدة)، واللي بيقلله عند الضغط هو الـ **medium-term scheduler** (عن طريق الـ swapping).',
+      ),
+    },
+    {
+      kind: 'table',
+      caption: t('Unified comparison of Long-term, Short-term, and Medium-term schedulers', 'مقارنة شاملة بين الـ Long-term والـ Short-term والـ Medium-term schedulers'),
+      headers: [
+        t('Scheduler', 'الـ Scheduler'),
+        t('Job & Decision', 'الوظيفة والقرار'),
+        t('Frequency & Speed', 'التكرار والسرعة'),
+        t('Multiprogramming role', 'أثره على الـ Degree'),
       ],
-      verdict: t(
-        'Either extreme unbalances the system. A **good process mix** keeps the CPU and the I/O devices busy at the same time — there is no rule to prefer CPU-bound work.',
-        'أي طرف من الاتنين بيخلّي النظام مش متوازن. الـ **process mix الكويس** بيخلي الـ CPU وأجهزة الـ I/O مشغولين في نفس الوقت — ومفيش قاعدة إننا نفضّل الـ CPU-bound.',
+      rows: [
+        [
+          t('**Long-term** (Job scheduler)', '**الـ Long-term** (مجدول المهام — Job scheduler)'),
+          t('Selects which processes are **brought into the ready queue** from disk; strives for a good process mix.', 'بيختار أنهي processes **تدخل الـ ready queue** من الـ disk، وبيحافظ على process mix متوازن.'),
+          t('**Very infrequently** (seconds or minutes) — may be slow; ==may need to be invoked only when a process leaves the system==.', '**نادرًا جدًا** (ثواني أو دقائق) ومسموح يكون بطيء؛ ==وممكن ميحتاجش يشتغل غير لما process تخرج من النظام==.'),
+          t('==Controls== the degree of multiprogramming.', '==بيتحكم== في الـ degree of multiprogramming.'),
+        ],
+        [
+          t('**Short-term** (CPU scheduler)', '**الـ Short-term** (مجدول الـ CPU)'),
+          t('Selects which process in the **ready queue** executes next and **allocates the CPU**. Sometimes the **only** scheduler in a time-sharing OS.', 'بيختار الـ process الجاية من **الـ ready queue** **وبيدّيها الـ CPU**. وساعات بيكون الـ scheduler الوحيد في أنظمة الـ time-sharing.'),
+          t('**Very frequently** (every few **milliseconds**) — **must be extremely fast**.', '**متكرر جدًا** (كل بضع **milliseconds**) — ولازم يكون **سريع جدًا**.'),
+          t('Does not change it directly.', 'لا يغيّر عدد الـ processes في الذاكرة مباشرة.'),
+        ],
+        [
+          t('**Medium-term** (Swapper)', '**الـ Medium-term** (الـ Swapper)'),
+          t('Removes partially executed processes from memory to disk (**swap out**) and later brings them back (**swap in**) to continue.', 'بيخرج processes متوقفة مؤقتًا من الذاكرة إلى الـ disk (**swap out**) ويرجّعها تاني (**swap in**) تكمّل تنفيذها.'),
+          t('Intermediate (between long- and short-term).', 'متوسط التكرار بين الـ long-term والـ short-term.'),
+          t('==Decreases== degree of multiprogramming when memory is overloaded.', '==بيقلل== الـ degree of multiprogramming لما الذاكرة تتزحم.'),
+        ],
+      ],
+      trap: t(
+        'The ==primary distinction== between short-term and long-term schedulers is **frequency of execution** (ms vs seconds/minutes). Also keep roles sharp: **ready queue + short-term scheduler** allocates the CPU; **long-term** admits into ready queue; **medium-term** handles swapping.',
+        'الفرق ==الأساسي== بين الـ short-term والـ long-term هو **عدد مرات التشغيل (frequency of execution)** (milliseconds مقابل ثواني/دقائق). وماتخلطش الأدوار: الـ **short-term** بيختار من الـ **ready queue** ويدّي الـ CPU، والـ **long-term** بيدخّل الـ ready queue، والـ **medium-term** مسؤول عن الـ swapping.',
       ),
     },
 
-    part(t('Context switch', 'الـ Context switch')),
+    part(t('I/O-bound vs CPU-bound & process mix', 'الـ I/O-bound مقابل الـ CPU-bound وتوازن النظام'), t('Why the long-term scheduler strives for a good process mix.', 'ليه الـ long-term scheduler بيسعى لـ process mix متوازن.')),
+    {
+      kind: 'versus',
+      left: { title: 'I/O-bound process', icon: 'disk', tone: 'rose', tagline: t('More time doing I/O than computing', 'وقت أطول في الـ I/O من الحساب') },
+      right: { title: 'CPU-bound process', icon: 'cpu', tone: 'amber', tagline: t('More time computing than doing I/O', 'وقت أطول في الحساب من الـ I/O') },
+      rows: [
+        {
+          aspect: t('CPU-burst pattern', 'نمط الـ CPU bursts'),
+          left: t('==Many short CPU bursts==', '==CPU bursts كتيرة وقصيرة=='),
+          right: t('==Few very long CPU bursts==', '==CPU bursts قليلة وطويلة جدًا=='),
+        },
+        {
+          aspect: t('If ALL processes are this kind', 'لو كل الـ processes من النوع ده'),
+          left: t('**Ready queue almost always empty**; short-term scheduler has **little** to do; CPU sits idle while devices stay busy.', 'الـ **ready queue بتكون فاضية تقريبًا دايمًا**؛ والـ short-term scheduler عنده **شغل قليل**؛ والـ CPU بيقعد فاضي والأجهزة مشغولة.'),
+          right: t('**Ready queue almost always full**; device queues sit empty; I/O devices sit idle while CPU stays overloaded.', 'الـ **ready queue بتكون مليانة تقريبًا دايمًا**؛ وطوابير الأجهزة فاضية؛ وأجهزة الـ I/O عاطلة.'),
+        },
+      ],
+      verdict: t(
+        'Either extreme leaves hardware idle. The long-term scheduler aims for a **good process mix** so both the CPU and I/O devices stay busy — there is **no** rule to prefer CPU-bound over I/O-bound processes.',
+        'أي طرف لوحده بيضيع موارد الجهاز. الـ long-term scheduler بيستهدف **process mix متوازن** عشان الـ CPU وأجهزة الـ I/O الاتنين يشتغلوا مع بعض — ومفيش أي قاعدة بتقول نفضّل الـ CPU-bound على الـ I/O-bound.',
+      ),
+      trap: t(
+        'Classic MCQ trap: BOTH I/O-bound and CPU-bound processes are characterized by their ==CPU bursts== (many short CPU bursts vs few very long CPU bursts) — NEVER pick an option that says "I/O bursts"!',
+        'فخ MCQ مشهور: النوعين `I/O-bound` و`CPU-bound` الاتنين متعرّفين بطول وعدد الـ ==CPU bursts== بتاعتهم (كتيرة وقصيرة مقابل قليلة وطويلة) — أوعى تختار اختيار بيقول "I/O bursts"!',
+      ),
+    },
+
+    part(t('Context switch', 'تبديل السياق — Context Switch'), t('Also called a process switch or task switch.', 'بيتقال عليه برضه process switch أو task switch.')),
     {
       kind: 'flow',
-      title: t('CPU switch from process to process', 'الـ CPU بيتنقل من process لـ process'),
+      title: t('CPU switch from P0 to P1', 'تبديل الـ CPU من P0 إلى P1'),
       steps: [
-        { icon: 'play', label: 'P0 executing', detail: t('P1 is idle.', 'الـ P1 مستنية.'), tone: 'cyan' },
-        { icon: 'bell', label: 'Interrupt or system call', detail: t('Control enters the OS.', 'التحكم بيدخل الـ OS.'), tone: 'amber' },
-        { icon: 'archive', label: 'Save state into PCB0', detail: t('Program counter, registers, …', 'الـ program counter والـ registers، …'), tone: 'violet' },
-        { icon: 'refresh', label: 'Reload state from PCB1', detail: t('The other process’s saved context.', 'الـ context المحفوظ للـ process التانية.'), tone: 'teal' },
-        { icon: 'play', label: 'P1 executing', detail: t('P0 is now idle — and the same happens in reverse later.', 'الـ P0 دلوقتي مستنية — ونفس الحكاية بتحصل بالعكس بعدين.'), tone: 'cyan' },
+        { icon: 'play', label: 'P0 executing', detail: t('P0 runs on the CPU; P1 is **idle** (not running on the CPU).', 'الـ P0 شغّالة على الـ CPU؛ والـ P1 **متوقفة (idle)** مش على الـ CPU.'), tone: 'cyan' },
+        { icon: 'bell', label: 'Interrupt / syscall', detail: t('Control traps into the OS kernel.', 'التحكم بينتقل إلى الـ OS kernel.'), tone: 'amber' },
+        { icon: 'archive', label: 'Save state → PCB0', detail: t('Save P0’s **program counter, CPU registers, and state** into `PCB0`.', 'حفظ الـ **program counter، والـ CPU registers، والحالة** الخاصة بـ P0 داخل `PCB0`.'), tone: 'violet' },
+        { icon: 'refresh', label: 'Reload state from PCB1', detail: t('Load P1’s saved context from `PCB1`.', 'تحميل الـ context المحفوظ للـ P1 من داخل `PCB1`.'), tone: 'teal' },
+        { icon: 'play', label: 'P1 executing', detail: t('P1 resumes on the CPU; P0 is now **idle** until switched back later.', 'الـ P1 بتكمّل تنفيذها على الـ CPU؛ والـ P0 دلوقتي **متوقفة (idle)** لحد دورها الجاي.'), tone: 'cyan' },
       ],
     },
     {
       kind: 'cards',
       columns: 3,
       items: [
-        { icon: 'archive', title: 'What is saved', body: t('The **context** of the process, represented in its **PCB**: program counter, CPU registers, state, … (A TLB is a hardware cache — it need not be saved.)', 'الـ **context** بتاع الـ process، المتمثّل في الـ **PCB**: الـ program counter والـ CPU registers والـ state، … (الـ TLB ده cache في الـ hardware — مش لازم يتحفظ.)'), tone: 'violet' },
-        { icon: 'hourglass', title: 'Pure overhead', body: t('Context-switch time is overhead: the system **does no useful work while switching**. The more complex the OS and the PCB, the longer the switch.', 'وقت الـ context switch ده overhead: النظام **مش بيعمل أي شغل مفيد وهو بيبدّل**. وكل ما الـ OS والـ PCB يبقوا أعقد، الـ switch بياخد وقت أطول.'), tone: 'rose' },
-        { icon: 'chip', title: 'Hardware support', body: t('Context-switch time is **dependent on hardware support**.', 'وقت الـ context switch **بيعتمد على دعم الـ hardware**.'), tone: 'teal' },
+        {
+          icon: 'archive',
+          title: 'What is saved (and what is not)',
+          body: t(
+            'Saves the process context in its **PCB** — crucially the ==program counter and CPU registers==. The **TLB (Translation Lookaside Buffer)** is a hardware address-translation cache, so it ==need NOT be saved== into the PCB (it is simply flushed or tagged with process IDs).',
+            'بيحفظ الـ context في الـ **PCB** — وأهمهم ==الـ program counter والـ CPU registers==. أما الـ **TLB (Translation Lookaside Buffer)** فهو cache في الـ hardware لترجمة العناوين، فـ ==مش لازم يتحفظ== في الـ PCB (الـ hardware بيمسحه أو بيعملّه tagging).',
+          ),
+          tone: 'violet',
+        },
+        {
+          icon: 'hourglass',
+          title: 'Pure overhead & synonyms',
+          body: t(
+            'Context-switch time is **pure overhead** — the system does **no useful work while switching**. More complex OS and PCB → longer switch. Accepted synonyms: ==context switch, process switch, task switch==.',
+            'وقت الـ context switch هو **overhead صافي** — النظام **مبيعملش أي شغل مفيد أثناء التبديل**، وكل ما تعقيد الـ OS والـ PCB يزيد الوقت بيزيد. ومرادفاته المقبولة في الامتحان: ==الـ context switch، والـ process switch، والـ task switch==.',
+          ),
+          tone: 'rose',
+        },
+        {
+          icon: 'chip',
+          title: 'Hardware support (multiple register sets)',
+          body: t(
+            'Switch time depends heavily on **hardware support**. Some CPUs provide **multiple sets of registers** so switching contexts merely changes the active register-set pointer instead of copying every register to/from RAM.',
+            'سرعة التبديل بتعتمد بقوة على **دعم الـ hardware**. بعض الـ processors فيها **multiple register sets** بتخلّي الـ context switch مجرد تغيير مؤشر للمجموعة النشطة بدل نسخ كل الـ registers من وإلى الذاكرة.',
+          ),
+          tone: 'teal',
+        },
       ],
+      trap: t(
+        'Watch the "need NOT be saved" question: **registers** and **program counter** MUST be saved in the PCB; the ==Translation Lookaside Buffer (TLB)== does NOT need to be saved (it is flushed or hardware-tagged).',
+        'انتبه لسؤال "إيه اللي مش لازم يتحفظ" في الـ context switch: الـ **registers** والـ **program counter** لازم يتحفظوا في الـ PCB؛ أما الـ ==Translation Lookaside Buffer (TLB)== فمش لازم يتحفظ لأنه cache في الـ hardware بيتم مسحه أو تمييزه بـ tags.',
+      ),
     },
-    {
-      kind: 'confusions',
-      items: [
-        {
-          wrong: t('“The long-term scheduler allocates the CPU.”', '“الـ long-term scheduler هو اللي بيدّي الـ CPU.”'),
-          right: t('The **short-term** (CPU) scheduler allocates the CPU; the long-term scheduler admits processes to the ready queue.', 'الـ **short-term** (CPU) scheduler هو اللي بيدّي الـ CPU؛ والـ long-term بيدخّل الـ processes الـ ready queue.'),
-        },
-        {
-          wrong: t('“Swapping is done by the long-term scheduler.”', '“الـ swapping بيعمله الـ long-term scheduler.”'),
-          right: t('Swapping is the **medium-term** scheduler.', 'الـ swapping ده شغل الـ **medium-term** scheduler.'),
-        },
-        {
-          wrong: t('“An I/O-bound process has a few long CPU bursts.”', '“الـ I/O-bound عنده CPU bursts قليلة وطويلة.”'),
-          right: t('I/O-bound: **many short** CPU bursts. CPU-bound: few very long ones.', 'الـ I/O-bound: **كتير وقصيرة**. الـ CPU-bound: قليلة وطويلة جدًا.'),
-        },
-      ],
-    },
+
     {
       kind: 'exam',
-      title: t('Exam radar: the busiest section of Chapter 3', 'رادار الامتحان: أكتر section مزدحم في Chapter 3'),
+      title: t('Final exam radar: highest-yield section in Chapter 3', 'رادار الفاينل: أكتر درس عليه أسئلة في Chapter 3'),
       body: t(
-        'Fifteen items. **Five** are about the schedulers (short- vs long-term frequency appears in three papers; the short-term definition; ready queue + short-term scheduler; when the long-term scheduler runs) plus the device queue. **Four** test the process mix — including the 2020 reversal of “all I/O-bound”, shown for review and not scored. **Five** test the context switch: what is saved, what need not be (TLB), two fill-ins, and its other names. The degree-of-multiprogramming MCQ is implemented in Chapter 1 and included here.',
-        'خمستاشر سؤال. **خمسة** عن الـ schedulers (الفرق في عدد مرات التشغيل جه في تلات امتحانات؛ وتعريف الـ short-term؛ والـ ready queue مع الـ short-term scheduler؛ وإمتى الـ long-term بيشتغل) ومعاهم الـ device queue. **أربعة** عن الـ process mix — منهم نسخة 2020 اللي عكست “all I/O-bound”، ودي معروضة للمراجعة ومش محسوبة. **خمسة** عن الـ context switch: بيحفظ إيه، وإيه مش لازم (الـ TLB)، واتنين fill-in، وأساميه التانية. وسؤال الـ degree of multiprogramming متنفّذ في Chapter 1 ومعروض هنا.',
+        'Twelve final-exam questions target four core pillars: (1) scheduler roles, frequency of execution, degree of multiprogramming, and when the long-term scheduler runs; (2) I/O-bound vs CPU-bound CPU-burst patterns and queue behavior when a mix is imbalanced (including an unscored review variant); (3) context-switch definition and synonyms; and (4) distinguishing PCB fields that must be saved from hardware caches like the TLB.',
+        'اتناشر سؤال فاينل بيتركّزوا في أربع محاور: (1) أدوار الـ schedulers، والفرق في تكرار التشغيل، وتعريف الـ degree of multiprogramming، وإمتى يشتغل الـ long-term؛ (2) نمط الـ CPU bursts في الـ I/O-bound مقابل الـ CPU-bound وتأثير غياب التوازن على الـ ready queue؛ (3) تعريف الـ context switch ومرادفاته؛ (4) التفرقة بين ما يجب حفظه في الـ PCB وبين الـ TLB.',
       ),
       refs: [
         'c3-scheduler-frequency',
-        'c3-short-term-definition',
         'c3-ready-queue-selection',
-        'c3-device-queue',
         'c3-long-term-invoked-tf',
         'c3-cpu-bound-preference-tf',
         'c3-io-bound-ready-queue',
@@ -170,33 +211,31 @@ export const scheduling: Section = {
         'c3-context-switch-tlb',
         'c3-context-switch-fill',
         'c3-context-switch-names',
-        'c3-context-switch-state-fill',
         's4-degree-mcq',
       ],
     },
     {
       kind: 'recap',
       items: [
-        t('Queues: job (all), ready (in memory, waiting for CPU), device (waiting for I/O).', 'الـ Queues: job (الكل)، ready (في الذاكرة ومستنية الـ CPU)، device (مستنية I/O).'),
-        t('Long-term: into ready queue, rare, controls degree of multiprogramming.', 'الـ Long-term: يدخّل الـ ready queue، نادر، بيتحكم في الـ degree of multiprogramming.'),
-        t('Short-term: picks next process and allocates CPU, every few ms, must be fast.', 'الـ Short-term: بيختار اللي بعدها ويدّيها الـ CPU، كل كام ms، لازم سريع.'),
-        t('Medium-term: swapping out to disk and back in.', 'الـ Medium-term: swapping للـ disk والرجوع.'),
-        t('I/O-bound = many short CPU bursts; CPU-bound = few long ones; aim for a good mix.', 'الـ I/O-bound = bursts كتير وقصيرة؛ الـ CPU-bound = قليلة وطويلة؛ والهدف mix كويس.'),
-        t('Context switch: save old state to PCB, load new from PCB — overhead, hardware-dependent.', 'الـ Context switch: احفظ القديمة في الـ PCB وحمّل الجديدة منه — overhead وبيعتمد على الـ hardware.'),
+        t('Queues: job (all processes), ready (in RAM, waiting for CPU), device (waiting for a specific I/O device).', 'الطوابير: طابور job (كل الـ processes)، وطابور ready (في الذاكرة مستنية الـ CPU)، وطابور device (مستنية جهاز I/O معيّن).'),
+        t('Long-term: into ready queue, rare (s–min), controls degree of multiprogramming (may run only when a process leaves).', 'الـ Long-term: بيدخّل الـ ready queue، نادر التشغيل (ثواني–دقائق)، وبيتحكم في الـ degree of multiprogramming (وممكن يشتغل بس لما process تخرج).'),
+        t('Short-term: ready queue → CPU, every few ms (must be fast). Medium-term: swapping to reduce degree.', 'الـ Short-term: بيختار من الـ ready queue للـ CPU كل كام ms ولازم يكون سريع. والـ Medium-term: بيعمل swapping لتقليل الضغط.'),
+        t('I/O-bound = many short CPU bursts; CPU-bound = few very long CPU bursts; strive for a balanced mix.', 'الـ I/O-bound: CPU bursts كتيرة وقصيرة؛ والـ CPU-bound: CPU bursts قليلة وطويلة؛ والهدف mix متوازن.'),
+        t('Context switch (= process/task switch): save PC & registers to PCB, load next PCB; TLB not saved; pure overhead sped up by multiple register sets.', 'الـ Context switch (أو process/task switch): حفظ الـ PC والـ registers في الـ PCB وتحميل الجديد؛ والـ TLB لا يُحفظ؛ وهو overhead صافي بيتسرّع بالـ multiple register sets.'),
       ],
     },
   ],
   examFocus: [
-    t('Short-term vs long-term scheduler: the primary distinction is the frequency of execution.', 'الـ Short-term مقابل الـ long-term: الفرق الأساسي هو عدد مرات التشغيل.'),
-    t('A process is selected from the ready queue by the short-term scheduler.', 'الـ process بتتختار من الـ ready queue بواسطة الـ short-term scheduler.'),
-    t('A context switch saves the registers and program counter in the PCB; it is overhead.', 'الـ context switch بيحفظ الـ registers والـ program counter في الـ PCB؛ وهو overhead.'),
+    t('Primary distinction between short-term and long-term schedulers: frequency of execution (ms vs seconds/minutes).', 'الفرق الأساسي بين الـ short-term والـ long-term هو تكرار التشغيل (frequency of execution).'),
+    t('Short-term scheduler selects from the ready queue; long-term controls the degree of multiprogramming and aims for a balanced mix.', 'الـ short-term بيختار من الـ ready queue؛ والـ long-term بيتحكم في الـ degree of multiprogramming وبيوازن بين الـ I/O-bound والـ CPU-bound.'),
+    t('Context switch saves PC and registers (not TLB), is pure overhead, and is also called a process switch or task switch.', 'الـ context switch بيحفظ الـ PC والـ registers (وليس الـ TLB)، وهو overhead صافي، وبيتسمى برضه process switch أو task switch.'),
   ],
   keyTerms: [
-    { term: 'Ready queue', definition: t('Processes in main memory, ready and waiting to execute.', 'الـ processes اللي في الـ main memory، جاهزة ومستنية تتنفّذ.') },
-    { term: 'Device queue', definition: t('Processes waiting for a particular I/O device.', 'الـ processes المستنية جهاز I/O معيّن.') },
-    { term: 'Long-term scheduler', definition: t('Job scheduler: chooses which processes enter the ready queue; controls the degree of multiprogramming.', 'الـ Job scheduler: بيختار مين يدخل الـ ready queue؛ وبيتحكم في الـ degree of multiprogramming.') },
-    { term: 'Short-term scheduler', definition: t('CPU scheduler: chooses the next process to run and allocates the CPU.', 'الـ CPU scheduler: بيختار الـ process اللي هتشتغل بعد كده وبيدّيها الـ CPU.') },
-    { term: 'Medium-term scheduler', definition: t('Reduces the degree of multiprogramming by swapping processes out and back in.', 'بيقلل الـ degree of multiprogramming عن طريق swapping للـ processes برّه وجوّه.') },
-    { term: 'Context switch', definition: t('Saving the old process’s state and loading the new one’s from their PCBs.', 'حفظ حالة الـ process القديمة وتحميل حالة الجديدة من الـ PCBs بتاعتهم.') },
+    { term: 'Degree of multiprogramming', definition: t('The number of processes currently residing in main memory.', 'عدد الـ processes الموجودة حاليًا في الـ main memory.') },
+    { term: 'Ready queue', definition: t('Linked list of PCBs for processes in main memory ready to execute.', 'قائمة PCBs للـ processes الموجودة في الذاكرة وجاهزة للتنفيذ على الـ CPU.') },
+    { term: 'Long-term scheduler', definition: t('Job scheduler that admits processes to the ready queue and controls the degree of multiprogramming.', 'الـ Job scheduler اللي بيدخّل الـ processes الـ ready queue وبيتحكم في الـ degree of multiprogramming.') },
+    { term: 'Short-term scheduler', definition: t('CPU scheduler invoked in milliseconds to select the next process from the ready queue and allocate the CPU.', 'الـ CPU scheduler اللي بيشتغل كل milliseconds ليختار الـ process الجاية من الـ ready queue ويدّيها الـ CPU.') },
+    { term: 'Medium-term scheduler', definition: t('Reduces the degree of multiprogramming by swapping processes out to disk and back in.', 'بيقلل الـ degree of multiprogramming عن طريق عمل swapping للـ processes من الذاكرة إلى الـ disk والعكس.') },
+    { term: 'Context switch', definition: t('Saving the old process’s state to its PCB and loading the new process’s state; also called process or task switch.', 'حفظ حالة الـ process القديمة في الـ PCB بتاعها وتحميل حالة الجديدة؛ وبيتسمى برضه process switch أو task switch.') },
   ],
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Minus, Plus, RotateCcw } from 'lucide-react'
+import { FastForward, Minus, Plus, RotateCcw } from 'lucide-react'
 import type { LText } from '../../../types'
 import { BilingualProse } from '../../ui/Text'
 import { cn } from '../../../lib/cn'
@@ -19,8 +19,8 @@ const initial: BufferState = { slots: Array(BUFFER_SIZE).fill(null), in: 0, out:
 export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LText }) {
   const [buffer, setBuffer] = useState<BufferState>(initial)
   const [message, setMessage] = useState<LText>({
-    en: 'Empty buffer: **in == out == 0**. Produce a few items.',
-    ar: 'الـ buffer فاضي: **in == out == 0**. اعمل produce لكام عنصر.',
+    en: 'Empty buffer: **in == out == 0**. Produce a few items or jump straight to 9.',
+    ar: 'الـ buffer فاضي: `in == out == 0`. اعمل produce لكام عنصر أو املاه لـ 9 بضغطة واحدة.',
   })
   const count = (buffer.in - buffer.out + BUFFER_SIZE) % BUFFER_SIZE
   const full = (buffer.in + 1) % BUFFER_SIZE === buffer.out
@@ -30,7 +30,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
     if (full) {
       setMessage({
         en: `**(in + 1) % BUFFER_SIZE == out** → (${buffer.in} + 1) % 10 = ${(buffer.in + 1) % BUFFER_SIZE} == ${buffer.out}. The producer spins: “do nothing — no free buffers”. One slot is still empty, yet the buffer counts as full.`,
-        ar: `**(in + 1) % BUFFER_SIZE == out** ← (${buffer.in} + 1) % 10 = ${(buffer.in + 1) % BUFFER_SIZE} == ${buffer.out}. الـ producer بيلف في الـ loop: “do nothing — no free buffers”. لسه فيه خانة فاضية، بس الـ buffer بيتحسب مليان.`,
+        ar: `الشرط \`(in + 1) % BUFFER_SIZE == out\` اتحقق (\`(${buffer.in} + 1) % 10 = ${(buffer.in + 1) % BUFFER_SIZE} == ${buffer.out}\`). الـ producer بيدور في loop فاضية: لسه فيه خانة فاضية، لكن الـ buffer بيتحسب مليان عشان نميّز بين full و empty.`,
       })
       return
     }
@@ -41,7 +41,31 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
     setBuffer({ ...buffer, slots, in: nextIn, produced: item })
     setMessage({
       en: `buffer[${buffer.in}] = item ${item}; in = (${buffer.in} + 1) % 10 = **${nextIn}**.`,
-      ar: `buffer[${buffer.in}] = item ${item}؛ و in = (${buffer.in} + 1) % 10 = **${nextIn}**.`,
+      ar: `خزّنا \`item ${item}\` في \`buffer[${buffer.in}]\`، وبقى \`in = (${buffer.in} + 1) % 10 = ${nextIn}\`.`,
+    })
+  }
+
+  const fillToNine = () => {
+    const slots = [...buffer.slots]
+    let curIn = buffer.in
+    let produced = buffer.produced
+    let added = 0
+    while ((curIn + 1) % BUFFER_SIZE !== buffer.out) {
+      produced += 1
+      slots[curIn] = produced
+      curIn = (curIn + 1) % BUFFER_SIZE
+      added += 1
+    }
+    setBuffer({ slots, in: curIn, out: buffer.out, produced })
+    setMessage({
+      en:
+        added > 0
+          ? `Filled to **9 items** (the maximum for \`BUFFER_SIZE = 10\`). Notice \`(in + 1) % 10 == out\` (${(curIn + 1) % BUFFER_SIZE} == ${buffer.out}) while slot **${curIn}** stays empty!`
+          : `Already at **9 items** — \`(in + 1) % 10 == out\`. Click **Produce** to see the producer block.`,
+      ar:
+        added > 0
+          ? `اتملأ لـ **9 عناصر** (الحد الأقصى لـ \`BUFFER_SIZE = 10\`). لاحظ إن \`(in + 1) % 10 == out\` (\`${(curIn + 1) % BUFFER_SIZE} == ${buffer.out}\`) ومع ذلك الخانة **${curIn}** لسه فاضية!`
+          : 'الـ buffer مليان بالفعل بـ **9 عناصر** (`(in + 1) % 10 == out`). اضغط **Produce** عشان تشوف حالة الامتلاء.',
     })
   }
 
@@ -49,7 +73,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
     if (empty) {
       setMessage({
         en: `**in == out** (${buffer.in} == ${buffer.out}). The consumer spins: “do nothing — empty buffers”.`,
-        ar: `**in == out** (${buffer.in} == ${buffer.out}). الـ consumer بيلف في الـ loop: “do nothing — empty buffers”.`,
+        ar: `الشرط \`in == out\` (\`${buffer.in} == ${buffer.out}\`) اتحقق. الـ consumer بيستنى لأن الـ buffer فاضي.`,
       })
       return
     }
@@ -60,12 +84,20 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
     setBuffer({ ...buffer, slots, out: nextOut })
     setMessage({
       en: `next_consumed = buffer[${buffer.out}] (item ${item}); out = (${buffer.out} + 1) % 10 = **${nextOut}**.`,
-      ar: `next_consumed = buffer[${buffer.out}] (item ${item})؛ و out = (${buffer.out} + 1) % 10 = **${nextOut}**.`,
+      ar: `استهلكنا \`item ${item}\` من \`buffer[${buffer.out}]\`، وبقى \`out = (${buffer.out} + 1) % 10 = ${nextOut}\`.`,
     })
   }
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Produce and consume.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Produce, fill to 9, and consume to watch the circular pointers wrap.',
+          ar: 'جرّب Produce أو املاه لـ 9 أو Consume وشوف مؤشرات `in` و `out` بتلف إزاي.',
+        }
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="badge">BUFFER_SIZE = {BUFFER_SIZE}</span>
         <span className={cn('badge', full ? 'badge-amber' : 'badge-teal')}>
@@ -73,7 +105,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
         </span>
       </div>
 
-      <div className="mt-4 grid grid-cols-10 gap-1 sm:gap-1.5" aria-label="Buffer slots">
+      <div className="mt-4 grid grid-cols-5 gap-1.5 sm:grid-cols-10" aria-label="Buffer slots">
         {buffer.slots.map((slot, index) => (
           <div key={index} className="flex flex-col items-center gap-1">
             <span className="font-mono text-[0.62rem] text-mist-500">{index}</span>
@@ -112,6 +144,9 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
         <button type="button" className="btn btn-primary btn-sm" onClick={produce}>
           <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Produce
         </button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={fillToNine} disabled={full}>
+          <FastForward className="h-3.5 w-3.5" aria-hidden="true" /> Fill to 9
+        </button>
         <button type="button" className="btn btn-secondary btn-sm" onClick={consume}>
           <Minus className="h-3.5 w-3.5" aria-hidden="true" /> Consume
         </button>
@@ -120,7 +155,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
           className="btn btn-ghost btn-sm"
           onClick={() => {
             setBuffer(initial)
-            setMessage({ en: 'Reset: in = out = 0.', ar: 'Reset: in = out = 0.' })
+            setMessage({ en: 'Reset: in = out = 0.', ar: 'تمت إعادة الضبط: `in = out = 0`.' })
           }}
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset

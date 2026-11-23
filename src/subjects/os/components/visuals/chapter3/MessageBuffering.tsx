@@ -46,19 +46,31 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
     const message = link.next
     if (link.receiverBlocked) {
       setLink({ ...link, receiverBlocked: false, received: [...link.received, message], next: message + 1 })
-      setLog({ en: `The receiver was blocked in receive(), so m${message} is handed over directly and **both continue**.`, ar: `الـ receiver كان متعطّل في receive()، فالـ m${message} اتسلّمت على طول و**الاتنين كمّلوا**.` })
+      setLog({
+        en: `The receiver was blocked in receive(), so m${message} is handed over directly and **both continue**.`,
+        ar: `الـ receiver كان متوقف في \`receive()\`، فـ \`m${message}\` اتسلّمت مباشرة **والاتنين كمّلوا**.`,
+      })
       return
     }
     if (link.queue.length < limit) {
       setLink({ ...link, queue: [...link.queue, message], next: message + 1 })
-      setLog({ en: `send(m${message}): queued (${link.queue.length + 1}${limit === Infinity ? '' : `/${limit}`}). The sender **continues**.`, ar: `send(m${message}): اتحطت في الـ queue (${link.queue.length + 1}${limit === Infinity ? '' : `/${limit}`}). الـ sender **بيكمّل**.` })
+      setLog({
+        en: `send(m${message}): queued (${link.queue.length + 1}${limit === Infinity ? '' : `/${limit}`}). The sender **continues**.`,
+        ar: `\`send(m${message})\`: اتحطت في الـ queue (\`${link.queue.length + 1}${limit === Infinity ? '' : `/${limit}`}\`)، والـ sender **بيكمّل**.`,
+      })
       return
     }
     setLink({ ...link, pending: message, next: message + 1 })
     setLog(
       capacity === 'zero'
-        ? { en: `send(m${message}): the queue holds **zero** messages, so the sender **blocks until the receiver receives** — a rendezvous.`, ar: `send(m${message}): الـ queue مش بتشيل **ولا رسالة**، فالـ sender **بيتعطّل لحد ما الـ receiver يستلم** — rendezvous.` }
-        : { en: `send(m${message}): the link is **full**, so the sender must wait.`, ar: `send(m${message}): الـ link **مليان**، فالـ sender لازم يستنى.` },
+        ? {
+            en: `send(m${message}): the queue holds **zero** messages, so the sender **blocks until the receiver receives** — a rendezvous.`,
+            ar: `\`send(m${message})\`: الـ queue مش بتشيل **ولا رسالة**، فالـ sender **بيتوقف لحد ما الـ receiver يستلم** — ده اسمه \`rendezvous\`.`,
+          }
+        : {
+            en: `send(m${message}): the link is **full**, so the sender must wait.`,
+            ar: `\`send(m${message})\`: الـ link **مليان**، فالـ sender لازم يستنى.`,
+          },
     )
   }
 
@@ -69,23 +81,37 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
       setLink({ ...link, queue, pending: null, received: [...link.received, first] })
       setLog({
         en: `receive() → m${first}.${link.pending !== null ? ` A slot freed up, so the blocked sender’s m${link.pending} enters the queue and the sender continues.` : ''}`,
-        ar: `receive() ← m${first}.${link.pending !== null ? ` خانة فضيت، فالـ m${link.pending} بتاعة الـ sender المتعطّل دخلت الـ queue والـ sender كمّل.` : ''}`,
+        ar: `دالة \`receive()\` استلمت \`m${first}\`.${link.pending !== null ? ` خانة فضيت، فـ \`m${link.pending}\` بتاعة الـ sender المتوقف دخلت الـ queue والـ sender كمّل.` : ''}`,
       })
       return
     }
     if (link.pending !== null) {
       setLink({ ...link, pending: null, received: [...link.received, link.pending] })
-      setLog({ en: `receive() takes m${link.pending} straight from the sender — **rendezvous**: both were blocked, both continue.`, ar: `receive() بتاخد m${link.pending} من الـ sender على طول — **rendezvous**: الاتنين كانوا متعطّلين، والاتنين كمّلوا.` })
+      setLog({
+        en: `receive() takes m${link.pending} straight from the sender — **rendezvous**: both were blocked, both continue.`,
+        ar: `دالة \`receive()\` أخدت \`m${link.pending}\` من الـ sender مباشرة — **\`rendezvous\`**: الاتنين كانوا متوقفين، ودلوقتي الاتنين كمّلوا.`,
+      })
       return
     }
     setLink({ ...link, receiverBlocked: true })
-    setLog({ en: 'Nothing to receive: a **blocking receive** waits until a message is available.', ar: 'مفيش حاجة تتستلم: الـ **blocking receive** بيستنى لحد ما رسالة تبقى متاحة.' })
+    setLog({
+      en: 'Nothing to receive: a **blocking receive** waits until a message is available.',
+      ar: 'مفيش رسائل تُستلم حاليًا: الـ **`blocking receive`** بيستنى لحد ما توصل رسالة.',
+    })
   }
 
   const slots = capacity === 'unbounded' ? Math.max(link.queue.length + 1, 4) : limit
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Choose a capacity, then send and receive.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Choose a buffer capacity, then press send() and receive().',
+          ar: 'اختار سعة الـ buffer، وبعدين جرّب `send()` و `receive()`.',
+        }
+      }
+    >
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Link capacity">
         {capacities.map((entry) => (
           <button

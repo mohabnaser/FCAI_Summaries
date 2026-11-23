@@ -34,30 +34,30 @@ const csSteps = (kind: ServerKind): LText[] => [
       },
   {
     en: 'The server **responds** to the request. The roles never swap: the server serves, the client consumes.',
-    ar: 'الـ server بي**رد** على الطلب. والأدوار مش بتتبدل: الـ server بيخدم والـ client بيستهلك.',
+    ar: 'الـ server **بيرد** على الطلب. والأدوار مش بتتبدل: الـ server بيخدم والـ client بيستهلك.',
   },
 ]
 
 const p2pSteps = (discovery: Discovery): LText[] => [
   {
     en: 'In **peer-to-peer**, all nodes are **peers** — there is no fixed client or server. A node must first **join** the P2P network.',
-    ar: 'في الـ **peer-to-peer** كل الـ nodes **peers** — مفيش client أو server ثابت. والـ node لازم الأول **تنضم** للشبكة.',
+    ar: 'في الـ **peer-to-peer** كل الـ nodes بتكون **peers** — مفيش client أو server ثابت. والـ node لازم الأول **تنضم** للشبكة.',
   },
   discovery === 'lookup'
     ? {
         en: 'Peer A asks the **central lookup service**, where nodes register the services they offer: “who has song.mp3?”',
-        ar: 'الـ peer A بيسأل **الـ central lookup service**، اللي الـ nodes بتسجل فيها خدماتها: “مين عنده song.mp3؟”',
+        ar: 'الـ peer `A` بيسأل **الـ central lookup service**، اللي الـ nodes بتسجّل فيها خدماتها: «مين عنده `song.mp3`؟»',
       }
     : {
         en: 'Peer A **broadcasts** a request for the service to the other nodes, using a **discovery protocol**.',
-        ar: 'الـ peer A بيعمل **broadcast** للطلب لكل الـ nodes التانية، باستخدام **discovery protocol**.',
+        ar: 'الـ peer `A` بيعمل **broadcast** للطلب لكل الـ nodes التانية باستخدام **discovery protocol**.',
       },
   discovery === 'lookup'
-    ? { en: 'The lookup service answers: “peer C has it”.', ar: 'الـ lookup service بترد: “الـ peer C عنده”.' }
-    : { en: 'Peer C **responds** to the request: “I have it”.', ar: 'الـ peer C بي**رد** على الطلب: “أنا عندي”.' },
+    ? { en: 'The lookup service answers: “peer C has it”.', ar: 'الـ lookup service بترد: «الـ peer `C` عنده الملف».' }
+    : { en: 'Peer C **responds** to the request: “I have it”.', ar: 'الـ peer `C` **بيرد** على الطلب: «الملف عندي».' },
   {
     en: 'C sends the file to A: right now **C acts as a server and A as a client**. A moment later the roles may flip — each node may be client, server, or both (Napster, Gnutella, VoIP such as Skype).',
-    ar: 'C بيبعت الـ file لـ A: دلوقتي **C شغال server وA شغال client**. وبعد شوية الأدوار ممكن تتقلب — كل node ممكن تبقى client أو server أو الاتنين (Napster وGnutella وVoIP زي Skype).',
+    ar: '`C` بيبعت الملف لـ `A`: دلوقتي **`C` شغال server و `A` شغال client**. وبعد لحظة الأدوار ممكن تتقلب — كل node ممكن تبقى client أو server أو الاتنين (زي `Napster` و `Gnutella` و `VoIP` مثل `Skype`).',
   },
 ]
 
@@ -85,7 +85,15 @@ export function NetworkModelsVisual({ title, hint }: { title: LText; hint?: LTex
   const lookup = { x: 150, y: 105 }
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Step through one request in each model.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Step through one request in each model.',
+          ar: 'امشي خطوة بخطوة مع طلب واحد في كل نموذج.',
+        }
+      }
+    >
       <div className="flex flex-wrap items-center gap-2">
         {(['client-server', 'p2p'] as Model[]).map((candidate) => (
           <button
@@ -144,11 +152,17 @@ export function NetworkModelsVisual({ title, hint }: { title: LText; hint?: LTex
               <span className="font-mono text-[0.62rem] text-mist-400">{kind}-server system</span>
             </div>
             <div className="flex flex-col items-center gap-1 font-mono text-[0.66rem]">
-              <span className={cn('transition-opacity', step === 1 ? 'text-amber-neon' : 'opacity-30')}>← request</span>
+              <span className={cn('transition-opacity', step === 1 ? 'text-amber-neon' : 'opacity-30')}>
+                <span className="sm:hidden">↑</span>
+                <span className="hidden sm:inline">←</span> request
+              </span>
               <span className="viz-node flex items-center gap-1.5 px-3 py-2" data-active={step === 1 || step === 3}>
                 <Cloud className="h-5 w-5 text-violet-neon" aria-hidden="true" /> network
               </span>
-              <span className={cn('transition-opacity', step === 3 ? 'text-teal-neon' : 'opacity-30')}>response →</span>
+              <span className={cn('transition-opacity', step === 3 ? 'text-teal-neon' : 'opacity-30')}>
+                response <span className="sm:hidden">↓</span>
+                <span className="hidden sm:inline">→</span>
+              </span>
             </div>
             <ul className="space-y-1.5">
               {[
@@ -168,7 +182,7 @@ export function NetworkModelsVisual({ title, hint }: { title: LText; hint?: LTex
             </ul>
           </div>
         ) : (
-          <svg viewBox="0 0 300 220" className="mx-auto block h-auto w-full max-w-md" role="img" aria-label="Peer-to-peer mesh of five nodes">
+          <svg viewBox="0 0 300 225" className="mx-auto block h-auto w-full max-w-md" role="img" aria-label="Peer-to-peer mesh of five nodes">
             {peers.flatMap((a, i) =>
               peers.slice(i + 1).map((b) => {
                 const broadcast = discovery === 'broadcast' && step === 1 && a.id === 'A'
@@ -181,7 +195,13 @@ export function NetworkModelsVisual({ title, hint }: { title: LText; hint?: LTex
                     y1={a.y}
                     x2={b.x}
                     y2={b.y}
-                    stroke={transfer ? '#39d5bd' : broadcast || reply ? '#f7c454' : '#28405f'}
+                    style={{
+                      stroke: transfer
+                        ? 'var(--color-teal-neon)'
+                        : broadcast || reply
+                          ? 'var(--color-amber-neon)'
+                          : 'var(--color-line)',
+                    }}
                     strokeWidth={transfer || broadcast || reply ? 2.5 : 1}
                   />
                 )
@@ -190,30 +210,60 @@ export function NetworkModelsVisual({ title, hint }: { title: LText; hint?: LTex
             {discovery === 'lookup' ? (
               <>
                 {(step === 1 || step === 2) && (
-                  <line x1={peerPoint('A').x} y1={peerPoint('A').y} x2={lookup.x} y2={lookup.y} stroke="#f7c454" strokeWidth={2.5} strokeDasharray="5 4" />
+                  <line
+                    x1={peerPoint('A').x}
+                    y1={peerPoint('A').y}
+                    x2={lookup.x}
+                    y2={lookup.y}
+                    style={{ stroke: 'var(--color-amber-neon)' }}
+                    strokeWidth={2.5}
+                    strokeDasharray="5 4"
+                  />
                 )}
-                <rect x={lookup.x - 38} y={lookup.y - 14} width={76} height={28} rx={7} fill="#1d1640" stroke="#b09afa" />
-                <text x={lookup.x} y={lookup.y + 4} textAnchor="middle" fontSize="10" fill="#e9e3ff">
+                <rect
+                  x={lookup.x - 42}
+                  y={lookup.y - 14}
+                  width={84}
+                  height={28}
+                  rx={7}
+                  style={{
+                    fill: 'color-mix(in srgb, var(--color-violet-neon) 16%, var(--color-ink-900))',
+                    stroke: 'var(--color-violet-neon)',
+                  }}
+                />
+                <text x={lookup.x} y={lookup.y + 4} textAnchor="middle" fontSize="10" style={{ fill: 'var(--color-mist-100)' }}>
                   lookup service
                 </text>
               </>
             ) : null}
             {peers.map((peer) => {
               const role = step === 3 && peer.id === 'C' ? 'server' : step === 3 && peer.id === 'A' ? 'client' : 'peer'
+              const isA = peer.id === 'A'
+              const isActiveC = peer.id === 'C' && step >= 2
               return (
                 <g key={peer.id}>
                   <circle
                     cx={peer.x}
                     cy={peer.y}
                     r={17}
-                    fill={peer.id === 'A' ? '#0f3440' : peer.id === 'C' && step >= 2 ? '#0e3a33' : '#0d1929'}
-                    stroke={peer.id === 'A' ? '#35d8ee' : peer.id === 'C' && step >= 2 ? '#39d5bd' : '#527092'}
+                    style={{
+                      fill: isA
+                        ? 'color-mix(in srgb, var(--color-cyan-neon) 20%, var(--color-ink-900))'
+                        : isActiveC
+                          ? 'color-mix(in srgb, var(--color-teal-neon) 20%, var(--color-ink-900))'
+                          : 'var(--color-ink-850)',
+                      stroke: isA
+                        ? 'var(--color-cyan-neon)'
+                        : isActiveC
+                          ? 'var(--color-teal-neon)'
+                          : 'var(--color-line)',
+                    }}
                     strokeWidth={2}
                   />
-                  <text x={peer.x} y={peer.y + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill="#f7faff">
+                  <text x={peer.x} y={peer.y + 4} textAnchor="middle" fontSize="12" fontWeight="700" style={{ fill: 'var(--color-mist-50)' }}>
                     {peer.id}
                   </text>
-                  <text x={peer.x} y={peer.y + 30} textAnchor="middle" fontSize="8.5" fill="#91a7c2">
+                  <text x={peer.x} y={peer.y + 30} textAnchor="middle" fontSize="8.5" style={{ fill: 'var(--color-mist-400)' }}>
                     {role}
                   </text>
                 </g>

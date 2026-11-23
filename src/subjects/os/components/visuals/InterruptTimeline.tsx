@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Activity, Cpu, HardDrive, Zap } from 'lucide-react'
 import type { LText } from '../../types'
-import { RichText } from '../ui/Text'
-import { useLanguage } from '../../context/LanguageContext'
+import { BilingualProse } from '../ui/Text'
 import { cn } from '../../lib/cn'
 import { VisualFrame } from './VisualFrame'
 
@@ -11,55 +10,55 @@ const steps = [
     title: 'A process is running',
     description: {
       en: 'The CPU is executing process A. The I/O device is idle.',
-      ar: 'الCPU بتنفذ process A، والI/O device مشغول في حاجة تانية (idle).',
+      ar: 'الـ CPU بينفّذ `process A`، وجهاز الـ I/O فاضي (`idle`) ومش بيعمل حاجة دلوقتي.',
     },
     note: {
       en: 'Without an event mechanism, the OS would have to keep checking the device.',
-      ar: 'من غير event mechanism، الOS كان لازم يفضل يفحص الجهاز.',
+      ar: 'من غير آلية أحداث (`event mechanism`)، الـ OS كان هيضطر يفضل يفحص الجهاز بنفسه.',
     },
   },
   {
     title: 'A raises an I/O request',
     description: {
       en: 'Process A requests a disk read. The controller starts the transfer; the CPU can switch to another ready process.',
-      ar: 'Process A بتطلب disk read. الcontroller يبدأ النقل، والCPU تقدر تروح لprocess جاهزة تانية.',
+      ar: '`Process A` بتطلب قراءة من القرص (`disk read`). الـ controller بيبدأ النقل، والـ CPU يقدر يحوّل لـ process تانية جاهزة.',
     },
     note: {
       en: 'Overlap begins: the CPU does not have to sit idle during the device transfer.',
-      ar: 'الoverlap يبدأ: الCPU مش مضطرة تقعد idle أثناء نقل الجهاز.',
+      ar: 'التداخل (`overlap`) بيبدأ هنا: الـ CPU مش مضطر يقف `idle` وقت ما الجهاز بينقل.',
     },
   },
   {
     title: 'CPU and device overlap',
     description: {
       en: 'The CPU runs process B while the device continues transferring A’s data. Two kinds of work are happening at once.',
-      ar: 'الCPU بتشغل process B والجهاز مكمل نقل بيانات A. نوعين شغل بيحصلوا في نفس الوقت.',
+      ar: 'الـ CPU بيشغّل `process B` والجهاز مكمّل نقل بيانات `A`. كده نوعين شغل بيحصلوا في نفس الوقت.',
     },
     note: {
       en: 'This overlap is the practical benefit of interrupt-driven I/O and multiprogramming.',
-      ar: 'الoverlap ده هو الفايدة العملية للinterrupt-driven I/O وmultiprogramming.',
+      ar: 'التداخل ده هو الفايدة العملية للـ `interrupt-driven I/O` والـ `multiprogramming`.',
     },
   },
   {
     title: 'The device raises an interrupt',
     description: {
       en: 'The transfer completes. The controller asserts an interrupt; the CPU stops its current instruction flow and transfers control to the OS.',
-      ar: 'النقل خلص. الcontroller يعمل interrupt؛ والCPU توقف مسار التعليمات الحالي وتحول التحكم للOS.',
+      ar: 'النقل خلص. الـ controller بيبعت `interrupt`؛ والـ CPU بيوقف مسار التعليمات الحالي وينقل التحكم للـ OS.',
     },
     note: {
       en: 'The interrupt architecture saves the interrupted instruction’s address so execution can resume.',
-      ar: 'الinterrupt architecture بتحفظ عنوان التعليمة المقطوعة عشان التنفيذ يرجع يكمل.',
+      ar: 'معمارية الـ interrupt بتحفظ عنوان التعليمة اللي اتقطعت عشان التنفيذ يرجع يكمل من مكان ما وقف.',
     },
   },
   {
     title: 'Handle, restore, resume',
     description: {
       en: 'The OS saves CPU state, runs the appropriate interrupt service routine, restores the saved state, and resumes a ready process.',
-      ar: 'الOS يحفظ حالة الCPU، يشغل الinterrupt service routine المناسبة، يرجع الحالة المحفوظة، ويكمل process جاهزة.',
+      ar: 'الـ OS بيحفظ حالة الـ CPU، ويشغّل الـ `interrupt service routine` المناسبة، وبعدين يرجّع الحالة المحفوظة ويكمل تشغيل process جاهزة.',
     },
     note: {
       en: 'An interrupt vector supplies the handler address; polling is an alternative way to identify the source.',
-      ar: 'الinterrupt vector بيوفر عنوان الhandler؛ والpolling طريقة بديلة لتحديد المصدر.',
+      ar: 'الـ `interrupt vector` بيدي عنوان الـ handler مباشرة؛ أما الـ `polling` فطريقة بديلة لتحديد مصدر الـ interrupt.',
     },
   },
 ] as const
@@ -112,11 +111,12 @@ function TimelineLane({
               className={cn(
                 'absolute inset-y-0 flex items-center justify-center border-e px-0.5 text-center font-mono text-[0.62rem] font-semibold leading-tight tracking-tight transition-all duration-300 sm:px-1 sm:text-[0.65rem] sm:tracking-normal',
                 toneClasses[segment.tone],
-                active ? 'z-10 opacity-100 shadow-[0_0_24px_-6px_rgba(37,216,242,0.6)]' : 'opacity-40',
+                active ? 'z-10 opacity-100' : 'opacity-40',
               )}
               style={{
                 left: `${(segment.start / 6) * 100}%`,
                 width: `${((segment.end - segment.start) / 6) * 100}%`,
+                boxShadow: active ? '0 0 22px -6px var(--color-cyan-neon)' : undefined,
               }}
             >
               <span className="break-words">{segment.label}</span>
@@ -131,7 +131,6 @@ function TimelineLane({
 export function InterruptTimelineVisual({ title, hint }: { title: LText; hint?: LText }) {
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const { isArabic } = useLanguage()
   const current = steps[step]
 
   useEffect(() => {
@@ -215,16 +214,13 @@ export function InterruptTimelineVisual({ title, hint }: { title: LText; hint?: 
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-cyan-neon">
             {current.title}
           </p>
-          <p className="prose-atlas mt-1 text-[0.92rem]">{current.description.en}</p>
-          {isArabic && current.description.ar ? (
-            <p className="arabic-note mt-2 text-[0.88rem]" lang="ar" dir="rtl">
-              <RichText text={current.description.ar} />
+          <BilingualProse text={current.description} className="mt-1.5 text-[0.92rem]" />
+          <div className="mt-2.5 border-t border-line-soft pt-2.5">
+            <p className="font-mono text-[0.65rem] uppercase tracking-wider text-mist-400">
+              Why it matters
             </p>
-          ) : null}
-          <p className="mt-2 border-t border-line-soft pt-2 text-[0.82rem] leading-relaxed text-mist-400">
-            <span className="font-medium text-mist-300">Why it matters: </span>
-            {current.note.en}
-          </p>
+            <BilingualProse text={current.note} className="mt-1 text-[0.84rem] text-mist-300" />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">

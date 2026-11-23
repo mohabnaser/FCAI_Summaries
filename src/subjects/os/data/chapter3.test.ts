@@ -8,8 +8,8 @@ import { getChapter, sectionInChapter } from './chapters'
 const arabicPattern = /[؀-ۿݐ-ݿ]/
 
 describe('Chapter 3 question bank', () => {
-  it('has 40 historical implementations, all owned by Chapter 3', () => {
-    expect(chapter3Questions).toHaveLength(40)
+  it('has 31 final-exam implementations, all owned by Chapter 3', () => {
+    expect(chapter3Questions).toHaveLength(31)
     for (const question of chapter3Questions) {
       expect(question.origin).toBe('historical')
       expect(question.chapterId).toBe('chapter-3')
@@ -36,25 +36,25 @@ describe('Chapter 3 question bank', () => {
 })
 
 describe('Chapter 3 coverage ledger', () => {
-  it('reconciles every paper and the totals', () => {
+  it('reconciles every final paper and the totals', () => {
     expect(chapter3Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter3Coverage.summary).toMatchObject({
-      total: 356,
-      relevant: 64,
-      implemented: 64,
-      excluded: 292,
-      unique: 52,
-      owned: 40,
-      crossRef: 15,
-      duplicatePairs: 10,
-      duplicateOccurrences: 12,
+      total: 318,
+      relevant: 51,
+      implemented: 51,
+      excluded: 267,
+      unique: 40,
+      owned: 31,
+      crossRef: 12,
+      duplicatePairs: 9,
+      duplicateOccurrences: 11,
       review: 1,
     })
     expect(chapter1Coverage.summary.total).toBe(chapter3Coverage.summary.total)
   })
 
-  it('records the expected relevant items per paper', () => {
+  it('records the expected relevant items per final paper', () => {
     const relevant = Object.fromEntries(chapter3Coverage.examCoverage.map((entry) => [entry.audit.examId, entry.relevant]))
     expect(relevant).toEqual({
       final_2024: 12,
@@ -62,8 +62,6 @@ describe('Chapter 3 coverage ledger', () => {
       final_nodate: 8,
       final_nodate2: 6,
       final_2020: 17,
-      midterm_2022: 3,
-      midterm_2021: 10,
     })
   })
 
@@ -86,22 +84,19 @@ describe('Chapter 3 coverage ledger', () => {
         'final_2020:Q2.23→c2-fork-create-2020',
         'final_2020:Q2.27→s4-degree-mcq',
         'final_2020:Q2.33→c2-ipc-operations-2020',
-        'midterm_2022:Q3.2→s6-define-process',
-        'midterm_2022:Q4→c2-ipc-models-direct-short',
-        'midterm_2021:Q1.11→s6-program-vs-process',
       ].sort(),
     )
   })
 })
 
 describe('Chapter 3 quizzes', () => {
-  it('has five sections, each with its own past-exam questions', () => {
+  it('has five sections, each with its own past-final questions', () => {
     expect(chapter3Sections).toHaveLength(5)
     expect(chapter3Sections.map((section) => [section.id, questionsForSection(section.id).length])).toEqual([
-      ['c3-process-concept', 13],
-      ['c3-scheduling', 15],
-      ['c3-operations', 5],
-      ['c3-ipc', 14],
+      ['c3-process-concept', 8],
+      ['c3-scheduling', 12],
+      ['c3-operations', 4],
+      ['c3-ipc', 11],
       ['c3-client-server', 5],
     ])
   })
@@ -113,7 +108,7 @@ describe('Chapter 3 quizzes', () => {
     }
   })
 
-  it('has a final assessment that samples every section with scored historical items', () => {
+  it('has a final assessment that samples every section with scored final-exam items', () => {
     const chapter = getChapter('chapter-3')
     const questions = chapter3FinalAssessmentQuiz.questionIds.map((id) => getQuestion(id))
     expect(questions).toHaveLength(18)

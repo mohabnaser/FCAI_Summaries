@@ -1,0 +1,1147 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * OS Atlas — Cheat Sheet Studio Styles & A4 PDF Print Engine
+ * Imported by src/subjects/os/index.css.
+ * Owns ALL Cheat Sheet screen styling AND the complete @media print engine
+ * for the Operating Systems subject.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Print-only utility (hidden on screen, shown in @media print) ─── */
+.print-only {
+  display: none;
+}
+
+/* ─── Cheat Sheet Studio Screen Styles ─── */
+.cs-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Studio Control Deck */
+.cs-studio-bar {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--color-cyan-neon) 22%, var(--color-line-soft));
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(60% 100% at 100% 0%, color-mix(in srgb, var(--color-cyan-neon) 9%, transparent), transparent 65%),
+    linear-gradient(155deg, color-mix(in srgb, var(--color-ink-800) 88%, transparent), color-mix(in srgb, var(--color-ink-900) 94%, transparent));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 18px 44px -28px rgba(0, 0, 0, 0.85);
+  padding: 1rem 1.15rem;
+}
+
+.cs-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--color-line-soft);
+  border-radius: 0.72rem;
+  background: color-mix(in srgb, var(--color-ink-950) 72%, transparent);
+  padding: 0.22rem;
+}
+
+.cs-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.52rem;
+  padding: 0.38rem 0.72rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-mist-400);
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  white-space: nowrap;
+}
+
+.cs-seg-btn:hover {
+  color: var(--color-mist-100);
+  background: color-mix(in srgb, var(--color-cyan-neon) 7%, transparent);
+}
+
+.cs-seg-btn[data-active="true"] {
+  color: var(--color-mist-50);
+  border-color: color-mix(in srgb, var(--color-cyan-neon) 42%, transparent);
+  background: color-mix(in srgb, var(--color-cyan-neon) 15%, var(--color-ink-850));
+  box-shadow: 0 0 18px -8px color-mix(in srgb, var(--color-cyan-neon) 70%, transparent);
+}
+
+.cs-seg-btn--all[data-active="true"] {
+  color: var(--color-ink-950);
+  border-color: transparent;
+  background: linear-gradient(120deg, var(--color-cyan-neon), var(--color-teal-neon));
+}
+
+.cs-recall-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.68rem;
+  padding: 0.48rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-mist-200);
+  background: color-mix(in srgb, var(--color-ink-850) 88%, transparent);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.cs-recall-btn:hover {
+  border-color: color-mix(in srgb, var(--color-violet-neon) 45%, var(--color-line));
+  color: var(--color-mist-50);
+}
+
+.cs-recall-btn[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--color-violet-neon) 65%, transparent);
+  background: color-mix(in srgb, var(--color-violet-neon) 16%, var(--color-ink-900));
+  color: var(--color-mist-50);
+  box-shadow: 0 0 20px -8px color-mix(in srgb, var(--color-violet-neon) 75%, transparent);
+}
+
+/* Chapter Section & Editorial Header */
+.cs-chapter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.cs-chapter-band {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-cyan-neon) 24%, var(--color-line-soft));
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(50% 110% at 100% 0%, color-mix(in srgb, var(--color-cyan-neon) 11%, transparent), transparent 68%),
+    linear-gradient(150deg, color-mix(in srgb, var(--color-ink-800) 80%, transparent), color-mix(in srgb, var(--color-ink-900) 92%, transparent));
+  padding: 1.15rem 1.35rem;
+}
+
+.cs-section-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+}
+
+.cs-section-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--color-line-soft);
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--color-ink-950) 55%, transparent);
+  padding: 0.28rem 0.62rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--color-mist-300);
+  text-decoration: none;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.cs-section-pill:hover {
+  border-color: color-mix(in srgb, var(--color-cyan-neon) 45%, transparent);
+  background: color-mix(in srgb, var(--color-cyan-neon) 8%, var(--color-ink-900));
+  color: var(--color-mist-50);
+}
+
+/* Top High-Yield Final Traps Strip */
+.cs-traps-strip {
+  border: 1px solid color-mix(in srgb, var(--color-amber-neon) 34%, transparent);
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(55% 100% at 0% 0%, color-mix(in srgb, var(--color-amber-neon) 9%, transparent), transparent 62%),
+    linear-gradient(160deg, color-mix(in srgb, var(--color-ink-850) 90%, transparent), color-mix(in srgb, var(--color-ink-950) 94%, transparent));
+  padding: 1.15rem 1.25rem;
+}
+
+.cs-traps-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+@media (min-width: 768px) {
+  .cs-traps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cs-trap-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--color-amber-neon) 20%, var(--color-line-soft));
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--color-ink-950) 52%, transparent);
+  padding: 0.72rem 0.85rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-mist-200);
+}
+
+.cs-trap-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.55rem;
+  height: 1.55rem;
+  margin-top: 0.08rem;
+  border-radius: 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--color-amber-neon) 42%, transparent);
+  background: color-mix(in srgb, var(--color-amber-neon) 12%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--color-amber-neon) 82%, var(--color-mist-50));
+}
+
+/* 2-Column Magazine Bento Layout (explicit rows for rock-solid print pagination) */
+.cs-bento-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.cs-row-full {
+  display: block;
+}
+
+.cs-row-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: stretch;
+}
+
+@media (min-width: 1024px) {
+  .cs-row-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Revision Group Card */
+.cs-card {
+  --cs-accent: var(--color-cyan-neon);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid color-mix(in srgb, var(--cs-accent) 22%, var(--color-line-soft));
+  border-radius: 1.08rem;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--color-ink-800) 76%, transparent), color-mix(in srgb, var(--color-ink-900) 92%, transparent));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.035) inset,
+    0 18px 42px -30px rgba(0, 0, 0, 0.88);
+  overflow: hidden;
+  border-top: 3px solid color-mix(in srgb, var(--cs-accent) 85%, transparent);
+}
+
+.cs-card[data-tone="cyan"] { --cs-accent: var(--color-cyan-neon); }
+.cs-card[data-tone="teal"] { --cs-accent: var(--color-teal-neon); }
+.cs-card[data-tone="violet"] { --cs-accent: var(--color-violet-neon); }
+.cs-card[data-tone="amber"] { --cs-accent: var(--color-amber-neon); }
+.cs-card[data-tone="rose"] { --cs-accent: var(--color-rose-neon); }
+.cs-card[data-tone="lime"] { --cs-accent: var(--color-lime-neon); }
+
+.cs-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--cs-accent) 16%, var(--color-line-soft));
+  background: color-mix(in srgb, var(--cs-accent) 5%, var(--color-ink-900));
+  padding: 0.9rem 1.15rem;
+}
+
+.cs-card-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cs-accent) 78%, var(--color-mist-200));
+}
+
+.cs-card-title {
+  margin-top: 0.18rem;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-mist-50);
+}
+
+.cs-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--cs-accent) 42%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cs-accent) 13%, var(--color-ink-950));
+  padding: 0.2rem 0.62rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--cs-accent) 75%, var(--color-mist-50));
+  white-space: nowrap;
+}
+
+.cs-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.95rem;
+  padding: 1rem 1.15rem 1.15rem;
+}
+
+/* Formula Tiles inside Groups */
+.cs-formula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
+  gap: 0.65rem;
+}
+
+.cs-formula-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border: 1px solid color-mix(in srgb, var(--color-teal-neon) 30%, var(--color-line-soft));
+  border-inline-start: 3px solid var(--color-teal-neon);
+  border-radius: 0.78rem;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--color-teal-neon) 8%, var(--color-ink-950)), color-mix(in srgb, var(--color-ink-950) 82%, transparent));
+  padding: 0.72rem 0.88rem;
+}
+
+.cs-formula-expr {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--color-mist-50);
+  direction: ltr;
+  unicode-bidi: isolate;
+  overflow-wrap: anywhere;
+}
+
+.cs-formula-label {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--color-mist-300);
+}
+
+.cs-formula-note {
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--color-mist-400);
+  border-top: 1px dashed color-mix(in srgb, var(--color-line) 65%, transparent);
+  padding-top: 0.32rem;
+  margin-top: 0.1rem;
+}
+
+/* High-Retention Bullet Points */
+.cs-points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cs-point-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--color-mist-200);
+}
+
+.cs-point-item strong,
+.cs-trap-item strong,
+.cs-table strong,
+.cs-group-trap strong {
+  color: var(--color-mist-50);
+  font-weight: 650;
+}
+
+.cs-point-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-top: 0.56rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--cs-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--cs-accent) 65%, transparent);
+}
+
+/* Comparison Matrices */
+.cs-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-line-soft);
+  border-radius: 0.78rem;
+  background: color-mix(in srgb, var(--color-ink-950) 42%, transparent);
+}
+
+.cs-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.cs-table thead tr {
+  background: color-mix(in srgb, var(--cs-accent) 10%, var(--color-ink-900));
+}
+
+.cs-table th {
+  border-bottom: 1px solid color-mix(in srgb, var(--cs-accent) 24%, var(--color-line));
+  padding: 0.56rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-mist-200);
+  white-space: nowrap;
+}
+
+.cs-table td {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-line-soft) 75%, transparent);
+  padding: 0.6rem 0.75rem;
+  vertical-align: top;
+  color: var(--color-mist-200);
+}
+
+.cs-table .rich-inline {
+  overflow-wrap: break-word;
+}
+
+.cs-table td:first-child .rich-inline {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.cs-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cs-table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--color-ink-900) 40%, transparent);
+}
+
+/* Clean Unboxed Arabic Sub-line (screen) */
+.cs-ar {
+  display: block;
+  direction: rtl;
+  text-align: right;
+  font-family: var(--font-arabic, "Noto Sans Arabic Variable", "Noto Sans Arabic", sans-serif);
+  font-size: 0.9rem;
+  line-height: 1.82;
+  color: color-mix(in srgb, var(--color-mist-100) 86%, var(--color-cyan-neon) 14%);
+  margin-top: 0.28rem;
+}
+
+.cs-ar--compact {
+  font-size: 0.84rem;
+  line-height: 1.74;
+  margin-top: 0.22rem;
+}
+
+.cs-ar--header {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--color-mist-300);
+  margin-top: 0.2rem;
+}
+
+.cs-ar bdi,
+.cs-ar code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.cs-sheet code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: color-mix(in srgb, var(--color-cyan-neon) 64%, var(--color-mist-50));
+  background: color-mix(in srgb, var(--color-cyan-neon) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-cyan-neon) 16%, transparent);
+  border-radius: 0.28rem;
+  padding: 0.08em 0.32em;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Group-specific Inline Trap Callout */
+.cs-group-trap {
+  border: 1px solid color-mix(in srgb, var(--color-amber-neon) 32%, transparent);
+  border-inline-start: 3px solid var(--color-amber-neon);
+  border-radius: 0.72rem;
+  background: color-mix(in srgb, var(--color-amber-neon) 6.5%, var(--color-ink-950));
+  padding: 0.7rem 0.88rem;
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--color-mist-200);
+}
+
+.cs-group-trap-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-amber-neon);
+  margin-bottom: 0.32rem;
+}
+
+/* ─── Self-Test Active Recall Blur ─── */
+.cs-sheet[data-self-test="true"] .cs-blur-target {
+  position: relative;
+  border-radius: 0.35rem;
+  filter: blur(5.5px);
+  opacity: 0.58;
+  cursor: pointer;
+  user-select: none;
+  transition: filter 170ms ease, opacity 170ms ease, background-color 170ms ease;
+}
+
+.cs-sheet[data-self-test="true"] .cs-blur-target:hover,
+.cs-sheet[data-self-test="true"] .cs-blur-target:focus-visible {
+  filter: blur(0);
+  opacity: 1;
+}
+
+.cs-sheet[data-self-test="true"] .cs-blur-target[data-revealed="true"] {
+  filter: none;
+  opacity: 1;
+  user-select: auto;
+  background: color-mix(in srgb, var(--color-teal-neon) 7%, transparent);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * BULLETPROOF A4 PDF PRINT ENGINE (@media print)
+ * Fixes all 9 print audit defects across Cheat Sheets AND Lesson Pages:
+ *  1. Zero 280px left sidebar margin
+ *  2. Zero drifting theme background blobs
+ *  3. Official A4 portrait page box (10mm / 11mm) + FCAI print banner
+ *  4. 100% consistent EN vs Bilingual print language in bullets & tables
+ *  5. Compact 2-column magazine print layout + full-width matrices
+ *  6. Zero horizontal table clipping (overflow: visible; min-width: 0)
+ *  7. Zero giant half-page blank gaps (atomic break-inside only)
+ *  8. Crisp ink-friendly white-paper color palette (print-color-adjust: exact)
+ *  9. Clean per-chapter page breaks in All-Chapters mode + Self-Test unblurred
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+@page {
+  size: A4 portrait;
+  margin: 10mm 11mm;
+}
+
+@media print {
+  :root,
+  html,
+  body {
+    color-scheme: light !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    font-size: 8.6pt !important;
+    line-height: 1.42 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Kill animated theme blobs & decorative pseudo-elements across ALL themes */
+  :root body::before,
+  :root body::after,
+  :root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) body::before,
+  .lesson-hero::before,
+  .lesson-hero::after,
+  .panel-glow::before,
+  .content-card::before,
+  .exam-focus-card::before {
+    display: none !important;
+    content: none !important;
+    animation: none !important;
+  }
+
+  /* Hide app chrome, sidebar, topbar, studio controls, decorative grids, and link rails */
+  .no-print,
+  aside,
+  .app-sidebar,
+  .bg-grid,
+  .lesson-rail,
+  nav,
+  footer.no-print {
+    display: none !important;
+  }
+
+  /* Eliminate the 280px desktop sidebar left padding and container padding */
+  .app-shell,
+  .app-shell .app-content,
+  .app-content,
+  #main-content,
+  .page-container,
+  .print-area {
+    padding: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* Reveal print-only official header banner */
+  .print-only {
+    display: flex !important;
+  }
+
+  /* Never print blurred text even if Self-Test Recall Mode was enabled */
+  .cs-blur-target,
+  .cs-sheet[data-self-test="true"] .cs-blur-target {
+    filter: none !important;
+    opacity: 1 !important;
+    background: transparent !important;
+    user-select: auto !important;
+  }
+
+  /* Fix gradient-clipped transparent titles on Bloom / Sunset / Jade / Garnet themes */
+  .lesson-title,
+  .vb-hook-phrase,
+  .section-title,
+  .display-title {
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    background-clip: initial !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+  }
+
+  /* ── Official Print Header Banner ── */
+  .cs-print-header {
+    align-items: flex-end !important;
+    justify-content: space-between !important;
+    gap: 10pt !important;
+    border-bottom: 1.75pt solid #0f172a !important;
+    padding-bottom: 5.5pt !important;
+    margin-bottom: 8pt !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .cs-print-brand {
+    font-family: var(--font-mono);
+    font-size: 7.2pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.09em !important;
+    text-transform: uppercase !important;
+    color: #0e7490 !important;
+  }
+
+  .cs-print-title {
+    font-family: var(--font-display);
+    font-size: 13.5pt !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    color: #0f172a !important;
+    margin-top: 1.5pt !important;
+  }
+
+  .cs-print-meta {
+    text-align: right !important;
+    font-family: var(--font-mono);
+    font-size: 7.2pt !important;
+    line-height: 1.4 !important;
+    color: #334155 !important;
+  }
+
+  .cs-print-pill {
+    display: inline-block !important;
+    border: 0.6pt solid #cbd5e1 !important;
+    border-radius: 3pt !important;
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    font-weight: 700 !important;
+    padding: 1pt 4.5pt !important;
+  }
+
+  /* ── Print Language Consistency (EN vs Bilingual across BOTH bullets AND tables!) ── */
+  .cs-sheet[data-print-lang="en"] .cs-ar,
+  .cs-sheet[data-print-lang="en"] .ar-inline,
+  .cs-sheet[data-print-lang="en"] .arabic-note,
+  .cs-sheet[data-print-lang="en"] [lang="ar"] {
+    display: none !important;
+  }
+
+  .cs-sheet[data-print-lang="bilingual"] .cs-ar,
+  .cs-sheet[data-print-lang="bilingual"] .ar-inline {
+    display: block !important;
+    font-family: var(--font-arabic, "Noto Sans Arabic Variable", "Noto Sans Arabic", sans-serif) !important;
+    font-size: 7.7pt !important;
+    line-height: 1.52 !important;
+    color: #334155 !important;
+    margin-top: 1.6pt !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  .cs-sheet[data-print-lang="bilingual"] .cs-ar strong,
+  .cs-sheet[data-print-lang="bilingual"] .ar-inline strong {
+    color: #0f172a !important;
+  }
+
+  /* ── All-Chapters Clean Page Breaks (Normal block flow prevents Chromium print-flex/grid overlaps) ── */
+  .cs-sheet {
+    display: block !important;
+  }
+
+  .cs-chapter-section {
+    display: block !important;
+  }
+
+  .cs-chapter-section + .cs-chapter-section {
+    break-before: page !important;
+    page-break-before: always !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  /* In single-chapter print, the official print header already carries the chapter title */
+  .cs-sheet[data-scope="single"] .cs-chapter-band {
+    display: none !important;
+  }
+
+  .cs-chapter-band {
+    border: 0.75pt solid #cbd5e1 !important;
+    border-left: 3pt solid #0891b2 !important;
+    border-radius: 5pt !important;
+    background: #f8fafc !important;
+    padding: 5.5pt 8pt !important;
+    margin-bottom: 6pt !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .cs-chapter-band h1,
+  .cs-chapter-band h2 {
+    font-size: 11pt !important;
+    line-height: 1.2 !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+  }
+
+  .cs-chapter-band p {
+    font-size: 7.6pt !important;
+    color: #475569 !important;
+  }
+
+  /* ── Top High-Yield Final Traps Strip (Print) ── */
+  .cs-traps-strip {
+    display: block !important;
+    border: 0.85pt solid #f59e0b !important;
+    border-radius: 5pt !important;
+    background: #fffbeb !important;
+    padding: 6pt 7.5pt !important;
+    margin-bottom: 7pt !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .cs-traps-header {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .cs-traps-strip h2 {
+    font-size: 9.2pt !important;
+    color: #78350f !important;
+    margin: 0 !important;
+  }
+
+  .cs-traps-strip .cs-traps-eyebrow {
+    font-size: 6.6pt !important;
+    color: #b45309 !important;
+  }
+
+  .cs-traps-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4.5pt !important;
+    margin-top: 5pt !important;
+  }
+
+  .cs-trap-item {
+    border: 0.6pt solid #fde68a !important;
+    border-radius: 4pt !important;
+    background: #ffffff !important;
+    padding: 4pt 5.5pt !important;
+    gap: 4.5pt !important;
+    font-size: 7.9pt !important;
+    line-height: 1.38 !important;
+    color: #1e293b !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cs-trap-num {
+    width: 13pt !important;
+    height: 13pt !important;
+    border-radius: 2.5pt !important;
+    border: 0.6pt solid #f59e0b !important;
+    background: #fef3c7 !important;
+    color: #92400e !important;
+    font-size: 6.5pt !important;
+  }
+
+  /* ── Compact 2-Column Magazine Print Rows (Zero Chromium Grid Fragmentation Overlap) ── */
+  .cs-bento-rows {
+    display: block !important;
+  }
+
+  .cs-row-full {
+    display: block !important;
+    margin-bottom: 7pt !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .cs-row-pair {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7pt !important;
+    align-items: start !important;
+    margin-bottom: 7pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cs-bento-rows > :last-child {
+    margin-bottom: 0 !important;
+  }
+
+  /* Cards: crisp white ink-friendly frame, normal block flow so full cards fragment cleanly */
+  .cs-card {
+    display: block !important;
+    background: #ffffff !important;
+    border: 0.75pt solid #cbd5e1 !important;
+    border-top-width: 2.2pt !important;
+    border-radius: 5pt !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .cs-card[data-tone="cyan"] { border-top-color: #0891b2 !important; }
+  .cs-card[data-tone="teal"] { border-top-color: #0d9488 !important; }
+  .cs-card[data-tone="violet"] { border-top-color: #6366f1 !important; }
+  .cs-card[data-tone="amber"] { border-top-color: #d97706 !important; }
+  .cs-card[data-tone="rose"] { border-top-color: #e11d48 !important; }
+  .cs-card[data-tone="lime"] { border-top-color: #16a34a !important; }
+
+  /* Atomic break control: compact half cards stay intact; tall full-width cards flow smoothly */
+  .cs-card--half {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cs-card--full {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .cs-card-header {
+    background: #f8fafc !important;
+    border-bottom: 0.65pt solid #e2e8f0 !important;
+    padding: 4.5pt 7pt !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .cs-card-eyebrow {
+    font-size: 6.4pt !important;
+    color: #475569 !important;
+  }
+
+  .cs-card-title {
+    font-size: 9.4pt !important;
+    color: #0f172a !important;
+    margin-top: 1pt !important;
+  }
+
+  .cs-card-badge {
+    border: 0.6pt solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 6.3pt !important;
+    padding: 1pt 4.5pt !important;
+  }
+
+  .cs-card-body {
+    display: block !important;
+    padding: 6pt 7pt 6.5pt !important;
+  }
+
+  .cs-card-body > * + * {
+    margin-top: 5.5pt !important;
+  }
+
+  /* Formula Tiles in Print */
+  .cs-formula-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(145pt, 1fr)) !important;
+    gap: 4.5pt !important;
+  }
+
+  .cs-formula-tile {
+    border: 0.65pt solid #99f6e4 !important;
+    border-left: 2.4pt solid #0d9488 !important;
+    border-radius: 4pt !important;
+    background: #f0fdfa !important;
+    padding: 4.5pt 6pt !important;
+    gap: 1.5pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cs-formula-expr {
+    font-size: 8.1pt !important;
+    color: #0f172a !important;
+  }
+
+  .cs-formula-label {
+    font-size: 7.5pt !important;
+    color: #1e293b !important;
+  }
+
+  .cs-formula-note {
+    font-size: 7.1pt !important;
+    color: #475569 !important;
+    border-top-color: #ccfbf1 !important;
+  }
+
+  /* Bullet Points in Print */
+  .cs-points {
+    display: block !important;
+  }
+
+  .cs-points > .cs-point-item + .cs-point-item {
+    margin-top: 4pt !important;
+  }
+
+  .cs-point-item {
+    font-size: 8.1pt !important;
+    line-height: 1.4 !important;
+    color: #1e293b !important;
+    gap: 4.5pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cs-point-dot {
+    width: 3.5pt !important;
+    height: 3.5pt !important;
+    margin-top: 4.5pt !important;
+    background: #0891b2 !important;
+    box-shadow: none !important;
+  }
+
+  /* Tables: ZERO horizontal clipping, ZERO mid-word col-0 wraps, repeating thead, unbroken rows */
+  .cs-table-wrap,
+  .overflow-x-auto {
+    overflow: visible !important;
+    border: 0.65pt solid #cbd5e1 !important;
+    border-radius: 4pt !important;
+    background: #ffffff !important;
+  }
+
+  .cs-table,
+  table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: auto !important;
+    border-collapse: collapse !important;
+    font-size: 7.7pt !important;
+    line-height: 1.36 !important;
+  }
+
+  /* Reset .rich-inline's overflow-wrap: anywhere inside print tables so table-layout: auto
+     computes true word widths instead of crushing col-0 labels mid-word! */
+  .cs-table .rich-inline,
+  table .rich-inline,
+  .cs-table th,
+  .cs-table td,
+  table th,
+  table td {
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: none !important;
+  }
+
+  .cs-card--full .cs-table td:first-child {
+    min-width: 78pt !important;
+  }
+
+  .cs-card--half .cs-table td:first-child {
+    min-width: 58pt !important;
+  }
+
+  .cs-table td:not(:first-child) code {
+    overflow-wrap: break-word !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cs-table thead tr,
+  table thead tr {
+    background: #eef2ff !important;
+  }
+
+  .cs-table th,
+  table th {
+    border-bottom: 0.75pt solid #c7d2fe !important;
+    padding: 3.5pt 5pt !important;
+    font-size: 6.7pt !important;
+    color: #1e293b !important;
+    white-space: normal !important;
+  }
+
+  .cs-table td,
+  table td {
+    border-bottom: 0.5pt solid #e2e8f0 !important;
+    padding: 3.5pt 5pt !important;
+    color: #1e293b !important;
+  }
+
+  .cs-table tbody tr:nth-child(even),
+  table tbody tr:nth-child(even) {
+    background: #f8fafc !important;
+  }
+
+  /* Group Inline Trap in Print */
+  .cs-group-trap {
+    border: 0.7pt solid #f59e0b !important;
+    border-left: 2.4pt solid #d97706 !important;
+    border-radius: 4pt !important;
+    background: #fffbeb !important;
+    padding: 4.5pt 6pt !important;
+    font-size: 7.8pt !important;
+    line-height: 1.38 !important;
+    color: #1e293b !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cs-group-trap-label {
+    font-size: 6.4pt !important;
+    color: #b45309 !important;
+    margin-bottom: 1.5pt !important;
+  }
+
+  /* Inline code & Exam-trigger highlight mark in Print */
+  .cs-sheet code,
+  #main-content code {
+    background: #f1f5f9 !important;
+    border: 0.5pt solid #cbd5e1 !important;
+    color: #0f172a !important;
+    font-size: 0.86em !important;
+    padding: 0.4pt 2.4pt !important;
+  }
+
+  .cs-sheet mark,
+  .rich-mark,
+  #main-content mark {
+    background: #fef3c7 !important;
+    color: #0f172a !important;
+    border-radius: 2pt !important;
+    padding: 0 2pt !important;
+  }
+
+  .cs-sheet strong,
+  #main-content strong,
+  #main-content h1,
+  #main-content h2,
+  #main-content h3,
+  #main-content h4 {
+    color: #0f172a !important;
+  }
+
+  /* ── Clean Print Fallback for Non-CheatSheet Pages (SectionPage, FinalReviewPage, etc.) ── */
+  #main-content :where(.panel, .panel-soft, .concept-card, .glossary-card, .exam-focus-card, .lesson-hero, .vb-panel, .vb-card, .content-card) {
+    background: #ffffff !important;
+    background-image: none !important;
+    border-color: #cbd5e1 !important;
+    color: #1e293b !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  #main-content :where(.prose-atlas, .lesson-copy, .vb-lead, p, li) {
+    color: #1e293b !important;
+  }
+
+  #main-content .arabic-note {
+    background: #f8fafc !important;
+    border-inline-start: 2.2pt solid #0d9488 !important;
+    color: #1e293b !important;
+    font-size: 8.4pt !important;
+    line-height: 1.65 !important;
+    padding: 4pt 7pt !important;
+  }
+
+  #main-content .ar-inline {
+    color: #334155 !important;
+    font-size: 8pt !important;
+    line-height: 1.58 !important;
+  }
+
+  #main-content .badge {
+    border-color: #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #334155 !important;
+  }
+
+  #main-content .eyebrow,
+  #main-content .vb-label,
+  #main-content .link-arrow {
+    color: #0e7490 !important;
+  }
+
+  h1, h2, h3, h4 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  a[href]::after {
+    content: none !important;
+  }
+}

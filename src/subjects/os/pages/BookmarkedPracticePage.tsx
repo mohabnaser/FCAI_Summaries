@@ -45,6 +45,7 @@ export function BookmarkedPracticePage() {
     const flagged = questions.filter((question) => question.unscored).length
     return {
       id: `bookmarked-practice-${questions.length}-${hashIds(questions.map((question) => question.id))}`,
+      kind: 'bookmarks',
       sectionId: 'chapter-1',
       title: 'Bookmarked practice',
       description: `${questions.length} saved historical question${

@@ -7,13 +7,13 @@ import {
   Lock,
   Printer,
   Shield,
+  ShieldAlert,
   ShieldCheck,
   ShieldX,
   X,
 } from 'lucide-react'
 import type { LText } from '../../types'
-import { useLanguage } from '../../context/LanguageContext'
-import { RichText } from '../ui/Text'
+import { BilingualProse } from '../ui/Text'
 import { cn } from '../../lib/cn'
 import { VisualFrame } from './VisualFrame'
 
@@ -58,7 +58,7 @@ const resources: Resource[] = [
     mode: { owner: ['read', 'write'], group: ['read'], other: ['read'] },
     detail: {
       en: 'Mona owns the file; students can read it; everyone else can read it. Only Mona can write.',
-      ar: 'Mona مالكة الملف؛ الطلاب يقدروا يقرأوه؛ وأي حد تاني يقرأ. Mona بس تقدر تكتب.',
+      ar: '`Mona` هي مالكة الملف؛ مجموعة الطلاب يقدروا يقرأوه؛ وأي حد تاني يقدر يقرأ بس. `Mona` وحدها تقدر تكتب فيه.',
     },
   },
   {
@@ -71,7 +71,7 @@ const resources: Resource[] = [
     mode: { owner: ['read', 'write'], group: ['read', 'write'], other: [] },
     detail: {
       en: 'The grade database is private to faculty. Students and guests have no access. The OS checks identity and group membership before allowing a read or write.',
-      ar: 'قاعدة بيانات الدرجات خاصة هيئة التدريس. الطلاب والضيوف مالهمش وصول. والOS يتأكد من الهوية وعضوية المجموعة قبل ما يسمح بالقراءة أو الكتابة.',
+      ar: 'قاعدة بيانات الدرجات خاصة بهيئة التدريس بس. الطلاب والضيوف مالهمش أي وصول. الـ OS بيتأكد من الهوية (`UID`) والمجموعة (`GID`) قبل ما يسمح بالقراءة أو الكتابة.',
     },
   },
   {
@@ -84,7 +84,7 @@ const resources: Resource[] = [
     mode: { owner: ['read', 'write', 'execute'], group: ['read', 'execute'], other: ['read'] },
     detail: {
       en: 'A course script: the owner can read, write, and execute it; faculty peers can read and execute; other users can only read. Execute permission is separate from read and write.',
-      ar: 'script للكورس: المالك يقرأ ويكتب وينفذ؛ زملاء faculty يقرأوا وينفذوا؛ والباقي يقرأ بس. صلاحية التنفيذ منفصلة عن القراءة والكتابة.',
+      ar: 'سكربت الكورس: المالك يقدر يقرأ ويكتب وينفّذ؛ زملاء `faculty` يقرأوا وينفّذوا؛ والباقي يقرأ بس. صلاحية التنفيذ (`execute`) منفصلة عن القراءة والكتابة.',
     },
   },
   {
@@ -97,7 +97,7 @@ const resources: Resource[] = [
     mode: { owner: ['read', 'write'], group: ['read', 'write'], other: [] },
     detail: {
       en: 'A shared device queue: the owner and the students group may submit or inspect jobs. Guests cannot use the queue. I/O itself remains a privileged operation behind the OS interface.',
-      ar: 'queue لجهاز مشترك: المالك ومجموعة الطلاب يقدروا يضيفوا أو يشوفوا jobs. الضيوف ممنوعين. والI/O نفسه privileged operation ورا واجهة الOS.',
+      ar: 'طابور جهاز طباعة مشترك: المالك ومجموعة الطلاب يقدروا يبعتوا أو يشوفوا المهام. الضيوف ممنوعين، وعملية الـ I/O نفسها بتفضل `privileged` ورا واجهة الـ OS.',
     },
   },
 ]
@@ -106,6 +106,12 @@ const accessIcons: Record<Access, typeof FileText> = {
   read: FileText,
   write: KeyRound,
   execute: KeyRound,
+}
+
+const actionAr: Record<Access, string> = {
+  read: 'القراءة (`read`)',
+  write: 'الكتابة (`write`)',
+  execute: 'التنفيذ (`execute`)',
 }
 
 function permissionLabel(access: Access[]): string {
@@ -123,29 +129,69 @@ function DecisionIcon({ allowed }: { allowed: boolean }) {
 
 export function ProtectionVisual({ title, hint }: { title: LText; hint?: LText }) {
   const [userId, setUserId] = useState('mona')
-  const [resourceId, setResourceId] = useState('notes')
+  const [resourceId, setResourceId] = useState('grades')
   const [action, setAction] = useState<Access>('read')
-  const { isArabic } = useLanguage()
+  const [setuid, setSetuid] = useState(false)
   const user = users.find((candidate) => candidate.id === userId) ?? users[0]
   const resource = resources.find((candidate) => candidate.id === resourceId) ?? resources[0]
+  const ownerUser = users.find((candidate) => candidate.id === resource.ownerId) ?? users[0]
 
+  const effectiveUser = setuid ? ownerUser : user
+  const escalated = setuid && user.id !== ownerUser.id
   const userClass: ClassName =
-    user.id === resource.ownerId ? 'owner' : user.group === resource.group ? 'group' : 'other'
+    effectiveUser.id === resource.ownerId ? 'owner' : effectiveUser.group === resource.group ? 'group' : 'other'
   const allowed = resource.mode[userClass].includes(action)
-  const reason = allowed
-    ? userClass === 'owner'
-      ? `${user.name} owns the resource, so owner permissions apply.`
-      : userClass === 'group'
-        ? `${user.name} is in the “${resource.group}” group, so group permissions apply.`
-        : `The resource's “other” permissions allow this action for everyone else.`
-    : userClass === 'owner'
-      ? `Owner permissions do not include ${action}.`
-      : userClass === 'group'
-        ? `Group permissions for “${resource.group}” do not include ${action}.`
-        : `“Other” permissions do not include ${action}, and ${user.name} is neither the owner nor in the resource group.`
+
+  const reason: LText = escalated
+    ? allowed
+      ? {
+          en: `**Privilege escalation (\`setuid\`):** ${user.name} (real UID ${user.uid}) runs with effective UID **${ownerUser.uid}** (${ownerUser.name}), so owner permissions apply and **${action}** is allowed temporarily.`,
+          ar: `**رفع صلاحيات مؤقت (\`setuid\`):** المستخدم \`${user.name}\` (هويته الحقيقية \`UID ${user.uid}\`) شغّال مؤقتًا بهوية فعّالة **\`eUID ${ownerUser.uid}\`** (\`${ownerUser.name}\`)، فبتتطبق صلاحيات المالك وبتتسمح عملية ${actionAr[action]}.`,
+        }
+      : {
+          en: `Even with **\`setuid\`** (effective UID ${ownerUser.uid}), owner permissions on \`${resource.name}\` do not include **${action}**.`,
+          ar: `حتى مع تفعيل **\`setuid\`** (\`eUID ${ownerUser.uid}\`)، صلاحيات المالك على \`${resource.name}\` ما فيهاش ${actionAr[action]}.`,
+        }
+    : allowed
+      ? userClass === 'owner'
+        ? {
+            en: `${user.name} owns the resource, so **owner** permissions apply.`,
+            ar: `\`${user.name}\` هو مالك المورد ده، فبتتطبق صلاحيات المالك (**owner**).`,
+          }
+        : userClass === 'group'
+          ? {
+              en: `${user.name} is in the “${resource.group}” group, so **group** permissions apply.`,
+              ar: `\`${user.name}\` عضو في مجموعة «\`${resource.group}\`»، فبتتطبق صلاحيات المجموعة (**group**).`,
+            }
+          : {
+              en: `The resource’s **other** permissions allow this action for everyone else.`,
+              ar: 'صلاحيات الباقين (**other**) على المورد ده بتسمح بالعملية دي للجميع.',
+            }
+      : userClass === 'owner'
+        ? {
+            en: `Owner permissions do not include **${action}**.`,
+            ar: `صلاحيات المالك ما فيهاش ${actionAr[action]}.`,
+          }
+        : userClass === 'group'
+          ? {
+              en: `Group permissions for “${resource.group}” do not include **${action}**.`,
+              ar: `صلاحيات مجموعة «\`${resource.group}\`» ما فيهاش ${actionAr[action]}.`,
+            }
+          : {
+              en: `**Other** permissions do not include **${action}**, and ${user.name} is neither the owner nor in the “${resource.group}” group.`,
+              ar: `صلاحيات **other** ما فيهاش ${actionAr[action]}، و\`${user.name}\` مش المالك ولا عضو في مجموعة «\`${resource.group}\`».`,
+            }
 
   return (
-    <VisualFrame title={title} hint={hint}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Pick a user, resource, action, and optionally test setuid privilege escalation.',
+          ar: 'اختار مستخدم ومورد وعملية، وجرّب تفعيل رفع الصلاحيات (`setuid`).',
+        }
+      }
+    >
       <div className="grid gap-3 lg:grid-cols-[0.95fr_1.05fr]">
         <div className="rounded-xl border border-line-soft bg-ink-950/50 p-3.5">
           <p className="font-mono text-[0.68rem] uppercase tracking-wider text-mist-500">1 · Identity</p>
@@ -223,6 +269,31 @@ export function ProtectionVisual({ title, hint }: { title: LText; hint?: LText }
               )
             })}
           </div>
+
+          <div className="mt-3 border-t border-line-soft pt-3">
+            <button
+              type="button"
+              onClick={() => setSetuid((v) => !v)}
+              aria-pressed={setuid}
+              className={cn(
+                'flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-[0.78rem] font-medium transition-colors',
+                setuid
+                  ? 'border-amber-neon/60 bg-amber-neon/12 text-amber-neon'
+                  : 'border-line bg-ink-900/60 text-mist-300 hover:border-amber-neon/40',
+              )}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldAlert className="h-4 w-4 flex-none" aria-hidden="true" />
+                <span>
+                  Privilege Escalation (<code className="font-mono text-[0.72rem]">setuid</code>)
+                </span>
+              </span>
+              <span className="font-mono text-[0.66rem] uppercase">{setuid ? 'ON' : 'OFF'}</span>
+            </button>
+            <p className="mt-1 text-[0.72rem] text-mist-500">
+              Temporarily raises effective UID to the resource owner ({ownerUser.name}, UID {ownerUser.uid}).
+            </p>
+          </div>
         </div>
 
         <div className="space-y-2.5">
@@ -249,14 +320,19 @@ export function ProtectionVisual({ title, hint }: { title: LText; hint?: LText }
                 <p className="mt-0.5 font-display text-lg font-semibold text-mist-50">
                   {allowed ? 'Allowed' : 'Denied'}
                 </p>
-                <p className="mt-1 text-[0.82rem] leading-relaxed text-mist-300">{reason}</p>
+                <BilingualProse text={reason} className="mt-1.5 text-[0.86rem] text-mist-200" />
               </div>
             </div>
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-line-soft pt-2">
               <span className="badge badge-cyan">
                 <Fingerprint className="h-3 w-3" aria-hidden="true" />
-                {user.uid} / {user.gid}
+                rUID {user.uid} / GID {user.gid}
               </span>
+              {escalated ? (
+                <span className="badge badge-amber">
+                  eUID {ownerUser.uid} (setuid)
+                </span>
+              ) : null}
               <span className="badge">
                 class: {userClass}
               </span>
@@ -274,7 +350,7 @@ export function ProtectionVisual({ title, hint }: { title: LText; hint?: LText }
               <span className="badge">{resource.kind}</span>
             </div>
             <div className="mt-2 overflow-x-auto">
-              <table className="w-full min-w-[15rem] border-collapse text-[0.72rem]">
+              <table className="w-full min-w-[15rem] border-collapse text-[0.74rem]">
                 <thead>
                   <tr className="text-mist-500">
                     <th className="border-b border-line px-1.5 py-1 text-left font-mono font-medium uppercase tracking-wider">
@@ -322,24 +398,21 @@ export function ProtectionVisual({ title, hint }: { title: LText; hint?: LText }
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 text-[0.74rem] leading-relaxed text-mist-400">{resource.detail.en}</p>
-            {isArabic && resource.detail.ar ? (
-              <p className="arabic-note mt-1.5 text-[0.74rem]" lang="ar" dir="rtl">
-                <RichText text={resource.detail.ar} />
-              </p>
-            ) : null}
+            <BilingualProse text={resource.detail} className="mt-2.5 text-[0.86rem] text-mist-300" />
           </div>
 
-          <div className="rounded-lg border border-amber-neon/20 bg-amber-neon/[0.045] p-2.5">
+          <div className="rounded-lg border border-amber-neon/20 bg-amber-neon/[0.045] p-3">
             <p className="flex items-center gap-1.5 font-mono text-[0.65rem] uppercase tracking-wider text-amber-neon">
               <Shield className="h-3 w-3" aria-hidden="true" />
               Protection vs. security
             </p>
-            <p className="mt-1 text-[0.76rem] leading-relaxed text-mist-400">
-              This decision is protection: internal access control. Security is the broader defense
-              against attacks, including stolen credentials and vulnerabilities. Privilege escalation
-              must be controlled; uncontrolled escalation is a security failure.
-            </p>
+            <BilingualProse
+              text={{
+                en: 'This decision is **protection** (internal access control by UID/GID). **Security** defends the system against external and internal attacks (stolen credentials, worms, denial of service). **Privilege escalation** (`setuid`) lets a user temporarily gain extra rights for a controlled task — uncontrolled escalation is a security failure.',
+                ar: 'القرار ده هو **الحماية (`Protection`)**: التحكم الداخلي في الوصول للموارد حسب `UID` و `GID`. أما **الأمان (`Security`)** فبيحمي النظام من الهجمات الخارجية والداخلية. أمّا **رفع الصلاحيات (`Privilege escalation` عبر `setuid`)** فبيسمح للمستخدم ياخد صلاحية إضافية مؤقتًا لمهمة محددة تحت رقابة الـ OS — بينما رفع الصلاحيات غير المتحكم فيه ثغرة أمنية خطيرة.',
+              }}
+              className="mt-1.5 text-[0.86rem] text-mist-300"
+            />
           </div>
         </div>
       </div>

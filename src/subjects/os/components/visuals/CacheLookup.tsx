@@ -20,24 +20,24 @@ function explain(last: Access | undefined, policy: Policy): LText {
   if (!last) {
     return {
       en: 'Request an item. The **faster storage (cache) is checked first**.',
-      ar: 'اطلب item. الـ **storage الأسرع (الـ cache) بيتشيك الأول**.',
+      ar: 'اطلب عنصر. **التخزين الأسرع (الـ `cache`) بيتفحص الأول**.',
     }
   }
   if (last.hit) {
     return {
       en: `**Hit:** ${last.item} is already in the cache, so it is **used directly from the cache (fast)**.`,
-      ar: `**Hit:** الـ ${last.item} موجود في الـ cache، فبيتستخدم **مباشرة من الـ cache (سريع)**.`,
+      ar: `**\`Hit\`:** العنصر \`${last.item}\` موجود بالفعل في الـ \`cache\`، فبيتستخدم **مباشرة منه (سريع)**.`,
     }
   }
   if (last.evicted) {
     return {
       en: `**Miss:** ${last.item} is not cached. The cache is full, so the ${policy} replacement policy evicts ${last.evicted}; then ${last.item} is **copied to the cache and used there**.`,
-      ar: `**Miss:** الـ ${last.item} مش في الـ cache، والـ cache مليان، فسياسة ${policy} بتطلّع ${last.evicted}؛ وبعدين ${last.item} **بيتنسخ للـ cache ويتستخدم من هناك**.`,
+      ar: `**\`Miss\`:** العنصر \`${last.item}\` مش موجود في الـ \`cache\`، والـ \`cache\` مليان، فسياسة \`${policy}\` بتستبدل \`${last.evicted}\`؛ وبعدين \`${last.item}\` **بيتنسخ للـ \`cache\` ويتستخدم منه**.`,
     }
   }
   return {
     en: `**Miss:** ${last.item} is not cached, so it is **copied from slower storage into the cache and used there**.`,
-    ar: `**Miss:** الـ ${last.item} مش في الـ cache، فبيتنسخ **من الـ storage الأبطأ للـ cache ويتستخدم من هناك**.`,
+    ar: `**\`Miss\`:** العنصر \`${last.item}\` مش في الـ \`cache\`، فبيتنسخ **من التخزين الأبطأ للـ \`cache\` ويتستخدم منه**.`,
   }
 }
 
@@ -100,7 +100,15 @@ export function CacheLookupVisual({ title, hint }: { title: LText; hint?: LText 
   const rate = log.length ? Math.round((hits / log.length) * 100) : 0
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Request items, or play the sample sequence.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Request items, or play the sample sequence to compare LRU and FIFO.',
+          ar: 'اطلب عناصر أو شغّل التسلسل الجاهز عشان تقارن بين `LRU` و `FIFO`.',
+        }
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex rounded-lg border border-line-soft bg-ink-950/60 p-1" role="group" aria-label="Replacement policy">
           {(['LRU', 'FIFO'] as Policy[]).map((candidate) => (

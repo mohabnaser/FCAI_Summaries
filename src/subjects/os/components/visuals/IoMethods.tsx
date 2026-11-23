@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { ArrowRightLeft, Clock3, Cpu, HardDrive, MemoryStick, Zap } from 'lucide-react'
 import type { LText } from '../../types'
-import { useLanguage } from '../../context/LanguageContext'
-import { RichText } from '../ui/Text'
+import { BilingualProse } from '../ui/Text'
 import { cn } from '../../lib/cn'
 import { StepControls, VisualFrame } from './VisualFrame'
 
@@ -31,14 +30,14 @@ const scenarios: Record<IoMode, IoScenario> = {
     icon: Clock3,
     summary: {
       en: 'Control returns to the caller only after the I/O operation completes. The program is blocked; the OS may run another process meanwhile, but this caller cannot continue.',
-      ar: 'التحكم يرجع للcaller بعد ما الI/O يخلص بس. البرنامج blocked؛ والOS ممكن يشغل process تانية، لكن الcaller ده مشيقدر يكمل.',
+      ar: 'التحكم بيرجع للـ caller بعد ما عملية الـ I/O تخلص بس. البرنامج بيكون `blocked`؛ والـ OS ممكن يشغّل process تانية في الوقت ده، لكن الـ caller ده مش هيقدر يكمل.',
     },
     steps: [
       {
         title: 'Request issued',
         detail: {
           en: 'The program asks the OS for I/O. The device controller starts the transfer. The calling program must wait for completion.',
-          ar: 'البرنامج بيطلب I/O من الOS. الdevice controller يبدأ النقل. والبرنامج المستدعي لازم يستنى الإكمال.',
+          ar: 'البرنامج بيطلب I/O من الـ OS. الـ device controller بيبدأ النقل، والبرنامج اللي طلب لازم يستنى لحد ما النقل يخلص.',
         },
         cpu: 'caller blocked',
         device: 'transfer starts',
@@ -48,7 +47,7 @@ const scenarios: Record<IoMode, IoScenario> = {
         title: 'Transfer in progress',
         detail: {
           en: 'The device is busy moving data. The CPU may be idle or running another process, but the blocked caller is not making progress.',
-          ar: 'الجهاز مشغول ينقل بيانات. الCPU ممكن تكون idle أو تشغل process تانية، لكن الcaller المحجوب مش بيتقدم.',
+          ar: 'الجهاز مشغول بينقل بيانات. الـ CPU ممكن يكون `idle` أو بيشغّل process تانية، لكن الـ caller المتوقف مش بيتقدم.',
         },
         cpu: 'waits (or switches)',
         device: 'busy',
@@ -58,7 +57,7 @@ const scenarios: Record<IoMode, IoScenario> = {
         title: 'Completion',
         detail: {
           en: 'The device finishes and raises an interrupt. The OS handles completion and makes the result available to the waiting caller.',
-          ar: 'الجهاز يخلص ويعمل interrupt. الOS يعالج الإكمال ويخلي النتيجة متاحة للcaller المستني.',
+          ar: 'الجهاز بيخلص ويبعت `interrupt`. الـ OS بيعالج الانتهاء ويجهّز النتيجة للـ caller المستني.',
         },
         cpu: 'interrupt handler',
         device: 'done',
@@ -68,7 +67,7 @@ const scenarios: Record<IoMode, IoScenario> = {
         title: 'Caller resumes',
         detail: {
           en: 'Only now does control return to the caller with the completed I/O result. That is the defining synchronous behavior.',
-          ar: 'دلوقتي بس التحكم يرجع للcaller بالنتيجة. ده السلوك الsynchronous الأساسي.',
+          ar: 'دلوقتي بس التحكم بيرجع للـ caller مع نتيجة الـ I/O. وده السلوك الأساسي للـ `synchronous I/O`.',
         },
         cpu: 'caller continues',
         device: 'idle',
@@ -82,14 +81,14 @@ const scenarios: Record<IoMode, IoScenario> = {
     icon: Zap,
     summary: {
       en: 'Control returns to the caller before the I/O completes. The program can continue working; an interrupt or status check later signals completion.',
-      ar: 'التحكم يرجع للcaller قبل ما الI/O يخلص. البرنامج يكمل شغل، وبعدين interrupt أو status check يبلغ بالإكمال.',
+      ar: 'التحكم بيرجع للـ caller قبل ما الـ I/O يخلص. البرنامج يقدر يكمل شغله عادي، وبعدين `interrupt` أو فحص حالة (`status check`) بيبلّغ بالانتهاء.',
     },
     steps: [
       {
         title: 'Request issued',
         detail: {
           en: 'The program requests I/O and immediately regains control. The device begins the transfer independently.',
-          ar: 'البرنامج يطلب I/O ويرجع له التحكم فورًا. والجهاز يبدأ النقل بشكل مستقل.',
+          ar: 'البرنامج بيطلب I/O وبيرجع له التحكم فورًا، والجهاز بيبدأ النقل بشكل مستقل.',
         },
         cpu: 'caller continues',
         device: 'transfer starts',
@@ -99,7 +98,7 @@ const scenarios: Record<IoMode, IoScenario> = {
         title: 'Computation overlaps',
         detail: {
           en: 'The CPU performs useful work while the device transfers data. This is the overlap that asynchronous I/O enables.',
-          ar: 'الCPU بتعمل شغل مفيد والجهاز بينقل. ده الoverlap اللي asynchronous I/O بتوفره.',
+          ar: 'الـ CPU بيعمل شغل مفيد في نفس وقت ما الجهاز بينقل. ده التداخل (`overlap`) اللي بيوفره الـ `asynchronous I/O`.',
         },
         cpu: 'runs program',
         device: 'busy',
@@ -109,7 +108,7 @@ const scenarios: Record<IoMode, IoScenario> = {
         title: 'Completion event',
         detail: {
           en: 'The device raises an interrupt or sets a status flag. The OS records completion; the program may need to check or be notified.',
-          ar: 'الجهاز يعمل interrupt أو يضبط status flag. الOS يسجل الإكمال؛ والبرنامج ممكن يحتاج يشيك أو يتبلغ.',
+          ar: 'الجهاز بيبعت `interrupt` أو يضبط `status flag`. الـ OS بيسجّل الانتهاء؛ والبرنامج ممكن يفحص الحالة أو يستقبل إشعار.',
         },
         cpu: 'handles event',
         device: 'done',
@@ -119,7 +118,7 @@ const scenarios: Record<IoMode, IoScenario> = {
         title: 'Continue with result',
         detail: {
           en: 'The program uses the data or issues a follow-up operation. Completion did not block the original control flow.',
-          ar: 'البرنامج يستخدم البيانات أو يعمل عملية تالية. الإكمال مش بلوك الcontrol flow الأصلي.',
+          ar: 'البرنامج بيستخدم البيانات أو يطلب عملية جديدة. الانتهاء ما وقفش مسار التنفيذ (`control flow`) الأصلي.',
         },
         cpu: 'program continues',
         device: 'idle',
@@ -133,14 +132,14 @@ const scenarios: Record<IoMode, IoScenario> = {
     icon: MemoryStick,
     summary: {
       en: 'A high-speed device controller transfers a block directly between its buffer and main memory. The CPU is not interrupted per byte; it gets one interrupt per block.',
-      ar: 'device controller سريع بينقل block مباشرة بين الbuffer والmain memory. الCPU مش بتتعمل interrupt لكل byte؛ interrupt واحدة لكل block.',
+      ar: 'الـ device controller السريع بينقل `block` كامل مباشرة بين الـ buffer بتاعه والـ main memory. الـ CPU مش بيتقاطع على كل `byte` — بيوصله `interrupt` واحد بس لكل `block`.',
     },
     steps: [
       {
         title: 'CPU programs the controller',
         detail: {
           en: 'The CPU gives the DMA controller the memory address, block size, direction, and device parameters, then hands off the transfer.',
-          ar: 'الCPU بتدي الDMA controller عنوان الmemory وحجم الblock والاتجاه وبيانات الجهاز، وبعدين تسلم النقل.',
+          ar: 'الـ CPU بيدي الـ DMA controller عنوان الـ memory وحجم الـ block والاتجاه وبيانات الجهاز، وبعدين يسلّمه عملية النقل.',
         },
         cpu: 'sets up transfer',
         device: 'controller ready',
@@ -150,7 +149,7 @@ const scenarios: Record<IoMode, IoScenario> = {
         title: 'Block transfer',
         detail: {
           en: 'The controller moves the whole block between device and memory while the CPU does other work. No per-byte copying by the CPU.',
-          ar: 'الcontroller ينقل الblock كله بين الجهاز والmemory والCPU بتعمل شغل تاني. مفيش نسخ لكل byte بواسطة الCPU.',
+          ar: 'الـ controller بينقل الـ block كله بين الجهاز والـ memory والـ CPU بيعمل شغل تاني؛ مفيش نسخ `byte` بـ `byte` من الـ CPU.',
         },
         cpu: 'other work',
         device: 'direct memory ↔ device',
@@ -160,7 +159,7 @@ const scenarios: Record<IoMode, IoScenario> = {
         title: 'One interrupt per block',
         detail: {
           en: 'When the block finishes, the controller raises a single interrupt. This is the efficiency win over per-byte interrupt handling.',
-          ar: 'لما الblock يخلص، الcontroller يعمل interrupt واحدة. وده الفرق في الكفاءة عن interrupt لكل byte.',
+          ar: 'لما الـ block يخلص، الـ controller بيبعت `interrupt` واحد بس. وده مكسب الكفاءة الضخم مقارنة بـ `interrupt` لكل `byte`.',
         },
         cpu: 'one interrupt',
         device: 'block complete',
@@ -170,7 +169,7 @@ const scenarios: Record<IoMode, IoScenario> = {
         title: 'CPU continues',
         detail: {
           en: 'The CPU acknowledges completion and continues. DMA is used for devices able to transmit at close to memory speeds.',
-          ar: 'الCPU تأكد من الإكمال وتكمل. والDMA بيستخدم لأجهزة قادرة تنقل بسرعة قريبة من الmemory.',
+          ar: 'الـ CPU بيتأكد من الانتهاء ويكمل شغله. والـ DMA بيُستخدم للأجهزة السريعة اللي بتنقل بسرعة قريبة من الـ memory.',
         },
         cpu: 'continues',
         device: 'idle',
@@ -186,7 +185,6 @@ const modeKeys = Object.keys(scenarios) as IoMode[]
 export function IoMethodsVisual({ title, hint }: { title: LText; hint?: LText }) {
   const [mode, setMode] = useState<IoMode>('sync')
   const [step, setStep] = useState(0)
-  const { isArabic } = useLanguage()
   const scenario = scenarios[mode]
   const current = scenario.steps[step]
 
@@ -282,16 +280,11 @@ export function IoMethodsVisual({ title, hint }: { title: LText; hint?: LText })
           </div>
         </div>
 
-        <div className="mt-3 rounded-lg border border-line-soft bg-ink-900/55 p-2.5" aria-live="polite">
+        <div className="mt-3 rounded-lg border border-line-soft bg-ink-900/55 p-3" aria-live="polite">
           <p className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-cyan-neon">
             {current.title}
           </p>
-          <p className="prose-atlas mt-1 text-[0.82rem]">{current.detail.en}</p>
-          {isArabic && current.detail.ar ? (
-            <p className="arabic-note mt-1.5 text-[0.84rem]" lang="ar" dir="rtl">
-              <RichText text={current.detail.ar} />
-            </p>
-          ) : null}
+          <BilingualProse text={current.detail} className="mt-1.5 text-[0.86rem]" />
         </div>
       </div>
 
@@ -319,7 +312,9 @@ export function IoMethodsVisual({ title, hint }: { title: LText; hint?: LText })
         ))}
       </div>
 
-      <p className="mt-2 text-[0.7rem] text-mist-500">{scenario.summary.en}</p>
+      <div className="mt-3 rounded-lg border border-line-soft bg-ink-900/35 p-3">
+        <BilingualProse text={scenario.summary} className="text-[0.84rem] text-mist-300" />
+      </div>
 
       <StepControls
         step={step}

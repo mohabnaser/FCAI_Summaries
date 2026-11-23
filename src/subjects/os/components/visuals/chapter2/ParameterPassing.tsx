@@ -38,25 +38,33 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
     method === 'registers'
       ? overflow
         ? {
-            en: `**${count} parameters but only ${REGISTERS} registers** (illustrative count): the simplest method has run out of room. “In some cases, there may be more parameters than registers.”`,
-            ar: `**${count} parameters بس فيه ${REGISTERS} registers بس** (عدد توضيحي): أبسط طريقة المكان خلص منها. “In some cases, there may be more parameters than registers.”`,
+            en: `**${count} parameters but only ${REGISTERS} registers** (illustrative count): the simplest method has run out of room — there can be more parameters than available registers.`,
+            ar: `فيه **${count} parameters لكن ${REGISTERS} registers بس** (عدد توضيحي): أبسط طريقة ما بقاش فيها مكان — أحيانًا عدد الـ parameters بيكون أكبر من عدد الـ registers المتاحة.`,
           }
         : {
             en: 'The **simplest** method: each parameter goes straight into a CPU register before the system call.',
-            ar: '**أبسط** طريقة: كل parameter بيتحط في register على طول قبل الـ system call.',
+            ar: '**أبسط** طريقة: كل parameter بيتحط في `register` مباشرة قبل استدعاء الـ `system call`.',
           }
       : method === 'table'
         ? {
-            en: 'The parameters sit in a block at address **X**; the program does **load address X**, then **system call 13**. Only X travels in a register; the OS “uses parameters from table X”. Linux and Solaris work this way.',
-            ar: 'الـ parameters متخزنة في block عند العنوان **X**؛ البرنامج بيعمل **load address X** وبعدين **system call 13**. بس الـ X هو اللي بيتبعت في register؛ والـ OS بي“use parameters from table X”. وده اللي Linux وSolaris بيعملوه.',
+            en: 'The parameters sit in a block at address **X**; the program does **load address X**, then **system call 13**. Only X travels in a register; the OS reads parameters from table X. Linux and Solaris work this way.',
+            ar: 'الـ parameters بتتحط في `block` أو جدول عند العنوان **`X`**؛ والبرنامج بيبعت العنوان **`X`** بس في `register` وبعدها يعمل `system call 13`، والـ OS يقرأ البيانات من الجدول. ودي الطريقة المستخدمة في `Linux` و `Solaris`.',
           }
         : {
             en: 'The **program pushes** the parameters onto the stack, and the **operating system pops** them off. Like the block method, there is no limit on number or length.',
-            ar: '**البرنامج بيعمل push** للـ parameters على الـ stack، و**الـ operating system بيعمل pop**. وزي طريقة الـ block، مفيش حد لعددهم أو طولهم.',
+            ar: '**البرنامج بيعمل `push`** للـ parameters على الـ `stack`، **ونظام التشغيل بيعمل `pop`** عشان يقراها. وزي طريقة الـ block، مفيش حد لعددهم أو طولهم.',
           }
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Pick a method and change the number of parameters.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Pick a parameter-passing method and slide the parameter count.',
+          ar: 'اختار طريقة تمرير الـ parameters وحرّك شريط العدد عشان تشوف امتى الـ registers بتخلص.',
+        }
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Parameter-passing method">
           {methods.map((entry) => (

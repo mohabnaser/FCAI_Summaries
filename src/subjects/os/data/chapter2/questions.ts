@@ -1,7 +1,7 @@
 import type { Question } from '../../types'
 
 /**
- * Chapter 2 historical question bank (owned implementations).
+ * Chapter 2 historical question bank (owned final-exam implementations).
  *
  * Rules (same as Chapter 1):
  * - Stems and options are preserved from the printed papers, including their grammar.
@@ -33,7 +33,7 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False — the statement mixes the lecture’s two service groups. Program execution is one of the services “helpful to the user”, but resource allocation belongs to the second set: functions that ensure “the efficient operation of the system itself via resource sharing”, together with accounting and protection and security.',
-      ar: 'غلط — الجملة بتخلط بين مجموعتين الخدمات في المحاضرة. الـ program execution من الخدمات “helpful to the user”، لكن الـ resource allocation من المجموعة التانية: الخدمات اللي بتضمن “the efficient operation of the system itself via resource sharing”، ومعاها الـ accounting والـ protection and security.',
+      ar: 'غلط — الجملة بتخلط بين مجموعتين الخدمات في المحاضرة. الـ program execution فعلًا من الخدمات اللي بتساعد المستخدم، لكن الـ resource allocation من المجموعة التانية اللي بتضمن كفاءة تشغيل النظام نفسه عن طريق مشاركة الموارد، ومعاها الـ accounting والـ protection & security.',
     },
     optionNotes: {
       true: {
@@ -42,16 +42,16 @@ export const chapter2Questions: Question[] = [
       },
       false: {
         en: 'Correct. Program execution helps the user; resource allocation keeps the system efficient.',
-        ar: 'صح. الـ program execution بتساعد المستخدم؛ والـ resource allocation بتخلي النظام efficient.',
+        ar: 'صح. الـ program execution بتساعد المستخدم، والـ resource allocation بتحافظ على كفاءة النظام.',
       },
     },
     takeaway: {
       en: 'User-helpful: UI, program execution, I/O, file systems, communications, error detection. System-efficiency: resource allocation, accounting, protection & security.',
-      ar: 'بتساعد المستخدم: UI وprogram execution وI/O وfile systems وcommunications وerror detection. لكفاءة النظام: resource allocation وaccounting وprotection & security.',
+      ar: 'خدمات للمستخدم: الـ UI والـ program execution والـ I/O والـ file systems والـ communications والـ error detection. خدمات لكفاءة النظام: الـ resource allocation والـ accounting والـ protection & security.',
     },
     hint: {
       en: 'Which of the two services exists to share resources among many users or jobs?',
-      ar: 'أنهي خدمة من الاتنين موجودة عشان توزّع الموارد على أكتر من user أو job؟',
+      ar: 'أنهي خدمة من الاتنين موجودة عشان توزّع الموارد على أكتر من مستخدم أو job؟',
     },
   },
   {
@@ -76,12 +76,12 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False, for the same reason as the 2023 version (the 2020 grammar is preserved). Program execution is user-helpful; resource allocation is listed with the services that keep the system efficient when multiple users or jobs run concurrently.',
-      ar: 'غلط، لنفس سبب نسخة 2023 (وسيبنا صياغة ورقة 2020 زي ما هي). الـ program execution بتساعد المستخدم؛ والـ resource allocation من الخدمات اللي بتحافظ على كفاءة النظام لما أكتر من user أو job يشتغلوا مع بعض.',
+      ar: 'غلط، لنفس سبب نسخة 2023 (وسيبنا صياغة ورقة 2020 زي ما هي). الـ program execution بتساعد المستخدم، أما الـ resource allocation فمن الخدمات اللي بتحافظ على كفاءة النظام لما أكتر من مستخدم أو job يشتغلوا مع بعض.',
     },
     optionNotes: {
       true: {
         en: 'A statement that is half right is still false.',
-        ar: 'الجملة اللي نصها صح تفضل غلط.',
+        ar: 'الجملة اللي نصها صح بس تفضل غلط.',
       },
       false: {
         en: 'Correct. The two services come from different groups.',
@@ -118,20 +118,20 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The lecture defines the GUI as a “user-friendly desktop metaphor interface”: icons stand for files, programs and actions, and mouse buttons over objects give information, options, execute functions or open folders. That is option (c). Portability, raw speed and power/flexibility are not the GUI’s defining advantage — an experienced CLI user is often faster and the CLI is easier to script.',
-      ar: 'المحاضرة بتعرّف الـ GUI إنها “user-friendly desktop metaphor interface”: الأيقونات بتمثل files وprograms وactions، وأزرار الماوس على الكائنات بتدي معلومات أو options أو تنفّذ وظيفة أو تفتح folder. ده الاختيار (c). أما الـ portability والسرعة والقوة/المرونة فمش الميزة الأساسية للـ GUI — مستخدم الـ CLI الشاطر غالبًا أسرع والـ CLI أسهل في الـ scripting.',
+      ar: 'المحاضرة بتعرّف الـ GUI إنها واجهة رسومية سهلة الاستخدام (desktop metaphor): الأيقونات بتمثّل الملفات والبرامج والأوامر، وأزرار الماوس على العناصر بتعرض معلومات أو خيارات أو تنفّذ وظيفة أو تفتح مجلد. ده الاختيار (c). أما الـ portability والسرعة والمرونة فمش الميزة الأساسية للـ GUI — مستخدم الـ CLI الخبير غالبًا أسرع والـ CLI أسهل في الـ scripting.',
     },
     optionNotes: {
       a: {
         en: 'Not generally true; GUI portability depends on the desktop toolkit.',
-        ar: 'مش صح عمومًا؛ الـ portability بتاعة الـ GUI بتعتمد على الـ toolkit.',
+        ar: 'مش صح عمومًا؛ قابلية النقل (portability) في الـ GUI بتعتمد على الـ toolkit.',
       },
       b: {
         en: 'Not its advantage — CLIs are usually faster for experts and lighter.',
-        ar: 'مش ميزتها — الـ CLI غالبًا أسرع للخبير وأخف.',
+        ar: 'مش ميزتها — الـ CLI غالبًا أسرع للخبير وأخف على الموارد.',
       },
       c: {
         en: 'Correct: the desktop metaphor makes the system intuitive and user-friendly.',
-        ar: 'صح: الـ desktop metaphor بتخلي النظام سهل وبديهي.',
+        ar: 'صح: الـ desktop metaphor بتخلي النظام بديهي وسهل الاستخدام.',
       },
       d: {
         en: 'Not generally true; the CLI exposes more precise, scriptable control.',
@@ -140,7 +140,7 @@ export const chapter2Questions: Question[] = [
     },
     takeaway: {
       en: 'GUI = intuitive, user-friendly. CLI = precise, scriptable, fast for experts.',
-      ar: 'الـ GUI = بديهية وسهلة. الـ CLI = دقيق وقابل للـ scripting وسريع للخبير.',
+      ar: 'الـ GUI = بديهية وسهلة الاستخدام. الـ CLI = دقيق وقابل للـ scripting وسريع للخبير.',
     },
   },
   {
@@ -164,17 +164,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The command interpreter (shell) “primarily obtains a command from the user and executes it”. Sometimes it contains the code for each command; otherwise commands are just names of programs, so new features need no shell change. Option (a) describes the API layer, and (c) is a file-system service, not the interpreter’s main job.',
-      ar: 'الـ command interpreter (الـ shell) “primarily obtains a command from the user and executes it”. ساعات بيكون جواه كود كل command؛ وساعات الـ commands مجرد أسامي programs، فإضافة features جديدة مش محتاجة تعديل الـ shell. الاختيار (a) بيوصف طبقة الـ API، و(c) خدمة file system، مش وظيفة الـ interpreter الأساسية.',
+      ar: 'الـ command interpreter (الـ shell) وظيفته الأساسية إنه يستلم الأمر التالي من المستخدم وينفّذه. أحيانًا بيكون جواه كود كل أمر، وأحيانًا الأوامر بتكون مجرد أسماء برامج خارجية فإضافة أوامر جديدة مش بتحتاج تعديل في الـ shell. الاختيار (a) بيوصف طبقة الـ API، و (c) خدمة file system، مش الوظيفة الأساسية للـ shell.',
     },
     optionNotes: {
       a: { en: 'That is the API’s role, not the shell’s.', ar: 'ده دور الـ API مش الـ shell.' },
-      b: { en: 'Correct: get the next command and execute it.', ar: 'صح: ياخد الـ command الجاية وينفّذها.' },
-      c: { en: 'File handling is a separate OS service.', ar: 'التعامل مع الـ files خدمة تانية من خدمات الـ OS.' },
-      d: { en: 'Incorrect, because (b) is the definition.', ar: 'غلط، لأن (b) هي التعريف.' },
+      b: { en: 'Correct: get the next command and execute it.', ar: 'صح: ياخد الأمر التالي من المستخدم وينفّذه.' },
+      c: { en: 'File handling is a separate OS service.', ar: 'التعامل مع الملفات خدمة تانية منفصلة في الـ OS.' },
+      d: { en: 'Incorrect, because (b) is the definition.', ar: 'غلط، لأن (b) هي التعريف بالظبط.' },
     },
     takeaway: {
       en: 'Command interpreter = read the next user command, then execute it.',
-      ar: 'الـ command interpreter = يقرا الـ command الجاية من المستخدم وينفّذها.',
+      ar: 'الـ command interpreter = يستلم الأمر التالي من المستخدم وينفّذه.',
     },
   },
   {
@@ -204,17 +204,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Same concept as the 2024 paper, but the options are reordered, so the answer is (a). The command interpreter obtains the next user-specified command and executes it.',
-      ar: 'نفس فكرة ورقة 2024، بس ترتيب الاختيارات مختلف، فالإجابة (a). الـ command interpreter بياخد الـ command الجاية اللي المستخدم حددها وينفّذها.',
+      ar: 'نفس فكرة ورقة 2024 بس ترتيب الاختيارات مختلف، فالإجابة هنا (a). الـ command interpreter بياخد الأمر التالي اللي حدده المستخدم وينفّذه.',
     },
     optionNotes: {
       a: { en: 'Correct in this ordering.', ar: 'صح بالترتيب ده.' },
       b: { en: 'Describes the API layer.', ar: 'ده وصف طبقة الـ API.' },
-      c: { en: 'A file-system service, not the interpreter’s main job.', ar: 'خدمة file system، مش الوظيفة الأساسية.' },
+      c: { en: 'A file-system service, not the interpreter’s main job.', ar: 'خدمة file system، مش الوظيفة الأساسية للـ shell.' },
       d: { en: 'Incorrect, because (a) is the definition.', ar: 'غلط، لأن (a) هي التعريف.' },
     },
     takeaway: {
       en: 'Memorise the function, not the option letter.',
-      ar: 'احفظ الوظيفة، مش حرف الاختيار.',
+      ar: 'احفظ الوظيفة نفسها، مش حرف الاختيار.',
     },
   },
 
@@ -248,50 +248,15 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Word for word from the lecture: system calls are “mostly accessed by programs via a high-level Application Programming Interface (API) rather than direct system call use”. The three common APIs are Win32 (Windows), POSIX (UNIX, Linux, Mac OS X) and the Java API (JVM).',
-      ar: 'المحاضرة بالحرف: الـ system calls “mostly accessed by programs via a high-level Application Programming Interface (API) rather than direct system call use”. وأشهر تلات APIs هما Win32 (Windows) وPOSIX (UNIX وLinux وMac OS X) والـ Java API (JVM).',
+      ar: 'البرامج غالبًا بتوصل للـ system calls عن طريق واجهة برمجة عالية المستوى (API) بدل ما تنادي الـ system call مباشرة. وأشهر 3 واجهات API في المحاضرة هما Win32 (لـ Windows)، و POSIX (لـ UNIX و Linux و Mac OS X)، والـ Java API (لـ JVM).',
     },
     takeaway: {
       en: 'Program → API (Win32 / POSIX / Java) → system-call interface → kernel.',
-      ar: 'البرنامج ← API (Win32 / POSIX / Java) ← system-call interface ← kernel.',
+      ar: 'المسار الكامل: `Program → API (Win32 / POSIX / Java) → system-call interface → kernel`.',
     },
     hint: {
       en: 'Win32 and POSIX are examples of this three-letter interface.',
-      ar: 'Win32 وPOSIX أمثلة على الواجهة دي اللي اسمها تلات حروف.',
-    },
-  },
-  {
-    id: 'c2-system-call-interface-fill',
-    chapterId: 'chapter-2',
-    sectionId: 'c2-system-calls',
-    topic: 'System calls',
-    concept: 'System calls are the interface to OS services',
-    difficulty: 'core',
-    type: 'fill',
-    origin: 'historical',
-    prompt: '{{1}} provides an interface to the services provided by an operating system.',
-    blanks: [
-      {
-        id: 'b1',
-        label: 'Blank 1',
-        accepted: [
-          'system call',
-          'system calls',
-          'a system call',
-          'the system call',
-          'system call interface',
-          'the system call interface',
-        ],
-      },
-    ],
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q1.8' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'The lecture opens: system calls are the “programming interface to the services provided by the OS”. In practice a program calls an API, and the system-call interface dispatches the request by number to the kernel.',
-      ar: 'المحاضرة بتبدأ بإن الـ system calls هي “programming interface to the services provided by the OS”. عمليًا البرنامج بينادي API، والـ system-call interface بيوجّه الطلب برقمه للـ kernel.',
-    },
-    takeaway: {
-      en: 'System calls = the interface to OS services.',
-      ar: 'الـ system calls = الواجهة لخدمات الـ OS.',
+      ar: 'Win32 و POSIX أمثلة على الواجهة دي اللي اختصارها 3 حروف.',
     },
   },
   {
@@ -326,41 +291,11 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Answer in three labelled parts. (1) System calls: the programming interface to OS services. (2) System programs: “provide a convenient environment for program development and execution”. (3) Parameter passing: registers; a memory block/table whose address goes in a register (Linux, Solaris); the stack, pushed by the program and popped by the OS. Finish with the key point: block and stack do not limit the number or length of parameters.',
-      ar: 'جاوب في تلات أجزاء واضحة. (1) الـ system calls: الـ programming interface لخدمات الـ OS. (2) الـ system programs: “provide a convenient environment for program development and execution”. (3) تمرير الـ parameters: registers؛ أو block/table في الـ memory وعنوانه في register (Linux وSolaris)؛ أو الـ stack، البرنامج بيعمل push والـ OS بيعمل pop. واختم بالنقطة المهمة: الـ block والـ stack مش بيحددوا عدد أو طول الـ parameters.',
+      ar: 'قسّم إجابتك لـ 3 أجزاء واضحة: (1) الـ system calls: هي الواجهة البرمجية (programming interface) لخدمات الـ OS. (2) الـ system programs: بتوفّر بيئة مريحة لتطوير وتشغيل البرامج. (3) طرق تمرير الـ parameters: أولًا عبر الـ registers (الأبسط لكنها محدودة بعدد الـ registers)؛ ثانيًا في block أو table في الـ memory وبنبعت عنوانه في register (زي Linux و Solaris)؛ ثالثًا على الـ stack (البرنامج بيعمل push والـ OS بيعمل pop). واختم إن الـ block والـ stack مالهمش حد لعدد أو طول الـ parameters.',
     },
     takeaway: {
       en: 'Three questions → three labelled answers. Name all three parameter methods and the Linux/Solaris detail.',
-      ar: 'تلات أسئلة ← تلات إجابات متعلّمة. اذكر التلات طرق وتفصيلة Linux/Solaris.',
-    },
-  },
-  {
-    id: 'c2-parameter-methods-short',
-    chapterId: 'chapter-2',
-    sectionId: 'c2-system-calls',
-    topic: 'System-call parameter passing',
-    concept: 'The three methods for passing parameters to the OS',
-    difficulty: 'core',
-    type: 'short',
-    origin: 'historical',
-    prompt: 'Describe the three methods for passing parameters needed by system calls.',
-    modelAnswer:
-      'Three general methods pass parameters to the operating system. Registers: the simplest method — the parameters are placed in CPU registers, but there may be more parameters than registers. Block or table: the parameters are stored in a block, or table, in memory and the address of the block is passed as a parameter in a register; Linux and Solaris use this approach. Stack: the program pushes the parameters onto the stack and the operating system pops them off. The block and stack methods do not limit the number or length of the parameters being passed.',
-    keywordGroups: [
-      { label: 'registers', patterns: ['register'] },
-      { label: 'block / table with its address in a register', patterns: ['table', 'block'] },
-      { label: 'stack pushed by program, popped by OS', patterns: ['stack', 'push', 'pop'] },
-      { label: 'block/stack do not limit parameters', patterns: ['limit', 'number', 'length', 'more parameters'] },
-    ],
-    passRatio: 0.75,
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q3' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'The lecture gives exactly three methods. Registers are simplest but limited by how many registers exist. With a block/table, the parameters live in memory and only the block’s address travels in a register (the lecture’s “load address X, system call 13”; Linux and Solaris). With the stack, the program pushes and the OS pops. Mention that block and stack have no limit on the number or length of parameters.',
-      ar: 'المحاضرة بتدي تلات طرق بالظبط. الـ registers أبسط حاجة بس محدودة بعدد الـ registers. في الـ block/table الـ parameters بتبقى في الـ memory ويتبعت عنوان الـ block بس في register (زي المحاضرة “load address X, system call 13”؛ Linux وSolaris). وفي الـ stack البرنامج بيعمل push والـ OS بيعمل pop. واذكر إن الـ block والـ stack مالهمش حد لعدد أو طول الـ parameters.',
-    },
-    takeaway: {
-      en: 'Registers · block/table (address in a register) · stack (push/pop).',
-      ar: 'Registers · block/table (العنوان في register) · stack (push/pop).',
+      ar: '3 أسئلة يعني 3 أجزاء مترتّبة في الإجابة: اذكر التلات طرق لتمرير الـ parameters ومثال Linux و Solaris.',
     },
   },
 
@@ -386,17 +321,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The lecture’s process-control row: Windows CreateProcess() ↔ UNIX fork(). fork() creates a new process (a copy of the caller). “new” and “create” are not UNIX system calls for process creation. (Chapter 3 covers what the child inherits.)',
-      ar: 'صف الـ process control في Windows CreateProcess() ↔ UNIX fork(). الـ fork() بتعمل process جديدة (نسخة من اللي نادتها). و“new” و“create” مش system calls لإنشاء process في UNIX. (Chapter 3 بيشرح الـ child بيورث إيه.)',
+      ar: 'في جدول أوامر الـ process control بالمحاضرة، المقابل لـ `CreateProcess()` في Windows هو `fork()` في UNIX. دالة `fork()` بتنشئ process جديدة (نسخة من اللي نادتها)، أما `new` و `create` فمش system calls لإنشاء الـ processes في UNIX.',
     },
     optionNotes: {
       a: { en: 'Not a UNIX system call.', ar: 'مش system call في UNIX.' },
-      b: { en: 'Correct: fork() creates a process.', ar: 'صح: الـ fork() بتنشئ process.' },
-      c: { en: 'Not the UNIX name; Windows uses CreateProcess().', ar: 'مش الاسم في UNIX؛ Windows بيستخدم CreateProcess().' },
-      d: { en: 'Incorrect, fork is listed.', ar: 'غلط، الـ fork موجودة.' },
+      b: { en: 'Correct: fork() creates a process.', ar: 'صح: `fork()` هي اللي بتنشئ process جديدة.' },
+      c: { en: 'Not the UNIX name; Windows uses CreateProcess().', ar: 'مش الاسم في UNIX؛ Windows بيستخدم `CreateProcess()`.' },
+      d: { en: 'Incorrect, fork is listed.', ar: 'غلط، لأن `fork` موجودة في الاختيارات.' },
     },
     takeaway: {
       en: 'UNIX process control: fork() · exit() · wait(). Windows: CreateProcess() · ExitProcess() · WaitForSingleObject().',
-      ar: 'الـ process control في UNIX: fork() · exit() · wait(). وفي Windows: CreateProcess() · ExitProcess() · WaitForSingleObject().',
+      ar: 'أوامر الـ process control في UNIX: `fork()` · `exit()` · `wait()`، وفي Windows: `CreateProcess()` · `ExitProcess()` · `WaitForSingleObject()`.',
     },
   },
   {
@@ -426,17 +361,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Same fact as the 2024 paper with the options reordered: fork() is the UNIX system call that creates a new process, so the answer here is (c).',
-      ar: 'نفس معلومة ورقة 2024 والاختيارات مترتبة بشكل تاني: الـ fork() هي الـ system call في UNIX اللي بتنشئ process جديدة، فالإجابة هنا (c).',
+      ar: 'نفس معلومة ورقة 2024 لكن بترتيب اختيارات مختلف: `fork()` هي الـ system call في UNIX اللي بتنشئ process جديدة، فالإجابة هنا (c).',
     },
     optionNotes: {
       a: { en: 'Not a UNIX system call.', ar: 'مش system call في UNIX.' },
       b: { en: 'Not the UNIX name.', ar: 'مش الاسم في UNIX.' },
       c: { en: 'Correct in this ordering.', ar: 'صح بالترتيب ده.' },
-      d: { en: 'Incorrect, fork is listed.', ar: 'غلط، الـ fork موجودة.' },
+      d: { en: 'Incorrect, fork is listed.', ar: 'غلط، لأن `fork` موجودة.' },
     },
     takeaway: {
       en: 'fork → create. Watch the option letters across papers.',
-      ar: 'fork ← إنشاء. خلي بالك من حروف الاختيارات بين الورق.',
+      ar: 'دالة `fork()` مسؤولة عن الإنشاء — ركّز في الكلمة مش في حرف الاختيار بين الامتحانات.',
     },
   },
   {
@@ -463,17 +398,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'UNIX process control is fork(), exit(), wait(). fork() creates and exit() terminates. exec() loads a new program into a process and wait() waits for a child — neither creates nor terminates. spawn()/kill() are not the pair in the table.',
-      ar: 'الـ process control في UNIX هو fork() وexit() وwait(). الـ fork() بتنشئ والـ exit() بتنهي. الـ exec() بتحمّل برنامج جديد في process والـ wait() بتستنى child — ولا واحدة فيهم بتنشئ أو بتنهي. والـ spawn()/kill() مش الزوج اللي في الجدول.',
+      ar: 'أوامر الـ process control في UNIX هي `fork()` و `exit()` و `wait()`. دالة `fork()` بتنشئ process جديدة، و `exit()` بتنهيها. أما `exec()` فبتبدّل البرنامج جوه الـ process، و `wait()` بتستنى الـ child — ولا واحدة فيهم بتنشئ أو بتنهي. و `spawn()` / `kill()` مش الزوج المذكور في جدول المحاضرة.',
     },
     optionNotes: {
-      a: { en: 'Not the UNIX process calls in the lecture table.', ar: 'مش الـ calls بتاعة UNIX اللي في جدول المحاضرة.' },
-      b: { en: 'Correct: fork() creates, exit() terminates.', ar: 'صح: fork() بتنشئ وexit() بتنهي.' },
-      c: { en: 'Not the textbook pair; kill() sends a signal.', ar: 'مش زوج الكتاب؛ والـ kill() بتبعت signal.' },
-      d: { en: 'exec() replaces the program; wait() waits.', ar: 'الـ exec() بتغيّر البرنامج؛ والـ wait() بتستنى.' },
+      a: { en: 'Not the UNIX process calls in the lecture table.', ar: 'مش أوامر UNIX اللي في جدول المحاضرة.' },
+      b: { en: 'Correct: fork() creates, exit() terminates.', ar: 'صح: `fork()` بتنشئ و `exit()` بتنهي.' },
+      c: { en: 'Not the textbook pair; kill() sends a signal.', ar: 'مش زوج الكتاب؛ و `kill()` بتبعت signal.' },
+      d: { en: 'exec() replaces the program; wait() waits.', ar: '`exec()` بتبدّل البرنامج و `wait()` بتنتظر الابن.' },
     },
     takeaway: {
       en: 'fork → create, exit → terminate, wait → wait for a child.',
-      ar: 'fork ← إنشاء، exit ← إنهاء، wait ← استنى child.',
+      ar: '`fork()` للإنشاء، و `exit()` للإنهاء، و `wait()` لانتظار الـ child.',
     },
   },
   {
@@ -500,17 +435,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Chapter 2 names both models twice: as the communications service (“via shared memory or through message passing”) and as the communications system calls (“message passing model” and “shared-memory model”). Pipes and message queues are implementations; semaphores and mutexes are synchronization tools; signals and sockets are mechanisms, not the two models. (Chapter 3 studies IPC in depth.)',
-      ar: 'Chapter 2 بيذكر الموديلين مرتين: كخدمة communications (“via shared memory or through message passing”) وكـ communications system calls (“message passing model” و“shared-memory model”). الـ pipes والـ message queues طرق تنفيذ؛ والـ semaphores والـ mutexes أدوات synchronization؛ والـ signals والـ sockets آليات، مش الموديلين. (Chapter 3 بيشرح الـ IPC بالتفصيل.)',
+      ar: 'Chapter 2 بيذكر الموديلين الأساسيين مرتين: في خدمات التواصل (communications) وفي أوامر الـ communications system calls، وهما **الـ shared memory** و **الـ message passing**. أما الـ pipes والـ message queues فدي طرق تنفيذ، والـ semaphores والـ mutexes أدوات تزامن (synchronization)، والـ signals والـ sockets آليات تواصل مش الموديلين الأساسيين.',
     },
     optionNotes: {
-      a: { en: 'Correct: the two models.', ar: 'صح: الموديلين بتوع المحاضرة.' },
-      b: { en: 'Specific mechanisms, not the models.', ar: 'آليات محددة مش الموديلات.' },
+      a: { en: 'Correct: the two models.', ar: 'صح: دول الموديلين الأساسيين للـ IPC.' },
+      b: { en: 'Specific mechanisms, not the models.', ar: 'آليات تنفيذ محددة، مش الموديلين.' },
       c: { en: 'Synchronization tools.', ar: 'أدوات synchronization.' },
-      d: { en: 'Mechanisms, not the two models.', ar: 'آليات، مش الموديلين.' },
+      d: { en: 'Mechanisms, not the two models.', ar: 'آليات تواصل، مش الموديلين.' },
     },
     takeaway: {
       en: 'IPC models: shared memory · message passing.',
-      ar: 'موديلات الـ IPC: shared memory · message passing.',
+      ar: 'موديلات الـ IPC الأساسية: shared memory و message passing.',
     },
   },
   {
@@ -534,11 +469,11 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The missing model is shared memory. In the shared-memory model processes “create and gain access to memory regions”; in message passing they “send, receive messages” and the OS moves the packets.',
-      ar: 'الموديل الناقص هو الـ shared memory. في الـ shared-memory model الـ processes “create and gain access to memory regions”؛ وفي الـ message passing بيعملوا “send, receive messages” والـ OS بينقل الـ packets.',
+      ar: 'الموديل الناقص هو الـ shared memory. في موديل الـ shared memory الـ processes بتنشئ وتوصل لمناطق ذاكرة مشتركة، أما في الـ message passing فبتتبادل الرسايل عن طريق `send` و `receive` والـ OS هو اللي بينقلها.',
     },
     takeaway: {
       en: 'Shared memory = a common region; message passing = the OS moves messages.',
-      ar: 'الـ shared memory = منطقة مشتركة؛ والـ message passing = الـ OS بينقل الرسايل.',
+      ar: 'الـ shared memory = منطقة ذاكرة مشتركة؛ والـ message passing = الـ OS بينقل الرسايل.',
     },
   },
   {
@@ -562,17 +497,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The lecture’s communications calls: in the message-passing model processes “send, receive messages to host name or process name”. The two operations are send and receive. “Write” and “read” are file/device operations, not the message-passing pair. (Chapter 3 develops the IPC facility further.)',
-      ar: 'الـ communications calls في في الـ message-passing model الـ processes بتعمل “send, receive messages to host name or process name”. العمليتين هما send وreceive. أما “write” و“read” فدي عمليات files/devices، مش زوج الـ message passing. (Chapter 3 بيكمّل شرح الـ IPC facility.)',
+      ar: 'في أوامر الـ communications بموديل الـ message passing، الـ processes بتبعت وتستقبل رسايل باستخدام اسم الجهاز (host name) أو اسم الـ process. العمليتين الأساسيتين هما `send` و `receive`. أما `write` و `read` فدي عمليات ملفات وأجهزة، مش زوج الـ message passing.',
     },
     optionNotes: {
-      a: { en: 'write is a file/device operation.', ar: 'الـ write عملية file/device.' },
-      b: { en: 'Correct: send and receive.', ar: 'صح: send وreceive.' },
-      c: { en: 'read is a file/device operation.', ar: 'الـ read عملية file/device.' },
-      d: { en: 'read is a file/device operation.', ar: 'الـ read عملية file/device.' },
+      a: { en: 'write is a file/device operation.', ar: '`write` عملية ملفات أو أجهزة.' },
+      b: { en: 'Correct: send and receive.', ar: 'صح: `send` و `receive`.' },
+      c: { en: 'read is a file/device operation.', ar: '`read` عملية ملفات أو أجهزة.' },
+      d: { en: 'read is a file/device operation.', ar: '`read` عملية ملفات أو أجهزة.' },
     },
     takeaway: {
       en: 'Message passing = send() + receive().',
-      ar: 'الـ message passing = send() + receive().',
+      ar: 'الـ message passing قايم على عمليتين: `send()` و `receive()`.',
     },
   },
   {
@@ -602,49 +537,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The only option that pairs the two message-passing operations is (d), receive & send. “Delete” and “write” are not message-passing operations.',
-      ar: 'الاختيار الوحيد اللي فيه عمليتين الـ message passing هو (d)، receive & send. و“delete” و“write” مش عمليات message passing.',
+      ar: 'الاختيار الوحيد اللي بيجمع عمليتين الـ message passing هو (d): `receive & send`. أما `delete` و `write` فمش من عمليات الـ message passing.',
     },
     optionNotes: {
-      a: { en: 'Neither is a message-passing operation.', ar: 'ولا واحدة عملية message passing.' },
-      b: { en: 'delete is not a message-passing operation.', ar: 'الـ delete مش عملية message passing.' },
-      c: { en: 'delete is not a message-passing operation.', ar: 'الـ delete مش عملية message passing.' },
-      d: { en: 'Correct: receive and send.', ar: 'صح: receive وsend.' },
+      a: { en: 'Neither is a message-passing operation.', ar: 'ولا واحدة فيهم عملية message passing.' },
+      b: { en: 'delete is not a message-passing operation.', ar: '`delete` مش عملية message passing.' },
+      c: { en: 'delete is not a message-passing operation.', ar: '`delete` مش عملية message passing.' },
+      d: { en: 'Correct: receive and send.', ar: 'صح: `receive` و `send`.' },
     },
     takeaway: {
       en: 'Look for the send/receive pair whatever order it is printed in.',
-      ar: 'دوّر على زوج send/receive مهما كان ترتيبه.',
-    },
-  },
-
-  {
-    id: 'c2-ipc-models-direct-short',
-    chapterId: 'chapter-2',
-    sectionId: 'c2-syscall-types',
-    topic: 'Communications system calls',
-    concept: 'IPC models (Chapter 2) and direct vs indirect communication (Chapter 3)',
-    difficulty: 'stretch',
-    type: 'short',
-    origin: 'historical',
-    prompt:
-      'Briefly explain the fundamental models of interprocess communication and the difference between direct and indirect communication.',
-    modelAnswer:
-      'The two fundamental models of interprocess communication are shared memory and message passing. In the shared-memory model, cooperating processes create and gain access to a common memory region and exchange data by reading and writing it. In the message-passing model, processes communicate by sending and receiving messages, which the operating system moves between them. In direct communication each process must explicitly name the other: send(P, message) and receive(Q, message); a link is associated with exactly two processes. In indirect communication messages are sent to and received from mailboxes (ports): send(A, message) and receive(A, message); processes communicate only if they share a mailbox, and a link may be associated with more than two processes.',
-    keywordGroups: [
-      { label: 'shared memory', patterns: ['shared memory', 'shared-memory'] },
-      { label: 'message passing', patterns: ['message passing', 'message-passing', 'send', 'receive'] },
-      { label: 'direct: name the other process', patterns: ['direct', 'name'] },
-      { label: 'indirect: mailbox / port', patterns: ['mailbox', 'port'] },
-    ],
-    passRatio: 0.75,
-    sourceRefs: [{ examId: 'midterm_2022', question: 'Q4' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'A two-part answer. The first half — the two IPC models, shared memory and message passing — is taught in Chapter 2. The second half, direct versus indirect communication, is Chapter 3: in direct communication processes name each other explicitly and a link joins exactly one pair; in indirect communication they communicate through shared mailboxes (ports) and a link may join many processes. The question also appears in the Chapter 3 IPC quiz.',
-      ar: 'إجابة من جزئين. الجزء الأول — موديلين الـ IPC، shared memory وmessage passing — اتشرح في Chapter 2. والجزء التاني، direct مقابل indirect communication، في Chapter 3: في الـ direct الـ processes بتسمّي بعض صراحة والـ link بيربط اتنين بالظبط؛ وفي الـ indirect بيتواصلوا عن طريق mailboxes (ports) مشتركة والـ link ممكن يربط processes كتير. والسؤال ده موجود كمان في quiz الـ IPC بتاع Chapter 3.',
-    },
-    takeaway: {
-      en: 'Models: shared memory · message passing. Direct = name the process; indirect = mailbox.',
-      ar: 'الموديلات: shared memory · message passing. الـ direct = سمّي الـ process؛ والـ indirect = mailbox.',
+      ar: 'دوّر على زوج `send` و `receive` أيًا كان ترتيبه في الاختيارات.',
     },
   },
 
@@ -664,49 +567,15 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True — this is the lecture nearly word for word. A file-listing command is little more than a front end to a system call, while a compiler or a linkage editor is a large, complex program.',
-      ar: 'صح — دي المحاضرة تقريبًا بالحرف. أمر بيعرض الـ files مجرد واجهة لـ system call، لكن الـ compiler أو الـ linkage editor برنامج كبير ومعقد.',
+      ar: 'صح — دي جملة المحاضرة تقريبًا بالحرف. أمر عرض الملفات مثلًا مجرد واجهة بسيطة فوق system call، بينما الـ compiler أو الـ linkage editor برنامج ضخم ومعقد.',
     },
     optionNotes: {
-      true: { en: 'Correct: the lecture states this directly.', ar: 'صح: المحاضرة بتقولها صريحة.' },
-      false: { en: 'Contradicts the lecture.', ar: 'عكس المحاضرة.' },
+      true: { en: 'Correct: the lecture states this directly.', ar: 'صح: المحاضرة بتذكرها صراحة.' },
+      false: { en: 'Contradicts the lecture.', ar: 'عكس المذكور في المحاضرة.' },
     },
     takeaway: {
       en: 'System programs: a convenient environment for development and execution — from thin wrappers to complex tools.',
-      ar: 'الـ system programs: بيئة مريحة للتطوير والتنفيذ — من wrappers بسيطة لأدوات معقدة.',
-    },
-  },
-  {
-    id: 'c2-policy-definition',
-    chapterId: 'chapter-2',
-    sectionId: 'c2-programs-design',
-    topic: 'OS design and implementation',
-    concept: 'Policy versus mechanism',
-    difficulty: 'core',
-    type: 'mcq',
-    origin: 'historical',
-    prompt: 'Policy _____',
-    options: [
-      { id: 'a', text: 'determines how to do something' },
-      { id: 'b', text: 'determines what will be done' },
-      { id: 'c', text: 'is not likely to change across places' },
-      { id: 'd', text: 'is not likely to change over time' },
-    ],
-    correct: 'b',
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q1.4' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: '“Mechanisms determine how to do something, policies decide what will be done.” Policies are the part that changes — between sites and over time — which is exactly why they are separated from mechanisms. (a) is the definition of mechanism; (c) and (d) reverse the point.',
-      ar: '“Mechanisms determine how to do something, policies decide what will be done.” الـ policies هي الجزء اللي بيتغير — من مكان لمكان ومع الوقت — وعشان كده بنفصلها عن الـ mechanisms. (a) تعريف الـ mechanism؛ و(c) و(d) عكس الفكرة.',
-    },
-    optionNotes: {
-      a: { en: 'That defines mechanism.', ar: 'ده تعريف الـ mechanism.' },
-      b: { en: 'Correct: policy = what.', ar: 'صح: الـ policy = إيه.' },
-      c: { en: 'Policies do vary by place.', ar: 'الـ policies بتتغير من مكان لمكان.' },
-      d: { en: 'Policies do change over time.', ar: 'الـ policies بتتغير مع الوقت.' },
-    },
-    takeaway: {
-      en: 'Policy = WHAT. Mechanism = HOW.',
-      ar: 'الـ Policy = إيه. والـ Mechanism = إزاي.',
+      ar: 'الـ system programs: بيئة مريحة للتطوير والتنفيذ، بتتراوح من واجهات بسيطة لـ system calls لأدوات معقدة جدًا.',
     },
   },
   {
@@ -731,17 +600,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The separation “allows maximum flexibility if policy decisions are to be changed later”. Changing a policy then needs no change to the mechanism. Simplicity, fewer system calls and speed are not the stated benefit.',
-      ar: 'الفصل “allows maximum flexibility if policy decisions are to be changed later”. يعني تغيير الـ policy مش محتاج تغيير الـ mechanism. التبسيط وتقليل الـ system calls والسرعة مش الميزة المذكورة.',
+      ar: 'فصل الـ policy (ماذا يُفعل) عن الـ mechanism (كيف يُفعل) بيدّي أقصى مرونة (maximum flexibility) لو قرارات الـ policy احتاجت تتغير بعدين من غير ما نعدّل الـ mechanism نفسها. التبسيط وتقليل الـ system calls وتحسين السرعة مش هما الفايدة الأساسية المذكورة.',
     },
     optionNotes: {
-      a: { en: 'Not the stated benefit.', ar: 'مش الميزة المذكورة.' },
-      b: { en: 'Correct: flexibility when policies change.', ar: 'صح: مرونة لما الـ policies تتغير.' },
+      a: { en: 'Not the stated benefit.', ar: 'مش الفايدة الأساسية المذكورة.' },
+      b: { en: 'Correct: flexibility when policies change.', ar: 'صح: أقصى مرونة لما الـ policies تتغير.' },
       c: { en: 'Unrelated to system calls.', ar: 'مالهاش علاقة بالـ system calls.' },
-      d: { en: 'Not the stated benefit.', ar: 'مش الميزة المذكورة.' },
+      d: { en: 'Not the stated benefit.', ar: 'مش الفايدة الأساسية المذكورة.' },
     },
     takeaway: {
-      en: 'Separation of policy and mechanism buys flexibility.',
-      ar: 'فصل الـ policy عن الـ mechanism بيدّيك مرونة.',
+      en: 'Separation of policy and mechanism buys maximum flexibility.',
+      ar: 'فصل الـ policy عن الـ mechanism بيدّيك أقصى مرونة (maximum flexibility).',
     },
   },
 
@@ -767,17 +636,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '“The bottom layer (layer 0) is the hardware; the highest (layer N) is the user interface.” Each layer uses functions and services of only lower-level layers. The other options swap the ends or misnumber the bottom.',
-      ar: '“The bottom layer (layer 0) is the hardware; the highest (layer N) is the user interface.” وكل layer بتستخدم functions وservices من الـ layers اللي تحتها بس. باقي الاختيارات بتقلب الطرفين أو بتغلط في رقم الأسفل.',
+      ar: 'في الـ layered approach، الطبقة السفلى (layer 0) هي الـ hardware، وأعلى طبقة (layer N) هي الـ user interface، وكل طبقة بتستخدم دوال وخدمات الطبقات اللي تحتها بس. باقي الاختيارات بتبدّل الطرفين أو بتغلط في رقم الطبقة السفلى.',
     },
     optionNotes: {
-      a: { en: 'Layer 0 is the hardware.', ar: 'الـ layer 0 هي الـ hardware.' },
+      a: { en: 'Layer 0 is the hardware.', ar: 'طبقة layer 0 هي الـ hardware.' },
       b: { en: 'Correct.', ar: 'صح.' },
-      c: { en: 'The bottom is layer 0, not N.', ar: 'الأسفل layer 0 مش N.' },
-      d: { en: 'The top is the user interface.', ar: 'الأعلى هو الـ user interface.' },
+      c: { en: 'The bottom is layer 0, not N.', ar: 'الطبقة السفلى هي layer 0 مش N.' },
+      d: { en: 'The top is the user interface.', ar: 'أعلى طبقة هي الـ user interface.' },
     },
     takeaway: {
       en: 'Layer 0 = hardware (bottom). Layer N = user interface (top).',
-      ar: 'Layer 0 = hardware (تحت). Layer N = user interface (فوق).',
+      ar: 'طبقة `Layer 0` هي الـ hardware (تحت)، و `Layer N` هي الـ user interface (فوق).',
     },
   },
   {
@@ -807,49 +676,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Same fact as the 2024 version: the highest layer (N) is the user interface and layer 0 is the hardware.',
-      ar: 'نفس معلومة نسخة 2024: أعلى layer (N) هي الـ user interface والـ layer 0 هي الـ hardware.',
+      ar: 'نفس معلومة نسخة 2024: أعلى طبقة (layer N) هي الـ user interface، والطبقة السفلى (layer 0) هي الـ hardware.',
     },
     optionNotes: {
-      a: { en: 'Layer 0 is the hardware.', ar: 'الـ layer 0 هي الـ hardware.' },
+      a: { en: 'Layer 0 is the hardware.', ar: 'طبقة layer 0 هي الـ hardware.' },
       b: { en: 'Correct.', ar: 'صح.' },
-      c: { en: 'The bottom is layer 0.', ar: 'الأسفل layer 0.' },
-      d: { en: 'The highest layer is the user interface.', ar: 'أعلى layer هي الـ user interface.' },
+      c: { en: 'The bottom is layer 0.', ar: 'الطبقة السفلى هي layer 0.' },
+      d: { en: 'The highest layer is the user interface.', ar: 'أعلى طبقة هي الـ user interface.' },
     },
     takeaway: {
       en: 'Hardware sits at the centre/bottom; the user interface is the outermost/top layer.',
-      ar: 'الـ hardware في المركز/تحت؛ والـ user interface هي الطبقة الخارجية/فوق.',
-    },
-  },
-  {
-    id: 'c2-microkernel-message-passing',
-    chapterId: 'chapter-2',
-    sectionId: 'c2-structures',
-    topic: 'Microkernel structure',
-    concept: 'Communication between user modules',
-    difficulty: 'core',
-    type: 'mcq',
-    origin: 'historical',
-    prompt: 'Microkernels use _____ for communication.',
-    options: [
-      { id: 'a', text: 'message passing' },
-      { id: 'b', text: 'shared memory' },
-      { id: 'c', text: 'system calls' },
-    ],
-    correct: 'a',
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q1.2', note: 'The paper prints only three options.' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'A microkernel moves as much as possible from the kernel into user space, and “communication takes place between user modules using message passing”. The lecture draws the arrows labelled “messages” between the application, file system and device driver through the microkernel’s interprocess communication.',
-      ar: 'الـ microkernel بينقل أكبر قدر ممكن من الـ kernel للـ user space، و“communication takes place between user modules using message passing”. والمحاضرة راسم أسهم مكتوب عليها “messages” بين الـ application والـ file system والـ device driver عن طريق الـ interprocess communication في الـ microkernel.',
-    },
-    optionNotes: {
-      a: { en: 'Correct.', ar: 'صح.' },
-      b: { en: 'Shared memory is an IPC model, but not the one the lecture names for microkernels.', ar: 'الـ shared memory موديل IPC، بس مش اللي المحاضرة بتذكره للـ microkernel.' },
-      c: { en: 'System calls are how a program enters the kernel, not module-to-module communication.', ar: 'الـ system calls هي طريقة دخول البرنامج للـ kernel، مش التواصل بين الـ modules.' },
-    },
-    takeaway: {
-      en: 'Microkernel = small kernel + user-space services talking by messages (benefits: extensible, portable, reliable, secure; cost: messaging overhead).',
-      ar: 'الـ microkernel = kernel صغير + خدمات في user space بتتكلم برسايل (المميزات: سهل التوسيع والـ porting وأكتر reliability وsecurity؛ والعيب: overhead الرسايل).',
+      ar: 'الـ hardware في المركز (تحت)، والـ user interface هي الطبقة الخارجية (فوق).',
     },
   },
   {
@@ -874,17 +711,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The lecture lists all three as hybrids: Linux (and Solaris) are monolithic plus modular; Windows is mostly monolithic plus a microkernel for subsystem personalities; Mac OS X is hybrid and layered (Aqua + Cocoa over Mach, BSD, I/O kit and kernel extensions). So “all of the above”.',
-      ar: 'المحاضرة بتذكر التلاتة كـ hybrid: Linux (وSolaris) monolithic + modular؛ وWindows غالبًا monolithic + microkernel لشخصيات الـ subsystems؛ وMac OS X hybrid وlayered (Aqua + Cocoa فوق Mach وBSD وI/O kit والـ kernel extensions). فالإجابة “all of the above”.',
+      ar: 'المحاضرة بتصنّف التلاتة كأنظمة hybrid: Linux (مع Solaris) بيجمع بين الـ monolithic والـ modular؛ و Windows أغلبه monolithic مع microkernel لـ subsystem personalities؛ و Mac OS X بيجمع بين الـ hybrid والـ layered (Aqua و Cocoa فوق Mach و BSD و I/O kit والـ kernel extensions). يبقى الإجابة “All of the above”.',
     },
     optionNotes: {
       a: { en: 'True, but not the only one.', ar: 'صح، بس مش الوحيد.' },
       b: { en: 'True, but not the only one.', ar: 'صح، بس مش الوحيد.' },
       c: { en: 'True, but not the only one.', ar: 'صح، بس مش الوحيد.' },
-      d: { en: 'Correct: all three are hybrids.', ar: 'صح: التلاتة hybrid.' },
+      d: { en: 'Correct: all three are hybrids.', ar: 'صح: التلاتة أنظمة hybrid.' },
     },
     takeaway: {
       en: 'Most modern OSs are not one pure model.',
-      ar: 'معظم الـ OSs الحديثة مش موديل واحد نقي.',
+      ar: 'معظم أنظمة التشغيل الحديثة hybrid ومش بتلتزم بموديل واحد نقي.',
     },
   },
 ]

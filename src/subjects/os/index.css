@@ -1,7 +1,9 @@
 @import "tailwindcss" source("./");
+@import "./cheatsheet.css";
 
 @theme {
-  --font-sans: "Inter Variable", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Noto Sans Arabic Variable", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Noto Sans Arabic Variable", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
 
@@ -607,8 +609,8 @@ body {
 }
 
 .lesson-lede .arabic-note {
-  font-size: 0.98em;
-  color: var(--color-mist-300);
+  font-size: 0.96em;
+  color: color-mix(in srgb, var(--color-mist-100) 90%, transparent);
 }
 
 .lesson-meta {
@@ -1332,6 +1334,29 @@ summary {
     font-weight: 650;
   }
 
+  .prose-atlas em,
+  .rich-inline em {
+    font-style: italic;
+    color: var(--color-mist-100);
+  }
+
+  .rich-mark,
+  .prose-atlas mark,
+  .rich-inline mark {
+    background: color-mix(in srgb, var(--color-amber-neon) 20%, transparent);
+    color: var(--color-mist-50);
+    border-radius: 0.28rem;
+    padding: 0.04em 0.3em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .bidi-ltr {
+    unicode-bidi: isolate;
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+  }
+
   .prose-atlas code,
   .rich-inline code {
     font-family: var(--font-mono);
@@ -1351,24 +1376,182 @@ summary {
   .arabic-note {
     direction: rtl;
     text-align: right;
-    font-family: "Noto Sans Arabic", var(--font-sans);
-    font-size: 0.98rem;
-    line-height: 1.85;
-    color: var(--color-mist-200);
-    background: color-mix(in srgb, var(--_accent, var(--color-teal-neon)) 5%, transparent);
-    border-inline-start: 3px solid color-mix(in srgb, var(--_accent, var(--color-teal-neon)) 70%, transparent);
-    border-radius: 0.75rem;
-    padding: 0.75rem 1rem;
-    margin-top: 0.65rem;
-    border-top: 1px solid color-mix(in srgb, var(--_accent, var(--color-teal-neon)) 8%, transparent);
-    border-inline-end: 1px solid color-mix(in srgb, var(--_accent, var(--color-teal-neon)) 8%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--_accent, var(--color-teal-neon)) 8%, transparent);
+    font-family: var(--font-arabic);
+    font-size: 1rem;
+    line-height: 1.95;
+    color: color-mix(in srgb, var(--color-mist-100) 90%, transparent);
+    background: color-mix(in srgb, var(--_accent, var(--color-teal-neon)) 3.5%, transparent);
+    border-inline-start: 3px solid color-mix(in srgb, var(--_accent, var(--color-teal-neon)) 65%, transparent);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: 0.6rem;
+    border-end-end-radius: 0.6rem;
+    padding: 0.55rem 0.95rem 0.55rem 0.75rem;
+    margin-top: 0.5rem;
   }
 
+  .arabic-note strong,
+  .ar-inline strong {
+    color: var(--color-mist-50);
+    font-weight: 700;
+  }
+
+  .ar-inline {
+    display: block;
+    direction: rtl;
+    text-align: right;
+    font-family: var(--font-arabic);
+    font-size: 0.93rem;
+    line-height: 1.88;
+    color: color-mix(in srgb, var(--color-mist-100) 86%, var(--color-cyan-neon) 14%);
+    margin-top: 0.35rem;
+  }
+
+  .ar-inline code,
   .arabic-note .rich-inline code,
   .arabic-note code {
     direction: ltr;
     unicode-bidi: isolate;
+  }
+
+  /* Hero TL;DR strip */
+  .hero-tldr {
+    position: relative;
+    border-radius: 0.95rem;
+    border: 1px solid color-mix(in srgb, var(--color-cyan-neon) 28%, var(--color-line));
+    border-inline-start: 3px solid var(--color-cyan-neon);
+    background: color-mix(in srgb, var(--color-cyan-neon) 5.5%, var(--color-ink-950));
+    padding: 0.95rem 1.15rem;
+  }
+
+  /* Inline exam trap strip embedded directly inside concept blocks */
+  .vb-trap {
+    margin-top: 0.95rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    border-radius: 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--color-amber-neon) 32%, transparent);
+    border-inline-start: 3px solid var(--color-amber-neon);
+    background: color-mix(in srgb, var(--color-amber-neon) 6.5%, var(--color-ink-950));
+    padding: 0.72rem 0.95rem;
+  }
+
+  /* Formula block */
+  .vb-formula-tile {
+    border: 1px solid color-mix(in srgb, var(--color-teal-neon) 28%, var(--color-line));
+    border-radius: 0.95rem;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-teal-neon) 7%, var(--color-ink-900)),
+      color-mix(in srgb, var(--color-ink-950) 92%, transparent)
+    );
+    padding: 0.95rem 1.1rem;
+  }
+
+  .vb-formula-expr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: var(--font-mono);
+    font-size: clamp(1rem, 0.92rem + 0.35vw, 1.2rem);
+    font-weight: 650;
+    line-height: 1.45;
+    color: var(--color-mist-50);
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  /* Collapsible lecture reference drawer */
+  .vb-drawer {
+    border: 1px solid color-mix(in srgb, var(--color-line) 75%, transparent);
+    border-radius: 1.1rem;
+    background: color-mix(in srgb, var(--color-ink-900) 50%, transparent);
+    overflow: hidden;
+  }
+
+  .vb-drawer > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.95rem 1.15rem;
+    cursor: pointer;
+    list-style: none;
+    transition: background-color 150ms ease;
+  }
+
+  .vb-drawer > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .vb-drawer > summary:hover {
+    background: color-mix(in srgb, var(--color-cyan-neon) 5%, transparent);
+  }
+
+  .vb-drawer[open] > summary {
+    border-bottom: 1px solid var(--color-line-soft);
+  }
+
+  .vb-drawer-chevron {
+    transition: transform 200ms ease;
+  }
+
+  .vb-drawer[open] .vb-drawer-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Active-recall Flip Cards for Key Terms */
+  .flip {
+    perspective: 1200px;
+    min-height: 8.75rem;
+    cursor: pointer;
+  }
+
+  .flip-inner {
+    display: grid;
+    height: 100%;
+    min-height: 8.75rem;
+    transition: transform 420ms cubic-bezier(.2, .7, .2, 1);
+    transform-style: preserve-3d;
+  }
+
+  .flip[data-flipped="true"] .flip-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-line) 75%, transparent);
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--color-ink-800) 72%, transparent),
+      color-mix(in srgb, var(--color-ink-900) 90%, transparent)
+    );
+    padding: 1rem 1.15rem;
+    transition: border-color 160ms ease;
+  }
+
+  .flip:hover .flip-face {
+    border-color: color-mix(in srgb, var(--color-cyan-neon) 45%, var(--color-line));
+  }
+
+  .flip-back {
+    transform: rotateY(180deg);
+    border-color: color-mix(in srgb, var(--color-teal-neon) 42%, transparent);
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--color-teal-neon) 8%, var(--color-ink-900)),
+      color-mix(in srgb, var(--color-ink-950) 92%, transparent)
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flip-inner {
+      transition: none;
+    }
   }
 
   .divide-line > * + * {
@@ -1596,146 +1779,3 @@ summary {
   }
 }
 
-@media print {
-  :root {
-    color-scheme: light;
-  }
-
-  body {
-    background: #ffffff !important;
-    color: #0f172a;
-    background-image: none !important;
-  }
-
-  .no-print,
-  aside,
-  nav {
-    display: none !important;
-  }
-
-  .print-area {
-    max-width: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  #main-content {
-    max-width: none !important;
-  }
-
-  #main-content,
-  :where(#main-content) * {
-    background: transparent !important;
-    background-image: none !important;
-    color: #1e293b !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
-  }
-
-  #main-content h1,
-  #main-content h2,
-  #main-content h3,
-  #main-content h4,
-  #main-content .display-title,
-  #main-content .lesson-title,
-  #main-content .section-title,
-  #main-content .stat-value,
-  #main-content strong {
-    color: #0f172a !important;
-  }
-
-  #main-content .badge {
-    border-color: #cbd5e1 !important;
-    color: #334155 !important;
-  }
-
-  #main-content .eyebrow,
-  #main-content .link-arrow {
-    color: #0e7490 !important;
-  }
-
-  #main-content .panel,
-  #main-content .panel-soft,
-  #main-content .concept-card,
-  #main-content .glossary-card,
-  #main-content .exam-focus-card,
-  #main-content .lesson-hero,
-  #main-content .study-band,
-  #main-content table,
-  #main-content th,
-  #main-content td,
-  #main-content pre,
-  #main-content code {
-    border-color: #cbd5e1 !important;
-  }
-
-  #main-content .lesson-hero,
-  #main-content .study-band,
-  #main-content .panel,
-  #main-content .panel-soft,
-  #main-content .concept-card,
-  #main-content .glossary-card,
-  #main-content .exam-focus-card {
-    break-inside: avoid;
-  }
-
-  .print-area,
-  .print-area * {
-    background: transparent !important;
-    color: #1e293b !important;
-    box-shadow: none !important;
-  }
-
-  .print-area .panel,
-  .print-area .panel-soft,
-  .print-area .badge {
-    background: #ffffff !important;
-    border-color: #cbd5e1 !important;
-    break-inside: avoid;
-  }
-
-  .print-area .display-title,
-  .print-area .section-title,
-  .print-area .stat-value,
-  .print-area h1,
-  .print-area h2,
-  .print-area h3,
-  .print-area strong {
-    color: #0f172a !important;
-  }
-
-  .print-area p,
-  .print-area li,
-  .print-area td,
-  .print-area th,
-  .print-area .prose-atlas,
-  .print-area .arabic-note {
-    color: #1e293b !important;
-  }
-
-  .print-area .arabic-note {
-    display: none !important;
-  }
-
-  .print-area .badge {
-    border-color: #cbd5e1 !important;
-    background: #f8fafc !important;
-    color: #334155 !important;
-  }
-
-  .print-area .eyebrow {
-    color: #0e7490 !important;
-  }
-
-  .print-area .link-arrow {
-    color: #0e7490 !important;
-  }
-
-  .print-area .cheat-bullet {
-    background: #0891b2 !important;
-  }
-
-  a[href]::after {
-    content: "";
-  }
-}

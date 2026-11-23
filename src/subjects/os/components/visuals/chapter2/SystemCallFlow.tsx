@@ -20,12 +20,12 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
     tableIndex: 5,
     impl: 'Implementation of open() system call',
     steps: [
-      { active: ['app'], mode: 'user', arrow: 'open()', text: { en: 'The user application calls `open()` through the API.', ar: 'الـ user application بتنادي `open()` عن طريق الـ API.' } },
-      { active: ['app', 'interface'], mode: 'kernel', arrow: 'trap ↓', text: { en: 'The call enters the **system-call interface** — the boundary into kernel mode.', ar: 'الـ call بتدخل الـ **system-call interface** — الحد اللي بيدخلنا kernel mode.' } },
-      { active: ['interface', 'table'], mode: 'kernel', arrow: 'index i', text: { en: 'The interface uses the call’s **number i** to index the **system-call table**.', ar: 'الـ interface بيستخدم **رقم i** بتاع الـ call عشان يدخل على **جدول الـ system calls**.' } },
-      { active: ['table', 'impl'], mode: 'kernel', arrow: '→ kernel code', text: { en: 'The table entry points to the **implementation of open()**, which runs in the kernel.', ar: 'الـ entry في الجدول بتشاور على **تنفيذ open()**، واللي بيشتغل في الـ kernel.' } },
-      { active: ['impl', 'interface'], mode: 'kernel', arrow: 'return', text: { en: 'The implementation returns its **status and any return values** to the interface.', ar: 'التنفيذ بيرجّع **الحالة وأي return values** للـ interface.' } },
-      { active: ['app'], mode: 'user', arrow: 'return ↑', text: { en: 'Control returns to the application in user mode. It never needed to know how `open()` is implemented.', ar: 'التحكم بيرجع للـ application في user mode. ومكانش محتاج يعرف `open()` متنفّذة إزاي.' } },
+      { active: ['app'], mode: 'user', arrow: 'open()', text: { en: 'The user application calls `open()` through the API.', ar: 'تطبيق المستخدم بينادي `open()` عن طريق الـ `API`.' } },
+      { active: ['app', 'interface'], mode: 'kernel', arrow: 'trap ↓', text: { en: 'The call enters the **system-call interface** — the boundary into kernel mode.', ar: 'الاستدعاء بيدخل على **الـ `system-call interface`** — الحد الفاصل للدخول لـ `kernel mode`.' } },
+      { active: ['interface', 'table'], mode: 'kernel', arrow: 'index i', text: { en: 'The interface uses the call’s **number i** to index the **system-call table**.', ar: 'الـ `interface` بيستخدم **الرقم `i`** عشان يدخل على **جدول الـ `system calls`**.' } },
+      { active: ['table', 'impl'], mode: 'kernel', arrow: '→ kernel code', text: { en: 'The table entry points to the **implementation of open()**, which runs in the kernel.', ar: 'الخانة في الجدول بتشاور على **تنفيذ `open()`**، واللي بيشتغل جوه الـ `kernel`.' } },
+      { active: ['impl', 'interface'], mode: 'kernel', arrow: 'return', text: { en: 'The implementation returns its **status and any return values** to the interface.', ar: 'التنفيذ بيرجّع **الحالة وأي `return values`** للـ `interface`.' } },
+      { active: ['app'], mode: 'user', arrow: 'return ↑', text: { en: 'Control returns to the application in user mode. It never needed to know how `open()` is implemented.', ar: 'التحكم بيرجع للتطبيق في `user mode`، من غير ما يحتاج يعرف `open()` متنفّذة إزاي جوه الـ `kernel`.' } },
     ],
   },
   printf: {
@@ -33,12 +33,12 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
     tableIndex: 2,
     impl: 'write() system call',
     steps: [
-      { active: ['app'], mode: 'user', arrow: 'printf("Greetings")', text: { en: 'The C program calls `printf()` — a **library** function, not a system call.', ar: 'برنامج الـ C بينادي `printf()` — function في **library**، مش system call.' } },
-      { active: ['app', 'lib'], mode: 'user', arrow: '→ library', text: { en: 'The **standard C library** formats the text — still in user mode.', ar: 'الـ **standard C library** بتظبط النص — ولسه في user mode.' } },
-      { active: ['lib', 'interface'], mode: 'kernel', arrow: 'write()', text: { en: 'The library invokes the **write()** system call, crossing into kernel mode.', ar: 'الـ library بتنادي الـ **write()** system call، وبتعدّي لـ kernel mode.' } },
-      { active: ['interface', 'table', 'impl'], mode: 'kernel', arrow: '→ kernel code', text: { en: 'The kernel performs the write to the terminal.', ar: 'الـ kernel بينفّذ الكتابة على الـ terminal.' } },
-      { active: ['lib'], mode: 'user', arrow: 'return ↑', text: { en: 'write() returns to the library…', ar: 'الـ write() بترجع للـ library…' } },
-      { active: ['app'], mode: 'user', arrow: 'return ↑', text: { en: '…and printf() returns to the program.', ar: '…والـ printf() بترجع للبرنامج.' } },
+      { active: ['app'], mode: 'user', arrow: 'printf("Greetings")', text: { en: 'The C program calls `printf()` — a **library** function, not a system call.', ar: 'برنامج الـ C بينادي `printf()` — دالة في **مكتبة (`library`)** مش `system call`.' } },
+      { active: ['app', 'lib'], mode: 'user', arrow: '→ library', text: { en: 'The **standard C library** formats the text — still in user mode.', ar: '**مكتبة C القياسية (`standard C library`)** بتنسّق النص — وكل ده لسه في `user mode`.' } },
+      { active: ['lib', 'interface'], mode: 'kernel', arrow: 'write()', text: { en: 'The library invokes the **write()** system call, crossing into kernel mode.', ar: 'المكتبة بتنادي الـ `system call` المسؤولة عن الكتابة **`write()`**، وبكده بتعبر إلى `kernel mode`.' } },
+      { active: ['interface', 'table', 'impl'], mode: 'kernel', arrow: '→ kernel code', text: { en: 'The kernel performs the write to the terminal.', ar: 'الـ `kernel` بينفّذ الكتابة الفعلية على الـ `terminal`.' } },
+      { active: ['lib'], mode: 'user', arrow: 'return ↑', text: { en: 'write() returns to the library…', ar: 'دالة `write()` بترجع للمكتبة…' } },
+      { active: ['app'], mode: 'user', arrow: 'return ↑', text: { en: '…and printf() returns to the program.', ar: '…وبعدها `printf()` بترجع للبرنامج.' } },
     ],
   },
 }
@@ -59,7 +59,15 @@ export function SystemCallFlowVisual({ title, hint }: { title: LText; hint?: LTe
   const step = current.steps[index]
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Choose a call and step through it.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Choose open() or printf() and step across the user/kernel boundary.',
+          ar: 'اختار `open()` أو `printf()` وامشي خطوة بخطوة عبر حد الـ `user/kernel mode`.',
+        }
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
           {(Object.keys(paths) as Path[]).map((candidate) => (

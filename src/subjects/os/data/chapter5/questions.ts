@@ -1,7 +1,7 @@
 import type { Question } from '../../types'
 
 /**
- * Chapter 5 historical question bank (owned implementations).
+ * Chapter 5 historical question bank (owned final-exam implementations).
  *
  * Same rules as the other chapters: printed wording is preserved, one printed item →
  * one implementation, near-verbatim reprints share an implementation through a second
@@ -31,17 +31,17 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A **race condition**: the processes “race” to the shared data, and the final value depends on who gets there in which order. In the lecture’s example `counter++` and `counter--` interleave and the counter ends at 4 or 6 instead of 5.',
-      ar: '**Race condition**: الـ processes بتتسابق على الداتا المشتركة، والقيمة النهائية بتعتمد على مين وصل الأول وبأي ترتيب. في مثال المحاضرة `counter++` و`counter--` بيتداخلوا والـ counter بيخلص 4 أو 6 بدل 5.',
+      ar: '**Race condition**: الـ processes بتتسابق على البيانات المشتركة، والنتيجة النهائية بتعتمد على ترتيب الوصول. في مثال المحاضرة، تداخل `counter++` مع `counter--` بيخلّي الـ counter ينتهي عند 4 أو 6 بدل 5.',
     },
     optionNotes: {
-      a: { en: 'Not a term used for this.', ar: 'مش مصطلح بيتقال على ده.' },
+      a: { en: 'Not a term used for this.', ar: 'مش مصطلح مستخدم للحالة دي.' },
       b: { en: 'Correct.', ar: 'صح.' },
-      c: { en: 'Not a term used for this.', ar: 'مش مصطلح بيتقال على ده.' },
-      d: { en: 'Tempting because of “critical section”, but the situation is a race condition.', ar: 'مغري عشان “critical section”، بس الحالة اسمها race condition.' },
+      c: { en: 'Not a term used for this.', ar: 'مش مصطلح مستخدم للحالة دي.' },
+      d: { en: 'Tempting because of “critical section”, but the situation is a race condition.', ar: 'اختيار مخادع بسبب شبهه مع critical section، بس الحالة اسمها race condition.' },
     },
     takeaway: {
       en: 'Concurrent access + result depends on order = race condition.',
-      ar: 'وصول متزامن + النتيجة بتعتمد على الترتيب = race condition.',
+      ar: 'وصول متزامن لبيانات مشتركة + النتيجة تعتمد على الترتيب = race condition.',
     },
   },
   {
@@ -59,38 +59,16 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True — the opening statement of the chapter, word for word. Processes can be interrupted at any time, partially executed, so their updates to shared data can interleave. Maintaining consistency needs mechanisms that ensure the orderly execution of cooperating processes.',
-      ar: 'صح — دي أول جملة في الـ chapter بالحرف. الـ processes ممكن تتقطع في أي وقت وهي مخلصتش، فتعديلاتها على الداتا المشتركة ممكن تتداخل. وعشان نحافظ على الـ consistency محتاجين آليات تضمن إن الـ cooperating processes تشتغل بترتيب.',
+      ar: 'صح — دي الجملة الافتتاحية في الشابتر بالحرف. أي process ممكن تتقطع في أي لحظة قبل ما تكمل، فتعديلاتها على البيانات المشتركة بتتداخل وتعمل تضارب (data inconsistency). عشان نحافظ على الاتساق محتاجين آليات تضمن تنفيذ منظم للـ cooperating processes.',
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
-      false: { en: 'The race-condition example shows exactly this.', ar: 'مثال الـ race condition بيوري ده بالظبط.' },
+      false: { en: 'The race-condition example shows exactly this.', ar: 'مثال الـ race condition بيثبت ده بالظبط.' },
     },
-    takeaway: { en: 'Concurrent access → possible data inconsistency.', ar: 'الوصول المتزامن ← ممكن data inconsistency.' },
-  },
-  {
-    id: 'c5-concurrent-access-fill',
-    chapterId: 'chapter-5',
-    sectionId: 'c5-critical-section',
-    topic: 'Background',
-    concept: 'Data inconsistency',
-    difficulty: 'core',
-    type: 'fill',
-    origin: 'historical',
-    prompt: 'Concurrent access to shared data may result in {{1}}.',
-    blanks: [
-      {
-        id: 'b1',
-        label: 'Blank 1',
-        accepted: ['data inconsistency', 'inconsistency', 'inconsistent data', 'a race condition', 'race condition'],
-      },
-    ],
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q1.12' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: '**Data inconsistency** is the lecture’s exact wording. “Race condition” is accepted too: it is the name of the situation that produces the inconsistency.',
-      ar: '**Data inconsistency** هي الكلمة اللي في المحاضرة بالظبط. و“race condition” مقبولة كمان: ده اسم الحالة اللي بتعمل الـ inconsistency.',
+    takeaway: {
+      en: 'Concurrent access → possible data inconsistency.',
+      ar: 'الوصول المتزامن لبيانات مشتركة بدون تنظيم ممكن يسبّب data inconsistency.',
     },
-    takeaway: { en: 'Fill-in: data inconsistency.', ar: 'الإجابة: data inconsistency.' },
   },
   {
     id: 'c5-entry-section-tf',
@@ -111,13 +89,16 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. Each process “must ask permission to enter critical section in **entry section**, may follow critical section with **exit section**, then **remainder section**.”',
-      ar: 'صح. كل process “must ask permission to enter critical section in **entry section**، وبعد الـ critical section ممكن **exit section**، وبعدين **remainder section**.”',
+      ar: 'صح. كل process لازم تطلب إذن الدخول في **الـ entry section** قبل ما تدخل الـ critical section، وبعدها بيجي **الـ exit section** ثم **الـ remainder section**.',
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
-      false: { en: 'The entry section is exactly where permission is requested.', ar: 'الـ entry section هو بالظبط المكان اللي بيتطلب فيه الإذن.' },
+      false: { en: 'The entry section is exactly where permission is requested.', ar: 'الـ entry section هو بالظبط المكان اللي بتطلب فيه الإذن.' },
     },
-    takeaway: { en: 'entry → critical → exit → remainder.', ar: 'entry ← critical ← exit ← remainder.' },
+    takeaway: {
+      en: 'entry → critical → exit → remainder.',
+      ar: 'الترتيب الثابت: `entry → critical → exit → remainder`.',
+    },
   },
   {
     id: 'c5-only-bounded-waiting-tf',
@@ -137,13 +118,16 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. A solution must satisfy **all three** requirements: **mutual exclusion**, **progress** and **bounded waiting**. “Only” makes the statement false.',
-      ar: 'غلط. الحل لازم يحقق **التلاتة** مع بعض: **mutual exclusion** و**progress** و**bounded waiting**. كلمة “only” هي اللي بتخلي الجملة غلط.',
+      ar: 'غلط. أي حل صحيح لازم يحقق **الشروط التلاتة** مع بعض: **mutual exclusion** و **progress** و **bounded waiting**. كلمة “only” هي اللي بتخلي الجملة غلط.',
     },
     optionNotes: {
       true: { en: 'Bounded waiting alone is not enough.', ar: 'الـ bounded waiting لوحده مش كفاية.' },
       false: { en: 'Correct.', ar: 'صح.' },
     },
-    takeaway: { en: 'ME + Progress + Bounded waiting — all three.', ar: 'ME + Progress + Bounded waiting — التلاتة.' },
+    takeaway: {
+      en: 'ME + Progress + Bounded waiting — all three.',
+      ar: 'لازم التلاتة معًا: Mutual Exclusion و Progress و Bounded Waiting.',
+    },
   },
   {
     id: 'c5-mutual-exclusion',
@@ -167,9 +151,12 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'This is the definition of requirement 1, **mutual exclusion**, word for word. The other three names are made-up distractors.',
-      ar: 'ده تعريف الشرط الأول، **mutual exclusion**، بالحرف. والتلات أسامي التانية تمويه ملهوش وجود.',
+      ar: 'ده تعريف الشرط الأول (**mutual exclusion**) بالحرف، أما التلات أسماء التانية فمجرد اختيارات تمويه.',
     },
-    takeaway: { en: 'One process in its critical section at a time = mutual exclusion.', ar: 'process واحدة بس في الـ critical section في المرة = mutual exclusion.' },
+    takeaway: {
+      en: 'One process in its critical section at a time = mutual exclusion.',
+      ar: 'process واحدة بس في الـ critical section في نفس اللحظة = mutual exclusion.',
+    },
   },
   {
     id: 'c5-not-a-requirement',
@@ -199,9 +186,12 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The three requirements are **mutual exclusion, progress and bounded waiting** — options (a), (b)+(c) (one option broken over two lines in the printed paper) and (d). **Priority inversion** is not a requirement at all: it is a *scheduling problem* in which a lower-priority process holds a lock needed by a higher-priority process. Answer (e).',
-      ar: 'التلات شروط هما **mutual exclusion وprogress وbounded waiting** — الاختيارات (a) و(b)+(c) (اختيار واحد اتقسم على سطرين في الورقة) و(d). أما الـ **priority inversion** فمش شرط خالص: دي *مشكلة scheduling* لما process أولويتها أقل تمسك lock محتاجاه process أولويتها أعلى. الإجابة (e).',
+      ar: 'التلات شروط هما **mutual exclusion** و **progress** و **bounded waiting** — الاختيارات (a) و (b)+(c) (اختيار واحد اتقسم على سطرين في الورقة) و (d). أما **الـ priority inversion** فمش شرط أصلاً: دي *مشكلة scheduling* بتحصل لما process أولويتها أقل تمسك lock محتاجاه process أولويتها أعلى. الإجابة (e).',
     },
-    takeaway: { en: 'Priority inversion is a problem, not a requirement.', ar: 'الـ Priority inversion مشكلة، مش شرط.' },
+    takeaway: {
+      en: 'Priority inversion is a problem, not a requirement.',
+      ar: 'الـ priority inversion مشكلة في الـ scheduling، مش شرط من شروط الـ critical section.',
+    },
   },
 
   // ───────────────────── Section 2 · Peterson & hardware ─────────────────────
@@ -227,13 +217,16 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. For Peterson’s algorithm it is provable that **mutual exclusion is preserved**, the **progress** requirement is satisfied and the **bounded-waiting** requirement is met. (Contrast with the simple test_and_set and compare_and_swap locks, which do **not** satisfy bounded waiting.)',
-      ar: 'صح. في خوارزمية Peterson ثابت إن **الـ mutual exclusion متحقق**، وشرط الـ **progress** متحقق، وشرط الـ **bounded waiting** متحقق. (قارنها بالـ locks البسيطة بـ test_and_set وcompare_and_swap، اللي **مش** بتحقق الـ bounded waiting.)',
+      ar: 'صح. خوارزمية Peterson مُثبت رياضيًا إنها بتحقق **التلات شروط**: **الـ mutual exclusion** و **الـ progress** و **الـ bounded waiting** (على عكس أقفال `test_and_set` و `compare_and_swap` البسيطة اللي **مش** بتحقق الـ bounded waiting).',
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
-      false: { en: 'All three are provable for Peterson.', ar: 'التلاتة ثابتين لـ Peterson.' },
+      false: { en: 'All three are provable for Peterson.', ar: 'التلات شروط مُثبتين لخوارزمية Peterson.' },
     },
-    takeaway: { en: 'Peterson: ME ✓ Progress ✓ Bounded waiting ✓ (two processes).', ar: 'Peterson: ME ✓ Progress ✓ Bounded waiting ✓ (لاتنين processes).' },
+    takeaway: {
+      en: 'Peterson: ME ✓ Progress ✓ Bounded waiting ✓ (two processes).',
+      ar: 'خوارزمية Peterson (لـ 2 processes): بتحقق ME و Progress و Bounded Waiting التلاتة.',
+    },
   },
   {
     id: 'c5-cas-interruptible-tf',
@@ -253,13 +246,16 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. Modern machines provide special **atomic (non-interruptible)** hardware instructions — test-and-set and compare-and-swap. Their whole value is that they cannot be interrupted halfway.',
-      ar: 'غلط. الأجهزة الحديثة بتوفّر تعليمات hardware **atomic (non-interruptible)** — test-and-set وcompare-and-swap. وقيمتها كلها إنها متتقطعش في النص.',
+      ar: 'غلط. الأجهزة الحديثة بتوفّر تعليمات hardware خاصة **atomic (غير قابلة للمقاطعة)** زي `test_and_set` و `compare_and_swap`. قيمتها كلها إنها بتتنفّذ كخطوة واحدة متتقطعش في النص.',
     },
     optionNotes: {
-      true: { en: 'Atomic means non-interruptible.', ar: 'Atomic يعني مبتتقطعش.' },
+      true: { en: 'Atomic means non-interruptible.', ar: 'Atomic معناها غير قابلة للمقاطعة.' },
       false: { en: 'Correct.', ar: 'صح.' },
     },
-    takeaway: { en: 'test_and_set / compare_and_swap = atomic = non-interruptible.', ar: 'test_and_set / compare_and_swap = atomic = مبتتقطعش.' },
+    takeaway: {
+      en: 'test_and_set / compare_and_swap = atomic = non-interruptible.',
+      ar: '`test_and_set` و `compare_and_swap` تعليمات atomic يعني مبتتقطعش في النص.',
+    },
   },
   {
     id: 'c5-hardware-software-levels',
@@ -282,9 +278,12 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The chapter presents **both**: software solutions (Peterson’s algorithm, mutex locks and semaphores built by OS designers) and hardware solutions (disabling interrupts, atomic test_and_set and compare_and_swap). Answer (c).',
-      ar: 'الـ chapter بيقدّم **الاتنين**: حلول software (خوارزمية Peterson، والـ mutex locks والـ semaphores اللي بيبنيها مصممين الـ OS) وحلول hardware (تعطيل الـ interrupts، وtest_and_set وcompare_and_swap الـ atomic). الإجابة (c).',
+      ar: 'الشابتر بيقدّم **الاتنين**: حلول software (زي خوارزمية Peterson والـ mutex locks والـ semaphores) وحلول hardware (زي تعطيل الـ interrupts وتعليمات `test_and_set` و `compare_and_swap` الـ atomic). الإجابة (c).',
     },
-    takeaway: { en: 'Software (Peterson, mutex, semaphore) + hardware (atomic instructions).', ar: 'Software (Peterson وmutex وsemaphore) + hardware (تعليمات atomic).' },
+    takeaway: {
+      en: 'Software (Peterson, mutex, semaphore) + hardware (atomic instructions).',
+      ar: 'التزامن بيتعمل على المستويين: software (Peterson، mutex، semaphore) و hardware (تعليمات atomic).',
+    },
   },
   {
     id: 'c5-atomic-instruction-essay',
@@ -311,9 +310,12 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Write three things: the **definition** of test_and_set (or compare_and_swap), the **lock loop** (entry: `while (test_and_set(&lock));`, exit: `lock = false;`), and the **verdict** — mutual exclusion ✓, progress ✓, bounded waiting ✗. For full marks mention the waiting[] version that fixes bounded waiting.',
-      ar: 'اكتب تلات حاجات: **تعريف** test_and_set (أو compare_and_swap)، و**loop الـ lock** (الدخول: `while (test_and_set(&lock));`، والخروج: `lock = false;`)، و**الحكم** — mutual exclusion ✓ وprogress ✓ وbounded waiting ✗. وعشان الدرجة الكاملة اذكر نسخة الـ waiting[] اللي بتصلّح الـ bounded waiting.',
+      ar: 'اكتب 3 حاجات واضحة: **تعريف** `test_and_set` (أو `compare_and_swap`)، و **كود الـ lock** (الدخول: `while (test_and_set(&lock));` والخروج: `lock = false;`)، **والحكم على الشروط التلاتة** — mutual exclusion ✓ و progress ✓ و bounded waiting ✗. وعشان الدرجة الكاملة، اذكر نسخة مصفوفة `waiting[]` اللي بتحقق الـ bounded waiting.',
     },
-    takeaway: { en: 'Simple TAS/CAS lock: ME ✓ Progress ✓ Bounded waiting ✗.', ar: 'الـ lock البسيط بـ TAS/CAS: ME ✓ Progress ✓ Bounded waiting ✗.' },
+    takeaway: {
+      en: 'Simple TAS/CAS lock: ME ✓ Progress ✓ Bounded waiting ✗.',
+      ar: 'الـ lock البسيط بـ TAS أو CAS بيحقق ME و Progress، لكن مش بيحقق Bounded Waiting.',
+    },
   },
 
   // ───────────────────── Section 3 · Mutex locks & semaphores ─────────────────────
@@ -338,15 +340,18 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A busy-waiting process keeps looping (`while (S <= 0);`) on the CPU, doing no useful work — that is why a busy-waiting lock is called a **spinlock**. Applications may spend lots of time in critical sections, so the waste is real; the fix is a **waiting queue** with block() and wakeup(). Answer (b).',
-      ar: 'الـ process اللي بتعمل busy waiting بتفضل تلف (`while (S <= 0);`) على الـ CPU من غير أي شغل مفيد — وعشان كده الـ lock اللي بيعمل busy waiting اسمه **spinlock**. والتطبيقات ممكن تقعد وقت طويل في الـ critical sections، فالهدر حقيقي؛ والحل هو **waiting queue** بـ block() وwakeup(). الإجابة (b).',
+      ar: 'الـ process اللي بتعمل busy waiting بتفضل تلف في حلقة فاضية (`while (S <= 0);`) على الـ CPU من غير شغل مفيد — وعشان كده بنسمي الـ lock ده **spinlock**. ولأن التطبيقات ممكن تقعد وقت طويل جوه الـ critical section، الهدر بيكون كبير؛ والحل هو استخدام **waiting queue** مع `block()` و `wakeup()`. الإجابة (b).',
     },
     optionNotes: {
-      a: { en: 'Busy waiting is the simple version, not the complex one.', ar: 'الـ busy waiting هو النسخة البسيطة، مش المعقدة.' },
+      a: { en: 'Busy waiting is the simple version, not the complex one.', ar: 'الـ busy waiting هو النسخة الأبسط، مش المعقدة.' },
       b: { en: 'Correct.', ar: 'صح.' },
-      c: { en: 'Deadlock comes from wait ordering, not from spinning.', ar: 'الـ deadlock بييجي من ترتيب الـ wait، مش من اللف.' },
+      c: { en: 'Deadlock comes from wait ordering, not from spinning.', ar: 'الـ deadlock بييجي من ترتيب الـ wait، مش من الـ spinning.' },
       d: { en: 'Not the primary disadvantage.', ar: 'مش العيب الأساسي.' },
     },
-    takeaway: { en: 'Busy waiting = spinning = wasted CPU cycles.', ar: 'Busy waiting = لف في المكان = CPU cycles ضايعة.' },
+    takeaway: {
+      en: 'Busy waiting = spinning = wasted CPU cycles.',
+      ar: 'الـ busy waiting (spinlock) بيهدر CPU cycles في الانتظار الفاضي.',
+    },
   },
   {
     id: 'c5-semaphore-busy-waiting-tf',
@@ -363,13 +368,16 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. A semaphore is introduced as a “synchronization tool that **does not require busy waiting**”. The first, simple definition of wait() still spins, but the real implementation attaches a **waiting queue** to each semaphore: wait() blocks the caller and signal() wakes one process up, so no process spins.',
-      ar: 'غلط. الـ semaphore بيتعرّف إنه “synchronization tool that **does not require busy waiting**”. التعريف الأول البسيط لـ wait() لسه بيلف، لكن التنفيذ الحقيقي بيربط **waiting queue** بكل semaphore: الـ wait() بتعمل block للي بيناديها، والـ signal() بتصحّي process واحدة، فمفيش process بتلف.',
+      ar: 'غلط. الـ semaphore بيتعرّف في المحاضرة إنه أداة تزامن **لا تحتاج busy waiting**. التعريف المبدئي البسيط لـ `wait()` بيلف في loop، لكن التنفيذ الحقيقي بيربط **waiting queue** بكل semaphore: دالة `wait()` بتعمل `block()` للـ process وتنقلها للـ queue، و `signal()` بتصحّي واحدة بـ `wakeup()` من غير أي لف فاضي.',
     },
     optionNotes: {
       true: { en: 'That describes the mutex spinlock.', ar: 'ده وصف الـ mutex spinlock.' },
       false: { en: 'Correct.', ar: 'صح.' },
     },
-    takeaway: { en: 'Mutex lock (spinlock) busy-waits; semaphore with a waiting queue does not.', ar: 'الـ Mutex lock (spinlock) بيعمل busy wait؛ والـ semaphore بالـ waiting queue لأ.' },
+    takeaway: {
+      en: 'Mutex lock (spinlock) busy-waits; semaphore with a waiting queue does not.',
+      ar: 'الـ mutex spinlock بيعمل busy waiting؛ أما الـ semaphore بالـ waiting queue فبيمنعه.',
+    },
   },
   {
     id: 'c5-signal-then-wait',
@@ -400,9 +408,12 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'signal(mutex) first raises mutex from 1 to 2, so **two** processes can now pass wait(mutex) — and every faulty process adds one more. Mutual exclusion is broken: **several processes may be in their critical sections at once** (c). Nothing waits forever, so it is not a deadlock.',
-      ar: 'الـ signal(mutex) الأول بيعلّي mutex من 1 لـ 2، فبقى **اتنين** processes يقدروا يعدّوا wait(mutex) — وكل process غلطانة بتزوّد واحد كمان. الـ mutual exclusion اتكسر: **كذا process ممكن يبقوا في الـ critical section في نفس الوقت** (c). ومفيش حد بيستنى للأبد، فده مش deadlock.',
+      ar: 'تنفيذ `signal(mutex)` في الأول بيرفع قيمة `mutex` من 1 لـ 2، فيقدر **اتنين** processes يعدّوا `wait(mutex)` مع بعض — وكل process بتكرر الغلطة بتزوّد العدد أكتر. كده الـ mutual exclusion اتكسر وممكن **أكتر من process يدخلوا الـ critical section في نفس الوقت** (c). ومفيش حد متعطّل للأبد فده مش deadlock.',
     },
-    takeaway: { en: 'signal … wait → mutual exclusion violated.', ar: 'signal … wait ← الـ mutual exclusion اتكسر.' },
+    takeaway: {
+      en: 'signal … wait → mutual exclusion violated.',
+      ar: 'عكس الترتيب (`signal` ثم `wait`) بيكسر الـ mutual exclusion.',
+    },
   },
   {
     id: 'c5-wait-then-wait',
@@ -433,9 +444,12 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The first wait(mutex) takes mutex from 1 to 0. The second wait(mutex) finds it at 0 and **blocks** — but the only process that could signal it is this same, now-blocked process. It waits forever and so does everyone else who calls wait(mutex): **a deadlock** (a).',
-      ar: 'أول wait(mutex) بينزّل mutex من 1 لـ 0. والتانية بتلاقيه 0 فبت**تعطّل** — والـ process الوحيدة اللي ممكن تعمل signal هي نفسها المتعطّلة دلوقتي. هتستنى للأبد، وكل اللي هينادي wait(mutex) بعدها كمان: **deadlock** (a).',
+      ar: 'أول `wait(mutex)` بينزّل `mutex` من 1 لـ 0. وتاني `wait(mutex)` بيلاقيه 0 **فبتتعطّل** الـ process وتقف — والمشكلة إن الوحيدة اللي كانت هتعمل `signal` هي نفسها اللي وقفت! فهتستنى للأبد ومعاها كل اللي هينادي `wait(mutex)` بعدها: **deadlock** (a).',
     },
-    takeaway: { en: 'wait … wait → deadlock.', ar: 'wait … wait ← deadlock.' },
+    takeaway: {
+      en: 'wait … wait → deadlock.',
+      ar: 'تكرار `wait` مرتين (`wait` ثم `wait`) بيؤدي فورًا لـ deadlock.',
+    },
   },
   {
     id: 'c5-incorrect-use-tf',
@@ -455,13 +469,16 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. Incorrect use — signal(mutex) … wait(mutex), wait(mutex) … wait(mutex), or omitting wait or signal — leads to **deadlock and starvation**. wait … wait is the classic deadlock.',
-      ar: 'صح. الاستخدام الغلط — signal(mutex) … wait(mutex)، أو wait(mutex) … wait(mutex)، أو إنك تنسى wait أو signal — بيودّي لـ **deadlock وstarvation**. والـ wait … wait هو الـ deadlock الكلاسيكي.',
+      ar: 'صح. الاستخدام الغلط للـ semaphore — زي `signal` قبل `wait`، أو `wait` مرتين ورا بعض، أو نسيان `wait` أو `signal` — ممكن يؤدي لـ **deadlock** أو **starvation**، ومثال `wait` ثم `wait` هو أشهر حالة deadlock.',
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
-      false: { en: 'wait … wait shows it can.', ar: 'الـ wait … wait بيثبت إنه ممكن.' },
+      false: { en: 'wait … wait shows it can.', ar: 'مثال `wait` ثم `wait` بيثبت إن الـ deadlock بيحصل فعلًا.' },
     },
-    takeaway: { en: 'Semaphore misuse → deadlock and starvation.', ar: 'الاستخدام الغلط للـ semaphore ← deadlock وstarvation.' },
+    takeaway: {
+      en: 'Semaphore misuse → deadlock and starvation.',
+      ar: 'سوء استخدام الـ semaphore بيسبب deadlock و starvation.',
+    },
   },
 
   // ───────────────────── Section 4 · Classic problems ─────────────────────
@@ -489,15 +506,18 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The bounded-buffer solution uses **empty** (initialized to n) to count empty buffers and **full** (initialized to 0) to count full ones; the producer waits on empty and signals full, the consumer the reverse. (A third semaphore, **mutex** = 1, protects the buffer itself.) Option (d) is the only one that describes this counting scheme.',
-      ar: 'حل الـ bounded buffer بيستخدم **empty** (قيمته الأولى n) يعدّ الخانات الفاضية، و**full** (قيمته الأولى 0) يعدّ المليانة؛ الـ producer بيعمل wait على empty وsignal على full، والـ consumer العكس. (وفيه semaphore تالت، **mutex** = 1، بيحمي الـ buffer نفسه.) الاختيار (d) هو الوحيد اللي بيوصف طريقة العدّ دي.',
+      ar: 'حل مشكلة الـ bounded buffer بيستخدم اتنين counting semaphores: **empty** (بيبدأ بـ n) يعدّ الخانات الفاضية، و **full** (بيبدأ بـ 0) يعدّ الخانات المليانة؛ الـ producer بيعمل `wait(empty)` و `signal(full)`، والـ consumer العكس (ومعاهم `mutex = 1` لحماية الـ buffer نفسه). الاختيار (d) هو الوحيد اللي بيوصف الفكرة دي.',
     },
     optionNotes: {
-      a: { en: 'Not how the solution works — one mutex locks the buffer for both.', ar: 'مش ده الحل — القفل بيتعمل بـ mutex واحد للاتنين.' },
-      b: { en: 'One semaphore cannot block both “full” and “empty”.', ar: 'semaphore واحد ميقدرش يوقّف على “مليان” و“فاضي” مع بعض.' },
-      c: { en: 'Too vague, and one semaphore is not enough.', ar: 'كلام عام، وsemaphore واحد مش كفاية.' },
-      d: { en: 'Correct (plus a mutex for the buffer).', ar: 'صح (ومعاهم mutex للـ buffer).' },
+      a: { en: 'Not how the solution works — one mutex locks the buffer for both.', ar: 'مش ده الحل — `mutex` واحد بيقفل الـ buffer للاتنين.' },
+      b: { en: 'One semaphore cannot block both “full” and “empty”.', ar: 'semaphore واحد ميقدرش يوقّف على الحالتين (مليان وفاضي) مع بعض.' },
+      c: { en: 'Too vague, and one semaphore is not enough.', ar: 'وصف عام، و semaphore واحد مش كفاية.' },
+      d: { en: 'Correct (plus a mutex for the buffer).', ar: 'صح (ومعاهم `mutex` لحماية الـ buffer).' },
     },
-    takeaway: { en: 'mutex = 1 · full = 0 · empty = n.', ar: 'mutex = 1 · full = 0 · empty = n.' },
+    takeaway: {
+      en: 'mutex = 1 · full = 0 · empty = n.',
+      ar: 'القيم الابتدائية للـ Bounded Buffer: `mutex = 1` و `full = 0` و `empty = n`.',
+    },
   },
   {
     id: 'c5-readers-writers-first',
@@ -520,143 +540,11 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'First variation: **no reader is kept waiting unless a writer already has permission** to use the shared object — readers have priority, and while any reader is reading a writer cannot write (b). The **second** variation is the writer-priority one (“once a writer is ready, it performs its write ASAP”), which options (a) and (d) describe.',
-      ar: 'النسخة الأولى: **مفيش reader بيستنى إلا لو writer واخد الإذن فعلًا** يستخدم الداتا — يعني الأولوية للـ readers، وطول ما فيه reader بيقرا مفيش writer يقدر يكتب (b). أما النسخة **التانية** فهي اللي الأولوية فيها للـ writers (“once a writer is ready, it performs its write ASAP”)، وده اللي بيوصفه (a) و(d).',
+      ar: 'في النسخة الأولى (first variation)، مفيش reader بيستنى إلا لو فيه writer واخد الإذن للكتابة بالفعل — يعني الأولوية للـ readers، وطول ما فيه reader بيقرأ مفيش writer يقدر يكتب (b). أما النسخة **التانية** فالأولوية فيها للـ writers (أول ما writer يجهز يكتب فورًا)، وده اللي بيوصفه (a) و (d).',
     },
-    takeaway: { en: 'First = readers first. Second = writers ASAP. Both can starve someone.', ar: 'الأولى = الـ readers الأول. التانية = الـ writers بأسرع وقت. والاتنين ممكن يجوّعوا حد.' },
-  },
-  {
-    id: 'c5-rw-initial-values',
-    chapterId: 'chapter-5',
-    sectionId: 'c5-classic',
-    topic: 'Readers–writers problem',
-    concept: 'Initial values of the shared variables',
-    difficulty: 'core',
-    type: 'short',
-    origin: 'historical',
-    prompt:
-      'Regarding the Readers-Writers Problem: the following variables are shared among all processes: int readCount; FILE *sharedFile; semaphore mutex, writeBlock; How should the shared variable readCount, and the semaphores mutex and writeBlock be initialized so that the system would work properly?',
-    modelAnswer:
-      'readCount = 0 (no readers yet); mutex = 1 (it protects updates of readCount, so it starts available); writeBlock = 1 (it is the rw_mutex that gives exclusive access to the shared file to one writer or to the group of readers, so it starts available).',
-    keywordGroups: [
-      { label: 'readCount = 0', patterns: ['readcount 0', 'read count 0', 'readcount is 0', 'readcount to 0', 'read_count 0'] },
-      { label: 'mutex = 1', patterns: ['mutex 1', 'mutex is 1', 'mutex to 1'] },
-      { label: 'writeBlock = 1', patterns: ['writeblock 1', 'write block 1', 'writeblock is 1', 'writeblock to 1'] },
-    ],
-    passRatio: 1,
-    sourceRefs: [{ examId: 'midterm_2022', question: 'Q5.1' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'writeBlock plays the role of **rw_mutex** and mutex protects **readCount**, so the values are the lecture’s: rw_mutex = 1, mutex = 1, read_count = 0. Both semaphores start at 1 because both resources start free.',
-      ar: 'الـ writeBlock بيعمل دور **rw_mutex**، والـ mutex بيحمي **readCount**، فالقيم زي المحاضرة بالظبط: rw_mutex = 1 وmutex = 1 وread_count = 0. الـ semaphores الاتنين بيبدأوا بـ 1 لأن المورد في الأول فاضي.',
+    takeaway: {
+      en: 'First = readers first. Second = writers ASAP. Both can starve someone.',
+      ar: 'النسخة الأولى أولويتها للـ readers، والتانية للـ writers بأسرع وقت — والاتنين ممكن يعملوا starvation.',
     },
-    takeaway: { en: 'readCount = 0 · mutex = 1 · writeBlock = 1.', ar: 'readCount = 0 · mutex = 1 · writeBlock = 1.' },
-  },
-  {
-    id: 'c5-rw-readers-blocked',
-    chapterId: 'chapter-5',
-    sectionId: 'c5-classic',
-    topic: 'Readers–writers problem',
-    concept: 'Where new readers block while a writer writes',
-    difficulty: 'stretch',
-    type: 'short',
-    origin: 'historical',
-    prompt:
-      'Regarding the Readers-Writers Problem: suppose that when a writer is updating, three new readers have arrived and they are the only reader processes at that time. Show where the readers are blocked.',
-    modelAnswer:
-      'The writer holds writeBlock (writeBlock = 0). Reader 1 does wait(mutex) successfully, sets readCount = 1, and because it is the first reader it calls wait(writeBlock) — it blocks on writeBlock while still holding mutex. Readers 2 and 3 then call wait(mutex) and block on mutex. So: the first reader is blocked on writeBlock, the other two readers are blocked on mutex. When the writer signals writeBlock, reader 1 continues, signals mutex, and readers 2 and 3 enter one after the other.',
-    keywordGroups: [
-      { label: 'first reader blocked on writeBlock', patterns: ['writeblock', 'write block', 'rw_mutex'] },
-      { label: 'other readers blocked on mutex', patterns: ['mutex'] },
-      { label: 'first reader / readCount = 1', patterns: ['first', 'readcount 1', 'read count 1', 'reader 1'] },
-    ],
-    passRatio: 1,
-    sourceRefs: [{ examId: 'midterm_2022', question: 'Q5.2' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'Trace the reader’s entry code: `wait(mutex); read_count++; if (read_count == 1) wait(rw_mutex); signal(mutex);`. Only the **first** reader waits on rw_mutex (writeBlock), and it does so **while holding mutex** — so the next readers cannot even update the count: they queue on **mutex**. Try exactly this in the readers–writers simulator.',
-      ar: 'تابع كود دخول الـ reader: `wait(mutex); read_count++; if (read_count == 1) wait(rw_mutex); signal(mutex);`. الـ reader **الأول** بس هو اللي بيستنى على rw_mutex (writeBlock)، وبيستنى **وهو ماسك الـ mutex** — فالـ readers اللي بعده مش قادرين حتى يزوّدوا العدّاد: بيقفوا في طابور **mutex**. جرّب ده بالظبط في محاكي الـ readers–writers.',
-    },
-    takeaway: { en: 'Reader 1 → writeBlock; readers 2, 3 → mutex.', ar: 'Reader 1 ← writeBlock؛ readers 2 و3 ← mutex.' },
-  },
-  {
-    id: 'c5-rw-new-writer',
-    chapterId: 'chapter-5',
-    sectionId: 'c5-classic',
-    topic: 'Readers–writers problem',
-    concept: 'A writer arriving while readers read',
-    difficulty: 'core',
-    type: 'short',
-    origin: 'historical',
-    prompt: 'Regarding the Readers-Writers Problem: suppose that some readers are reading, explain what happens to a newly arrived writer.',
-    modelAnswer:
-      'The first reader already did wait(writeBlock), so writeBlock = 0. The new writer calls wait(writeBlock) and blocks on writeBlock. It stays blocked while readers keep reading — new readers can still enter, because readCount > 0 means they do not wait on writeBlock. Only when the last reader leaves (readCount becomes 0) does that reader call signal(writeBlock), which wakes the writer so it can write.',
-    keywordGroups: [
-      { label: 'writer blocks on writeBlock', patterns: ['writeblock', 'write block', 'rw_mutex'] },
-      { label: 'waits until the last reader leaves', patterns: ['last reader', 'readcount 0', 'read count 0', 'readcount becomes 0', 'all readers', 'no reader'] },
-      { label: 'last reader signals writeBlock', patterns: ['signal'] },
-    ],
-    passRatio: 0.67,
-    sourceRefs: [{ examId: 'midterm_2022', question: 'Q5.3' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'The writer’s code is just `wait(rw_mutex); … write …; signal(rw_mutex);`. The readers as a group hold rw_mutex from the first reader’s wait to the last reader’s signal, so the writer **blocks on writeBlock until read_count drops to 0**.',
-      ar: 'كود الـ writer هو بس `wait(rw_mutex); … write …; signal(rw_mutex);`. والـ readers كمجموعة ماسكين rw_mutex من wait أول reader لحد signal آخر reader، فالـ writer **بيتعطّل على writeBlock لحد ما read_count يوصل 0**.',
-    },
-    takeaway: { en: 'New writer waits on writeBlock until the last reader signals it.', ar: 'الـ writer الجديد بيستنى على writeBlock لحد ما آخر reader يعمل signal.' },
-  },
-  {
-    id: 'c5-rw-writer-starvation',
-    chapterId: 'chapter-5',
-    sectionId: 'c5-classic',
-    topic: 'Readers–writers problem',
-    concept: 'Writers can starve in the first variation',
-    difficulty: 'stretch',
-    type: 'short',
-    origin: 'historical',
-    prompt: 'Regarding the Readers-Writers Problem: are writers subject to starvation in this solution? Justify your answer.',
-    modelAnswer:
-      'Yes. This is the first (readers-preference) variation: a new reader never waits on writeBlock while readCount > 0. If readers keep arriving so that at least one is always reading, readCount never returns to 0, the last-reader signal(writeBlock) never happens, and a waiting writer is blocked indefinitely — it starves.',
-    keywordGroups: [
-      { label: 'yes, writers can starve', patterns: ['yes', 'starv'] },
-      { label: 'readers keep arriving / readCount never 0', patterns: ['keep', 'continu', 'never', 'readcount', 'read count', 'new reader'] },
-      { label: 'writeBlock never signalled', patterns: ['writeblock', 'write block', 'signal', 'rw_mutex'] },
-    ],
-    passRatio: 0.67,
-    sourceRefs: [{ examId: 'midterm_2022', question: 'Q5.4' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: '**Yes.** Both variations “may have starvation”. In this one readers have priority: a steady stream of readers keeps read_count above 0, so rw_mutex (writeBlock) is never released and the writer waits indefinitely.',
-      ar: '**أيوه.** النسختين “may have starvation”. في النسخة دي الأولوية للـ readers: لو الـ readers فضلوا جايين ورا بعض، read_count عمره ما يوصل 0، فالـ rw_mutex (writeBlock) عمره ما يتساب، والـ writer يستنى للأبد.',
-    },
-    takeaway: { en: 'Readers-preference → writers may starve.', ar: 'أولوية الـ readers ← الـ writers ممكن يتجوّعوا.' },
-  },
-  {
-    id: 'c5-semaphore-queue-rw-essay',
-    chapterId: 'chapter-5',
-    sectionId: 'c5-classic',
-    topic: 'Semaphore implementation',
-    concept: 'No busy waiting + readers–writers with semaphores',
-    difficulty: 'stretch',
-    type: 'short',
-    origin: 'historical',
-    prompt:
-      'A Semaphore does not suffer busy waiting. Explain how its implementation avoids this drawback and describe how it is used to solve the readers-writers problem.',
-    modelAnswer:
-      'Each semaphore has an integer value and an associated waiting queue (list of processes). wait(S): S.value--; if (S.value < 0) { add this process to S.list; block(); } — block places the caller in the waiting queue instead of spinning. signal(S): S.value++; if (S.value <= 0) { remove a process P from S.list; wakeup(P); } — wakeup moves it to the ready queue. A negative value tells how many processes are waiting. Readers–writers: shared data set, semaphore rw_mutex = 1, semaphore mutex = 1, int read_count = 0. Writer: wait(rw_mutex); write; signal(rw_mutex). Reader: wait(mutex); read_count++; if (read_count == 1) wait(rw_mutex); signal(mutex); read; wait(mutex); read_count--; if (read_count == 0) signal(rw_mutex); signal(mutex). Many readers may read together, but a writer has exclusive access; the first reader locks writers out and the last reader lets them in.',
-    keywordGroups: [
-      { label: 'waiting queue / list', patterns: ['queue', 'list'] },
-      { label: 'block() in wait', patterns: ['block'] },
-      { label: 'wakeup() in signal', patterns: ['wakeup', 'wake up', 'wake'] },
-      { label: 'rw_mutex and read_count', patterns: ['rw_mutex', 'rw mutex', 'read_count', 'read count', 'readcount', 'writeblock'] },
-      { label: 'first reader waits / last reader signals', patterns: ['first reader', 'last reader', 'read_count 1', 'read_count 0', 'read count 1', 'read count 0'] },
-    ],
-    passRatio: 0.8,
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q4' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'Two halves. **No busy waiting:** a waiting queue per semaphore, **block()** in wait when the value goes negative, **wakeup()** in signal when processes are waiting. **Readers–writers:** rw_mutex = 1, mutex = 1, read_count = 0; writers wrap writing in wait/signal(rw_mutex); the first reader waits on rw_mutex and the last reader signals it.',
-      ar: 'جزئين. **من غير busy waiting:** waiting queue لكل semaphore، و**block()** في الـ wait لما القيمة تبقى سالبة، و**wakeup()** في الـ signal لما يبقى فيه processes مستنية. **Readers–writers:** rw_mutex = 1 وmutex = 1 وread_count = 0؛ الـ writer بيحط الكتابة بين wait/signal(rw_mutex)؛ وأول reader بيعمل wait على rw_mutex وآخر reader بيعمل signal.',
-    },
-    takeaway: { en: 'Queue + block + wakeup; first reader locks, last reader unlocks.', ar: 'Queue + block + wakeup؛ أول reader يقفل وآخر reader يفتح.' },
   },
 ]

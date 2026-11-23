@@ -31,20 +31,28 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
   const verdict: LText = behavesLikeFcfs
     ? {
         en: `q = ${q} is at least as long as every burst, so no process is ever preempted: RR has become **FCFS**.`,
-        ar: `q = ${q} أطول من أو بيساوي كل الـ bursts، فمفيش process بيتعملها preempt: الـ RR بقى **FCFS**.`,
+        ar: `الـ quantum \`q = ${q}\` أكبر من أو يساوي كل الـ bursts، فمفيش أي process بيتعمل لها ` + '`preempt`' + `: كده الـ \`RR\` اتحوّل لـ **\`FCFS\`**.`,
       }
     : q <= 1
       ? {
           en: 'q = 1: very fair and responsive, but the CPU switches after **every** time unit. If a context switch is not much shorter than q, the overhead dominates.',
-          ar: 'q = 1: عادل جدًا وسريع الاستجابة، بس الـ CPU بيبدّل بعد **كل** وحدة زمن. ولو الـ context switch مش أقصر بكتير من q، الـ overhead هو اللي بيكسب.',
+          ar: '`q = 1`: عادل جدًا وسريع الاستجابة، بس الـ CPU بيبدّل بعد **كل** وحدة زمن. ولو وقت الـ `context switch` مش أقصر بكتير من `q`، الـ `overhead` بيبقى ضخم.',
         }
       : {
           en: `q = ${q}: ${shorter} of the 4 bursts fit in one quantum. The rule of thumb: about **80% of CPU bursts should be shorter than q**.`,
-          ar: `q = ${q}: ${shorter} من الـ 4 bursts بيخلصوا في quantum واحد. القاعدة: حوالي **80% من الـ CPU bursts لازم تكون أقصر من q**.`,
+          ar: `عند \`q = ${q}\`: عدد ${shorter} من الـ 4 \`bursts\` بيخلصوا في quantum واحد. القاعدة العملية: حوالي **80% من الـ CPU bursts لازم تكون أقصر من \`q\`**.`,
         }
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Change q and watch the switches and the average turnaround.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Change q (or click any point on the curve) to compare context switches and average turnaround.',
+          ar: 'غيّر `q` (أو اضغط على أي نقطة في المنحنى) وقارن عدد الـ `context switches` بمتوسط الـ `turnaround`.',
+        }
+      }
+    >
       <div className="flex flex-wrap items-center gap-3">
         <span className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-mist-500">Time quantum q</span>
         <div className="flex items-center gap-1">
@@ -70,7 +78,7 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <div>
           <p className="mb-1 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-mist-500">Average turnaround vs q</p>
-          <svg viewBox="0 0 560 180" className="w-full" role="img" aria-label={`Average turnaround for q = 1 to 7: ${curve.map((v) => fmt(v)).join(', ')}`}>
+          <svg viewBox="0 0 560 180" className="w-full" role="group" aria-label={`Average turnaround for q = 1 to 7: ${curve.map((v) => fmt(v)).join(', ')}`}>
             {[10, 11, 12, 13].map((v) => (
               <g key={v}>
                 <line x1={44} x2={544} y1={Y(v)} y2={Y(v)} strokeWidth={1} style={{ stroke: 'var(--color-line-soft)' }} />
@@ -79,13 +87,34 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
             ))}
             <path d={curve.map((v, i) => `${i ? 'L' : 'M'} ${X(QS[i])} ${Y(v)}`).join(' ')} fill="none" strokeWidth={2.6} style={{ stroke: 'var(--color-cyan-neon)' }} />
             {curve.map((v, i) => (
-              <g key={i} onClick={() => setQ(QS[i])} style={{ cursor: 'pointer' }}>
+              <g
+                key={i}
+                role="button"
+                tabIndex={0}
+                aria-pressed={QS[i] === q}
+                aria-label={`Set quantum q = ${QS[i]}, average turnaround ${fmt(v)}`}
+                onClick={() => setQ(QS[i])}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setQ(QS[i])
+                  }
+                }}
+                className="cursor-pointer focus:outline-none"
+              >
+                <circle cx={X(QS[i])} cy={Y(v)} r={14} fill="transparent" />
                 <circle cx={X(QS[i])} cy={Y(v)} r={QS[i] === q ? 7 : 4.5} strokeWidth={2} style={{ fill: QS[i] === q ? 'var(--color-amber-neon)' : 'var(--color-ink-900)', stroke: 'var(--color-cyan-neon)' }} />
                 <text x={X(QS[i])} y={172} textAnchor="middle" fontSize="11" fontFamily="var(--font-mono)" style={{ fill: QS[i] === q ? 'var(--color-mist-50)' : 'var(--color-mist-500)' }}>{QS[i]}</text>
               </g>
             ))}
           </svg>
-          <p className="text-[0.76rem] text-mist-500">Turnaround does not simply improve as q grows — it zig-zags.</p>
+          <BilingualProse
+            text={{
+              en: 'Turnaround does not simply improve as `q` grows — it zig-zags.',
+              ar: 'متوسط الـ `turnaround` مش بيتحسن تلقائيًا كل ما `q` يكبر — المنحنى بيطلع وينزل.',
+            }}
+            className="mt-1 text-[0.78rem] text-mist-400"
+          />
         </div>
 
         <div>
@@ -107,9 +136,13 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[0.8rem] text-mist-300">
-            q = {q}: this 10-unit process is cut into {pieces} piece{pieces === 1 ? '' : 's'} → <strong className="text-amber-neon">{switches}</strong> context switch{switches === 1 ? '' : 'es'}.
-          </p>
+          <BilingualProse
+            text={{
+              en: `\`q = ${q}\`: this 10-unit process is cut into ${pieces} piece${pieces === 1 ? '' : 's'} → **${switches}** context switch${switches === 1 ? '' : 'es'}.`,
+              ar: `عند \`q = ${q}\`: الـ process اللي طولها 10 وحدات بتتقطع لـ ${pieces} أجزاء، يعني **${switches}** \`context switches\`.`,
+            }}
+            className="mt-2 text-[0.82rem] text-mist-300"
+          />
         </div>
       </div>
 

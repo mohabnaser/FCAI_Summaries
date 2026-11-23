@@ -40,14 +40,41 @@ export function GanttChart({
   const end = slices.length ? slices[slices.length - 1].end : 0
   if (!end) return null
   const shown = upTo === undefined ? slices : slices.filter((slice) => slice.start < upTo)
-  const boundaries = [0, ...shown.map((slice) => slice.end)]
-  const pct = (time: number) => `${(time / end) * 100}%`
-  // Wide enough that every 1-unit slice is still readable; scrolls on narrow screens.
-  const minWidth = `${Math.max(18, Math.min(end * 1.6, 70))}rem`
+  const uniqueTicks = [...new Set([0, ...shown.map((slice) => slice.end)])].sort((a, b) => a - b)
+  const pctNum = (time: number) => (time / end) * 100
+  const pct = (time: number) => `${pctNum(time)}%`
+
+  // Scale min-width from slice count & makespan cleanly, staying responsive and print-safe (no 70rem clip).
+  const minWidthRem = Math.max(18, Math.min(Math.max(shown.length * 2.35, end * 0.7), 44))
+  // Minimum horizontal % gap between two tick labels on the same row so 1-unit slices never collide.
+  const minGapPct = Math.max(3.6, (30 / (minWidthRem * 16)) * 100)
+  let lastRow0 = -Infinity
+  let lastRow1 = -Infinity
+  let hasStagger = false
+  const tickLayout = uniqueTicks.map((time, idx) => {
+    const pos = pctNum(time)
+    const isLast = idx === uniqueTicks.length - 1
+    if (pos - lastRow0 >= minGapPct || idx === 0) {
+      lastRow0 = pos
+      return { time, pos, row: 0 as const }
+    }
+    if (pos - lastRow1 >= minGapPct || isLast) {
+      lastRow1 = pos
+      hasStagger = true
+      return { time, pos, row: 1 as const }
+    }
+    // Ultra-dense fallback: alternate to avoid visual overlap
+    hasStagger = true
+    return { time, pos, row: (idx % 2) as 0 | 1 }
+  })
 
   return (
-    <div className="overflow-x-auto pb-1" role="img" aria-label={`${label}: ${shown.map((slice) => `${slice.pid ?? 'idle'} ${slice.start} to ${slice.end}`).join(', ')}`}>
-      <div className="relative" style={{ minWidth }}>
+    <div
+      className="overflow-x-auto pb-1 print:overflow-visible"
+      role="img"
+      aria-label={`${label}: ${shown.map((slice) => `${slice.pid ?? 'idle'} ${slice.start} to ${slice.end}`).join(', ')}`}
+    >
+      <div className="relative print:!min-w-0 print:!w-full" style={{ minWidth: `${minWidthRem}rem` }}>
         <div className="relative h-12 rounded-lg border border-line bg-ink-950/50">
           {shown.map((slice, index) => {
             const tone = slice.pid ? procTone(order.indexOf(slice.pid)) : null
@@ -55,7 +82,7 @@ export function GanttChart({
               <div
                 key={`${slice.start}-${index}`}
                 className={cn(
-                  'absolute inset-y-0 flex items-center justify-center overflow-hidden border-x font-mono text-[0.78rem] font-bold transition-[opacity,transform] duration-300',
+                  'absolute inset-y-0 flex items-center justify-center overflow-hidden border-x font-mono text-[0.76rem] font-bold transition-[opacity,transform] duration-300',
                   tone ? cn(tone.bar, tone.text) : 'border-line bg-[repeating-linear-gradient(135deg,transparent_0_6px,rgba(255,255,255,0.06)_6px_8px)] text-mist-500',
                   highlight === index && 'ring-2 ring-inset ring-mist-50/70',
                 )}
@@ -66,16 +93,23 @@ export function GanttChart({
             )
           })}
         </div>
-        <div className="relative mt-1 h-5">
-          {[...new Set(boundaries)].map((time) => (
+        <div className={cn('relative mt-1', hasStagger ? 'h-9' : 'h-5')}>
+          {tickLayout.map(({ time, pos, row }) => (
             <span
               key={time}
               className={cn(
-                'absolute font-mono text-[0.7rem] text-mist-400',
+                'absolute font-mono text-[0.68rem] leading-none text-mist-400',
+                row === 1 ? 'top-4 text-mist-300' : 'top-0.5',
                 time === 0 ? '' : time === end ? '-translate-x-full' : '-translate-x-1/2',
               )}
-              style={{ left: pct(time) }}
+              style={{ left: `${pos}%` }}
             >
+              {row === 1 ? (
+                <span
+                  className="pointer-events-none absolute -top-3.5 left-1/2 h-3 w-px -translate-x-1/2 bg-line"
+                  aria-hidden="true"
+                />
+              ) : null}
               {time}
             </span>
           ))}
@@ -113,8 +147,8 @@ export function ResultsTable({
   const all = schedule.results.every(visible)
   const order = schedule.results.map((result) => result.id)
   return (
-    <div className="overflow-x-auto rounded-xl border border-line">
-      <table className="w-full min-w-[30rem] border-collapse text-left text-[0.86rem]">
+    <div className="overflow-x-auto rounded-xl border border-line print:overflow-visible">
+      <table className="w-full min-w-[30rem] border-collapse text-left text-[0.86rem] print:min-w-0">
         <thead>
           <tr className="border-b border-line bg-ink-800/80 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-mist-300">
             <th scope="col" className="px-3 py-2.5">Process</th>
@@ -188,7 +222,7 @@ export function ResultsTable({
           })}
         </tbody>
       </table>
-      <div className="grid gap-1.5 border-t border-line bg-ink-900/60 px-3 py-2.5 font-mono text-[0.8rem] sm:grid-cols-2">
+      <div className={cn('grid gap-1.5 border-t border-line bg-ink-900/60 px-3 py-2.5 font-mono text-[0.8rem]', showResponse ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
         <p className="text-mist-300">
           <span className="text-mist-500">Avg turnaround </span>
           {all ? <strong className="text-mist-50">{averageExpression(schedule.results.map((result) => result.turnaround))}</strong> : '…'}
@@ -197,6 +231,12 @@ export function ResultsTable({
           <span className="text-mist-500">Avg waiting </span>
           {all ? <strong className="text-cyan-neon">{averageExpression(schedule.results.map((result) => result.waiting))}</strong> : '…'}
         </p>
+        {showResponse ? (
+          <p className="text-mist-300">
+            <span className="text-mist-500">Avg response </span>
+            {all ? <strong className="text-teal-neon">{averageExpression(schedule.results.map((result) => result.response))}</strong> : '…'}
+          </p>
+        ) : null}
       </div>
     </div>
   )

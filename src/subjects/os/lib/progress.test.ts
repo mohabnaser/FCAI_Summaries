@@ -73,7 +73,7 @@ describe('getProgressOverview', () => {
     }
     progress.quizzes = {
       first: attempt({ 's1-kernel-not-true': true, 's2-trap-mcq': false }, 10),
-      second: attempt({ 's1-define-os': true }, 11),
+      second: attempt({ 's5-dual-mode-short': true }, 11),
     }
 
     const overview = getProgressOverview(progress)
@@ -114,11 +114,11 @@ describe('getMissedQuestions', () => {
       newer: attempt(
         {
           's1-kernel-not-true': true,
-          's5-mode-switch-tf': false,
+          'c3-cpu-bound-ready-queue': false,
         },
         200,
       ),
-      flagged: attempt({ 's5-mode-switch-tf': false }, 300),
+      flagged: attempt({ 'c3-cpu-bound-ready-queue': false }, 300),
     }
 
     const missed = getMissedQuestions(progress)
@@ -160,12 +160,12 @@ describe('question labels', () => {
   it('describes the answer format', () => {
     expect(getQuestionTypeLabel(getQuestion('s1-kernel-not-true'))).toBe('Multiple choice')
     expect(getQuestionTypeLabel(getQuestion('s1-kernel-fill'))).toBe('Fill in the blank')
-    expect(getQuestionTypeLabel(getQuestion('s1-define-os'))).toBe('Short answer')
+    expect(getQuestionTypeLabel(getQuestion('s5-dual-mode-short'))).toBe('Short answer')
     expect(getQuestionTypeLabel(getQuestion('s5-privileged-tf'))).toBe('True / false')
   })
 
   it('makes scoring status explicit', () => {
-    expect(getStatusLabel(getQuestion('s5-mode-switch-tf'))).toBe('Review · unscored')
+    expect(getStatusLabel(getQuestion('c3-cpu-bound-ready-queue'))).toBe('Review · unscored')
     expect(getStatusLabel(getQuestion('s1-kernel-not-true'))).toBe('Independently verified')
   })
 })

@@ -111,7 +111,11 @@ export function FinalAssessmentPage() {
               'The assessment is untimed.',
               'You may move between questions and change answers before submitting.',
               'Unanswered questions count as incorrect. The navigator marks every blank.',
-              `The ${reviewItemCount} flagged historical ${reviewItemCount === 1 ? 'item stays' : 'items stay'} visible in ${reviewItemCount === 1 ? 'its' : 'their'} section quiz but ${reviewItemCount === 1 ? 'is' : 'are'} excluded here.`,
+              ...(reviewItemCount > 0
+                ? [
+                    `The ${reviewItemCount} flagged historical ${reviewItemCount === 1 ? 'item stays' : 'items stay'} visible in ${reviewItemCount === 1 ? 'its' : 'their'} section quiz but ${reviewItemCount === 1 ? 'is' : 'are'} excluded here.`,
+                  ]
+                : []),
               'Question stems and options stay in English in both language modes.',
             ].map((rule) => (
               <li key={rule} className="flex items-start gap-2 text-[0.75rem] leading-relaxed text-mist-400">
@@ -128,13 +132,20 @@ export function FinalAssessmentPage() {
                 from the score denominator.
               </p>
             </div>
-          ) : (
+          ) : reviewItemCount > 0 ? (
             <div className="mt-3 flex items-start gap-2 rounded-lg border border-teal-neon/25 bg-teal-neon/[0.05] p-2.5">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 flex-none text-teal-neon" aria-hidden="true" />
               <p className="text-[0.68rem] leading-relaxed text-mist-300">
                 This assessment excludes {reviewItemCount === 1 ? 'the flagged review item' : `the ${reviewItemCount} flagged review items`}, so every
                 question in the assessment is scored. Unscored items remain visible in their section
                 quizzes and the coverage ledger.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-3 flex items-start gap-2 rounded-lg border border-teal-neon/25 bg-teal-neon/[0.05] p-2.5">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 flex-none text-teal-neon" aria-hidden="true" />
+              <p className="text-[0.68rem] leading-relaxed text-mist-300">
+                Every question in this assessment is verified and scored in the denominator.
               </p>
             </div>
           )}

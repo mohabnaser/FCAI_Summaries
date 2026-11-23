@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { LText } from '../../../types'
 import { BilingualProse } from '../../ui/Text'
 import { cn } from '../../../lib/cn'
@@ -22,7 +22,7 @@ const modes: Array<{ id: string; label: string; ops: Op[]; verdict: LText }> = [
     ops: [load1, add1, load2, sub2, store1, store2],
     verdict: {
       en: 'counter = **4**, but one item was produced and one consumed, so it should still be 5. Both processes read 5 before either wrote — the consumer’s write overwrote the producer’s.',
-      ar: 'الـ counter = **4**، مع إن اتعمل item واتستهلك item، فالمفروض يفضل 5. الاتنين قروا 5 قبل ما حد فيهم يكتب — وكتابة الـ consumer مسحت كتابة الـ producer.',
+      ar: 'قيمة `counter = 4`، مع إننا أنتجنا عنصر واستهلكنا عنصر، فالمفروض تفضل `5`. الاتنين قرأوا `5` قبل ما أي واحد يكتب — فكتابة الـ consumer مسحت كتابة الـ producer.',
     },
   },
   {
@@ -31,7 +31,7 @@ const modes: Array<{ id: string; label: string; ops: Op[]; verdict: LText }> = [
     ops: [load1, add1, load2, sub2, store2, store1],
     verdict: {
       en: 'counter = **6** — wrong in the other direction. Same six instructions, a different order, a different answer: **a race condition**.',
-      ar: 'الـ counter = **6** — غلط في الاتجاه التاني. نفس الست تعليمات، بترتيب مختلف، ونتيجة مختلفة: ده الـ **race condition**.',
+      ar: 'قيمة `counter = 6` — غلط في الاتجاه التاني. نفس الست تعليمات بترتيب مختلف ادت نتيجة مختلفة: ده تعريف الـ **`race condition`**.',
     },
   },
   {
@@ -40,7 +40,7 @@ const modes: Array<{ id: string; label: string; ops: Op[]; verdict: LText }> = [
     ops: [load1, add1, store1, load2, sub2, store2],
     verdict: {
       en: 'counter = **5** — correct. Running each update as a whole (a critical section) gives the right result.',
-      ar: 'الـ counter = **5** — صح. لما كل تعديل يتنفّذ كوحدة كاملة (critical section) النتيجة بتطلع صح.',
+      ar: 'قيمة `counter = 5` — صح! لما كل تعديل يتنفّذ كوحدة كاملة (`critical section`) النتيجة بتطلع سليمة.',
     },
   },
 ]
@@ -50,13 +50,37 @@ const start: Regs = { counter: 5, r1: null, r2: null }
 export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LText }) {
   const [modeId, setModeId] = useState('race')
   const [step, setStep] = useState(0)
+  const [playing, setPlaying] = useState(false)
   const mode = modes.find((entry) => entry.id === modeId) ?? modes[0]
   const regs = mode.ops.slice(0, step).reduce((state, op) => op.apply(state), start)
   const done = step === mode.ops.length
 
+  useEffect(() => {
+    if (!playing) return
+    if (step >= mode.ops.length) {
+      setPlaying(false)
+      return
+    }
+    const timer = window.setTimeout(() => setStep((value) => value + 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [playing, step, mode.ops.length])
+
+  const togglePlay = () => {
+    if (!playing && step >= mode.ops.length) setStep(0)
+    setPlaying((value) => !value)
+  }
+
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Pick an order, then step through it.' }}>
-      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Execution order">
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Pick an interleaving order, then step or press Play.',
+          ar: 'اختار ترتيب التنفيذ، وبعدين امشي خطوة بخطوة أو اضغط Play.',
+        }
+      }
+    >
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Execution order">
         {modes.map((entry) => (
           <button
             key={entry.id}
@@ -64,6 +88,7 @@ export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LTex
             role="radio"
             aria-checked={entry.id === modeId}
             onClick={() => {
+              setPlaying(false)
               setModeId(entry.id)
               setStep(0)
             }}
@@ -123,9 +148,13 @@ export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LTex
         {done ? (
           <BilingualProse text={mode.verdict} className="text-[0.92rem]" />
         ) : (
-          <p className="text-[0.9rem] text-mist-300">
-            Start: counter = 5. Next: <span className="font-mono text-mist-50">{mode.ops[step].text}</span>
-          </p>
+          <BilingualProse
+            text={{
+              en: `Start: \`counter = 5\`. Next instruction (S${step}): \`${mode.ops[step].text}\`.`,
+              ar: `البداية: \`counter = 5\`. التعليمة الجاية (\`S${step}\`): \`${mode.ops[step].text}\`.`,
+            }}
+            className="text-[0.9rem] text-mist-300"
+          />
         )}
       </div>
 
@@ -133,9 +162,20 @@ export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LTex
         step={step}
         total={mode.ops.length + 1}
         label="Position"
-        onPrev={() => setStep((value) => Math.max(0, value - 1))}
-        onNext={() => setStep((value) => Math.min(mode.ops.length, value + 1))}
-        onReset={() => setStep(0)}
+        playing={playing}
+        onTogglePlay={togglePlay}
+        onPrev={() => {
+          setPlaying(false)
+          setStep((value) => Math.max(0, value - 1))
+        }}
+        onNext={() => {
+          setPlaying(false)
+          setStep((value) => Math.min(mode.ops.length, value + 1))
+        }}
+        onReset={() => {
+          setPlaying(false)
+          setStep(0)
+        }}
       />
     </VisualFrame>
   )

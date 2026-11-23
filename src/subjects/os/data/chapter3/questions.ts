@@ -1,7 +1,7 @@
 import type { Question } from '../../types'
 
 /**
- * Chapter 3 historical question bank (owned implementations).
+ * Chapter 3 historical question bank (owned final-exam implementations).
  *
  * Same rules as Chapters 1 and 2:
  * - Stems and options keep the printed wording, including its grammar.
@@ -34,17 +34,17 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The lecture lists exactly what the stack holds: “temporary data — function parameters, return addresses, local variables”. Global variables live in a different part of the process: the **data section**. So (d) is the one the stack does not contain.',
-      ar: 'المحاضرة بتقول بالظبط الـ stack فيه إيه: “temporary data — function parameters, return addresses, local variables”. أما الـ global variables فمكانها جزء تاني من الـ process: الـ **data section**. عشان كده (d) هي اللي مش في الـ stack.',
+      ar: 'المحاضرة بتحدد بالظبط محتويات الـ stack: البيانات المؤقتة (temporary data) زي الـ function parameters والـ return addresses والـ local variables. أما الـ global variables فبتتخزن في جزء تاني من الـ process وهو **الـ data section**. عشان كده (d) هي اللي مش موجودة في الـ stack.',
     },
     optionNotes: {
-      a: { en: 'On the stack.', ar: 'في الـ stack.' },
-      b: { en: 'On the stack.', ar: 'في الـ stack.' },
-      c: { en: 'On the stack.', ar: 'في الـ stack.' },
-      d: { en: 'Correct: globals are in the data section.', ar: 'صح: الـ globals في الـ data section.' },
+      a: { en: 'On the stack.', ar: 'موجودة في الـ stack.' },
+      b: { en: 'On the stack.', ar: 'موجودة في الـ stack.' },
+      c: { en: 'On the stack.', ar: 'موجودة في الـ stack.' },
+      d: { en: 'Correct: globals are in the data section.', ar: 'صح: الـ global variables مكانها الـ data section.' },
     },
     takeaway: {
       en: 'Stack = parameters, return addresses, locals. Data = globals. Heap = run-time allocation. Text = code.',
-      ar: 'الـ Stack = parameters وreturn addresses وlocals. الـ Data = globals. الـ Heap = حجز وقت التشغيل. الـ Text = الكود.',
+      ar: 'الـ Stack = parameters و return addresses و locals. الـ Data = global variables. الـ Heap = حجز وقت التشغيل. الـ Text = الكود.',
     },
   },
   {
@@ -74,46 +74,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Options (a)–(c) are the three things the lecture puts on the stack. A process identifier is not stack data: the OS keeps it in the process’s **PCB** (the “process number” field) and uses it to identify and manage the process. Answer (d).',
-      ar: 'الاختيارات (a)–(c) هي التلات حاجات اللي المحاضرة بتحطها في الـ stack. الـ process identifier مش داتا في الـ stack: الـ OS بيحتفظ بيه في الـ **PCB** بتاع الـ process (خانة “process number” في المحاضرة) وبيستخدمه عشان يعرّف ويدير الـ process. الإجابة (d).',
+      ar: 'الاختيارات (a)–(c) هي التلات حاجات اللي المحاضرة بتحطها في الـ stack. أما الـ process identifier (PID) فمش بيتحط في الـ stack: الـ OS بيحتفظ بيه في **الـ PCB** بتاع الـ process (في خانة process number) عشان يعرّف ويدير الـ process. الإجابة (d).',
     },
     takeaway: {
       en: 'Identity (pid) → PCB. Temporary call data → stack.',
-      ar: 'الهوية (pid) ← الـ PCB. داتا الـ function calls المؤقتة ← الـ stack.',
-    },
-  },
-  {
-    id: 'c3-stack-temporary-data',
-    chapterId: 'chapter-3',
-    sectionId: 'c3-process-concept',
-    topic: 'Process in memory',
-    concept: 'The stack holds temporary data',
-    difficulty: 'core',
-    type: 'mcq',
-    origin: 'historical',
-    prompt:
-      'The _____ of a process contains temporary data such as function parameters, return addresses, and local variables:',
-    options: [
-      { id: 'a', text: 'text section' },
-      { id: 'b', text: 'data section' },
-      { id: 'c', text: 'program counter' },
-      { id: 'd', text: 'stack' },
-    ],
-    correct: 'd',
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q1.1' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'This is the lecture’s definition of the **stack**, almost word for word. The text section is the program code, the data section holds global variables, and the program counter is part of the current activity (the next instruction to execute).',
-      ar: 'ده تعريف الـ **stack** في المحاضرة تقريبًا بالحرف. الـ text section هو كود البرنامج، والـ data section فيه الـ global variables، والـ program counter جزء من الـ current activity (التعليمة الجاية اللي هتتنفّذ).',
-    },
-    optionNotes: {
-      a: { en: 'The program code.', ar: 'كود البرنامج.' },
-      b: { en: 'Global variables.', ar: 'الـ global variables.' },
-      c: { en: 'Address of the next instruction — not a memory region.', ar: 'عنوان التعليمة الجاية — مش منطقة في الذاكرة.' },
-      d: { en: 'Correct.', ar: 'صح.' },
-    },
-    takeaway: {
-      en: '“Temporary data … parameters, return addresses, locals” = stack.',
-      ar: '“Temporary data … parameters وreturn addresses وlocals” = stack.',
+      ar: 'الهوية (PID) مكانها الـ PCB، أما البيانات المؤقتة لاستدعاء الدوال فمكانها الـ stack.',
     },
   },
   {
@@ -137,17 +102,17 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**waiting** — “the process is waiting for some event to occur”. It cannot run until that event (for example an I/O completion) happens: option (b). Option (a) describes a ready process. Option (c) is a trap: the *device* performs the I/O; the process just waits for it to finish.',
-      ar: '**waiting** — “the process is waiting for some event to occur”. مش هتقدر تشتغل لحد ما الحدث ده يحصل (زي إن الـ I/O يخلص): الاختيار (b). الاختيار (a) بيوصف process في حالة ready. والاختيار (c) فخ: الـ *جهاز* هو اللي بيعمل الـ I/O؛ والـ process بس بتستنى لحد ما يخلص.',
+      ar: 'حالة **waiting** معناها إن الـ process مستنية حدث معيّن يحصل (زي انتهاء عملية I/O) ومش قادرة تشتغل غير لما الحدث ده يكتمل: الاختيار (b). الاختيار (a) بيوصف حالة ready، والاختيار (c) فخ شهير: *الجهاز* هو اللي بينفّذ الـ I/O، أما الـ process فبتستنى بس لحد ما يخلص.',
     },
     optionNotes: {
       a: { en: 'That is the ready state.', ar: 'دي حالة الـ ready.' },
       b: { en: 'Correct.', ar: 'صح.' },
-      c: { en: 'The device does the I/O; the process waits for it.', ar: 'الجهاز هو اللي بيعمل الـ I/O؛ والـ process بتستناه.' },
+      c: { en: 'The device does the I/O; the process waits for it.', ar: 'الجهاز هو اللي بينفّذ الـ I/O، والـ process بتستناه يخلص.' },
       d: { en: '(b) matches the lecture.', ar: '(b) مطابق للمحاضرة.' },
     },
     takeaway: {
       en: 'Waiting = blocked on an event. Ready = only needs the CPU.',
-      ar: 'الـ Waiting = مستنية حدث. الـ Ready = مستنية الـ CPU بس.',
+      ar: 'الـ Waiting = متعطلة ومستنية حدث؛ والـ Ready = جاهزة ومستنية الـ CPU بس.',
     },
   },
   {
@@ -171,71 +136,17 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**ready** — “the process is waiting to be assigned to a processor”. It has everything it needs except the CPU, and it is queued to run (again, after some execution): option (a). Option (b) is the waiting state and option (c) is the running state.',
-      ar: '**ready** — “the process is waiting to be assigned to a processor”. معاها كل اللي محتاجاه ما عدا الـ CPU، ومستنية دورها عشان تشتغل (تاني، بعد ما اشتغلت شوية): الاختيار (a). الاختيار (b) هو حالة الـ waiting، والاختيار (c) هو حالة الـ running.',
+      ar: 'حالة **ready** معناها إن الـ process جاهزة ومستنية تتخصص لها CPU. معاها كل الموارد اللي محتاجاها ما عدا الـ CPU ومترتّبة في الـ queue عشان تشتغل: الاختيار (a). الاختيار (b) هو حالة الـ waiting، والاختيار (c) هو حالة الـ running.',
     },
     optionNotes: {
-      a: { en: 'Correct: ready to run, waiting for the CPU.', ar: 'صح: جاهزة تشتغل ومستنية الـ CPU.' },
+      a: { en: 'Correct: ready to run, waiting for the CPU.', ar: 'صح: جاهزة للتنفيذ ومستنية الـ CPU.' },
       b: { en: 'Waiting state.', ar: 'حالة الـ waiting.' },
       c: { en: 'Running state.', ar: 'حالة الـ running.' },
       d: { en: '(a) is the ready state.', ar: '(a) هي حالة الـ ready.' },
     },
     takeaway: {
       en: 'Ready: waiting for the CPU. Waiting: waiting for an event. Running: on the CPU.',
-      ar: 'الـ Ready: مستنية الـ CPU. الـ Waiting: مستنية حدث. الـ Running: على الـ CPU.',
-    },
-  },
-  {
-    id: 'c3-ready-state-tf',
-    chapterId: 'chapter-3',
-    sectionId: 'c3-process-concept',
-    topic: 'Process state',
-    concept: 'Ready is not waiting',
-    difficulty: 'core',
-    type: 'tf',
-    origin: 'historical',
-    prompt: 'The ready process state describes the process that is being waited for some events to occur.',
-    correct: false,
-    sourceRefs: [{ examId: 'midterm_2022', question: 'Q1.8' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'False. A process “waiting for some event to occur” is in the **waiting** state. A **ready** process is “waiting to be assigned to a processor” — it needs only the CPU.',
-      ar: 'غلط. الـ process اللي “waiting for some event to occur” تبقى في حالة **waiting**. أما الـ **ready** فهي “waiting to be assigned to a processor” — محتاجة الـ CPU بس.',
-    },
-    optionNotes: {
-      true: { en: 'This swaps ready and waiting.', ar: 'كده بتبدّل الـ ready بالـ waiting.' },
-      false: { en: 'Correct: the statement describes the waiting state.', ar: 'صح: الجملة بتوصف حالة الـ waiting.' },
-    },
-    takeaway: {
-      en: 'Both “wait”, but for different things: ready waits for the CPU, waiting waits for an event.',
-      ar: 'الاتنين “بيستنوا”، بس حاجات مختلفة: الـ ready مستنية الـ CPU، والـ waiting مستنية حدث.',
-    },
-  },
-  {
-    id: 'c3-ready-transitions',
-    chapterId: 'chapter-3',
-    sectionId: 'c3-process-concept',
-    topic: 'Process state',
-    concept: 'Every arrow that enters the ready state',
-    difficulty: 'core',
-    type: 'mcq',
-    origin: 'historical',
-    prompt: 'A process may transition to the Ready state by which of the following actions?',
-    options: [
-      { id: 'a', text: 'Completion of an I/O event' },
-      { id: 'b', text: 'Awaiting its turn on the CPU' },
-      { id: 'c', text: 'Newly admitted process' },
-      { id: 'd', text: 'All the choices' },
-    ],
-    correct: 'd',
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q1.7' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'The state diagram has three arrows into **ready**: *admitted* (new → ready), *I/O or event completion* (waiting → ready) and *interrupt* (running → ready, when the process is taken off the CPU and must await its turn again). All three choices are correct: (d).',
-      ar: 'الـ state diagram في المحاضرة فيه تلات أسهم داخلة على **ready**: *admitted* (new ← ready)، و*I/O or event completion* (waiting ← ready)، و*interrupt* (running ← ready، لما الـ process تتشال من على الـ CPU ولازم تستنى دورها تاني). التلات اختيارات صح: (d).',
-    },
-    takeaway: {
-      en: 'Into ready: admitted · I/O or event completion · interrupt. Out of ready: only scheduler dispatch.',
-      ar: 'داخل على ready: admitted · I/O or event completion · interrupt. خارج من ready: scheduler dispatch بس.',
+      ar: 'الـ Ready: مستنية الـ CPU؛ الـ Waiting: مستنية حدث؛ الـ Running: شغّالة على الـ CPU.',
     },
   },
   {
@@ -259,11 +170,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**Ready state.** When the time slice expires, the timer interrupt takes the process off the CPU. It is still able to run, so it goes back to ready — the *interrupt* arrow — and joins the ready queue (“time slice expired”). It does not go to waiting, because it is not waiting for any event.',
-      ar: '**Ready state.** لما الـ time slice يخلص، الـ timer interrupt بيشيل الـ process من على الـ CPU. هي لسه تقدر تشتغل، فبترجع ready — سهم الـ *interrupt* في المحاضرة — وتدخل الـ ready queue (“time slice expired” في المحاضرة). ومش بتروح waiting، لأنها مش مستنية أي حدث.',
+      ar: '**Ready state.** لما الـ time slice يخلص، الـ timer interrupt بيشيل الـ process من على الـ CPU. ولأنها لسه جاهزة تشتغل ومش مستنية أي حدث، بترجع لحالة الـ ready (على مسار الـ *interrupt*) وتدخل الـ ready queue من جديد.',
     },
     takeaway: {
       en: 'Time slice over → interrupt → ready. I/O request → waiting.',
-      ar: 'الـ time slice خلص ← interrupt ← ready. طلب I/O ← waiting.',
+      ar: 'انتهاء الـ time slice (interrupt) بيرجّع الـ process لـ ready، أما طلب الـ I/O فبيوديها لـ waiting.',
     },
   },
   {
@@ -290,17 +201,17 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The PCB is the “information associated with each process” — process state, program counter, CPU registers, CPU-scheduling information, memory-management information, accounting information and I/O status information. It **stores** information: option (c). It does not issue commands, allocate resources or send messages; the OS does those things using the PCB.',
-      ar: 'الـ PCB هو “information associated with each process” — الـ process state والـ program counter والـ CPU registers ومعلومات الـ CPU scheduling ومعلومات الـ memory management والـ accounting والـ I/O status. هو بي**خزّن** معلومات: الاختيار (c). مش بيدّي أوامر ولا بيحجز موارد ولا بيبعت رسايل؛ الـ OS هو اللي بيعمل كده مستخدم الـ PCB.',
+      ar: 'الـ PCB هو السجل اللي بيحفظ كل المعلومات الخاصة بكل process — زي الـ process state والـ program counter والـ CPU registers ومعلومات الـ CPU scheduling والـ memory management والـ accounting والـ I/O status. وظيفته إنه **بيخزّن** المعلومات دي: الاختيار (c). هو مش بيدّي أوامر ولا بيحجز موارد ولا بيبعت رسايل؛ الـ OS هو اللي بيعمل كده باستخدام الـ PCB.',
     },
     optionNotes: {
-      a: { en: 'The PCB is data; it issues nothing.', ar: 'الـ PCB داتا؛ مش بيدّي أوامر.' },
-      b: { en: 'The OS allocates; the PCB only records what was allocated.', ar: 'الـ OS هو اللي بيحجز؛ والـ PCB بيسجّل بس اللي اتحجز.' },
+      a: { en: 'The PCB is data; it issues nothing.', ar: 'الـ PCB مجرد سجل بيانات، مش بيدّي أوامر.' },
+      b: { en: 'The OS allocates; the PCB only records what was allocated.', ar: 'الـ OS هو اللي بيحجز الموارد، والـ PCB بيسجّل بس اللي اتحجز.' },
       c: { en: 'Correct.', ar: 'صح.' },
-      d: { en: 'That is IPC.', ar: 'ده الـ IPC.' },
+      d: { en: 'That is IPC.', ar: 'ده دور الـ IPC.' },
     },
     takeaway: {
       en: 'PCB = the per-process record the OS saves and restores on every context switch.',
-      ar: 'الـ PCB = سجل لكل process الـ OS بيحفظه ويرجّعه في كل context switch.',
+      ar: 'الـ PCB = السجل الخاص بكل process اللي الـ OS بيحفظه ويرجّعه في كل context switch.',
     },
   },
   {
@@ -324,11 +235,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The PCB is a **data structure** the operating system keeps for every process: a record of fields (process state, process number, program counter, registers, memory limits, list of open files …). Option (d) plays on the word “block”; it is not a memory block or a disk section.',
-      ar: 'الـ PCB هو **data structure** الـ OS بيحتفظ بيه لكل process: سجل فيه خانات (process state وprocess number وprogram counter وregisters وmemory limits وlist of open files …). الاختيار (d) بيلعب على كلمة “block”؛ هو مش block في الذاكرة ولا جزء من الـ disk.',
+      ar: 'الـ PCB عبارة عن **data structure** بيحتفظ بيه الـ OS لكل process، وبيضم خانات زي الـ process state والـ process number والـ program counter والـ registers وحدود الـ memory وقائمة الملفات المفتوحة. الاختيار (d) بيلعب على كلمة “block”؛ هو مش memory block ولا جزء على الـ disk.',
     },
     takeaway: {
       en: 'PCB = a data structure (one per process), drawn as a stack of fields.',
-      ar: 'الـ PCB = data structure (واحد لكل process)، مرسوم في المحاضرة كخانات فوق بعض.',
+      ar: 'الـ PCB = data structure (واحد لكل process) فيه كل خصائصها وحالتها.',
     },
   },
 
@@ -362,51 +273,17 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The short-term scheduler is invoked **very frequently (milliseconds) — must be fast**; the long-term scheduler **very infrequently (seconds, minutes) — may be slow**. Frequency of execution is the primary distinction: (c). Both schedule the same processes; they differ in which decision they make and how often.',
-      ar: 'الـ short-term scheduler بيشتغل **كتير جدًا (milliseconds) — لازم يكون سريع**؛ والـ long-term scheduler **نادرًا (seconds, minutes) — ممكن يكون بطيء**. يبقى الفرق الأساسي هو عدد مرات التشغيل: (c). الاتنين بيتعاملوا مع نفس الـ processes؛ الفرق في القرار اللي بياخدوه وبيشتغلوا قد إيه.',
+      ar: 'الـ short-term scheduler بيشتغل **كتير جدًا (كل milliseconds) ولازم يكون سريع**، بينما الـ long-term scheduler بيشتغل **نادرًا (كل ثواني أو دقايق) وممكن يكون بطيء**. يبقى الفرق الأساسي بينهم هو معدل تكرار التشغيل (frequency of execution): الاختيار (c).',
     },
     optionNotes: {
       a: { en: 'Not the defining difference.', ar: 'مش ده الفرق الأساسي.' },
       b: { en: 'They handle the same processes at different stages.', ar: 'بيتعاملوا مع نفس الـ processes في مراحل مختلفة.' },
-      c: { en: 'Correct: milliseconds vs seconds/minutes.', ar: 'صح: milliseconds مقابل seconds/minutes.' },
-      d: { en: '(c) is stated.', ar: '(c) مكتوب في المحاضرة.' },
+      c: { en: 'Correct: milliseconds vs seconds/minutes.', ar: 'صح: كل milliseconds مقابل كل ثواني أو دقايق.' },
+      d: { en: '(c) is stated.', ar: '(c) مذكور صراحة في المحاضرة.' },
     },
     takeaway: {
       en: 'Short-term: ms, must be fast. Long-term: s–min, may be slow, controls the degree of multiprogramming.',
-      ar: 'الـ Short-term: ms ولازم سريع. الـ Long-term: ثواني–دقايق، ممكن بطيء، وبيتحكم في الـ degree of multiprogramming.',
-    },
-  },
-  {
-    id: 'c3-short-term-definition',
-    chapterId: 'chapter-3',
-    sectionId: 'c3-scheduling',
-    topic: 'Schedulers',
-    concept: 'What the short-term scheduler does',
-    difficulty: 'core',
-    type: 'mcq',
-    origin: 'historical',
-    prompt: 'What is a short-term scheduler?',
-    options: [
-      { id: 'a', text: 'It selects which process has to be brought into the ready queue' },
-      { id: 'b', text: 'It selects which process has to be executed next and allocates CPU' },
-      { id: 'c', text: 'It selects which process to remove from memory by swapping' },
-      { id: 'd', text: 'None of the mentioned' },
-    ],
-    correct: 'b',
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q1.13' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'Word for word from the lecture: the short-term scheduler (CPU scheduler) “selects which process should be executed next and allocates CPU”. Option (a) is the **long-term** (job) scheduler and option (c) is the **medium-term** scheduler (swapping).',
-      ar: 'المحاضرة بالحرف: الـ short-term scheduler (CPU scheduler) “selects which process should be executed next and allocates CPU”. الاختيار (a) هو الـ **long-term** (job) scheduler، والاختيار (c) هو الـ **medium-term** scheduler (الـ swapping).',
-    },
-    optionNotes: {
-      a: { en: 'Long-term scheduler.', ar: 'الـ long-term scheduler.' },
-      b: { en: 'Correct.', ar: 'صح.' },
-      c: { en: 'Medium-term scheduler.', ar: 'الـ medium-term scheduler.' },
-      d: { en: '(b) is the definition.', ar: '(b) هو تعريف المحاضرة.' },
-    },
-    takeaway: {
-      en: 'Long-term: into the ready queue. Short-term: onto the CPU. Medium-term: out to disk and back.',
-      ar: 'الـ Long-term: يدخّل الـ ready queue. الـ Short-term: يطلّع على الـ CPU. الـ Medium-term: يطلّع على الـ disk ويرجّع.',
+      ar: 'الـ Short-term سريع جدًا (ms)؛ والـ Long-term نادر وبطيء (ثواني–دقايق) وبيتحكم في الـ degree of multiprogramming.',
     },
   },
   {
@@ -433,39 +310,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The ready queue holds the processes in main memory that are ready and waiting to execute, and the short-term scheduler “selects which process should be executed next and allocates CPU”. So: **ready, short term** — (c). The long-term scheduler decides what enters the ready queue, not what runs.',
-      ar: 'الـ ready queue فيها الـ processes اللي في الـ main memory وجاهزة ومستنية تتنفّذ، والـ short-term scheduler “selects which process should be executed next and allocates CPU”. يبقى: **ready, short term** — (c). الـ long-term scheduler بيقرر مين يدخل الـ ready queue، مش مين يشتغل.',
+      ar: 'الـ ready queue فيها الـ processes الموجودة في الـ main memory وجاهزة للتنفيذ، والـ short-term scheduler هو اللي بيختار أنهي process هتشتغل دلوقتي ويخصص لها الـ CPU. يبقى الإجابة **ready, short term** — الاختيار (c). أما الـ long-term scheduler فبيحدد مين يدخل الـ ready queue بس.',
     },
     takeaway: {
       en: 'Ready queue → (short-term scheduler / dispatch) → CPU.',
-      ar: 'الـ Ready queue ← (short-term scheduler / dispatch) ← الـ CPU.',
-    },
-  },
-  {
-    id: 'c3-device-queue',
-    chapterId: 'chapter-3',
-    sectionId: 'c3-scheduling',
-    topic: 'Scheduling queues',
-    concept: 'Device queue',
-    difficulty: 'core',
-    type: 'mcq',
-    origin: 'historical',
-    prompt: 'The list of processes waiting for a particular I/O device is called a(n) _____',
-    options: [
-      { id: 'a', text: 'standby queue' },
-      { id: 'b', text: 'device queue' },
-      { id: 'c', text: 'ready queue' },
-      { id: 'd', text: 'interrupt queue' },
-    ],
-    correct: 'b',
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q1.3' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: '**device queues** — “set of processes waiting for an I/O device”. The lecture draws one per device (disk, terminal …), each a linked list of PCBs. The ready queue holds processes waiting for the CPU, not for a device.',
-      ar: '**device queues** — “set of processes waiting for an I/O device”. والمحاضرة بترسم واحدة لكل جهاز (disk وterminal …)، وكل واحدة linked list من الـ PCBs. الـ ready queue فيها الـ processes اللي مستنية الـ CPU، مش جهاز.',
-    },
-    takeaway: {
-      en: 'Job queue: all processes. Ready queue: in memory, waiting for the CPU. Device queue: waiting for one I/O device.',
-      ar: 'الـ Job queue: كل الـ processes. الـ Ready queue: في الذاكرة ومستنية الـ CPU. الـ Device queue: مستنية جهاز I/O معيّن.',
+      ar: 'المسار: `Ready queue → (short-term scheduler / dispatch) → CPU`.',
     },
   },
   {
@@ -483,15 +332,15 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. The long-term scheduler **controls the degree of multiprogramming** and is invoked **very infrequently**. When the degree of multiprogramming is stable, a new process is admitted only when one leaves, so the long-term scheduler may need to run only when a process leaves the system. (“May need … only” is the textbook’s wording.)',
-      ar: 'صح. الـ long-term scheduler **بيتحكم في الـ degree of multiprogramming** وبيشتغل **نادرًا جدًا**. لما الـ degree of multiprogramming يكون ثابت، مفيش process جديدة بتدخل غير لما واحدة تخرج، فالـ long-term scheduler ممكن ميحتاجش يشتغل غير لما process تسيب النظام. (“May need … only” دي صياغة الكتاب.)',
+      ar: 'صح. الـ long-term scheduler **بيتحكم في الـ degree of multiprogramming** وبيشتغل **نادرًا جدًا**. لما عدد الـ processes في الـ memory يكون مستقر، مفيش process جديدة بتدخل غير لما واحدة تخرج، فممكن ميحتاجش يشتغل غير لما process تسيب النظام.',
     },
     optionNotes: {
-      true: { en: 'Correct: a stable degree means one in for one out.', ar: 'صح: الـ degree الثابت معناه واحدة تدخل لما واحدة تخرج.' },
-      false: { en: 'The statement follows from “controls the degree of multiprogramming”.', ar: 'الجملة نتيجة مباشرة لـ “controls the degree of multiprogramming”.' },
+      true: { en: 'Correct: a stable degree means one in for one out.', ar: 'صح: ثبات درجة الـ multiprogramming معناه واحدة تدخل مكان اللي تخرج.' },
+      false: { en: 'The statement follows from “controls the degree of multiprogramming”.', ar: 'الجملة نتيجة مباشرة لدوره في التحكم في درجة الـ multiprogramming.' },
     },
     takeaway: {
       en: 'Long-term scheduler: rare, slow, keeps the number of processes in memory steady.',
-      ar: 'الـ Long-term scheduler: نادر وبطيء، وبيحافظ على عدد الـ processes في الذاكرة ثابت.',
+      ar: 'الـ Long-term scheduler نادر وبطيء، وبيحافظ على ثبات عدد الـ processes في الـ memory.',
     },
   },
   {
@@ -508,16 +357,16 @@ export const chapter3Questions: Question[] = [
     sourceRefs: [{ examId: 'final_2020', question: 'Q1.12' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'False. the scheduler “strives for a good **process mix**” of I/O-bound and CPU-bound processes. Favouring CPU-bound processes would leave the I/O devices idle; favouring only I/O-bound ones would leave the CPU idle. Balance — not a preference for CPU-bound work — keeps both busy.',
-      ar: 'غلط. الـ scheduler “strives for a good **process mix**” من I/O-bound وCPU-bound. لو فضّل الـ CPU-bound، أجهزة الـ I/O هتقعد فاضية؛ ولو اختار I/O-bound بس، الـ CPU هيقعد فاضي. التوازن — مش تفضيل الـ CPU-bound — هو اللي بيشغّل الاتنين.',
+      en: 'False. The scheduler “strives for a good **process mix**” of I/O-bound and CPU-bound processes. Favouring CPU-bound processes would leave the I/O devices idle; favouring only I/O-bound ones would leave the CPU idle. Balance — not a preference for CPU-bound work — keeps both busy.',
+      ar: 'غلط. الـ scheduler بيسعى لـ **مزيج متوازن (good process mix)** بين الـ I/O-bound والـ CPU-bound processes. لو فضّل الـ CPU-bound، أجهزة الـ I/O هتفضل عاطلة؛ ولو اختار I/O-bound بس، الـ CPU هيفضل فاضي. التوازن هو اللي بيشغّل الاتنين بكفاءة.',
     },
     optionNotes: {
-      true: { en: 'There is no such rule; the goal is a mix.', ar: 'مفيش قاعدة زي دي؛ الهدف هو الـ mix.' },
+      true: { en: 'There is no such rule; the goal is a mix.', ar: 'مفيش قاعدة بتفضّل الـ CPU-bound؛ الهدف هو المزيج المتوازن.' },
       false: { en: 'Correct.', ar: 'صح.' },
     },
     takeaway: {
       en: 'Good process mix = CPU and I/O devices both kept busy.',
-      ar: 'الـ Process mix الكويس = الـ CPU وأجهزة الـ I/O الاتنين شغالين.',
+      ar: 'الـ process mix المتوازن بيخلي الـ CPU وأجهزة الـ I/O الاتنين شغّالين.',
     },
   },
   {
@@ -542,11 +391,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'An I/O-bound process “spends more time doing I/O than computations”. If every process is I/O-bound, almost all of them sit in device queues, so the **ready queue is almost always empty** and the short-term scheduler has **little** to do — (c). This is exactly why the long-term scheduler aims for a good process mix.',
-      ar: 'الـ I/O-bound process “spends more time doing I/O than computations”. لو كل الـ processes I/O-bound، أغلبهم هيبقوا في الـ device queues، فالـ **ready queue هتبقى فاضية تقريبًا دايمًا** والـ short-term scheduler هيبقى عنده **شغل قليل** — (c). وده بالظبط سبب إن الـ long-term scheduler بيحاول يعمل process mix كويس.',
+      ar: 'الـ I/O-bound process بتقضي أغلب وقتها في الـ I/O أكتر من الحسابات. فلو كل الـ processes من النوع ده، أغلبهم هيبقوا واقفين في الـ device queues، وبالتالي **الـ ready queue هتبقى فاضية تقريبًا دايمًا** والـ short-term scheduler هيكون عنده **شغل قليل (little)** — الاختيار (c).',
     },
     takeaway: {
       en: 'All I/O-bound: ready queue empty, CPU idle, devices busy.',
-      ar: 'كلهم I/O-bound: الـ ready queue فاضية، والـ CPU فاضي، والأجهزة مشغولة.',
+      ar: 'لو كلهم I/O-bound: الـ ready queue فاضية، الـ CPU فاضي، وأجهزة الـ I/O مشغولة.',
     },
   },
   {
@@ -578,11 +427,11 @@ export const chapter3Questions: Question[] = [
     unscored: true,
     explanation: {
       en: 'Shown for review and not scored. The first blank is certain: CPU-bound processes spend their time computing, so almost all of them are in the **ready queue — full**. The second blank is not stated in the lecture or the textbook, which only describe the I/O-bound case (“empty, little”). The paper reverses that item, so the intended pairing is most likely **full, lot** (b): with a full queue there are many processes to choose among at every dispatch. A reasonable counter-argument is that long CPU bursts mean the scheduler is invoked less often (“little”). Learn “full”; if this item appears, “full, lot” is the expected reversal.',
-      ar: 'معروض للمراجعة ومش محسوب. الخانة الأولى أكيدة: الـ CPU-bound processes بتقضي وقتها في الحساب، فأغلبها هيبقى في الـ **ready queue — full**. الخانة التانية مش مكتوبة في المحاضرة ولا الكتاب، اللي بيوصفوا حالة الـ I/O-bound بس (“empty, little”). الورقة عكست السؤال ده، فالإجابة المقصودة غالبًا **full, lot** (b): مع queue مليانة فيه processes كتير يختار منها في كل dispatch. وفيه رأي تاني منطقي إن الـ CPU bursts الطويلة معناها إن الـ scheduler بيشتغل مرات أقل (“little”). احفظ “full”؛ ولو السؤال جه، “full, lot” هو العكس المتوقع.',
+      ar: 'معروض للمراجعة ومش محسوب في الدرجة. الفراغ الأول مؤكد: الـ CPU-bound processes بتقضي وقتها في الحسابات فمعظمها هيفضل في **الـ ready queue (full)**. أما الفراغ التاني فمش منصوص عليه في الكتاب اللي ذكر حالة الـ I/O-bound بس (“empty, little”). وبما إن الورقة عكست السؤال، فالإجابة المتوقعة غالبًا هي **full, lot** (b) لأن الطابور المليان بيدّي اختيارات كتير للـ scheduler؛ وفيه وجهة نظر تانية إن الـ CPU bursts الطويلة بتقلل عدد مرات استدعائه (“little”).',
     },
     takeaway: {
       en: 'All CPU-bound: ready queue full, device queues empty, devices idle — the system is unbalanced.',
-      ar: 'كلهم CPU-bound: الـ ready queue مليانة، والـ device queues فاضية، والأجهزة عاطلة — النظام مش متوازن.',
+      ar: 'لو كلهم CPU-bound: الـ ready queue مليانة، والـ device queues فاضية، والأجهزة عاطلة — النظام غير متوازن.',
     },
   },
   {
@@ -606,11 +455,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'An I/O-bound process “spends more time doing I/O than computations, **many short CPU bursts**”; a CPU-bound process has “**few very long CPU bursts**”. Answer (c). The options about I/O bursts are distractors — the lecture describes both kinds by their CPU bursts.',
-      ar: 'الـ I/O-bound process “spends more time doing I/O than computations, **many short CPU bursts**”؛ والـ CPU-bound عنده “**few very long CPU bursts**”. الإجابة (c). الاختيارات اللي بتتكلم عن I/O bursts تمويه — المحاضرة بتوصف النوعين بالـ CPU bursts بتاعتهم.',
+      ar: 'الـ I/O-bound process بتقضي وقت أطول في الـ I/O وبتتميّز بـ **CPU bursts كتيرة وقصيرة جدًا**؛ أما الـ CPU-bound process فعندها **CPU bursts قليلة وطويلة جدًا**. الإجابة (c). والاختيارات اللي بتقول I/O bursts فخ — المحاضرة بتعرّف النوعين بطول الـ CPU bursts.',
     },
     takeaway: {
       en: 'I/O-bound: many short CPU bursts. CPU-bound: few very long CPU bursts.',
-      ar: 'الـ I/O-bound: CPU bursts كتير وقصيرة. الـ CPU-bound: CPU bursts قليلة وطويلة جدًا.',
+      ar: 'الـ I/O-bound: CPU bursts كتير وقصيرة؛ والـ CPU-bound: CPU bursts قليلة وطويلة جدًا.',
     },
   },
   {
@@ -634,11 +483,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A context switch must “save the state of the old process”, and that context is represented in the PCB — which includes the **program counter** and the **CPU registers**. The lecture shows exactly this: save state into PCB0, reload state from PCB1. Both must be saved: (c).',
-      ar: 'الـ context switch لازم “save the state of the old process”، والـ context ده متمثّل في الـ PCB — اللي فيه الـ **program counter** والـ **CPU registers**. والمحاضرة بتوري ده بالظبط: احفظ الحالة في PCB0، وحمّل الحالة من PCB1. الاتنين لازم يتحفظوا: (c).',
+      ar: 'الـ context switch لازم يحفظ حالة الـ process القديمة جوه الـ PCB بتاعها، والحالة دي بتشمل **الـ program counter** و **الـ CPU registers** عشان تقدر ترجع تكمّل من نفس المكان، وبعدين يحمّل حالة الـ process الجديدة من الـ PCB بتاعها. يبقى الاتنين لازم يتحفظوا: الاختيار (c).',
     },
     takeaway: {
       en: 'Without the PC and registers the process could not resume exactly where it stopped.',
-      ar: 'من غير الـ PC والـ registers الـ process مش هتعرف تكمّل من النقطة اللي وقفت عندها بالظبط.',
+      ar: 'من غير حفظ الـ PC والـ registers، الـ process مش هتعرف تكمّل من النقطة اللي وقفت عندها بالظبط.',
     },
   },
   {
@@ -662,11 +511,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Registers and the program counter are part of the process context kept in the PCB, so they **must** be saved. The translation look-aside buffer is a hardware cache of address translations (memory-management chapter); on a switch it is typically flushed or tagged, not saved into the PCB. So the TLB need not be saved: (b).',
-      ar: 'الـ registers والـ program counter جزء من الـ context بتاع الـ process اللي في الـ PCB، فلازم **يتحفظوا**. أما الـ translation look-aside buffer فهو cache في الـ hardware لترجمة العناوين (بتتشرح في chapter الـ memory)؛ وقت الـ switch غالبًا بيتمسح أو بيتعلّم، مش بيتحفظ في الـ PCB. يبقى الـ TLB مش لازم يتحفظ: (b).',
+      ar: 'الـ registers والـ program counter جزء أساسي من الـ context في الـ PCB، فـ **لازم يتحفظوا**. أما الـ Translation Lookaside Buffer (TLB) فهو hardware cache لترجمة العناوين؛ وقت الـ context switch غالبًا بيتفرّغ (flushed) أو بيتعلّم بـ ASID ومش لازم يتحفظ في الـ PCB. الإجابة (b).',
     },
     takeaway: {
       en: 'Saved: PC, registers (the PCB context). Not necessarily saved: the TLB.',
-      ar: 'بيتحفظ: الـ PC والـ registers (الـ context في الـ PCB). مش لازم يتحفظ: الـ TLB.',
+      ar: 'لازم يتحفظ: الـ PC والـ registers في الـ PCB؛ ومش لازم يتحفظ: الـ TLB.',
     },
   },
   {
@@ -691,11 +540,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**Context switch** almost word for word: “When CPU switches to another process, the system must save the state of the old process and load the saved state for the new process via a context switch.” The context is represented in the PCB.',
-      ar: '**Context switch** تقريبًا بالحرف: “When CPU switches to another process, the system must save the state of the old process and load the saved state for the new process via a context switch.” والـ context متمثّل في الـ PCB.',
+      ar: 'ده تعريف **الـ context switch**: لما الـ CPU ينتقل لـ process تانية، النظام بيحفظ حالة الـ process القديمة في الـ PCB بتاعها ويحمّل الحالة المحفوظة للـ process الجديدة.',
     },
     takeaway: {
       en: 'Context switch = save old state to its PCB, load new state from its PCB. Pure overhead.',
-      ar: 'الـ Context switch = احفظ الحالة القديمة في الـ PCB بتاعها، وحمّل الجديدة من الـ PCB بتاعها. overhead صافي.',
+      ar: 'الـ context switch = حفظ حالة القديمة في الـ PCB وتحميل الجديدة من الـ PCB — وده وقت overhead صافي.',
     },
   },
   {
@@ -719,72 +568,15 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The lecture’s term is **context switch**, but “process switch” and “task switch” are accepted names for the same operation (a process is also called a task or job), and the stem covers threads as well. All three names are correct: (d).',
-      ar: 'المصطلح في المحاضرة هو **context switch**، بس “process switch” و“task switch” أسامي مقبولة لنفس العملية (الـ process بيتقال عليها task أو job كمان)، والسؤال بيشمل الـ threads كمان. التلات أسامي صح: (d).',
+      ar: 'المصطلح الأشهر في المحاضرة هو **context switch**، لكن “process switch” و “task switch” مرادفات مقبولة لنفس العملية (لأن الـ process بيتقال عليها task أو job كمان). يبقى التلات أسماء صح: الاختيار (d).',
     },
     takeaway: {
       en: 'Context switch = process switch = task switch.',
-      ar: 'الـ Context switch = process switch = task switch.',
-    },
-  },
-  {
-    id: 'c3-context-switch-state-fill',
-    chapterId: 'chapter-3',
-    sectionId: 'c3-scheduling',
-    topic: 'Context switch',
-    concept: 'Save and restore state',
-    difficulty: 'core',
-    type: 'fill',
-    origin: 'historical',
-    prompt: 'A {{1}} saves the state of the currently running process and restores the state of the next process to run.',
-    blanks: [
-      {
-        id: 'b1',
-        label: 'Blank 1',
-        accepted: ['context switch', 'context-switch', 'context switching', 'dispatcher', 'the dispatcher'],
-      },
-    ],
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q1.6' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'This is the job of a **context switch**: save the state of the old process, load the saved state of the new one. In Chapter 5 the module that gives the CPU to the chosen process is called the **dispatcher**, and switching context is its first step, so “dispatcher” is accepted too.',
-      ar: 'ده شغل الـ **context switch**: احفظ حالة الـ process القديمة، وحمّل الحالة المحفوظة للجديدة. وفي Chapter 5 الـ module اللي بيدّي الـ CPU للـ process اللي اتختارت اسمه **dispatcher**، وأول خطوة بيعملها هي الـ context switch، فكلمة “dispatcher” مقبولة كمان.',
-    },
-    takeaway: {
-      en: 'Save current state → restore next state = context switch.',
-      ar: 'احفظ الحالة الحالية ← رجّع حالة اللي بعدها = context switch.',
+      ar: 'التلات مصطلحات مترادفة: context switch = process switch = task switch.',
     },
   },
 
   // ───────────────────────── Section 3 · Creating & ending processes ─────────────────────────
-  {
-    id: 'c3-child-possibilities',
-    chapterId: 'chapter-3',
-    sectionId: 'c3-operations',
-    topic: 'Process creation',
-    concept: 'Execution and address-space options of a child',
-    difficulty: 'core',
-    type: 'mcq',
-    origin: 'historical',
-    prompt:
-      'When a child process is created, which of the following is a possibility in terms of execution or address space of the child process?',
-    options: [
-      { id: 'a', text: 'The child process runs concurrently with the parent' },
-      { id: 'b', text: 'The child process has a new program loaded into it' },
-      { id: 'c', text: 'The child is a duplicate of the parent' },
-      { id: 'd', text: 'All the choices' },
-    ],
-    correct: 'd',
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q1.5' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'All three are listed. **Execution options**: parent and children execute concurrently, or the parent waits until some or all children terminate. **Address-space options**: the child is a duplicate of the parent, or the child has a new program loaded into it. Answer (d).',
-      ar: 'التلاتة مكتوبين في المحاضرة. **Execution options**: الأب والأبناء بيشتغلوا مع بعض (concurrently)، أو الأب بيستنى لحد ما كل الأبناء أو بعضهم يخلصوا. **Address-space options**: الابن نسخة من الأب، أو الابن بيتحمّل فيه برنامج جديد. الإجابة (d).',
-    },
-    takeaway: {
-      en: 'Execution: concurrent or parent waits. Address space: duplicate (fork) or new program (exec).',
-      ar: 'التنفيذ: مع بعض أو الأب يستنى. الـ Address space: نسخة (fork) أو برنامج جديد (exec).',
-    },
-  },
   {
     id: 'c3-termination-reasons',
     chapterId: 'chapter-3',
@@ -809,11 +601,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A process ends **normally** when it executes its last statement and calls **exit()**; a **parent may terminate (abort()) its children** — e.g. when a child exceeds its allocated resources. A process that hits a **fatal error** is also terminated by the OS (an *abnormal* end — Chapter 2’s program-execution service ends a program “normally or abnormally”). All three: (d).',
-      ar: 'الـ process بتنتهي **طبيعي** لما تنفّذ آخر سطر وتنادي **exit()**؛ و**الأب ممكن ينهي (abort()) أبناؤه** — مثلًا لو الابن عدّى الموارد المسموحة له. والـ process اللي يحصلها **fatal error** الـ OS بينهيها برضه (نهاية *abnormal* — خدمة الـ program execution في Chapter 2 بتنهي البرنامج “normally or abnormally”). التلاتة: (d).',
+      ar: 'الـ process ممكن تنتهي **بشكل طبيعي** لما تخلّص آخر سطر وتنادي `exit()`؛ **والأب ممكن ينهي أبناءه** بـ `abort()` (مثلًا لو الابن تجاوز الموارد المسموحة له)؛ وكمان لو حصل **fatal error** فالـ OS بينهيها بشكل غير طبيعي (abnormal termination). يبقى التلاتة صح: الاختيار (d).',
     },
     takeaway: {
       en: 'Normal exit() · fatal error · killed by another process (parent abort(), cascading termination).',
-      ar: 'exit() طبيعي · fatal error · process تانية تقتلها (abort() من الأب، cascading termination).',
+      ar: 'أسباب الإنهاء: `exit()` طبيعي، أو fatal error، أو إنهاء من process تانية (زي `abort()` من الأب).',
     },
   },
 
@@ -836,15 +628,15 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. That is the definition of **indirect** communication: “messages are directed and received from mailboxes (also referred to as ports)”. In **direct** communication processes must **name each other explicitly**: send(P, message), receive(Q, message).',
-      ar: 'غلط. ده تعريف الـ **indirect** communication: “messages are directed and received from mailboxes (also referred to as ports)”. في الـ **direct** الـ processes لازم **تسمّي بعض صراحة**: send(P, message) وreceive(Q, message).',
+      ar: 'غلط. إرسال واستقبال الرسايل عبر mailboxes (أو ports) ده تعريف **الـ indirect communication**. أما في **الـ direct communication**، فكل process لازم **تسمّي الـ process التانية صراحة**: `send(P, message)` و `receive(Q, message)`.',
     },
     optionNotes: {
-      true: { en: 'Mailboxes/ports = indirect.', ar: 'الـ Mailboxes/ports = indirect.' },
-      false: { en: 'Correct: direct names the process.', ar: 'صح: الـ direct بيسمّي الـ process.' },
+      true: { en: 'Mailboxes/ports = indirect.', ar: 'الـ mailboxes أو الـ ports خاصة بالـ indirect.' },
+      false: { en: 'Correct: direct names the process.', ar: 'صح: الـ direct بيسمّي الـ process نفسها.' },
     },
     takeaway: {
       en: 'Direct → name the process. Indirect → name the mailbox.',
-      ar: 'الـ Direct ← سمّي الـ process. الـ Indirect ← سمّي الـ mailbox.',
+      ar: 'الـ direct بيسمّي الـ process صراحة، أما الـ indirect فبيتعامل مع mailbox أو port.',
     },
   },
   {
@@ -862,15 +654,15 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. “If P and Q wish to communicate, they need to: **establish a communication link** between them, exchange messages via send/receive.”',
-      ar: 'صح. “If P and Q wish to communicate, they need to: **establish a communication link** between them, exchange messages via send/receive.”',
+      ar: 'صح. عشان أي اتنين processes (زي P و Q) يتواصلوا في موديل الـ message passing، لازم أولًا **ينشئوا communication link بينهم**، وبعدين يتبادلوا الرسايل عبر `send` و `receive`.',
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
-      false: { en: 'The lecture requires a link first.', ar: 'المحاضرة بتشترط link الأول.' },
+      false: { en: 'The lecture requires a link first.', ar: 'المحاضرة بتشترط وجود communication link أولًا.' },
     },
     takeaway: {
       en: 'Message passing = establish a link, then send/receive.',
-      ar: 'الـ Message passing = اعمل link الأول، وبعدين send/receive.',
+      ar: 'الـ message passing = إنشاء communication link أولًا، ثم تبادل الرسايل بـ `send` و `receive`.',
     },
   },
   {
@@ -890,28 +682,21 @@ export const chapter3Questions: Question[] = [
       { id: 'd', text: 'none of the mentioned' },
     ],
     correct: 'c',
-    sourceRefs: [
-      { examId: 'final_2024', question: 'Q1.50' },
-      {
-        examId: 'midterm_2021',
-        question: 'Q1.10',
-        note: 'Printed with “_____:” and option (a) as “another process R to handle and pass on the messages”; same item and answer.',
-      },
-    ],
+    sourceRefs: [{ examId: 'final_2024', question: 'Q1.50' }],
     answerStatus: 'independently-verified',
     explanation: {
       en: 'In indirect communication “messages are directed and received from **mailboxes** (also referred to as ports)”; each mailbox has a unique id and processes can communicate only if they share one. No extra process or machine relays the messages. Answer (c).',
-      ar: 'في الـ indirect communication “messages are directed and received from **mailboxes** (also referred to as ports)”؛ كل mailbox ليه id فريد، والـ processes متقدرش تتواصل غير لو بيشاركوا واحد. مفيش process أو جهاز زيادة بينقل الرسايل. الإجابة (c).',
+      ar: 'في الـ indirect communication، الرسايل بتتبعت وتستقبل من خلال **mailboxes** (أو ports)، وكل mailbox ليه معرف فريد (unique id) ومفيش اتنين processes يتواصلوا إلا لو بيشاركوا نفس الـ mailbox. مفيش process وسيطة ولا جهاز إضافي في النص. الإجابة (c).',
     },
     optionNotes: {
-      a: { en: 'No relay process — the mailbox does the job.', ar: 'مفيش process وسيط — الـ mailbox هو اللي بيعمل الشغلانة.' },
-      b: { en: 'Not required; both may be on one machine.', ar: 'مش لازم؛ ممكن الاتنين على نفس الجهاز.' },
+      a: { en: 'No relay process — the mailbox does the job.', ar: 'مفيش process وسيطة — الـ mailbox هو اللي بيقوم بالمهمة.' },
+      b: { en: 'Not required; both may be on one machine.', ar: 'مش شرط؛ ممكن الاتنين يكونوا على نفس الجهاز.' },
       c: { en: 'Correct.', ar: 'صح.' },
       d: { en: '(c) matches the lecture.', ar: '(c) مطابق للمحاضرة.' },
     },
     takeaway: {
       en: 'Indirect: send(A, msg) / receive(A, msg) — A is a mailbox.',
-      ar: 'الـ Indirect: send(A, msg) / receive(A, msg) — الـ A ده mailbox.',
+      ar: 'في الـ indirect: `send(A, msg)` و `receive(A, msg)` حيث A هو الـ mailbox.',
     },
   },
   {
@@ -935,57 +720,17 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Properties of a direct link: established automatically; “a link is associated with **exactly one pair** of communicating processes”; “between each pair there exists **exactly one link**”. So (b). Options (a) and (c) describe **indirect** communication (a link may be associated with many processes; a pair may share several links).',
-      ar: 'خصائص الـ direct link: بيتعمل automatically؛ “a link is associated with **exactly one pair** of communicating processes”؛ “between each pair there exists **exactly one link**”. يبقى (b). الاختيارات (a) و(c) بتوصف الـ **indirect** (الـ link ممكن يرتبط بـ processes كتير؛ والاتنين ممكن يشاركوا أكتر من link).',
+      ar: 'خصائص الـ direct link: بيتنشئ تلقائيًا، وبيرتبط بـ **زوج واحد بالظبط (اتنين processes)**، وبين كل زوج فيه **link واحد بس**. يبقى الإجابة (b). أما (a) و (c) فبتوصف **الـ indirect communication** (حيث الـ link ممكن يربط أكتر من process والزوج ممكن يشارك أكتر من link).',
     },
     optionNotes: {
-      a: { en: 'Indirect property.', ar: 'خاصية الـ indirect.' },
+      a: { en: 'Indirect property.', ar: 'دي خاصية الـ indirect.' },
       b: { en: 'Correct.', ar: 'صح.' },
-      c: { en: 'Indirect property.', ar: 'خاصية الـ indirect.' },
+      c: { en: 'Indirect property.', ar: 'دي خاصية الـ indirect.' },
       d: { en: 'Exactly one link, not two.', ar: 'link واحد بالظبط، مش اتنين.' },
     },
     takeaway: {
       en: 'Direct: one link ↔ exactly two processes; one link per pair.',
-      ar: 'الـ Direct: link واحد ↔ اتنين processes بالظبط؛ link واحد لكل اتنين.',
-    },
-  },
-  {
-    id: 'c3-direct-link-2021',
-    chapterId: 'chapter-3',
-    sectionId: 'c3-ipc',
-    topic: 'Direct communication',
-    concept: 'Properties of a direct link (2021 option set)',
-    difficulty: 'core',
-    type: 'mcq',
-    origin: 'historical',
-    prompt: 'Which of the following are TRUE for direct communication?',
-    options: [
-      {
-        id: 'a',
-        text: 'A communication link can be associated with N number of process (N = max. number of processes supported by system)',
-      },
-      { id: 'b', text: 'A communication link is associated with exactly two processes' },
-      {
-        id: 'c',
-        text: 'Exactly N/2 links exist between each pair of processes (N = max. number of processes supported by system)',
-      },
-      { id: 'd', text: 'Exactly two link exists between each pair of processes' },
-    ],
-    correct: 'b',
-    sourceRefs: [
-      {
-        examId: 'midterm_2021',
-        question: 'Q1.14',
-        note: 'Same stem as Final 2020 Q2.34 but different options, so it keeps its own implementation.',
-      },
-    ],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'Same rule, different distractors. In direct communication a link is associated with **exactly one pair** of processes and each pair has **exactly one link**: (b). Neither “N processes” nor “N/2 links” nor “two links” appears anywhere in the properties.',
-      ar: 'نفس القاعدة بتمويهات مختلفة. في الـ direct الـ link بيرتبط بـ **اتنين processes بالظبط** وكل اتنين ليهم **link واحد بالظبط**: (b). لا “N processes” ولا “N/2 links” ولا “two links” موجودين في الخصائص خالص.',
-    },
-    takeaway: {
-      en: 'Direct link = exactly two processes, exactly one link per pair.',
-      ar: 'الـ Direct link = اتنين processes بالظبط، وlink واحد بالظبط لكل اتنين.',
+      ar: 'في الـ direct: الـ link الواحد بيربط اتنين processes بالظبط، وفيه link واحد بس بين كل زوج.',
     },
   },
   {
@@ -1013,17 +758,17 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**zero capacity — 0 messages; sender must wait for receiver (rendezvous)**. The queue cannot hold even one message, so the sender blocks until the receiver takes it: (b). Option (a) is bounded capacity; option (c) describes unbounded capacity (“sender never waits”).',
-      ar: '**zero capacity — 0 messages؛ sender must wait for receiver (rendezvous)**. الـ queue متقدرش تشيل ولا رسالة، فالـ sender بيتعطّل لحد ما الـ receiver ياخدها: (b). الاختيار (a) هو الـ bounded capacity؛ والاختيار (c) بيوصف الـ unbounded (“sender never waits”).',
+      ar: 'في **الـ zero capacity**، السعة صفر رسايل والـ queue مش بتشيل ولا رسالة، فالـ sender لازم يتعطّل (blocks) ويستنى الـ receiver لحد ما يستلم الرسالة (حالة rendezvous): الاختيار (b). الاختيار (a) هو الـ bounded capacity، و (c) بيوصف الـ unbounded capacity (الـ sender مش بيستنى أبدًا).',
     },
     optionNotes: {
-      a: { en: 'Zero means zero messages.', ar: 'Zero يعني صفر رسايل.' },
-      b: { en: 'Correct: rendezvous.', ar: 'صح: rendezvous.' },
-      c: { en: 'That is unbounded capacity.', ar: 'ده الـ unbounded.' },
+      a: { en: 'Zero means zero messages.', ar: 'Zero معناها صفر رسايل.' },
+      b: { en: 'Correct: rendezvous.', ar: 'صح: حالة rendezvous.' },
+      c: { en: 'That is unbounded capacity.', ar: 'ده وصف الـ unbounded capacity.' },
       d: { en: '(b) matches the lecture.', ar: '(b) مطابق للمحاضرة.' },
     },
     takeaway: {
       en: 'Zero: sender waits (rendezvous). Bounded: waits only when full. Unbounded: never waits.',
-      ar: 'الـ Zero: الـ sender يستنى (rendezvous). الـ Bounded: يستنى لما تتملي بس. الـ Unbounded: عمره ما يستنى.',
+      ar: 'الـ Zero: الـ sender يستنى (rendezvous)؛ الـ Bounded: يستنى لما تتملي بس؛ الـ Unbounded: مش بيستنى أبدًا.',
     },
   },
   {
@@ -1047,45 +792,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A zero-capacity queue holds **0 messages**, so nothing is ever buffered: it is a message system **without buffering** — (b). Bounded and unbounded capacity are the buffered cases (the lecture calls this “automatic or explicit buffering”).',
-      ar: 'الـ zero-capacity queue بتشيل **صفر رسايل**، فمفيش أي حاجة بتتخزّن: ده message system **من غير buffering** — (b). الـ bounded والـ unbounded هما الحالات اللي فيها buffering (المحاضرة بتسميها “automatic or explicit buffering”).',
+      ar: 'الـ zero-capacity queue بتشيل **صفر رسايل**، فمفيش أي رسالة بتتخزّن في النص: ده نظام رسايل **بدون buffering** — الاختيار (b). أما الـ bounded والـ unbounded فهما الحالتين اللي فيهم buffering.',
     },
     takeaway: {
       en: 'Zero capacity = no buffering = rendezvous.',
-      ar: 'الـ Zero capacity = من غير buffering = rendezvous.',
-    },
-  },
-  {
-    id: 'c3-rendezvous',
-    chapterId: 'chapter-3',
-    sectionId: 'c3-ipc',
-    topic: 'Synchronization',
-    concept: 'Blocking send + blocking receive',
-    difficulty: 'core',
-    type: 'mcq',
-    origin: 'historical',
-    prompt: 'A blocking send() and blocking receive() is known as a(n):',
-    options: [
-      { id: 'a', text: 'synchronized message' },
-      { id: 'b', text: 'rendezvous' },
-      { id: 'c', text: 'blocked message' },
-      { id: 'd', text: 'asynchronous message' },
-    ],
-    correct: 'b',
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q1.9' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: '“If both send and receive are blocking, we have a **rendezvous**.” Blocking is called *synchronous* and non-blocking *asynchronous*, but the name of the combination is rendezvous: (b).',
-      ar: '“If both send and receive are blocking, we have a **rendezvous**.” الـ blocking اسمه *synchronous* والـ non-blocking اسمه *asynchronous*، لكن اسم التركيبة دي rendezvous: (b).',
-    },
-    optionNotes: {
-      a: { en: 'Blocking is “synchronous”, but the combination has its own name.', ar: 'الـ blocking اسمه “synchronous”، بس التركيبة ليها اسم خاص.' },
-      b: { en: 'Correct.', ar: 'صح.' },
-      c: { en: 'Not a lecture term.', ar: 'مش مصطلح في المحاضرة.' },
-      d: { en: 'Asynchronous = non-blocking.', ar: 'الـ Asynchronous = non-blocking.' },
-    },
-    takeaway: {
-      en: 'Blocking send + blocking receive = rendezvous (and zero capacity forces it).',
-      ar: 'Blocking send + blocking receive = rendezvous (والـ zero capacity بتفرضه).',
+      ar: 'الـ zero capacity = بدون buffering = rendezvous.',
     },
   },
   {
@@ -1111,11 +822,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Build the answer as two columns. **Direct**: name the process — send(P, message), receive(Q, message); link created automatically; exactly one pair; exactly one link per pair; usually bidirectional. **Indirect**: name a mailbox (port) with a unique id — send(A, message), receive(A, message); link only if a mailbox is shared; may involve many processes; a pair may share several links; uni- or bidirectional; mailbox operations are create, send/receive and destroy.',
-      ar: 'ابني الإجابة كعمودين في المحاضرة. **Direct**: سمّي الـ process — send(P, message) وreceive(Q, message)؛ الـ link بيتعمل automatically؛ اتنين بالظبط؛ link واحد لكل اتنين؛ غالبًا bidirectional. **Indirect**: سمّي mailbox (port) ليه id فريد — send(A, message) وreceive(A, message)؛ الـ link موجود بس لو بيشاركوا mailbox؛ ممكن يرتبط بـ processes كتير؛ الاتنين ممكن يشاركوا أكتر من link؛ uni أو bidirectional؛ وعمليات الـ mailbox هي create وsend/receive وdestroy.',
+      ar: 'نظّم إجابتك في مقارنة واضحة: **Direct**: كل process بتسمّي التانية صراحة (`send(P, message)` و `receive(Q, message)`)، الـ link بيتنشئ تلقائيًا، بيربط اتنين processes بالظبط، link واحد بس لكل زوج، وغالبًا bidirectional. **Indirect**: الرسايل بتروح وتيجي عبر mailbox (port) ليه unique id (`send(A, message)` و `receive(A, message)`)، الـ link بيتنشئ بس لو بيشاركوا نفس الـ mailbox، ممكن يربط processes كتير، والزوج ممكن يشارك أكتر من link، وعمليات الـ mailbox هي create و send/receive و destroy.',
     },
     takeaway: {
       en: 'Direct = name the process, one pair, one link. Indirect = name the mailbox, many processes, many links.',
-      ar: 'الـ Direct = سمّي الـ process، اتنين، link واحد. الـ Indirect = سمّي الـ mailbox، processes كتير، links كتير.',
+      ar: 'الـ Direct = تسمية الـ process، زوج واحد، link واحد؛ والـ Indirect = mailbox مشترك، processes كتير، و links متعددة.',
     },
   },
 
@@ -1141,11 +852,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The stub is the “client-side proxy for the actual procedure on the server”; it **locates the server** (the port) and **marshalls the parameters** — packs them into a form that can travel over the network — and sends the message to the server-side stub, which unpacks them and performs the procedure. All three: (d).',
-      ar: 'الـ stub هو “client-side proxy for the actual procedure on the server”؛ بي**حدد مكان الـ server** (الـ port) وبي**عمل marshalling للـ parameters** — يعني يحزمها في شكل ينفع يتبعت على الشبكة — وبيبعت الرسالة للـ server-side stub، اللي بيفكّها وينفّذ الـ procedure. التلاتة: (d).',
+      ar: 'الـ client-side stub هو الوكيل (proxy) على جهاز الـ client للدالة الفعلية اللي على الـ server: **بيحدد مكان الـ port** على الـ server، **وبيعمل marshalling للـ parameters** (يحزمها في صورة قابلة للنقل عبر الشبكة)، وبعدين يبعت الرسالة للـ server-side stub اللي بيفكّها وينفّذ الدالة. التلاتة صح: الاختيار (d).',
     },
     takeaway: {
       en: 'Client stub: locate the server port → marshal parameters → send to the server stub.',
-      ar: 'الـ Client stub: يلاقي port الـ server ← يعمل marshal للـ parameters ← يبعت للـ server stub.',
+      ar: 'خطوات الـ client stub: تحديد الـ port على الـ server، ثم عمل marshalling للـ parameters، ثم إرسال الرسالة للـ server stub.',
     },
   },
   {
@@ -1169,11 +880,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'RPC “abstracts procedure calls between processes on **networked systems**” — a procedure call that crosses to another machine. Answer (c).',
-      ar: 'الـ RPC “abstracts procedure calls between processes on **networked systems**” — procedure call بيعدّي لجهاز تاني. الإجابة (c).',
+      ar: 'الـ RPC بيوفّر تجريد لاستدعاء الدوال بين processes على **أجهزة منفصلة متصلة بشبكة (networked systems)** كأن الاستدعاء محلي. الإجابة (c).',
     },
     takeaway: {
       en: 'RPC = call a procedure on another machine as if it were local.',
-      ar: 'الـ RPC = تنادي procedure على جهاز تاني كأنها local.',
+      ar: 'الـ RPC = استدعاء دالة على جهاز منفصل عبر الشبكة كأنها محلية.',
     },
   },
   {
@@ -1197,11 +908,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**Remote Method Invocation (RMI)** is a Java mechanism similar to RPC that lets a Java program on one machine invoke a method on a remote object. Answer (c).',
-      ar: '**Remote Method Invocation (RMI)** آلية في Java شبه الـ RPC، بتخلي برنامج Java على جهاز ينادي method على remote object. الإجابة (c).',
+      ar: '**Remote Method Invocation (RMI)** هي آلية في Java شبه الـ RPC، بتسمح لبرنامج Java على جهاز إنه ينادي method على remote object موجود على جهاز تاني. الإجابة (c).',
     },
     takeaway: {
       en: 'RMI = Remote Method Invocation (Java’s RPC for objects).',
-      ar: 'الـ RMI = Remote Method Invocation (الـ RPC بتاع Java للـ objects).',
+      ar: 'الـ RMI = Remote Method Invocation (مكافئ الـ RPC في Java للتعامل مع الـ objects).',
     },
   },
   {
@@ -1231,11 +942,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Same fact, different order: **Remote Method Invocation** is option (d) here. Read the letters — the 2024 paper puts it at (c).',
-      ar: 'نفس المعلومة بترتيب مختلف: **Remote Method Invocation** هنا هي (d). خد بالك من الحرف — ورقة 2024 حطّتها في (c).',
+      ar: 'نفس المعلومة بترتيب اختيارات مختلف: **Remote Method Invocation** هنا في (d) بدل (c) في ورقة 2024.',
     },
     takeaway: {
       en: 'Method, not memory; invocation, not installation.',
-      ar: 'Method مش memory؛ وinvocation مش installation.',
+      ar: 'احفظها صح: Method مش memory، و invocation مش installation.',
     },
   },
   {
@@ -1261,12 +972,12 @@ export const chapter3Questions: Question[] = [
     sourceRefs: [{ examId: 'final_nodate2', question: 'Q4' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'The four techniques are listed and described on **sockets** (endpoint = IP address + port), **RPC** (procedure calls across a network through stubs that marshal parameters), **pipes** (ordinary: one-way, parent–child; named/FIFO: two-way, no parent–child, several processes) and **RMI** (Java: invoke a method on a remote object). Give each one a definition and one key property.',
-      ar: 'التقنيات الأربعة مكتوبة في المحاضرة ومشروحة في **sockets** (نقطة اتصال = IP address + port)، و**RPC** (procedure calls عبر الشبكة عن طريق stubs بتعمل marshal للـ parameters)، و**pipes** (العادية: اتجاه واحد وأب–ابن؛ الـ named/FIFO: اتجاهين ومن غير أب–ابن وأكتر من process)، و**RMI** (في Java: تنادي method على remote object). اكتب لكل واحدة تعريف وخاصية أساسية.',
+      en: 'The four techniques covered in the lecture are: **sockets** (endpoint = IP address + port), **RPC** (procedure calls across a network through stubs that marshal parameters), **pipes** (ordinary: one-way, parent–child; named/FIFO: two-way, no parent–child, several processes) and **RMI** (Java: invoke a method on a remote object). Give each one a definition and one key property.',
+      ar: 'التقنيات الأربعة المشروحة في المحاضرة هي: **sockets** (نقطة اتصال عبارة عن IP address + port)، و **RPC** (استدعاء دوال عبر الشبكة من خلال stubs بتعمل marshalling للـ parameters)، و **pipes** (العادية: اتجاه واحد وتحتاج علاقة أب–ابن؛ والـ named/FIFO: اتجاهين بدون علاقة أب–ابن وبتخدم أكتر من process)، و **RMI** (في Java: استدعاء method على remote object باستخدام stub و skeleton). اكتب لكل تقنية تعريف واضح وخاصية أساسية.',
     },
     takeaway: {
       en: 'Client–server: Sockets · RPC · Pipes · RMI.',
-      ar: 'الـ Client–server: Sockets · RPC · Pipes · RMI.',
+      ar: 'تقنيات الـ client–server الأربعة: Sockets · RPC · Pipes · RMI.',
     },
   },
 ]

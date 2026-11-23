@@ -1,7 +1,7 @@
 import type { Section } from '../../../types'
 import { part, t } from '../../sections/helpers'
 
-/** Slides 25–39: cooperating processes, shared memory (bounded buffer) and message passing. */
+/** Cooperating processes, shared memory (bounded buffer), and message passing (naming, sync, buffering). */
 export const ipc: Section = {
   id: 'c3-ipc',
   chapterId: 'chapter-3',
@@ -9,293 +9,380 @@ export const ipc: Section = {
   kicker: 'Lesson 04',
   title: 'Interprocess Communication',
   shortTitle: 'IPC',
-  summary: t(
-    'Why processes cooperate, the two IPC models, the bounded-buffer producer–consumer solution with shared memory, and message passing in full: direct and indirect naming, mailboxes, blocking and non-blocking operations, and the three buffering capacities.',
-    'ليه الـ processes بتتعاون، وموديلين الـ IPC، وحل الـ producer–consumer بالـ bounded buffer والـ shared memory، والـ message passing بالكامل: الـ direct والـ indirect، والـ mailboxes، والـ blocking والـ non-blocking، وتلات أنواع الـ buffering.',
+  examWeight: 'high',
+  tldr: t(
+    'Cooperating processes communicate via Shared Memory (fastest on one machine, programmer handles sync) or Message Passing (kernel-managed send/receive, ideal for small data or distributed systems). Master Direct vs Indirect (mailboxes), Blocking vs Non-blocking (rendezvous), and Zero/Bounded/Unbounded buffering.',
+    'الـ cooperating processes بتتواصل عن طريق Shared Memory (الأسرع على نفس الجهاز مع مسؤولية المبرمج عن التزامن) أو Message Passing (بإدارة الـ kernel عبر `send`/`receive` ومناسب للأنظمة الموزعة). ركّز على Direct مقابل Indirect (الـ mailboxes)، والـ Blocking (rendezvous)، وأنواع الـ Buffering التلاتة.',
   ),
-  objectives: [
-    t('Give the four reasons for cooperating processes and the two IPC models.', 'تذكر الأربع أسباب لتعاون الـ processes وموديلين الـ IPC.'),
-    t('Trace the bounded-buffer producer and consumer and explain why only BUFFER_SIZE − 1 slots are used.', 'تتابع الـ producer والـ consumer في الـ bounded buffer وتشرح ليه بنستخدم BUFFER_SIZE − 1 بس.'),
-    t('Contrast direct and indirect communication, including mailbox operations and sharing.', 'تقارن الـ direct بالـ indirect، ومعاهم عمليات الـ mailbox والمشاركة فيه.'),
-    t('Explain blocking vs non-blocking, rendezvous, and zero/bounded/unbounded buffering.', 'تشرح الـ blocking والـ non-blocking والـ rendezvous، والـ buffering الـ zero والـ bounded والـ unbounded.'),
-  ],
-  estimatedMinutes: 20,
+  summary: t(
+    'Why processes cooperate, Shared Memory vs Message Passing trade-offs, the circular bounded-buffer producer–consumer solution, direct vs indirect naming (mailboxes and ownership), fixed vs variable message size, synchronization, and the unified buffering & blocking matrix.',
+    'أسباب تعاون الـ processes، ومقارنة Shared Memory مع Message Passing ومتى نستخدم كل واحد، وحل الـ circular bounded buffer، والـ direct مقابل الـ indirect (وملكية ومشاركة الـ mailbox)، وحجم الرسائل، ومصفوفة التزامن والـ buffering الموحّدة.',
+  ),
+  estimatedMinutes: 18,
   quizId: 'quiz-c3-ipc',
   crossRefQuestionIds: [
     'c2-ipc-models-mcq',
     'c2-ipc-models-fill',
     'c2-ipc-operations-2024',
     'c2-ipc-operations-2020',
-    'c2-ipc-models-direct-short',
   ],
   blocks: [
     {
       kind: 'lead',
       text: t(
-        'Processes are either **independent** or **cooperating**. A cooperating process can affect or be affected by other processes, including by sharing data — and cooperating processes need an **interprocess communication (IPC)** mechanism.',
-        'الـ processes يا إما **independent** يا إما **cooperating**. الـ cooperating process ممكن تأثّر أو تتأثّر بـ processes تانية، ومن ضمنها مشاركة الداتا — والـ cooperating processes محتاجة آلية **interprocess communication (IPC)**.',
+        'Processes are either **independent** or **cooperating**. A cooperating process can affect or be affected by other processes (including sharing data) and requires an ==interprocess communication (IPC)== mechanism.',
+        'الـ processes يا إما **مستقلة (independent)** يا إما **متعاونة (cooperating)**. الـ cooperating process تقدر تأثّر أو تتأثّر بغيرها (بما في ذلك مشاركة البيانات)، وعشان كده بتحتاج آلية ==interprocess communication (IPC)==.',
       ),
     },
 
-    part(t('Why cooperate, and how', 'ليه يتعاونوا، وإزاي')),
+    part(t('Why cooperate & the two IPC models', 'أسباب التعاون وموديلات الـ IPC')),
     {
       kind: 'cards',
       columns: 4,
       items: [
-        { icon: 'link', title: 'Information sharing', body: t('Several processes need the same data.', 'كذا process محتاجين نفس الداتا.'), tone: 'cyan' },
-        { icon: 'zap', title: 'Computation speedup', body: t('Split a task into parts that run in parallel.', 'تقسّم المهمة لأجزاء تشتغل مع بعض.'), tone: 'amber' },
-        { icon: 'puzzle', title: 'Modularity', body: t('Build a system from separate processes.', 'تبني النظام من processes منفصلة.'), tone: 'violet' },
-        { icon: 'handshake', title: 'Convenience', body: t('A user works on many tasks at once.', 'المستخدم يشتغل على كذا حاجة في نفس الوقت.'), tone: 'teal' },
+        { icon: 'link', title: 'Information sharing', body: t('Multiple processes access the same shared files or data.', 'كذا process محتاجين يوصلوا لنفس الملفات أو البيانات.'), tone: 'cyan' },
+        { icon: 'zap', title: 'Computation speedup', body: t('Break a task into subtasks running in parallel on multiple cores.', 'تقسيم المهمة لأجزاء تشتغل بالتوازي على أكتر من core.'), tone: 'amber' },
+        { icon: 'puzzle', title: 'Modularity', body: t('Structure the system cleanly as separate specialized processes.', 'بناء النظام في صورة processes منفصلة ومتخصصة.'), tone: 'violet' },
+        { icon: 'handshake', title: 'Convenience', body: t('One user edits, prints, and compiles at the same time.', 'المستخدم يشغّل كذا مهمة في نفس الوقت بسهولة.'), tone: 'teal' },
       ],
     },
     {
       kind: 'versus',
-      title: t('Two models of IPC', 'موديلين الـ IPC'),
-      left: { title: '(a) Message passing', icon: 'send', tone: 'rose', tagline: t('A message queue m0 … mn in the kernel', 'Message queue من m0 لـ mn في الـ kernel') },
-      right: { title: '(b) Shared memory', icon: 'memory', tone: 'violet', tagline: t('A region both processes access', 'منطقة الاتنين بيوصلولها') },
+      title: t('Two IPC models — and when to use each', 'موديلين الـ IPC — وإمتى نستخدم كل واحد'),
+      left: { title: '(a) Message passing', icon: 'send', tone: 'rose', tagline: t('Kernel-managed message queue', 'طابور رسائل داخل الـ kernel') },
+      right: { title: '(b) Shared memory', icon: 'memory', tone: 'violet', tagline: t('Shared RAM region between processes', 'منطقة RAM مشتركة بين الـ processes') },
       rows: [
-        { aspect: 'How data moves', left: t('Process A sends; the **kernel** queues the message; process B receives', 'الـ A بتبعت؛ الـ **kernel** بيحط الرسالة في queue؛ والـ B بتستقبل'), right: t('A and B read and write the **shared region** directly', 'الـ A والـ B بيقروا ويكتبوا في **المنطقة المشتركة** على طول') },
-        { aspect: 'Shared variables', left: t('None — communication **without resorting to shared variables**', 'مفيش — تواصل **من غير shared variables**'), right: t('Yes — the buffer itself is shared', 'أيوه — الـ buffer نفسه مشترك') },
+        {
+          aspect: t('How data moves', 'طريقة نقل الداتا'),
+          left: t('Process A calls `send()`; the **kernel** queues the message; Process B calls `receive()`.', 'الـ process A بتنادي `send()`، فالـ **kernel** بيحفظ الرسالة في queue، والـ process B بتستقبلها بـ `receive()`.'),
+          right: t('Processes read and write the **shared memory region** directly without shared-data kernel calls.', 'الـ processes بتقرا وتكتب في **المنطقة المشتركة** مباشرة كأنها ذاكرتها العادية.'),
+        },
+        {
+          aspect: t('Kernel overhead & speed', 'التكلفة والسرعة'),
+          left: t('Every `send()` / `receive()` is a **system call** (slower for large volumes).', 'كل `send()` أو `receive()` بيحتاج **system call** للـ kernel (أبطأ مع البيانات الكبيرة).'),
+          right: t('System calls needed **only to set up** the shared region — afterwards accesses run at **full memory speed**.', 'بنحتاج system calls **وقت الإنشاء فقط** — وبعدها القراءة والكتابة بسرعة الذاكرة الكاملة.'),
+        },
+        {
+          aspect: t('Best used when', 'الأنسب في حالة'),
+          left: t('Exchanging **smaller amounts of data** (no conflicts to manage) and across **distributed / networked computers**.', 'تبادل **بيانات صغيرة** (بدون وجع دماغ التزامن اليدوي) وأسهل بكتير في **الأنظمة الموزّعة عبر شبكة**.'),
+          right: t('Moving **large data at maximum speed** on the **same machine** (programmer handles synchronization).', 'نقل **كميات بيانات كبيرة بأقصى سرعة** على **نفس الجهاز** (بس المبرمج مسؤول عن التزامن).'),
+        },
       ],
     },
 
-    part(t('Producer–consumer with shared memory', 'الـ Producer–consumer بالـ shared memory')),
+    part(t('Producer–consumer with shared memory', 'مشكلة الـ Producer–Consumer بالـ Shared Memory')),
     {
       kind: 'cards',
       columns: 2,
       intro: t(
-        'The paradigm for cooperating processes: a **producer** produces information that a **consumer** consumes — a compiler produces assembly code for the assembler; a web server produces HTML files for the browser. To run them concurrently, use a **buffer** in shared memory, filled by the producer and emptied by the consumer.',
-        'النموذج الأساسي للتعاون: **producer** بيطلّع معلومات و**consumer** بيستهلكها — الـ compiler بيطلّع assembly code للـ assembler؛ والـ web server بيطلّع HTML files للـ browser. وعشان يشتغلوا مع بعض، بنستخدم **buffer** في shared memory، الـ producer يملاه والـ consumer يفضّيه.',
+        'Classic cooperating paradigm: a **producer** creates items (e.g. compiler → assembly; web server → HTML) consumed by a **consumer** (assembler; browser) through a shared **buffer**:',
+        'النموذج الأشهر للتعاون: **producer** بينتج بيانات (زي الـ compiler للـ assembler، أو الـ web server للـ browser) و**consumer** بيستهلكها من خلال **buffer** مشترك:',
       ),
       items: [
-        { icon: 'trending', title: 'Unbounded buffer', body: t('Places **no practical limit** on the size of the buffer.', '**مفيش حد عملي** لحجم الـ buffer.'), tone: 'teal' },
-        { icon: 'archive', title: 'Bounded buffer', body: t('Assumes a **fixed buffer size** — the case the lecture codes.', 'بيفترض **حجم ثابت** للـ buffer — ودي الحالة اللي المحاضرة كاتبة كودها.'), tone: 'amber' },
+        {
+          icon: 'trending',
+          title: 'Unbounded buffer',
+          body: t('No practical limit on buffer size. **Producer never waits**; only the **consumer waits** if the buffer is empty.', 'مفيش حد عملي لحجم الـ buffer. **الـ producer عمره ما بيستنى**؛ بس **الـ consumer بيستنى** لو الـ buffer فاضي.'),
+          tone: 'teal',
+        },
+        {
+          icon: 'archive',
+          title: 'Bounded buffer',
+          body: t('Fixed buffer size (`BUFFER_SIZE`). **Producer waits** if the buffer is full; **consumer waits** if the buffer is empty.', 'حجم ثابت (`BUFFER_SIZE`). **الـ producer بيستنى** لو الـ buffer مليان؛ **والـ consumer بيستنى** لو فاضي.'),
+          tone: 'amber',
+        },
+      ],
+    },
+    {
+      kind: 'formula',
+      title: t('Circular bounded-buffer conditions', 'شروط الـ Circular Bounded Buffer'),
+      formulas: [
+        {
+          expr: 'Empty: in == out',
+          label: t('Consumer spins while buffer has no items', 'الـ consumer بيستنى طول ما مفيش عناصر'),
+          note: t('`in` points to the next free slot; `out` points to the first full slot.', 'المؤشر `in` بيشاور على أول خانة فاضية، و`out` على أول خانة مليانة.'),
+        },
+        {
+          expr: 'Full: (in + 1) % BUFFER_SIZE == out',
+          label: t('Producer spins when only 1 slot remains free', 'الـ producer بيستنى لما يتبقى خانة فاضية واحدة'),
+          note: t('Using only `in` and `out`, filling the last slot would also make `in == out` (indistinguishable from empty) — so this solution uses **at most `BUFFER_SIZE - 1`** elements.', 'باستخدام `in` و`out` فقط، ملء آخر خانة هيخلّي `in == out` زي الفاضي بالظبط — فعشان نفرّق بينهم الحل ده بيستخدم **`BUFFER_SIZE - 1`** خانة بالكتير.'),
+        },
       ],
     },
     {
       kind: 'code',
-      title: 'Bounded buffer — shared data, producer, consumer',
+      title: 'Bounded buffer — shared data, producer & consumer',
       language: 'c',
       code: `#define BUFFER_SIZE 10
-typedef struct {
-    . . .
-} item;
-
 item buffer[BUFFER_SIZE];
-int in = 0;
-int out = 0;
+int in = 0, out = 0;
 
 /* Producer */
-item next_produced;
 while (true) {
     /* produce an item in next_produced */
     while (((in + 1) % BUFFER_SIZE) == out)
-        ;   /* do nothing -- no free buffers */
+        ;   /* do nothing -- buffer full */
     buffer[in] = next_produced;
     in = (in + 1) % BUFFER_SIZE;
 }
 
 /* Consumer */
-item next_consumed;
 while (true) {
     while (in == out)
-        ;   /* do nothing -- empty buffers */
+        ;   /* do nothing -- buffer empty */
     next_consumed = buffer[out];
     out = (out + 1) % BUFFER_SIZE;
     /* consume the item in next_consumed */
 }`,
       caption: t(
-        '`in` = next free slot, `out` = first full slot. Empty when **in == out**; full when **(in + 1) % BUFFER_SIZE == out**.',
-        '`in` = الخانة الفاضية الجاية، `out` = أول خانة مليانة. فاضي لما **in == out**؛ ومليان لما **(in + 1) % BUFFER_SIZE == out**.',
+        'Correct for one producer and one consumer, using up to `BUFFER_SIZE - 1` slots.',
+        'حل صحيح لـ producer واحد مع consumer واحد، ويستغل حتى `BUFFER_SIZE - 1` خانة.',
       ),
     },
     {
       kind: 'visual',
       id: 'bounded-buffer',
-      title: t('Run the circular buffer', 'شغّل الـ circular buffer'),
+      title: t('Run the circular buffer', 'جرّب الـ Circular Buffer عمليًا'),
       caption: t(
-        'Produce and consume and watch in and out chase each other. Try to fill all the slots — you can’t: the solution is correct, but uses only BUFFER_SIZE − 1 elements.',
-        'اعمل produce وconsume وشوف in وout بيجروا ورا بعض. جرّب تملا كل الخانات — مش هتعرف: الحل صحيح، بس بيستخدم BUFFER_SIZE − 1 عنصر بس.',
-      ),
-    },
-    {
-      kind: 'callout',
-      tone: 'insight',
-      title: t('Why only BUFFER_SIZE − 1?', 'ليه BUFFER_SIZE − 1 بس؟'),
-      body: t(
-        'With only `in` and `out`, a completely full buffer would also give **in == out** — the same test as empty. So the producer stops one slot early, keeping full and empty distinguishable.',
-        'بـ `in` و`out` بس، لو الـ buffer اتملى كله هيبقى **in == out** — نفس شرط الفاضي بالظبط. فالـ producer بيقف قبلها بخانة، عشان نفرّق بين المليان والفاضي.',
+        'Produce and consume items and watch `in` chase `out`. Notice why the final slot stays empty.',
+        'جرّب الـ produce والـ consume وشوف `in` وهو بيلحق `out`، وليه الخانة الأخيرة لازم تفضل فاضية.',
       ),
     },
 
-    part(t('Message passing', 'الـ Message passing')),
+    part(t('Message passing: links, naming & mailboxes', 'الـ Message Passing: الروابط، التسمية، والـ Mailboxes')),
     {
       kind: 'flow',
-      title: t('Communicate and synchronize without shared variables', 'تواصل وتزامن من غير shared variables'),
+      title: t('Minimum requirements for message passing', 'المتطلبات الأساسية للـ Message Passing'),
       steps: [
-        { icon: 'link', label: 'Establish a link', detail: t('If P and Q wish to communicate, a **communication link** must exist between them.', 'لو P وQ عايزين يتواصلوا، لازم يبقى فيه **communication link** بينهم.'), tone: 'violet' },
-        { icon: 'send', label: 'send(message)', detail: t('Message size fixed or variable.', 'حجم الرسالة ثابت أو متغيّر.'), tone: 'cyan' },
-        { icon: 'inbox', label: 'receive(message)', detail: t('The IPC facility provides at least these two operations.', 'الـ IPC facility بيوفّر العمليتين دول على الأقل.'), tone: 'teal' },
+        {
+          icon: 'link',
+          label: 'Establish a link',
+          detail: t('If processes P and Q wish to communicate, a ==communication link must exist== between them.', 'لو عمليتين عايزين يتواصلوا، لازم يكون فيه ==communication link== بينهم الأول.'),
+          tone: 'violet',
+        },
+        {
+          icon: 'send',
+          label: 'send(message)',
+          detail: t('First core IPC operation; message size may be fixed or variable.', 'أول عملية أساسية في الـ IPC؛ وحجم الرسالة ممكن يكون ثابت أو متغيّر.'),
+          tone: 'cyan',
+        },
+        {
+          icon: 'inbox',
+          label: 'receive(message)',
+          detail: t('Second core IPC operation; receives messages without shared variables.', 'تاني عملية أساسية في الـ IPC؛ وبتستقبل الرسائل بدون أي shared variables.'),
+          tone: 'teal',
+        },
       ],
       caption: t(
-        'Logical implementation of the link: **direct or indirect** · **synchronous or asynchronous** · **automatic or explicit buffering**. Design questions: how are links established? can a link serve more than two processes? how many links per pair? what is its capacity? fixed or variable message size? unidirectional or bidirectional?',
-        'التنفيذ المنطقي للـ link: **direct أو indirect** · **synchronous أو asynchronous** · **automatic أو explicit buffering**. أسئلة التصميم: الـ links بتتعمل إزاي؟ الـ link ينفع لأكتر من اتنين processes؟ كام link بين كل اتنين؟ سعته قد إيه؟ حجم الرسالة ثابت ولا متغيّر؟ اتجاه واحد ولا اتجاهين؟',
+        'Logical link design covers three axes: **direct vs indirect naming**, **synchronous vs asynchronous** operations, and **automatic vs explicit buffering** (plus link capacity, direction, and message size).',
+        'تصميم الـ communication link المنطقي بيعتمد على 3 محاور: **التسمية (direct مقابل indirect)**، **والتزامن (synchronous مقابل asynchronous)**، **والـ buffering** (إلى جانب سعة الرابط، واتجاهه، وحجم الرسالة).',
       ),
     },
     {
       kind: 'versus',
-      title: t('Direct vs indirect communication', 'الـ Direct مقابل الـ Indirect'),
-      left: { title: 'Direct', icon: 'user', tone: 'cyan', tagline: t('Name the process', 'سمّي الـ process') },
-      right: { title: 'Indirect', icon: 'inbox', tone: 'amber', tagline: t('Name the mailbox (port)', 'سمّي الـ mailbox (port)') },
+      title: t('Fixed-size vs variable-size messages', 'الرسائل ثابتة الحجم مقابل متغيّرة الحجم'),
+      left: { title: 'Fixed-size messages', icon: 'archive', tone: 'cyan', tagline: t('Simpler OS, harder app', 'أسهل للـ OS وأصعب للمبرمج') },
+      right: { title: 'Variable-size messages', icon: 'boxes', tone: 'amber', tagline: t('Harder OS, simpler app', 'أصعب للـ OS وأسهل للمبرمج') },
       rows: [
-        { aspect: 'Primitives', left: t('`send(P, message)` · `receive(Q, message)`', '`send(P, message)` · `receive(Q, message)`'), right: t('`send(A, message)` · `receive(A, message)` — A is a mailbox with a unique id', '`send(A, message)` · `receive(A, message)` — الـ A ده mailbox ليه id فريد') },
-        { aspect: 'Link established', left: t('**Automatically**', '**Automatically**'), right: t('Only if the processes **share a common mailbox**', 'بس لو الـ processes **بيشاركوا mailbox واحد**') },
-        { aspect: 'Processes per link', left: t('**Exactly one pair**', '**اتنين بالظبط**'), right: t('**Many** processes', 'processes **كتير**') },
-        { aspect: 'Links per pair', left: t('**Exactly one**', '**واحد بالظبط**'), right: t('**Several** links', 'links **كتير**') },
-        { aspect: 'Direction', left: t('May be unidirectional, **usually bidirectional**', 'ممكن اتجاه واحد، بس **غالبًا اتجاهين**'), right: t('Unidirectional or bidirectional', 'اتجاه واحد أو اتجاهين') },
+        {
+          aspect: t('System implementation', 'التنفيذ داخل الـ OS'),
+          left: t('**Straightforward** at the system level', '**سهل وبسيط** على مستوى النظام'),
+          right: t('**More complex** system-level buffer management', '**أكثر تعقيدًا** في إدارة الذاكرة على مستوى النظام'),
+        },
+        {
+          aspect: t('Programming task', 'شغل المبرمج'),
+          left: t('**Harder** — applications must split or pad data to fit', '**أصعب** — المبرمج لازم يقسّم أو يكمّل البيانات لتناسب الحجم الثابت'),
+          right: t('**Simpler** — send data directly at its natural size', '**أبسط** — بتبعت البيانات بحجمها الطبيعي مباشرة'),
+        },
       ],
     },
     {
-      kind: 'cards',
-      columns: 2,
-      items: [
+      kind: 'versus',
+      title: t('Direct vs indirect communication (naming)', 'التواصل المباشر (Direct) مقابل غير المباشر (Indirect)'),
+      left: { title: 'Direct', icon: 'user', tone: 'cyan', tagline: t('Name the other process explicitly', 'سمّي الـ process التانية بالاسم') },
+      right: { title: 'Indirect', icon: 'inbox', tone: 'amber', tagline: t('Send/receive via a mailbox (port)', 'التبادل عبر mailbox أو port') },
+      rows: [
         {
-          icon: 'inbox',
-          tag: '',
-          title: 'Mailbox operations',
-          body: t('**Create** a new mailbox — created (and then owned) by a process or by the OS · **send and receive** through it — only the owner process can receive through its mailbox · **destroy** it (by the owner).', '**Create** mailbox جديد — بيعمله (ويمتلكه) process أو الـ OS · **send وreceive** من خلاله — الـ owner بس هو اللي يستقبل من الـ mailbox بتاعه · **destroy** (من الـ owner).'),
-          tone: 'amber',
+          aspect: t('Primitives', 'العمليات'),
+          left: t('`send(P, message)` · `receive(Q, message)`', 'إرسال لـ process محددة بـ `send(P, message)` واستقبال بـ `receive(Q, message)`'),
+          right: t('`send(A, message)` · `receive(A, message)` (`A` = mailbox with unique ID)', 'إرسال لـ mailbox محدد بـ `send(A, message)` واستقبال بـ `receive(A, message)` حيث `A` ليه ID فريد'),
         },
         {
-          icon: 'split',
-          tag: '',
-          title: 'Mailbox sharing: who gets the message?',
-          body: t('P1, P2 and P3 share mailbox A (owned by the OS); P1 sends, P2 and P3 receive. Solutions: allow a link to be associated with **at most two processes** · allow **only one process at a time** to execute a receive · let the system **select the receiver arbitrarily** and notify the sender who it was.', 'P1 وP2 وP3 بيشاركوا mailbox A (الـ OS هو الـ owner)؛ P1 بيبعت، وP2 وP3 بيستقبلوا. الحلول: الـ link يرتبط بـ **اتنين processes بالكتير** · **process واحدة بس في المرة** تعمل receive · النظام **يختار الـ receiver عشوائي** ويقول للـ sender مين استقبل.'),
-          tone: 'violet',
+          aspect: t('Link creation', 'إنشاء الرابط'),
+          left: t('Established **automatically** once processes name each other', 'بيتعمل **تلقائيًا (automatically)** بمجرد ما كل process تسمّي التانية'),
+          right: t('Established **only if** the processes share a common mailbox', 'بيتعمل **فقط لو** الـ processes بيشاركوا نفس الـ mailbox'),
+        },
+        {
+          aspect: t('Processes per link', 'عدد الـ Processes على الرابط'),
+          left: t('==Exactly one pair== (2 processes)', '==زوج واحد بالظبط== (اتنين processes بس)'),
+          right: t('May be associated with **many processes**', 'ممكن يرتبط بـ **أكتر من process**'),
+        },
+        {
+          aspect: t('Links per pair', 'عدد الروابط بين كل اتنين'),
+          left: t('==Exactly one link== per pair', '==رابط واحد بالظبط== بين كل اتنين'),
+          right: t('A pair may share **several links** (one per shared mailbox)', 'ممكن الاتنين يشاركوا **كذا رابط** (رابط لكل mailbox مشترك)'),
+        },
+        {
+          aspect: t('Direction', 'الاتجاه'),
+          left: t('Unidirectional or (usually) **bidirectional**', 'اتجاه واحد، لكن **غالبًا اتجاهين (bidirectional)**'),
+          right: t('Unidirectional or bidirectional', 'اتجاه واحد أو اتجاهين'),
+        },
+      ],
+      trap: t(
+        'Top IPC trap: ==mailboxes (ports) belong ONLY to indirect communication== — never direct! And in direct communication, a link serves **exactly two processes** with **exactly one link** per pair.',
+        'أشهر فخ في الـ IPC: ==الـ mailboxes (أو الـ ports) خاصة بالـ indirect communication فقط== — مش الـ direct أبدًا! وفي الـ direct، الرابط بيربط **اتنين processes بالظبط** وفيه **رابط واحد بس** بين كل زوج.',
+      ),
+    },
+    {
+      kind: 'versus',
+      title: t('Mailbox ownership: Process-owned vs OS-owned', 'ملكية الـ Mailbox: مملوك لـ Process مقابل مملوك للـ OS'),
+      left: { title: 'Owned by a Process', icon: 'user', tone: 'teal', tagline: t('Part of the owner’s address space', 'جزء من مساحة الـ process المالكة') },
+      right: { title: 'Owned by the OS', icon: 'shield', tone: 'violet', tagline: t('Independent kernel object', 'كائن مستقل بيديره الـ kernel') },
+      rows: [
+        {
+          aspect: t('Who can receive', 'مين يقدر يستقبل'),
+          left: t('**Only the owner process** receives messages; other processes can only send to it.', '**الـ owner process فقط** هي اللي بتستقبل منه؛ وباقي الـ processes بتبعتله بس.'),
+          right: t('Any process granted receive rights via OS operations (`create`, `send`/`receive`, `destroy`).', 'أي process ليها صلاحية الاستقبال عبر عمليات الـ OS (`create` و`send`/`receive` و`destroy`).'),
+        },
+        {
+          aspect: t('Lifetime', 'عمر الـ Mailbox'),
+          left: t('Disappears automatically when the **owner process terminates**.', 'بيختفي تلقائيًا بمجرد ما **الـ owner process تنتهي**.'),
+          right: t('Persists independently until explicitly **destroyed**.', 'بيفضل موجود مستقلًا لحد ما يتعملّه **destroy** صراحةً.'),
+        },
+        {
+          aspect: t('Sharing ambiguity', 'مشكلة المشاركة'),
+          left: t('None — single receiver (the owner).', 'مفيش تعارض لأن المستقبل واحد بس (المالك).'),
+          right: t('If P1 sends and P2, P3 both receive on A, OS resolves via: (1) **at most 2 processes** per link, (2) **one `receive()` at a time**, or (3) **arbitrary receiver** chosen and sender notified.', 'لو P1 بعتت وكل من P2 مع P3 عملوا receive من A، الـ OS بيحلها بواحدة من 3 طرق: (1) ربط الـ link بـ **اتنين processes بالكتير**، (2) السماح لـ **process واحدة في المرة** تعمل `receive()`، (3) **اختيار مستقبل عشوائي** وإبلاغ المرسل بهويته.'),
         },
       ],
     },
 
-    part(t('Synchronization and buffering', 'الـ Synchronization والـ Buffering')),
+    part(t('Synchronization & buffering matrix', 'مصفوفة التزامن والـ Buffering')),
     {
       kind: 'table',
-      caption: t('Blocking is synchronous; non-blocking is asynchronous', 'الـ Blocking = synchronous؛ والـ non-blocking = asynchronous'),
-      headers: ['', 'send', 'receive'],
+      caption: t('Synchronization: Blocking = Synchronous · Non-blocking = Asynchronous', 'التزامن: الـ Blocking يعني Synchronous والـ Non-blocking يعني Asynchronous'),
+      headers: [t('Mode', 'الوضع'), t('send()', 'عملية send()'), t('receive()', 'عملية receive()')],
       rows: [
-        [t('Blocking (synchronous)'), t('Sender **blocks until the message is received**', 'الـ sender **بيتعطّل لحد ما الرسالة تتستلم**'), t('Receiver **blocks until a message is available**', 'الـ receiver **بيتعطّل لحد ما رسالة تبقى متاحة**')],
-        [t('Non-blocking (asynchronous)'), t('Sender **sends and continues**', 'الـ sender **بيبعت ويكمّل**'), t('Receiver gets **a valid message or null**', 'الـ receiver بياخد **رسالة صحيحة أو null**')],
+        [
+          t('**Blocking (synchronous)**', '**Blocking (متزامن / synchronous)**'),
+          t('Sender **blocks until the message is received** by the receiver (or mailbox).', 'الـ sender **بيتعطّل لحد ما الرسالة يتم استلامها**.'),
+          t('Receiver **blocks until a message is available**.', 'الـ receiver **بيتعطّل لحد ما توصل رسالة متاحة**.'),
+        ],
+        [
+          t('**Non-blocking (asynchronous)**', '**Non-blocking (غير متزامن / asynchronous)**'),
+          t('Sender **sends the message and immediately continues**.', 'الـ sender **بيبعت الرسالة ويكمّل تنفيذ فورًا**.'),
+          t('Receiver returns immediately with either **a valid message or `null`**.', 'الـ receiver بياخد فورًا إما **رسالة صحيحة أو `null`**.'),
+        ],
       ],
+      trap: t(
+        'When **both** `send()` and `receive()` are blocking, the pair is called a ==rendezvous== — making producer–consumer trivial with zero manual buffer tracking.',
+        'لما عمليتَي `send()` مع `receive()` يكونوا الاتنين **blocking**، التزامن ده اسمه ==rendezvous== — وبيخلّي حل الـ producer–consumer مباشر من غير أي متابعة يدوية للـ buffer.',
+      ),
+    },
+    {
+      kind: 'table',
+      caption: t('Unified Buffering & Blocking Matrix (queue attached to the communication link)', 'مصفوفة الـ Buffering والانتظار الموحّدة (طابور الرسائل المربوط بالـ link)'),
+      headers: [t('Capacity type', 'نوع السعة'), t('Queue size', 'حجم الطابور'), t('Buffering?', 'فيه Buffering؟'), t('When does the sender wait?', 'إمتى الـ sender بيستنى؟')],
+      rows: [
+        [
+          t('**Zero capacity**', '**سعة صفرية (Zero capacity)**'),
+          t('`0` messages', 'صفر رسائل (`0`)'),
+          t('==Without buffering==', '==بدون buffering=='),
+          t('**Always waits** until receiver receives the message (**rendezvous**).', '**بيستنى دايمًا** لحد ما الـ receiver يستلم الرسالة (**rendezvous**).'),
+        ],
+        [
+          t('**Bounded capacity**', '**سعة محدودة (Bounded capacity)**'),
+          t('Finite length `n`', 'طول محدود `n` رسالة'),
+          t('With buffering', 'فيه buffering محدود'),
+          t('**Waits only if the queue is full**; otherwise sends and continues.', '**بيستنى فقط لو الطابور مليان**؛ غير كده بيبعت ويكمّل.'),
+        ],
+        [
+          t('**Unbounded capacity**', '**سعة غير محدودة (Unbounded capacity)**'),
+          t('Infinite length `∞`', 'طول لا نهائي (`∞`)'),
+          t('With buffering', 'فيه buffering مفتوح'),
+          t('**Never waits**.', '**عمره ما بيستنى**.'),
+        ],
+      ],
+      trap: t(
+        'Two heavily tested facts on **Zero capacity**: (1) it holds ==0 messages== (never "at least one") and is called a message system ==without buffering==; (2) the sender ==blocks until the receiver receives the message==.',
+        'حقيقتين بيتكرروا كتير على **Zero capacity**: (1) بيشيل ==صفر رسائل== (أبدًا مش رسالة واحدة) وبيتسمى نظام رسائل ==بدون buffering==؛ (2) الـ sender ==بيتعطّل لحد ما الـ receiver يستلم الرسالة==.',
+      ),
     },
     {
       kind: 'code',
-      title: 'Rendezvous: producer–consumer becomes trivial',
+      title: 'Rendezvous: trivial message-passing producer–consumer',
       language: 'c',
       code: `/* Producer */
 message next_produced;
 while (true) {
     /* produce an item in next_produced */
-    send(next_produced);
+    send(next_produced);      /* blocks until consumer calls receive() */
 }
 
 /* Consumer */
 message next_consumed;
 while (true) {
-    receive(next_consumed);
+    receive(next_consumed);   /* blocks until producer calls send() */
     /* consume the item in next_consumed */
 }`,
       caption: t(
-        'If both send and receive are blocking, we have a **rendezvous** — no buffer bookkeeping is needed.',
-        'لو الـ send والـ receive الاتنين blocking، يبقى عندنا **rendezvous** — ومش محتاجين نحسب أي حاجة في الـ buffer.',
+        'With both `send()` and `receive()` blocking (rendezvous), no `in`/`out` buffer indices are needed.',
+        'مع وجود `send()` و`receive()` الاتنين blocking (حالة rendezvous)، مش محتاجين مؤشرات `in` أو `out`.',
       ),
     },
     {
       kind: 'visual',
       id: 'message-buffering',
-      title: t('Buffering lab: when does the sender wait?', 'معمل الـ Buffering: الـ sender بيستنى إمتى؟'),
+      title: t('Buffering lab: when does the sender wait?', 'معمل الـ Buffering: إمتى الـ Sender بيتعطّل؟'),
       caption: t(
-        'Pick a capacity, send a few messages and receive some. Zero capacity forces a rendezvous; bounded waits only when full; unbounded never waits.',
-        'اختار السعة، وابعت كام رسالة واستقبل شوية. الـ zero capacity بتفرض rendezvous؛ والـ bounded بيستنى لما تتملي بس؛ والـ unbounded عمره ما بيستنى.',
+        'Switch between zero, bounded, and unbounded capacities and send/receive messages to watch blocking behavior live.',
+        'بدّل بين الـ zero والـ bounded والـ unbounded capacity وابعت واستقبل رسائل عشان تشوف الانتظار عمليًا.',
       ),
     },
-    {
-      kind: 'cards',
-      columns: 3,
-      intro: t('A **queue of messages** is attached to the link, implemented in one of three ways:', 'فيه **queue of messages** مربوطة بالـ link، بتتنفّذ بطريقة من التلاتة دول:'),
-      items: [
-        { icon: 'x', tag: '0 messages', title: 'Zero capacity', body: t('Sender **must wait for the receiver** (rendezvous). No buffering.', 'الـ sender **لازم يستنى الـ receiver** (rendezvous). مفيش buffering.'), tone: 'rose' },
-        { icon: 'archive', tag: 'n messages', title: 'Bounded capacity', body: t('Finite length of n messages. Sender **must wait if the link is full**.', 'طول محدود n رسالة. الـ sender **لازم يستنى لو الـ link مليان**.'), tone: 'amber' },
-        { icon: 'trending', tag: '∞ messages', title: 'Unbounded capacity', body: t('Infinite length. Sender **never waits**.', 'طول لا نهائي. الـ sender **عمره ما بيستنى**.'), tone: 'teal' },
-      ],
-    },
-    {
-      kind: 'hook',
-      title: t('Buffering in one line', 'الـ Buffering في سطر واحد'),
-      phrase: 'Zero waits always, bounded waits when full, unbounded never waits.',
-    },
-    {
-      kind: 'confusions',
-      items: [
-        {
-          wrong: t('“Direct communication uses mailboxes or ports.”', '“الـ direct communication بيستخدم mailboxes أو ports.”'),
-          right: t('Mailboxes/ports are **indirect**. Direct names the process: send(P, …).', 'الـ mailboxes/ports دول **indirect**. الـ direct بيسمّي الـ process: send(P, …).'),
-        },
-        {
-          wrong: t('“A zero-capacity queue holds one message.”', '“الـ zero-capacity queue بتشيل رسالة واحدة.”'),
-          right: t('It holds **none**: the sender blocks until the receiver takes the message — a system **without buffering**.', 'مش بتشيل **ولا رسالة**: الـ sender بيتعطّل لحد ما الـ receiver ياخدها — نظام **من غير buffering**.'),
-        },
-        {
-          wrong: t('“Blocking send + blocking receive is an asynchronous message.”', '“Blocking send + blocking receive = asynchronous message.”'),
-          right: t('Blocking is synchronous, and the pair is called a **rendezvous**.', 'الـ Blocking هو الـ synchronous، والتركيبة اسمها **rendezvous**.'),
-        },
-      ],
-    },
+
     {
       kind: 'exam',
-      title: t('Exam radar: direct vs indirect and zero capacity', 'رادار الامتحان: الـ direct مقابل الـ indirect والـ zero capacity'),
+      title: t('Final exam radar: IPC models, naming & zero capacity', 'رادار الفاينل: موديلات الـ IPC، التسمية، والـ Zero Capacity'),
       body: t(
-        'Fourteen items. **Six** are about naming: a T/F that puts mailboxes in direct communication, the indirect-mailbox MCQ (in two papers), two direct-link MCQs with different options, a “link must exist” T/F, and a written direct-vs-indirect question. **Three** are about buffering and synchronization: zero capacity (three papers share one item), “without buffering”, and rendezvous. Five more — the two IPC models and the two operations (send and receive), plus the Midterm 2022 essay on models and naming — are implemented in Chapter 2 and included here.',
-        'أربعتاشر سؤال. **ستة** عن التسمية: T/F بيحط الـ mailboxes في الـ direct، وMCQ الـ indirect mailbox (في امتحانين)، واتنين MCQ عن الـ direct link باختيارات مختلفة، وT/F “لازم يبقى فيه link”، وسؤال مكتوب direct مقابل indirect. **تلاتة** عن الـ buffering والـ synchronization: الـ zero capacity (تلات امتحانات بيشاركوا نفس السؤال)، و“without buffering”، والـ rendezvous. وخمسة كمان — موديلين الـ IPC والعمليتين (send وreceive)، ومعاهم مقال Midterm 2022 عن الموديلات والتسمية — متنفّذين في Chapter 2 ومعروضين هنا.',
+        'Eleven final-exam items (including four cross-referenced from Chapter 2): naming the two IPC models and the two core message-passing operations; distinguishing direct links from indirect mailboxes (both MCQs, T/F, and a full written essay); checking that a communication link must exist; and identifying zero-capacity blocking and no-buffering behavior.',
+        'حداشر سؤال فاينل (منهم أربعة مشتركين مع Chapter 2): تسمية موديلين الـ IPC والعمليتين الأساسيتين في الـ message passing؛ والمقارنة بين الـ direct والـ indirect (في أسئلة الـ MCQ والـ T/F وسؤال مقالي كامل)؛ واشتراط وجود communication link؛ وخصائص الـ zero-capacity queue.',
       ),
       refs: [
         'c3-direct-mailbox-tf',
         'c3-link-must-exist-tf',
         'c3-indirect-mailbox',
         'c3-direct-link-2020',
-        'c3-direct-link-2021',
         'c3-zero-capacity-blocks',
         'c3-zero-capacity-no-buffering',
-        'c3-rendezvous',
         'c3-direct-indirect-essay',
         'c2-ipc-models-mcq',
         'c2-ipc-models-fill',
         'c2-ipc-operations-2024',
         'c2-ipc-operations-2020',
-        'c2-ipc-models-direct-short',
       ],
     },
     {
       kind: 'recap',
       items: [
-        t('Cooperate for: information sharing, computation speedup, modularity, convenience.', 'بيتعاونوا عشان: information sharing وcomputation speedup وmodularity وconvenience.'),
-        t('Two IPC models: message passing and shared memory.', 'موديلين الـ IPC: message passing وshared memory.'),
-        t('Bounded buffer: empty when in == out, full when (in+1) % SIZE == out → uses SIZE − 1 slots.', 'الـ Bounded buffer: فاضي لما in == out، ومليان لما (in+1) % SIZE == out ← بيستخدم SIZE − 1 خانة.'),
-        t('Message passing: a link, then send(message) / receive(message).', 'الـ Message passing: link، وبعدين send(message) / receive(message).'),
-        t('Direct: name the process, one pair, one link. Indirect: mailbox, many processes, several links.', 'الـ Direct: سمّي الـ process، اتنين، link واحد. الـ Indirect: mailbox، processes كتير، links كتير.'),
-        t('Blocking = synchronous; both blocking = rendezvous. Zero / bounded / unbounded capacity.', 'الـ Blocking = synchronous؛ الاتنين blocking = rendezvous. والسعة: zero / bounded / unbounded.'),
+        t('Cooperation reasons: information sharing, computation speedup, modularity, convenience.', 'أسباب التعاون: مشاركة المعلومات، وتسريع الحسابات، والـ modularity، والراحة للمستخدم.'),
+        t('Two IPC models: Shared Memory (fast on same machine, sync by programmer) and Message Passing (kernel `send`/`receive`, great for small data & distributed systems).', 'موديلين الـ IPC: الـ Shared Memory (سريع على نفس الجهاز والتزامن على المبرمج) والـ Message Passing (بإدارة الـ kernel عبر `send`/`receive` ومناسب للأنظمة الموزعة).'),
+        t('Circular bounded buffer: empty `in == out`, full `(in + 1) % BUFFER_SIZE == out` → holds `BUFFER_SIZE - 1` items.', 'الـ Circular bounded buffer: فاضي عند `in == out` ومليان عند `(in + 1) % BUFFER_SIZE == out` وبيستغل `BUFFER_SIZE - 1` خانة.'),
+        t('Direct: name process, auto link, exactly 2 processes, 1 link per pair. Indirect: mailbox (port), many processes, several links.', 'الـ Direct: تسمية الـ process، ورابط تلقائي، واتنين بالظبط، ورابط واحد لكل زوج. والـ Indirect: عبر mailbox، وأكتر من process، وعدة روابط.'),
+        t('Blocking = synchronous (both blocking = rendezvous). Zero capacity = 0 msgs, no buffering, sender blocks; Bounded waits if full; Unbounded never waits.', 'الـ Blocking متزامن (الاتنين معًا = rendezvous). والـ Zero capacity = 0 رسائل بدون buffering والمرسل يستنى؛ والـ Bounded يستنى لو مليان؛ والـ Unbounded مبيستناش.'),
       ],
     },
   ],
   examFocus: [
-    t('Indirect communication uses mailboxes (ports); direct communication names the other process.', 'الـ indirect بيستخدم mailboxes (ports)؛ والـ direct بيسمّي الـ process التانية.'),
-    t('A direct link is associated with exactly two processes, and each pair has exactly one link.', 'الـ direct link بيرتبط باتنين processes بالظبط، وكل اتنين ليهم link واحد بالظبط.'),
-    t('Zero capacity: the sender blocks until the receiver receives — no buffering, a rendezvous.', 'الـ Zero capacity: الـ sender بيتعطّل لحد ما الـ receiver يستلم — من غير buffering، rendezvous.'),
+    t('Two IPC models: shared memory and message passing; minimum message-passing operations: `send()` and `receive()` over a communication link.', 'موديلين الـ IPC هما shared memory مع message passing؛ والعمليتين الأساسيتين هما `send()` مع `receive()` عبر communication link.'),
+    t('Direct communication names the process (exactly 2 processes, 1 link); indirect communication uses mailboxes/ports (many processes, several links).', 'الـ direct بيسمّي الـ process (اتنين بالظبط ورابط واحد)؛ والـ indirect بيستخدم mailboxes/ports (عمليات كتير وعدة روابط).'),
+    t('Zero-capacity queue holds 0 messages (without buffering) and blocks the sender until the receiver receives the message (rendezvous).', 'طابور الـ zero capacity بيشيل صفر رسائل (بدون buffering) وبيعطّل المرسل حتى يستلم المستقبل الرسالة (rendezvous).'),
   ],
   keyTerms: [
-    { term: 'Cooperating process', definition: t('A process that can affect or be affected by other processes.', 'Process ممكن تأثّر أو تتأثّر بـ processes تانية.') },
-    { term: 'Bounded buffer', definition: t('A fixed-size shared buffer between producer and consumer.', 'Buffer مشترك حجمه ثابت بين الـ producer والـ consumer.') },
-    { term: 'Direct communication', definition: t('Processes name each other explicitly: send(P, m), receive(Q, m).', 'الـ processes بتسمّي بعض صراحة: send(P, m) وreceive(Q, m).') },
-    { term: 'Mailbox (port)', definition: t('A uniquely identified object that indirect messages are sent to and received from.', 'Object ليه id فريد، رسايل الـ indirect بتتبعت له وتتستقبل منه.') },
-    { term: 'Rendezvous', definition: t('Both send and receive are blocking.', 'الـ send والـ receive الاتنين blocking.') },
-    { term: 'Zero capacity', definition: t('The link queue holds 0 messages; the sender must wait for the receiver.', 'الـ queue بتاعة الـ link بتشيل صفر رسايل؛ والـ sender لازم يستنى الـ receiver.') },
+    { term: 'Cooperating process', definition: t('A process that can affect or be affected by other processes, including sharing data.', 'Process تقدر تأثّر أو تتأثّر بـ processes تانية، بما في ذلك مشاركة البيانات.') },
+    { term: 'Bounded buffer', definition: t('Fixed-size shared buffer where the producer waits when full and consumer waits when empty.', 'Buffer مشترك بحجم ثابت؛ الـ producer بيستنى لو اتملى والـ consumer بيستنى لو فضي.') },
+    { term: 'Direct communication', definition: t('Message passing where processes explicitly name each other: `send(P, msg)`, `receive(Q, msg)`.', 'تواصل بتسمّي فيه كل process التانية صراحةً: `send(P, msg)` ثم `receive(Q, msg)`.') },
+    { term: 'Mailbox (port)', definition: t('Uniquely identified object used by indirect communication to send and receive messages.', 'كائن ليه ID فريد يُستخدم في الـ indirect communication لإرسال واستقبال الرسائل.') },
+    { term: 'Rendezvous', definition: t('Message passing where both `send()` and `receive()` are blocking (synchronous).', 'حالة تزامن فيها عمليتَا `send()` مع `receive()` الاتنين blocking.') },
+    { term: 'Zero capacity', definition: t('Link queue of length 0 (no buffering); sender always blocks until receiver accepts the message.', 'طابور سعته صفر (بدون buffering)؛ المرسل بيتعطّل دايمًا لحد ما المستقبل يستلم الرسالة.') },
   ],
 }

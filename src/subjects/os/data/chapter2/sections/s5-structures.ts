@@ -1,7 +1,7 @@
 import type { Section } from '../../../types'
 import { part, t } from '../../sections/helpers'
 
-/** Slides 33–46: simple, UNIX, layered, microkernel, modules, hybrid; Mac OS X, iOS, Android. */
+/** Chapter 2, Lesson 5: OS structures — simple, UNIX, layered, microkernel, loadable modules, hybrid (Mac OS X, iOS, Android). */
 export const structures: Section = {
   id: 'c2-structures',
   chapterId: 'chapter-2',
@@ -9,279 +9,307 @@ export const structures: Section = {
   kicker: 'Lesson 05',
   title: 'Operating-System Structures',
   shortTitle: 'OS Structures',
-  summary: t(
-    'A general-purpose OS is a very large program, so how is it organised? Simple (MS-DOS), traditional UNIX, layered, microkernel, loadable modules and — what real systems use — hybrids such as Mac OS X, iOS and Android.',
-    'الـ OS العام برنامج ضخم جدًا، فبيتنظم إزاي؟ Simple (MS-DOS)، والـ UNIX التقليدي، وlayered، وmicrokernel، وloadable modules، و— اللي الأنظمة الحقيقية بتستخدمه — الـ hybrids زي Mac OS X وiOS وAndroid.',
+  examWeight: 'high',
+  tldr: t(
+    'Five OS structures: **Simple** (MS-DOS), **Layered** (==Layer 0 = hardware==, ==Layer N = user interface==), **Microkernel** (user-space services via ==message passing==), **Loadable Kernel Modules** (loaded dynamically as needed), and **Hybrid** — ==Linux, Solaris, Windows, and Mac OS X are ALL hybrids==.',
+    'خمس طرق لتنظيم الـ OS: **Simple** (MS-DOS)، و **Layered** (==Layer 0 = hardware== و ==Layer N = user interface==)، و **Microkernel** (الخدمات في الـ user space بالـ ==message passing==)، و **Loadable Kernel Modules** (بتتحمّل وقت التشغيل)، و **Hybrid** — وأنظمة ==Linux و Solaris و Windows و Mac OS X كلهم hybrid==.',
   ),
-  objectives: [
-    t('Name the five ways of structuring an OS listed.', 'تذكر الخمس طرق لتنظيم الـ OS اللي في المحاضرة.'),
-    t('Describe MS-DOS and traditional UNIX and why neither is fully layered.', 'توصف MS-DOS والـ UNIX التقليدي وليه ولا واحد فيهم layered بالكامل.'),
-    t('Explain the layered approach: layer 0 hardware, layer N user interface.', 'تشرح الـ layered approach: layer 0 الـ hardware، وlayer N الـ user interface.'),
-    t('Give the benefits and the cost of a microkernel, and how its modules communicate.', 'تذكر مميزات وعيب الـ microkernel، وإزاي الـ modules بتاعته بتتواصل.'),
-    t('Explain loadable kernel modules and classify Linux, Windows and Mac OS X as hybrids.', 'تشرح الـ loadable kernel modules وتصنّف Linux وWindows وMac OS X كـ hybrids.'),
-    t('Read the Mac OS X, iOS and Android layer stacks.', 'تقرا الـ layer stacks بتوع Mac OS X وiOS وAndroid.'),
-  ],
-  estimatedMinutes: 22,
+  summary: t(
+    'How large operating systems are organized internally: simple, traditional UNIX, layered, microkernel, loadable modules, and modern hybrid/mobile stacks.',
+    'طرق تنظيم أنظمة التشغيل الضخمة من جوه: البسيط، و UNIX التقليدي، والطبقي، والـ microkernel، والـ modules، والأنظمة الهجينة وأنظمة الموبايل.',
+  ),
+  estimatedMinutes: 17,
   quizId: 'quiz-c2-structures',
   crossRefQuestionIds: ['s1-kernel-not-true'],
   blocks: [
     part(
       t('Five ways to structure an OS', 'خمس طرق لتنظيم الـ OS'),
-      t('A general-purpose OS is a very large program. Various ways to structure one:', 'الـ OS العام برنامج ضخم جدًا. وفيه طرق مختلفة لتنظيمه:'),
+      t(
+        'A general-purpose OS is a very large program structured in five main ways.',
+        'نظام التشغيل العام برنامج ضخم بيتنظم بخمس طرق أساسية.',
+      ),
     ),
-    {
-      kind: 'flow',
-      steps: [
-        { icon: 'boxes', label: 'Simple structure', detail: t('MS-DOS', 'MS-DOS'), tone: 'rose' },
-        { icon: 'layers', label: 'Layered approach', detail: t('Layer 0 … layer N', 'Layer 0 … layer N'), tone: 'amber' },
-        { icon: 'chip', label: 'Microkernel', detail: t('Mach', 'Mach'), tone: 'violet' },
-        { icon: 'puzzle', label: 'Modules', detail: t('Linux, Solaris', 'Linux وSolaris'), tone: 'teal' },
-        { icon: 'split', label: 'Hybrid systems', detail: t('Most modern OSs', 'معظم الـ OSs الحديثة'), tone: 'cyan' },
-      ],
-    },
     {
       kind: 'visual',
       id: 'os-structure-explorer',
-      title: t('Structure explorer: compare every diagram', 'مستكشف التنظيم: قارن كل رسومات المحاضرة'),
+      title: t('Interactive structure explorer (7 diagrams)', 'مستكشف التنظيم المعماري (7 رسومات تفاعلية)'),
       caption: t(
-        'Each tab redraws one of the lecture’s diagrams. In the layered and microkernel tabs, send a request and watch which way it is allowed to travel.',
-        'كل tab بيرسم رسمة من رسومات المحاضرة. في tabs الـ layered والـ microkernel ابعت request وشوف مسموح له يمشي في أنهي اتجاه.',
+        'Switch tabs to inspect MS-DOS, UNIX, Layered, Microkernel, Solaris Modules, Mac OS X, and iOS/Android.',
+        'بدّل الـ tabs لمشاهدة MS-DOS و UNIX و Layered و Microkernel و Solaris و Mac OS X و iOS/Android.',
       ),
     },
-
-    part(
-      t('Simple structure: MS-DOS and traditional UNIX', 'الـ Simple structure: MS-DOS والـ UNIX التقليدي'),
-      t('Little separation between levels.', 'فصل قليل بين المستويات.'),
-    ),
     {
-      kind: 'layers',
-      title: t('MS-DOS layer structure', 'تنظيم طبقات MS-DOS'),
-      caption: t(
-        'Written to provide **the most functionality in the least space**. Not divided into modules; although it has some structure, its **interfaces and levels of functionality are not well separated** — an application can reach the device drivers, and even the ROM BIOS, directly.',
-        'اتكتب عشان يدّي **أكبر قدر من الوظايف في أقل مساحة**. مش متقسم لـ modules؛ ومع إن فيه شوية تنظيم، **الـ interfaces ومستويات الوظايف مش مفصولة كويس** — الـ application ممكن توصل للـ device drivers، وحتى للـ ROM BIOS، مباشرة.',
-      ),
-      layers: [
-        { label: 'application program', tone: 'amber', icon: 'app' },
-        { label: 'resident system program', tone: 'violet', icon: 'settings' },
-        { label: 'MS-DOS device drivers', tone: 'cyan', icon: 'code' },
-        { label: 'ROM BIOS device drivers', tone: 'rose', icon: 'chip' },
-      ],
-    },
-    {
-      kind: 'layers',
-      title: t('Traditional UNIX system structure', 'تنظيم نظام UNIX التقليدي'),
-      caption: t(
-        'UNIX was limited by hardware functionality. It has **two separable parts — systems programs and the kernel**. The kernel is everything below the system-call interface and above the hardware, with **a large number of functions for one level**: “beyond simple but not fully layered”.',
-        'الـ UNIX كان محدود بإمكانيات الـ hardware. وليه **جزئين منفصلين — systems programs والـ kernel**. الـ kernel هو كل حاجة تحت الـ system-call interface وفوق الـ hardware، وفيه **عدد كبير من الوظايف في مستوى واحد**: “beyond simple but not fully layered”.',
-      ),
-      layers: [
-        { label: '(the users)', tone: 'amber', icon: 'users' },
-        { label: 'shells and commands · compilers and interpreters · system libraries', tone: 'violet', icon: 'terminal' },
-        { label: 'system-call interface to the kernel', tone: 'cyan', icon: 'link' },
+      kind: 'cards',
+      title: t('Simple structure: MS-DOS vs traditional UNIX', 'الهيكل البسيط: MS-DOS مقابل UNIX التقليدي'),
+      columns: 2,
+      items: [
         {
-          label: 'Kernel',
-          tone: 'teal',
-          icon: 'chip',
-          detail: t('One big level holding every OS function.', 'مستوى واحد كبير فيه كل وظايف الـ OS.'),
-          chips: ['signals, terminal handling', 'character I/O, terminal drivers', 'file system', 'swapping, block I/O', 'disk & tape drivers', 'CPU scheduling', 'page replacement', 'demand paging', 'virtual memory'],
+          icon: 'boxes',
+          tag: 'Simple',
+          title: 'MS-DOS',
+          body: t(
+            'Built for **most functionality in the least space**; not divided into modules. Levels (`application` → `resident system` → `MS-DOS drivers` → `ROM BIOS drivers`) are **not well separated**, so apps can reach hardware drivers directly.',
+            'مكتوب لأكبر وظايف في أقل مساحة ومش مقسّم لـ modules. مستوياته (`application` → `resident system` → `MS-DOS drivers` → `ROM BIOS drivers`) **مش مفصولة كويس** فالتطبيقات تقدر توصل للـ drivers مباشرة.',
+          ),
+          tone: 'rose',
         },
-        { label: 'kernel interface to the hardware', tone: 'cyan', icon: 'link' },
-        { label: 'terminal controllers · device controllers · memory controllers', tone: 'rose', icon: 'cpu', chips: ['terminals', 'disks and tapes', 'physical memory'] },
+        {
+          icon: 'terminal',
+          tag: 'Beyond simple',
+          title: 'Traditional UNIX',
+          body: t(
+            'Limited by hardware; **two separable parts**: **systems programs** (`shells, compilers, libraries`) and **the kernel** (everything below the syscall interface and above hardware: terminal/character I/O, file system/block I/O, CPU scheduling, paging & virtual memory in one level) — **beyond simple, not fully layered**.',
+            'محدود بالـ hardware ومقسّم **لجزئين**: **systems programs** (الـ shells والـ compilers والمكتبات) **والـ kernel** (كل شيء تحت الـ syscall interface وفوق الـ hardware من الـ I/O والملفات للجدولة والـ virtual memory في مستوى واحد) — **أكتر من بسيط لكنه مش layered بالكامل**.',
+          ),
+          tone: 'teal',
+        },
       ],
     },
 
     part(
-      t('The layered approach', 'الـ Layered approach'),
-      t('The OS is divided into a number of layers (levels), each built on top of lower layers.', 'الـ OS متقسم لعدد من الـ layers (مستويات)، كل واحدة مبنية فوق اللي تحتها.'),
-    ),
-    {
-      kind: 'layers',
-      axis: { top: 'layer N', bottom: 'layer 0' },
-      layers: [
-        { label: 'Layer N — user interface', tone: 'amber', icon: 'user', detail: t('The highest layer.', 'أعلى layer.') },
-        { label: '⋮', tone: 'violet' },
-        { label: 'Layer 1', tone: 'cyan', detail: t('Uses only layer 0.', 'بتستخدم layer 0 بس.') },
-        { label: 'Layer 0 — hardware', tone: 'rose', icon: 'cpu', detail: t('The bottom layer.', 'أسفل layer.') },
-      ],
-      caption: t(
-        'With modularity, layers are selected so that **each uses functions (operations) and services of only lower-level layers**. (The lecture draws them as concentric rings with hardware at the centre.)',
-        'مع الـ modularity، الـ layers بتتختار بحيث **كل واحدة تستخدم functions وservices من الـ layers اللي تحتها بس**. (المحاضرة راسماهم كحلقات حوالين بعض والـ hardware في النص.)',
-      ),
-    },
-    {
-      kind: 'hook',
-      title: t('Which end is which?', 'أنهي طرف فين؟'),
-      phrase: 'Zero is the hardware; N is the human.',
-      body: t('Layer 0 = hardware at the bottom (centre); layer N = user interface at the top (outside).', 'Layer 0 = الـ hardware تحت (في النص)؛ وlayer N = الـ user interface فوق (برّه).'),
-    },
-
-    part(
-      t('Microkernel', 'الـ Microkernel'),
-      t('Move as much as possible from the kernel into user space.', 'انقل أكبر قدر ممكن من الـ kernel للـ user space.'),
-    ),
-    {
-      kind: 'layers',
-      title: t('Microkernel system structure', 'تنظيم نظام الـ Microkernel'),
-      layers: [
-        { label: 'User mode', tone: 'amber', icon: 'user', chips: ['Application Program', 'File System', 'Device Driver'], detail: t('Even the file system and drivers live here.', 'حتى الـ file system والـ drivers عايشين هنا.') },
-        { label: 'messages ⇅', tone: 'violet', icon: 'send', detail: t('Modules talk only by **message passing** through the microkernel.', 'الـ modules بتتكلم بـ **message passing** بس عن طريق الـ microkernel.') },
-        { label: 'Kernel mode — microkernel', tone: 'cyan', icon: 'chip', chips: ['Interprocess Communication', 'memory management', 'CPU scheduling'] },
-        { label: 'hardware', tone: 'rose', icon: 'cpu' },
-      ],
-      caption: t(
-        '**Mach** is an example of a microkernel; the **Mac OS X kernel (Darwin)** is partly based on Mach.',
-        '**Mach** مثال على الـ microkernel؛ والـ **Mac OS X kernel (Darwin)** مبني جزئيًا على Mach.',
-      ),
-    },
-    {
-      kind: 'versus',
-      left: { title: 'Benefits', icon: 'check', tone: 'teal' },
-      right: { title: 'Detriment', icon: 'alert', tone: 'rose' },
-      rows: [
-        { aspect: 'Extend', left: t('**Easier to extend** a microkernel', '**أسهل توسّع** الـ microkernel'), right: t('—', '—') },
-        { aspect: 'Port', left: t('**Easier to port** the OS to new architectures', '**أسهل تنقل** الـ OS لـ architectures جديدة'), right: t('—', '—') },
-        { aspect: 'Reliability', left: t('**More reliable** — less code runs in kernel mode', '**Reliable أكتر** — كود أقل شغال في kernel mode'), right: t('—', '—') },
-        { aspect: 'Security', left: t('**More secure**', '**Secure أكتر**'), right: t('—', '—') },
-        { aspect: 'Cost', left: t('—', '—'), right: t('**Performance overhead** of user space to kernel space communication', '**Overhead في الأداء** بسبب التواصل بين user space وkernel space') },
-      ],
-    },
-
-    part(
-      t('Loadable kernel modules', 'الـ Loadable kernel modules'),
-      t('Most modern operating systems implement **loadable kernel modules**.', 'معظم الـ operating systems الحديثة بتطبّق **loadable kernel modules**.'),
-    ),
-    {
-      kind: 'cards',
-      columns: 4,
-      items: [
-        { icon: 'boxes', title: 'Object-oriented', body: t('Uses an **object-oriented approach**.', 'بيستخدم **object-oriented approach**.'), tone: 'cyan' },
-        { icon: 'puzzle', title: 'Separate cores', body: t('**Each core component is separate.**', '**كل component أساسي منفصل.**'), tone: 'violet' },
-        { icon: 'link', title: 'Known interfaces', body: t('Each talks to the others **over known interfaces**.', 'كل واحد بيكلم التانيين **عن طريق interfaces معروفة**.'), tone: 'teal' },
-        { icon: 'plus', title: 'Loadable as needed', body: t('Each is **loadable as needed within the kernel**.', 'كل واحد **ينفع يتحمّل وقت الحاجة جوه الـ kernel**.'), tone: 'amber' },
-      ],
-    },
-    {
-      kind: 'cards',
-      title: t('Solaris modular approach: seven modules around one core', 'Solaris modular approach: سبع modules حوالين core واحد'),
-      intro: t('**Overall, similar to layers but with a more flexible structure**: any module can talk to the core directly. Examples: Linux, Solaris.', '**عمومًا شبه الـ layers بس بتنظيم أمرن**: أي module تقدر تكلم الـ core مباشرة. أمثلة: Linux وSolaris.'),
-      columns: 4,
-      items: [
-        { icon: 'chip', title: 'core Solaris kernel', body: t('The centre every module connects to.', 'المركز اللي كل الـ modules بتتوصل بيه.'), tone: 'amber' },
-        { icon: 'list', title: 'scheduling classes', body: t('Loadable CPU-scheduling policies.', 'سياسات CPU scheduling ممكن تتحمّل.'), tone: 'cyan' },
-        { icon: 'folder', title: 'file systems', body: t('Each file-system type as a module.', 'كل نوع file system كـ module.'), tone: 'teal' },
-        { icon: 'terminal', title: 'loadable system calls', body: t('New system calls added at run time.', 'System calls جديدة بتتضاف وقت التشغيل.'), tone: 'violet' },
-        { icon: 'package', title: 'executable formats', body: t('Support for different program formats.', 'دعم لأنواع برامج مختلفة.'), tone: 'rose' },
-        { icon: 'workflow', title: 'STREAMS modules', body: t('Stream-based I/O processing.', 'معالجة I/O على شكل streams.'), tone: 'lime' },
-        { icon: 'cable', title: 'device and bus drivers', body: t('Hardware support.', 'دعم الـ hardware.'), tone: 'cyan' },
-        { icon: 'boxes', title: 'miscellaneous modules', body: t('Everything else.', 'أي حاجة تانية.'), tone: 'violet' },
-      ],
-    },
-
-    part(
-      t('Hybrid systems', 'الـ Hybrid systems'),
+      t('Layered approach & microkernel', 'الأسلوب الطبقي (Layered) والـ Microkernel'),
       t(
-        '**most modern operating systems are actually not one pure model**. A hybrid combines approaches to address performance, security and usability needs.',
-        '**معظم الـ operating systems الحديثة في الحقيقة مش موديل واحد نقي**. الـ hybrid بيجمع أكتر من طريقة عشان الأداء والأمان وسهولة الاستخدام.',
+        'Strict vertical layers versus a minimal kernel pushing services to user space.',
+        'طبقات رأسية صارمة مقابل نواة مصغّرة تنقل الخدمات إلى الـ user space.',
+      ),
+    ),
+    {
+      kind: 'layers',
+      title: t('Layered approach (Layer 0 … Layer N)', 'الأسلوب الطبقي (Layer 0 … Layer N)'),
+      axis: { top: 'Layer N (UI)', bottom: 'Layer 0 (HW)' },
+      layers: [
+        { label: 'Layer N — user interface', tone: 'amber', icon: 'user', detail: t('==Highest / topmost== (outermost) layer.', 'الطبقة ==العليا / الخارجية==.') },
+        { label: '⋮', tone: 'violet', detail: t('Intermediate OS layers.', 'طبقات وسطى للنظام.') },
+        { label: 'Layer 1', tone: 'cyan', detail: t('Uses **only Layer 0**.', 'تستخدم **Layer 0 فقط**.') },
+        { label: 'Layer 0 — hardware', tone: 'rose', icon: 'cpu', detail: t('==Bottom== (central) layer.', 'الطبقة ==السفلية / المركزية==.') },
+      ],
+      caption: t(
+        'Each layer uses functions (operations) and services of **only lower-level layers** (concentric rings with hardware at centre).',
+        'كل طبقة تستخدم دوال وخدمات **الطبقات اللي تحتها فقط** (حلقات متحدة المركز والـ hardware في النص).',
+      ),
+      trap: t(
+        'Final MCQ favorite (2020 & 2024): ==Bottom Layer (0) = hardware==, ==Topmost / Highest Layer (N) = user interface==. Never swap 0 and N!',
+        'سؤال فاينل متكرر (2020 و 2024): ==Layer 0 (السفلية) = hardware==، و ==Layer N (العليا) = user interface==. إياك تبدّل بينهم!',
+      ),
+    },
+    {
+      kind: 'layers',
+      title: t('Microkernel structure', 'تنظيم الـ Microkernel'),
+      layers: [
+        { label: 'User mode', tone: 'amber', icon: 'user', chips: ['Application Program', 'File System', 'Device Driver'], detail: t('Moves as much as possible into user space.', 'نقل أكبر قدر من الخدمات للـ user space.') },
+        { label: 'Message passing ⇅', tone: 'violet', icon: 'send', detail: t('User modules talk via ==message passing==.', 'تواصل الـ user modules عبر ==message passing==.') },
+        { label: 'Kernel mode — microkernel', tone: 'cyan', icon: 'chip', chips: ['Interprocess Communication', 'memory management', 'CPU scheduling'] },
+        { label: 'Hardware', tone: 'rose', icon: 'cpu' },
+      ],
+      caption: t(
+        '**Mach** is a classic microkernel; **Mac OS X kernel (Darwin)** is partly based on Mach.',
+        '**Mach** مثال على الـ microkernel، ونواة **Mac OS X (Darwin)** مبنية جزئيًا على Mach.',
+      ),
+      trap: t(
+        'Microkernel user modules communicate via ==message passing== — NOT shared memory.',
+        'الـ modules في الـ microkernel بتتواصل عبر ==message passing== — ومش عن طريق shared memory.',
+      ),
+    },
+    {
+      kind: 'compare',
+      left: {
+        title: 'Microkernel benefits',
+        points: [
+          t('**Easier to extend** a microkernel.', '**أسهل في التوسيع**.'),
+          t('**Easier to port** the OS to new architectures.', '**أسهل في النقل (port)** لمعماريات جديدة.'),
+          t('**More reliable** (less code runs in kernel mode).', '**أكثر موثوقية (reliable)** لقلة الكود في الـ kernel mode.'),
+          t('**More secure**.', '**أكثر أمانًا (secure)**.'),
+        ],
+      },
+      right: {
+        title: 'Microkernel detriment',
+        points: [
+          t('**Performance overhead** of user-space to kernel-space communication.', '**عبء في الأداء (performance overhead)** بسبب التواصل بين الـ user space والـ kernel space.'),
+        ],
+      },
+    },
+
+    part(
+      t('Loadable kernel modules', 'الوحدات القابلة للتحميل (Loadable kernel modules)'),
+      t(
+        'Most modern OSs (**Linux, Solaris**) use **loadable kernel modules** — similar to layers, but more flexible because any module can talk to the core directly.',
+        'معظم الأنظمة الحديثة (**Linux و Solaris**) بتستخدم **loadable kernel modules** — شبه الطبقات لكن أمرن لأن أي module يكلم الـ core مباشرة.',
+      ),
+    ),
+    {
+      kind: 'cards',
+      columns: 4,
+      items: [
+        { icon: 'boxes', title: 'Object-oriented', body: t('Uses an **OO approach**.', 'يعتمد على **نهج object-oriented**.'), tone: 'cyan' },
+        { icon: 'puzzle', title: 'Separate cores', body: t('**Each core component is separate.**', '**كل مكون أساسي منفصل.**'), tone: 'violet' },
+        { icon: 'link', title: 'Known interfaces', body: t('Talks over **known interfaces**.', 'التواصل عبر **interfaces معروفة**.'), tone: 'teal' },
+        { icon: 'plus', title: 'Loadable as needed', body: t('==Loadable dynamically within the kernel==.', '==تتحمّل ديناميكيًا وقت الحاجة داخل الـ kernel==.'), tone: 'amber' },
+      ],
+      trap: t(
+        'Loadable kernel modules **CAN be loaded at runtime as needed** — any claim that kernel modules are fixed and cannot load dynamically is False!',
+        'الـ loadable kernel modules **ينفع تتحمّل وقت التشغيل حسب الحاجة** — فأي جملة تقول إنها ثابتة ومينفعش تتحمّل ديناميكيًا بتكون غلط!',
+      ),
+    },
+    {
+      kind: 'details',
+      title: t('Solaris modular approach: 7 modules around the core kernel', 'مرجع Solaris: الـ 7 modules حوالين الـ core kernel'),
+      badge: 'Reference',
+      blocks: [
+        {
+          kind: 'layers',
+          caption: t(
+            'All seven independent modules connect directly to the central **core Solaris kernel** over defined interfaces.',
+            'الوحدات السبع المستقلة بتتوصل مباشرة بالـ **core Solaris kernel** عبر واجهات محددة.',
+          ),
+          layers: [
+            {
+              label: '7 Loadable Solaris Modules',
+              tone: 'cyan',
+              icon: 'puzzle',
+              detail: t('Each plugs into the core dynamically as needed.', 'كل وحدة بتتركّب على الـ core ديناميكيًا وقت الحاجة.'),
+              chips: [
+                'scheduling classes',
+                'file systems',
+                'loadable system calls',
+                'executable formats',
+                'STREAMS modules',
+                'device and bus drivers',
+                'miscellaneous modules',
+              ],
+            },
+            {
+              label: 'Core Solaris Kernel',
+              tone: 'amber',
+              icon: 'chip',
+              detail: t('Central hub connecting every surrounding module.', 'النواة المركزية اللي بتربط كل الوحدات المحيطة.'),
+            },
+          ],
+        },
+      ],
+    },
+
+    part(
+      t('Hybrid & mobile systems', 'الأنظمة الهجينة (Hybrid) والموبايل'),
+      t(
+        '**Most modern operating systems are not one pure model** — hybrids combine models for performance, security, and usability.',
+        '**معظم الأنظمة الحديثة ليست نموذجًا نقيًا واحدًا** — الـ hybrid بيجمع أكتر من أسلوب للأداء والأمان وسهولة الاستخدام.',
       ),
     ),
     {
       kind: 'cards',
       columns: 3,
       items: [
-        { icon: 'terminal', tag: 'monolithic + modular', title: 'Linux and Solaris', body: t('Kernel in kernel address space, so **monolithic**, plus **modular** for dynamic loading of functionality.', 'الـ kernel في kernel address space، يعني **monolithic**، ومعاه **modular** لتحميل وظايف وقت التشغيل.'), tone: 'teal' },
-        { icon: 'monitor', tag: 'monolithic + microkernel', title: 'Windows', body: t('**Mostly monolithic**, plus **microkernel** for different subsystem personalities.', '**غالبًا monolithic**، ومعاه **microkernel** لشخصيات subsystems مختلفة.'), tone: 'cyan' },
-        { icon: 'laptop', tag: 'hybrid + layered', title: 'Apple Mac OS X', body: t('**Aqua** UI plus **Cocoa** programming environment; below, a kernel of **Mach**, BSD UNIX parts, **I/O kit** and dynamically loadable modules (**kernel extensions**).', 'واجهة **Aqua** وبيئة برمجة **Cocoa**؛ وتحتهم kernel فيه **Mach** وأجزاء من BSD UNIX و**I/O kit** وmodules بتتحمّل (**kernel extensions**).'), tone: 'violet' },
+        {
+          icon: 'terminal',
+          tag: 'Monolithic + modular',
+          title: 'Linux & Solaris',
+          body: t(
+            'Kernel in kernel address space (**monolithic**) + **loadable modules** for dynamic functionality.',
+            'الـ kernel في مساحة عنوان واحدة (**monolithic**) مع **loadable modules** لتحميل الوظايف ديناميكيًا.',
+          ),
+          tone: 'teal',
+        },
+        {
+          icon: 'monitor',
+          tag: 'Monolithic + microkernel',
+          title: 'Windows',
+          body: t(
+            '**Mostly monolithic** + **microkernel** for different subsystem personalities.',
+            '**غالبًا monolithic** مع أفكار **microkernel** لشخصيات subsystems مختلفة.',
+          ),
+          tone: 'cyan',
+        },
+        {
+          icon: 'laptop',
+          tag: 'Hybrid + layered',
+          title: 'Apple Mac OS X',
+          body: t(
+            '**Aqua** GUI → app environments (**Java, Cocoa, Quicktime, BSD**) → kernel (**Mach** + **BSD** + **I/O kit** + loadable **kernel extensions**).',
+            'واجهة **Aqua**، تحتها بيئات التطبيقات (**Java و Cocoa و Quicktime و BSD**)، وتحتها النواة (**Mach** و **BSD** و **I/O kit** و **kernel extensions**).',
+          ),
+          tone: 'violet',
+        },
       ],
-    },
-    {
-      kind: 'layers',
-      title: t('Mac OS X structure', 'تنظيم Mac OS X'),
-      layers: [
-        { label: 'graphical user interface', tone: 'amber', icon: 'monitor', chips: ['Aqua'] },
-        { label: 'application environments and services', tone: 'violet', icon: 'app', chips: ['Java', 'Cocoa', 'Quicktime', 'BSD'] },
-        { label: 'kernel environment', tone: 'cyan', icon: 'chip', chips: ['Mach', 'BSD'] },
-        { label: 'kernel environment (lower part)', tone: 'teal', icon: 'puzzle', chips: ['I/O kit', 'kernel extensions'] },
-      ],
+      trap: t(
+        '==Linux, Solaris, Windows, and Mac OS X are ALL hybrids== — pick ==All of the above== when an MCQ lists Mac OS, Linux, and Windows!',
+        'أنظمة ==Linux و Solaris و Windows و Mac OS X كلهم hybrid== — فلو جه سؤال MCQ فيه Mac OS و Linux و Windows و "All of the above"، اختار ==All of the above==!',
+      ),
     },
     {
       kind: 'versus',
-      title: t('Mobile operating systems', 'أنظمة تشغيل الموبايل'),
-      left: { title: 'iOS', icon: 'phone', tone: 'cyan', tagline: t('Apple’s OS for iPhone and iPad', 'الـ OS بتاع Apple للـ iPhone والـ iPad') },
-      right: { title: 'Android', icon: 'phone', tone: 'teal', tagline: t('Open Handset Alliance (mostly Google); open source', 'Open Handset Alliance (غالبًا Google)؛ open source') },
+      title: t('Mobile OS stacks: iOS vs Android', 'أنظمة الموبايل: iOS مقابل Android'),
+      left: { title: 'iOS', icon: 'phone', tone: 'cyan', tagline: t('Apple (iPhone & iPad)', 'نظام Apple للـ iPhone والـ iPad') },
+      right: { title: 'Android', icon: 'phone', tone: 'teal', tagline: t('Open Handset Alliance (Google) · Open Source', 'Open Handset Alliance (Google) · مفتوح المصدر') },
       rows: [
-        { aspect: 'Based on', left: t('Structured on **Mac OS X**, with added functionality; **Core OS** based on the Mac OS X kernel', 'مبني على **Mac OS X** مع وظايف زيادة؛ والـ **Core OS** مبني على kernel الـ Mac OS X'), right: t('The **Linux kernel, but modified** — process, memory and device-driver management, plus **power management**', '**Linux kernel بس متعدّل** — process وmemory وdevice-driver management، ومعاهم **power management**') },
-        { aspect: 'Layers', left: t('**Cocoa Touch** → **Media Services** → **Core Services** → **Core OS**', '**Cocoa Touch** ← **Media Services** ← **Core Services** ← **Core OS**'), right: t('**Application Framework** → **Libraries** + **Android runtime** → Linux kernel', '**Application Framework** ← **Libraries** + **Android runtime** ← Linux kernel') },
-        { aspect: 'Apps written in', left: t('**Objective-C** with the Cocoa Touch API', '**Objective-C** بالـ Cocoa Touch API'), right: t('**Java + Android API**; bytecode translated to run in the **Dalvik VM**', '**Java + Android API**؛ والـ bytecode بيتترجم عشان يشتغل في **Dalvik VM**') },
-        { aspect: 'Notes', left: t('Does not run OS X apps natively; different CPU (**ARM vs Intel**). Media services: graphics, audio, video; core services: cloud computing, databases', 'مبيشغّلش apps الـ OS X مباشرة؛ CPU مختلف (**ARM مقابل Intel**). Media services: صور وصوت وفيديو؛ core services: cloud computing وdatabases'), right: t('Libraries: **webkit** (browser), **SQLite** (database), multimedia, openGL, surface manager, a smaller **libc**', 'الـ Libraries: **webkit** (browser) و**SQLite** (database) وmultimedia وopenGL وsurface manager و**libc** أصغر') },
+        {
+          aspect: t('Kernel base', 'النواة'),
+          left: t('Based on **Mac OS X** (**Core OS**); cannot run OS X apps natively (**ARM vs Intel**)', 'مبني على **Mac OS X** (**Core OS**)؛ لا يشغّل تطبيقات OS X مباشرة (**ARM مقابل Intel**)'),
+          right: t('Modified **Linux kernel** (process, memory, device-driver + **power management**)', '**Linux kernel معدّل** (إدارة الـ processes والذاكرة والـ drivers مع **إدارة الطاقة**)',),
+        },
+        {
+          aspect: t('Stack (top → bottom)', 'الطبقات (من أعلى لأسفل)'),
+          left: t('`Cocoa Touch → Media Services → Core Services → Core OS`', 'الترتيب: `Cocoa Touch → Media Services → Core Services → Core OS`'),
+          right: t('`Application Framework → Libraries + Android Runtime (Core Libraries + Dalvik VM) → Linux kernel`', 'الترتيب: `Application Framework → Libraries + Android Runtime (Core Libraries + Dalvik VM) → Linux kernel`'),
+        },
+        {
+          aspect: t('Apps & services', 'التطبيقات والمكتبات'),
+          left: t('**Objective-C** + Cocoa Touch; **Media Services** (graphics, audio, video); **Core Services** (cloud, databases)', '**Objective-C** مع Cocoa Touch؛ **Media Services** (رسوميات/صوت/فيديو)؛ **Core Services** (سحابة/قواعد بيانات)'),
+          right: t('**Java + Android API** → bytecode translated for **Dalvik VM** (+ **Core Libraries**); Libraries: **webkit**, **SQLite**, multimedia, **openGL**, **surface manager**, smaller **libc**', '**Java + Android API** تترجم للـ **Dalvik VM** (مع **Core Libraries**)؛ المكتبات: **webkit** و **SQLite** والوسائط و **openGL** و **surface manager** و **libc** أصغر'),
+        },
       ],
-      verdict: t('Android has a stack “similar to iOS”: an app framework on top, the kernel at the bottom.', 'الـ Android عنده stack “similar to iOS”: app framework فوق والـ kernel تحت.'),
+      verdict: t(
+        'Android uses a stack similar to iOS: app framework on top, services/runtime in the middle, kernel at the bottom.',
+        'هيكل طبقات Android شبيه بـ iOS: طبقة app framework فوق، والخدمات والـ runtime في النص، والـ kernel تحت.',
+      ),
     },
     {
       kind: 'table',
-      caption: t('Five structures at a glance', 'الخمس تنظيمات في نظرة'),
-      headers: ['Structure', 'Core idea', 'Example', 'Plus', 'Minus'],
-      rows: [
-        [t('Simple'), t('Most functionality in least space; levels not well separated', 'أكبر وظايف في أقل مساحة؛ المستويات مش مفصولة'), t('MS-DOS, original UNIX'), t('Small, fast', 'صغير وسريع'), t('Fragile; little protection between levels', 'هش؛ حماية قليلة بين المستويات')],
-        [t('Layered'), t('Each layer uses only lower layers', 'كل layer بتستخدم اللي تحتها بس'), t('Layer 0 hardware … N UI'), t('Modular, easy to debug layer by layer', 'Modular وسهل الـ debugging طبقة طبقة'), t('Hard to define layers; each layer adds overhead', 'صعب تحدد الـ layers؛ وكل layer بتزوّد overhead')],
-        [t('Microkernel'), t('Minimal kernel; services in user space; message passing', 'Kernel صغير؛ الخدمات في user space؛ message passing'), t('Mach, Darwin'), t('Extensible, portable, reliable, secure', 'سهل التوسيع وportable وreliable وsecure'), t('User↔kernel communication overhead', 'Overhead التواصل بين user وkernel')],
-        [t('Modules'), t('Core + loadable modules over known interfaces', 'Core + modules بتتحمّل عن طريق interfaces معروفة'), t('Linux, Solaris'), t('Like layers but more flexible', 'زي الـ layers بس أمرن'), t('—')],
-        [t('Hybrid'), t('Combine approaches', 'جمع أكتر من طريقة'), t('Linux, Windows, Mac OS X'), t('Balances performance, security, usability', 'توازن بين الأداء والأمان وسهولة الاستخدام'), t('—')],
+      caption: t('Five structures at a glance', 'ملخص سريع للتنظيمات الخمسة'),
+      headers: [
+        t('Structure', 'التنظيم'),
+        t('Core idea', 'الفكرة'),
+        t('Example', 'أمثلة'),
+        t('Trade-off', 'الميزة / العيب'),
       ],
-    },
-    {
-      kind: 'confusions',
-      items: [
-        {
-          wrong: t('“In the layered approach, layer 0 is the user interface.”', '“في الـ layered approach، الـ layer 0 هي الـ user interface.”'),
-          right: t('Layer 0 is the **hardware**; layer N is the user interface.', 'الـ layer 0 هي الـ **hardware**؛ وlayer N هي الـ user interface.'),
-        },
-        {
-          wrong: t('“Microkernel modules share memory to communicate.”', '“الـ modules بتاعة الـ microkernel بتشارك memory عشان تتواصل.”'),
-          right: t('They use **message passing**.', 'بتستخدم **message passing**.'),
-        },
-        {
-          wrong: t('“A kernel’s modules cannot be loaded while it runs.”', '“الـ modules بتاعة الـ kernel مينفعش تتحمّل وهو شغال.”'),
-          right: t('Loadable kernel modules are **loadable as needed within the kernel**.', 'الـ loadable kernel modules **بتتحمّل وقت الحاجة جوه الـ kernel**.'),
-        },
-        {
-          wrong: t('“Only Mac OS X is a hybrid.”', '“Mac OS X بس هو الـ hybrid.”'),
-          right: t('The lecture lists **Linux, Solaris, Windows and Mac OS X** as hybrids.', 'المحاضرة بتذكر **Linux وSolaris وWindows وMac OS X** كـ hybrids.'),
-        },
+      rows: [
+        [t('Simple', 'بسيط'), t('Most features in least space; weak separation', 'أكبر وظايف في أقل مساحة؛ فصل ضعيف'), t('MS-DOS, UNIX'), t('Small & fast / fragile', 'صغير وسريع / هش')],
+        [t('Layered', 'طبقي'), t('Each layer uses only lower layers (0 = HW, N = UI)', 'كل طبقة تعتمد على اللي تحتها فقط (0 = HW، N = UI)'), t('Layer 0 … N'), t('Easy layer debugging / overhead', 'سهل الـ debugging / فيه overhead')],
+        [t('Microkernel', 'نواة مصغرة'), t('Minimal kernel + user-space services via messages', 'kernel مصغّر + خدمات user space بالرسائل'), t('Mach, Darwin'), t('Extensible, secure / comm overhead', 'مرن وآمن / عبء تواصل')],
+        [t('Modules', 'وحدات'), t('Core + dynamically loadable modules', 'نواة + وحدات تتحمّل وقت الحاجة'), t('Linux, Solaris'), t('More flexible than layers', 'أمرن من الطبقات التقليدية')],
+        [t('Hybrid', 'هجين'), t('Combines multiple models', 'يجمع أكثر من نموذج'), t('Linux, Windows, Mac OS X'), t('Balances speed, security, usability', 'يوازن الأداء والأمان والسهولة')],
       ],
     },
     {
       kind: 'exam',
-      title: t('Exam radar: structures', 'رادار الامتحان: التنظيمات'),
+      title: t('Final exam radar', 'رادار الفاينل'),
       body: t(
-        'Two papers ask which layer is the user interface in the layered approach (worded “Topmost” and “Highest”). Others ask how microkernel modules communicate and which systems are hybrids. The Chapter 1 MCQ on kernel properties is repeated here because one of its options is about **loadable kernel modules** — answer it with the lecture in mind.',
-        'ورقتين بيسألوا أنهي layer هي الـ user interface في الـ layered approach (بكلمة “Topmost” وكلمة “Highest”). وتانيين بيسألوا الـ modules بتاعة الـ microkernel بتتواصل إزاي وأنهي أنظمة hybrid. وسؤال الـ MCQ بتاع Chapter 1 عن خصائص الـ kernel متكرر هنا لأن واحد من اختياراته عن **loadable kernel modules** — جاوبه وأنت فاكر المحاضرة.',
+        'Four final MCQs target this lesson: two on **which layer is the user interface** (“Topmost” and “Highest”), one on **hybrid OS examples**, and one shared with Chapter 1 checking **loadable kernel modules**.',
+        'أربعة أسئلة MCQ في الفاينل على الدرس ده: سؤالان عن **طبقة الـ user interface** (بصياغتي Topmost و Highest)، وسؤال عن **أمثلة الأنظمة الهجينة (hybrid)**، وسؤال مشترك مع Chapter 1 عن **loadable kernel modules**.',
       ),
-      refs: ['c2-layered-2024', 'c2-layered-2020', 'c2-microkernel-message-passing', 'c2-hybrid', 's1-kernel-not-true'],
+      refs: ['c2-layered-2024', 'c2-layered-2020', 'c2-hybrid', 's1-kernel-not-true'],
     },
     {
       kind: 'recap',
       items: [
-        t('Five structures: simple, layered, microkernel, modules, hybrid.', 'خمس تنظيمات: simple وlayered وmicrokernel وmodules وhybrid.'),
-        t('MS-DOS: most functionality in least space; levels not well separated.', 'MS-DOS: أكبر وظايف في أقل مساحة؛ والمستويات مش مفصولة كويس.'),
-        t('UNIX: systems programs + one big kernel — beyond simple, not fully layered.', 'UNIX: systems programs + kernel واحد كبير — أكتر من simple ومش layered بالكامل.'),
-        t('Layered: layer 0 hardware, layer N user interface; use lower layers only.', 'Layered: layer 0 hardware وlayer N user interface؛ واستخدام اللي تحت بس.'),
-        t('Microkernel: services in user space, message passing; overhead is the cost.', 'Microkernel: الخدمات في user space وmessage passing؛ والعيب هو الـ overhead.'),
-        t('Hybrids: Linux/Solaris (monolithic + modules), Windows (+ microkernel), Mac OS X (layered, Mach + BSD).', 'Hybrids: Linux/Solaris (monolithic + modules)، Windows (+ microkernel)، Mac OS X (layered، Mach + BSD).'),
+        t('Five structures: Simple (MS-DOS), Layered (0 = HW … N = UI), Microkernel (Mach), Modules (Linux/Solaris), Hybrid.', 'الخمس تنظيمات: Simple (MS-DOS)، Layered (0 = HW حتى N = UI)، Microkernel (Mach)، Modules (Linux/Solaris)، و Hybrid.'),
+        t('Traditional UNIX = systems programs + one big kernel (“beyond simple, not fully layered”).', 'UNIX التقليدي = systems programs + نواة واحدة كبيرة (أكتر من بسيط ومش طبقي بالكامل).'),
+        t('Microkernel: user-space services talking via **message passing** (reliable/secure/portable, but communication overhead).', 'الـ Microkernel: خدمات في user space بالـ **message passing** (موثوق وآمن وسهل النقل، لكنه بيزود عبء التواصل).'),
+        t('Loadable kernel modules use an OO approach and load dynamically into the kernel as needed.', 'الـ loadable kernel modules بتتبع نهجًا كائنيًا وتتحمّل ديناميكيًا في الـ kernel وقت الحاجة.'),
+        t('**All four are hybrids**: Linux/Solaris, Windows, Mac OS X; Android runtime = **Core Libraries + Dalvik VM**.', '**الأربعة hybrid**: Linux/Solaris و Windows و Mac OS X؛ والـ Android runtime يضم **Core Libraries + Dalvik VM**.'),
       ],
     },
   ],
   examFocus: [
-    t('In the layered approach the bottom layer (0) is the hardware and the highest layer (N) is the user interface.', 'في الـ layered approach أسفل layer (0) هي الـ hardware وأعلى layer (N) هي الـ user interface.'),
-    t('Microkernels communicate between user modules using message passing; benefits are extensibility, portability, reliability and security.', 'الـ microkernels بتتواصل بين الـ user modules بالـ message passing؛ ومميزاتها سهولة التوسيع والـ portability والـ reliability والـ security.'),
-    t('Linux, Windows and Mac OS X are all hybrid systems.', 'Linux وWindows وMac OS X كلهم hybrid systems.'),
-    t('Loadable kernel modules can be loaded into the running kernel as needed.', 'الـ loadable kernel modules ممكن تتحمّل في الـ kernel وهو شغال وقت الحاجة.'),
+    t('Layered approach: bottom Layer 0 = hardware; topmost/highest Layer N = user interface.', 'الأسلوب الطبقي: الطبقة السفلية Layer 0 هي الـ hardware، والطبقة العليا Layer N هي الـ user interface.'),
+    t('Microkernels communicate via message passing; loadable kernel modules load dynamically at runtime.', 'الـ microkernels بتتواصل بالـ message passing؛ والـ loadable kernel modules بتتحمّل ديناميكيًا وقت التشغيل.'),
+    t('Linux, Solaris, Windows, and Mac OS X are all hybrid operating systems.', 'أنظمة Linux و Solaris و Windows و Mac OS X كلها أنظمة هجينة (hybrid).'),
   ],
   keyTerms: [
-    { term: 'Layered approach', definition: t('OS divided into layers, each using only lower layers; 0 = hardware, N = UI.', 'الـ OS متقسم لطبقات كل واحدة بتستخدم اللي تحتها بس؛ 0 = hardware وN = UI.') },
-    { term: 'Microkernel', definition: t('Minimal kernel; other services in user space, communicating by message passing.', 'Kernel صغير؛ وباقي الخدمات في user space بتتواصل بالـ message passing.') },
-    { term: 'Loadable kernel module', definition: t('Separate core component loaded into the kernel as needed.', 'Component أساسي منفصل بيتحمّل في الـ kernel وقت الحاجة.') },
-    { term: 'Hybrid system', definition: t('An OS combining several structures for performance, security and usability.', 'OS بيجمع أكتر من تنظيم عشان الأداء والأمان وسهولة الاستخدام.') },
-    { term: 'Darwin', definition: t('The Mac OS X kernel, partly based on Mach.', 'الـ kernel بتاع Mac OS X، مبني جزئيًا على Mach.') },
-    { term: 'Dalvik VM', definition: t('Android’s virtual machine that runs translated Java bytecode.', 'الـ virtual machine بتاعة Android اللي بتشغّل Java bytecode بعد الترجمة.') },
+    { term: 'Layered approach', definition: t('OS levels using only lower layers; 0 = hardware, N = UI.', 'طبقات تستخدم كل منها ما تحتها فقط؛ 0 للـ hardware و N للـ UI.') },
+    { term: 'Microkernel', definition: t('Minimal kernel with user-space services communicating via message passing.', 'نواة مصغّرة مع خدمات في الـ user space تتواصل بالـ message passing.') },
+    { term: 'Loadable kernel module', definition: t('Separate component loaded dynamically into the kernel over known interfaces.', 'وحدة مستقلة تتحمّل ديناميكيًا في الـ kernel عبر interfaces معروفة.') },
+    { term: 'Hybrid system', definition: t('OS combining structures (Linux, Solaris, Windows, Mac OS X).', 'نظام يجمع أكثر من هيكل (Linux و Solaris و Windows و Mac OS X).') },
+    { term: 'Darwin', definition: t('Mac OS X kernel, partly based on Mach plus BSD UNIX.', 'نواة Mac OS X المبنية جزئيًا على Mach مع BSD UNIX.') },
+    { term: 'Dalvik VM & Core Libraries', definition: t('Android runtime components running translated Java bytecode on modified Linux.', 'مكوّنا الـ Android runtime لتشغيل الـ Java bytecode المترجم فوق Linux معدّل.') },
   ],
 }

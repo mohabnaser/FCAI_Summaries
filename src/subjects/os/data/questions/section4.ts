@@ -20,17 +20,17 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Multiprogramming keeps several jobs in memory and switches the CPU to another job when the current one must wait, so the CPU always has work to do. Its objective is to maximize CPU utilization. Having programs waiting in a ready queue is a consequence of the mechanism, not the objective.',
-      ar: 'الـ multiprogramming بيحتفظ بأكتر من job في الـ memory، ولما الـ job الحالي يستنى (مثلًا I/O) الـ CPU يروح لjob تاني، عشان الـ CPU يفضل مشغول. الهدف هو maximize CPU utilization. وجود برامج في ready queue نتيجة للطريقة، مش هو الهدف نفسه.',
+      ar: 'الـ multiprogramming بيحتفظ بأكتر من job في الـ memory، ولما الـ job الحالي يستنى (مثلًا في I/O) الـ CPU بينتقل لـ job تاني عشان يفضل شغّال على طول. الهدف هو تعظيم الـ CPU utilization. وجود برامج في الـ ready queue نتيجة للآلية، مش هو الهدف نفسه.',
     },
     optionNotes: {
       a: { en: 'A ready queue is part of the mechanism; the goal is keeping the CPU busy.', ar: 'الـ ready queue جزء من الآلية، لكن الهدف إشغال الـ CPU.' },
       b: { en: 'Opposite of the goal.', ar: 'عكس الهدف.' },
-      c: { en: 'Correct: efficiency through overlapping CPU and I/O work.', ar: 'صح: كفاءة عن طريق تداخل شغل الـ CPU والـ I/O.' },
+      c: { en: 'Correct: efficiency through overlapping CPU and I/O work.', ar: 'صح: كفاءة عالية من خلال تداخل شغل الـ CPU والـ I/O.' },
       d: { en: 'Incorrect because (c) is the textbook objective.', ar: 'غلط لأن (c) هو هدف الكتاب.' },
     },
     takeaway: {
       en: 'Multiprogramming maximizes CPU utilization by ensuring the CPU has another job when one waits.',
-      ar: 'الـ multiprogramming بيزود CPU utilization لأن الـ CPU بيلاقي job تاني لما واحد يستنى.',
+      ar: 'الـ multiprogramming بيعظّم الـ CPU utilization لأن الـ CPU دايمًا بيلاقي job تاني لما واحد يستنى.',
     },
   },
   {
@@ -60,13 +60,13 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The degree of multiprogramming is the number of processes resident in memory. It measures how many jobs are available to the system at once. It is not the ready-queue length, the I/O-queue length, or a throughput rate.',
-      ar: 'درجة الـ multiprogramming هي عدد الـ processes الموجودة في الـ memory. بتقيس كام job متاح للنظام في نفس الوقت. مش طول الـ ready queue ولا الـ I/O queue ولا معدل throughput.',
+      ar: 'درجة الـ multiprogramming هي عدد الـ processes المقيمة في الـ memory. بتقيس كام job متاح للنظام في نفس الوقت، مش طول الـ ready queue ولا الـ I/O queue ولا معدل الـ throughput.',
     },
     optionNotes: {
-      a: { en: 'That is a throughput/rate measure.', ar: 'ده مقياس throughput/rate.' },
-      b: { en: 'The ready queue is only the subset ready to execute, not all resident processes.', ar: 'الـ ready queue جزء بس، مش كل الـ resident processes.' },
-      c: { en: 'The I/O queue holds processes waiting for a device.', ar: 'الـ I/O queue فيها processes مستنية device.' },
-      d: { en: 'Correct: resident processes in memory.', ar: 'صح: الـ processes المقيمة في الـ memory.' },
+      a: { en: 'That is a throughput/rate measure.', ar: 'ده مقياس للـ throughput (معدل الإنجاز).' },
+      b: { en: 'The ready queue is only the subset ready to execute, not all resident processes.', ar: 'الـ ready queue فيها الجاهزين بس، مش كل الـ processes اللي في الـ memory.' },
+      c: { en: 'The I/O queue holds processes waiting for a device.', ar: 'الـ I/O queue فيها الـ processes اللي مستنية جهاز I/O.' },
+      d: { en: 'Correct: resident processes in memory.', ar: 'صح: عدد الـ processes الموجودة في الـ memory.' },
     },
     takeaway: {
       en: 'Degree of multiprogramming = number of processes in memory.',
@@ -96,17 +96,17 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Multiprogramming means that multiple jobs are kept in memory at the same time. On a single CPU, only one process executes at any instant; the OS switches among them. Option (d) describes a time-sharing/multi-user experience rather than the defining property of multiprogramming.',
-      ar: 'الـ multiprogramming معناه إن أكتر من job موجودين في الـ memory في نفس الوقت. على CPU واحدة، process واحدة بس بتنفذ في أي لحظة، والـ OS بيبدل بينهم. الاختيار (d) بيوصف تجربة time-sharing/multi-user مش التعريف الأساسي.',
+      ar: 'الـ multiprogramming معناه إن أكتر من job موجودين في الـ memory في نفس الوقت. على CPU واحد، process واحدة بس اللي بتتنفّذ في أي لحظة، والـ OS بيبدّل بينهم. الاختيار (d) بيوصف تجربة الـ time-sharing مش التعريف الأساسي للـ multiprogramming.',
     },
     optionNotes: {
-      a: { en: 'False on a single CPU: execution is interleaved, not simultaneous.', ar: 'غلط على CPU واحدة: التنفيذ متبادل مش متزامن.' },
-      b: { en: 'Irrelevant to the OS definition.', ar: 'مش له علاقة بتعريف الـ OS.' },
-      c: { en: 'Correct: several processes reside in memory.', ar: 'صح: أكتر من process في الـ memory.' },
-      d: { en: 'This is closer to time-sharing/multitasking.', ar: 'ده أقرب لـ time-sharing/multitasking.' },
+      a: { en: 'False on a single CPU: execution is interleaved, not simultaneous.', ar: 'غلط على CPU واحد: التنفيذ متداخل بالتبديل مش متزامن في نفس اللحظة.' },
+      b: { en: 'Irrelevant to the OS definition.', ar: 'ملوش علاقة بتعريف الـ OS.' },
+      c: { en: 'Correct: several processes reside in memory.', ar: 'صح: أكتر من process مقيمة في الـ memory.' },
+      d: { en: 'This is closer to time-sharing/multitasking.', ar: 'ده أقرب لـ time-sharing أو multitasking.' },
     },
     takeaway: {
       en: 'Resident in memory ≠ executing simultaneously on one CPU.',
-      ar: 'وجودهم في الـ memory مش معناه تنفيذ متزامن على CPU واحدة.',
+      ar: 'وجودهم في الـ memory مش معناه إنهم بيتنفّذوا في نفس اللحظة على CPU واحد.',
     },
   },
   {
@@ -137,66 +137,28 @@ export const section4Questions: Question[] = [
       },
     ],
     correct: 'b',
-    sourceRefs: [{ examId: 'final_2023', question: 'Q2.36' }],
+    sourceRefs: [
+      { examId: 'final_2023', question: 'Q2.36' },
+      {
+        examId: 'final_nodate',
+        question: 'Q2.36',
+        note: 'Scanned copy of Final 2023; an OCR edge crop reads “multiple users” instead of “multiple processes” in option (b) — same question and answer.',
+      },
+    ],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'Multiprogramming keeps several jobs in memory and switches when one waits, without necessarily giving each user a rapid interactive response. Time-sharing (multitasking) is its logical extension: the CPU switches so frequently — usually driven by a timer interrupt — that each user can interact with a running job. Option (b) captures both mechanisms.',
-      ar: 'الـ multiprogramming بيحتفظ بأكتر من job في الـ memory وبيبدل لما واحد يستنى، من غير ما يضمن رد سريع لكل user. الـ time-sharing أو multitasking امتداد ليه: الـ CPU بيبدل بسرعة كبيرة، عادة بسبب timer interrupt، لدرجة إن كل user يقدر يتفاعل مع الـ job. الاختيار (b) بيجمع الاتنين.',
+      en: 'Multiprogramming keeps several jobs in memory and switches when one waits, without necessarily giving each user a rapid interactive response. Time-sharing (multitasking) is its logical extension: the CPU switches so frequently — driven by a timer interrupt — that each user can interact with a running job. Option (b) captures both mechanisms (whether option b reads “multiple processes” in Final 2023 or “multiple users” in the scanned copy Undated A).',
+      ar: 'الـ multiprogramming بيحتفظ بأكتر من job في الـ memory وبيبدّل لما واحد يستنى، من غير ما يضمن رد تفاعلي سريع لكل مستخدم. الـ time-sharing (أو الـ multitasking) هو امتداده المنطقي: الـ CPU بيبدّل بسرعة كبيرة جدًا عن طريق timer interrupt، لدرجة إن كل مستخدم يقدر يتفاعل مع برنامجه. الاختيار (b) بيجمع الآليتين (سواء اتقرت “multiple processes” في Final 2023 أو “multiple users” في النسخة المتصورة Undated A).',
     },
     optionNotes: {
-      a: { en: 'Partly right, but it omits the switching mechanism and timer.', ar: 'صح جزئيًا، لكن ناقص آلية التبديل والـ timer.' },
-      b: { en: 'Correct: switching among jobs, with timer-driven rapid switching for interaction.', ar: 'صح: تبديل بين jobs، وtimer لتبديل سريع تفاعلي.' },
+      a: { en: 'Partly right, but it omits the switching mechanism and timer.', ar: 'صح جزئيًا، لكن ناقصه آلية التبديل والـ timer.' },
+      b: { en: 'Correct: switching among jobs, with timer-driven rapid switching for interaction.', ar: 'صح: تبديل بين الـ jobs، والـ time-sharing بيضيف تبديل سريع بالـ timer للتفاعل.' },
       c: { en: 'Multiprogramming does not require multiple CPUs.', ar: 'الـ multiprogramming مش محتاج multiple CPUs.' },
-      d: { en: 'Reverses the roles of the two ideas.', ar: 'بيعكس دور الاتنين.' },
+      d: { en: 'Reverses the roles of the two ideas.', ar: 'بيعكس دور المفهومين.' },
     },
     takeaway: {
       en: 'Time-sharing = multiprogramming + rapid timer-driven switching + interactive response.',
       ar: 'الـ time-sharing = multiprogramming + تبديل سريع بالـ timer + استجابة تفاعلية.',
-    },
-  },
-  {
-    id: 's4-timesharing-fnd',
-    sectionId: 'multiprogramming',
-    topic: 'Operating-system structure',
-    concept: 'Multiprogramming vs. time-sharing (variant wording)',
-    difficulty: 'core',
-    type: 'mcq',
-    origin: 'historical',
-    prompt: 'What is the difference between multiprogramming and time-sharing?',
-    options: [
-      {
-        id: 'a',
-        text: 'Multiprogramming allows multiple processes to run concurrently on a single CPU, while time-sharing allows multiple users to share a single CPU.',
-      },
-      {
-        id: 'b',
-        text: 'Multiprogramming allows multiple processes to run concurrently on a single CPU by switching among them, while time-sharing allows multiple users to share a single CPU by using a timer interrupt.',
-      },
-      {
-        id: 'c',
-        text: 'Multiprogramming allows multiple processes to run concurrently on multiple CPUs, while time-sharing allows multiple processes to run concurrently on a single CPU.',
-      },
-      {
-        id: 'd',
-        text: 'Multiprogramming allows multiple processes to share a single CPU by using a timer interrupt, while time-sharing allows multiple processes to run concurrently on a single CPU by switching among them.',
-      },
-    ],
-    correct: 'b',
-    sourceRefs: [{ examId: 'final_nodate', question: 'Q2.36' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'This scanned variant says “multiple users” rather than “multiple processes” in option (b). It remains the best answer: multiprogramming switches among resident jobs, while time-sharing adds rapid, timer-driven switching so multiple users can interact with the system.',
-      ar: 'النسخة الممسوحة بتقول “multiple users” بدل “multiple processes” في الاختيار (b). وبرضه هو أفضل إجابة: الـ multiprogramming بيبدل بين jobs مقيمة، والـ time-sharing بيضيف تبديل سريع بالـ timer عشان أكتر من user يتفاعل.',
-    },
-    optionNotes: {
-      a: { en: 'Misses the timer-driven switching mechanism.', ar: 'ناقص آلية التبديل بالـ timer.' },
-      b: { en: 'Correct for this wording: users share through timer-driven switching.', ar: 'صح للصيغة دي: المستخدمين بيتشاركوا بتبديل بالـ timer.' },
-      c: { en: 'Multiprogramming does not require multiple CPUs.', ar: 'مش شرط multiple CPUs.' },
-      d: { en: 'Reverses the roles.', ar: 'بيعكس الأدوار.' },
-    },
-    takeaway: {
-      en: 'Preserve variant wording: “multiple users” and “multiple processes” both point to the same contrast.',
-      ar: 'الصيغتين بيوصلوا لنفس الفكرة: التبديل بين jobs مقابل تفاعل سريع للمستخدمين.',
     },
   },
   {
@@ -214,15 +176,15 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. The objective is to have some process running at all times in order to maximize CPU utilization. Minimizing utilization would defeat the purpose.',
-      ar: 'غلط. الهدف إن يفضل فيه process شغالة طول الوقت عشان maximize CPU utilization. تقليل الـ utilization يخالف الهدف.',
+      ar: 'غلط. الهدف إن يفضل فيه process شغّالة طول الوقت عشان نعظّم (maximize) الـ CPU utilization، مش نقلله (minimize).',
     },
     optionNotes: {
-      true: { en: 'Incorrect because “minimize” is the wrong direction.', ar: 'غلط لأن “minimize” في الاتجاه العكسي.' },
-      false: { en: 'Correct: the goal is to maximize CPU utilization.', ar: 'صح: الهدف maximize CPU utilization.' },
+      true: { en: 'Incorrect because “minimize” is the wrong direction.', ar: 'غلط لأن “minimize” عكس الاتجاه المطلوب.' },
+      false: { en: 'Correct: the goal is to maximize CPU utilization.', ar: 'صح: الهدف هو تعظيم (maximize) الـ CPU utilization.' },
     },
     takeaway: {
       en: 'Watch the verb: maximize utilization, not minimize.',
-      ar: 'خد بالك من الفعل: maximize مش minimize.',
+      ar: 'ركّز في الفعل: maximize مش minimize.',
     },
   },
   {
@@ -244,18 +206,18 @@ export const section4Questions: Question[] = [
     sourceRefs: [{ examId: 'final_2020', question: 'Q2.22' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'Uniprogramming systems allow only one process to execute at a time. Multiprogramming keeps multiple jobs in memory and switches among them. “Uniprocessing” refers to having one processor, not to the number of resident/executing programs, so (a) is the best fit.',
-      ar: 'الـ uniprogramming systems بتسمح بعملية واحدة تنفذ في الوقت الواحد. الـ multiprogramming بيحتفظ بأكتر من job في الـ memory ويبدل بينهم. “uniprocessing” معناها processor واحدة، مش عدد البرامج، عشان كده (a) الأنسب.',
+      en: 'By strict textbook terminology, **uniprogramming systems** allow only one program/process in execution at a time (contrasting directly with multiprogramming), while **uniprocessing** refers to having a single processor/CPU (contrasting with multiprocessing). **Exam-bank note:** this wording comes from the online Sanfoundry OS test bank, whose published key marks **(b) uniprocessing systems** — be aware of that key discrepancy alongside the stricter textbook distinction favoring **(a) uniprogramming systems**.',
+      ar: 'حسب مصطلحات الكتاب الدقيقة، **الـ uniprogramming systems** هي الأنظمة اللي بتسمح بتنفيذ process واحدة بس في الوقت الواحد (عكس الـ multiprogramming)، بينما **uniprocessing** معناها وجود processor واحد (عكس الـ multiprocessing). **تنبيه مهم للامتحان:** صياغة السؤال ده جاية من بنك Sanfoundry، ومفتاحه المنشور أونلاين بيختار **(b) uniprocessing systems** — خليك عارف الفرق ده بين التعريف الأكاديمي الدقيق **(a)** وبين مفتاح Sanfoundry **(b)**.',
     },
     optionNotes: {
-      a: { en: 'Correct: one program executes at a time.', ar: 'صح: برنامج واحد ينفذ في الوقت الواحد.' },
-      b: { en: 'Uniprocessing describes one CPU, not one executing program.', ar: 'uniprocessing عن CPU واحدة مش برنامج واحد.' },
+      a: { en: 'Textbook distinction: one program executes at a time (direct opposite of multiprogramming).', ar: 'التعريف الأدق في الكتاب: برنامج واحد في الوقت الواحد (عكس الـ multiprogramming).' },
+      b: { en: 'Literally means a single CPU/processor, though the online Sanfoundry key marks (b) for this exact question.', ar: 'معناها الحرفي CPU واحد، لكن خلي بالك إن مفتاح Sanfoundry أونلاين بيختار (b) في السؤال ده بالذات.' },
       c: { en: 'Not the standard course term.', ar: 'مش المصطلح القياسي في الكورس.' },
-      d: { en: 'Incorrect because (a) fits.', ar: 'غلط لأن (a) مناسب.' },
+      d: { en: 'Incorrect because uniprogramming/uniprocessing is listed above.', ar: 'غلط لأن الإجابة موجودة في الاختيارات فوق.' },
     },
     takeaway: {
-      en: 'Uniprogramming = one program at a time; multiprogramming = several resident and interleaved.',
-      ar: 'uniprogramming = برنامج واحد في الوقت، وmultiprogramming = أكتر من برنامج مقيم ومتبادل.',
+      en: 'Textbook: uniprogramming = 1 program at a time, uniprocessing = 1 CPU (note: Sanfoundry keys this exact item as uniprocessing).',
+      ar: 'في الكتاب: uniprogramming = برنامج واحد في المرة، و uniprocessing = CPU واحد (خلي بالك إن مفتاح Sanfoundry بيختار uniprocessing).',
     },
   },
   {
@@ -278,72 +240,17 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The 2020 paper phrases the objective as having some process running at all times. In the 2024 paper the same idea is expressed as maximizing CPU utilization. Both point to keeping the CPU busy.',
-      ar: 'ورقة 2020 بتصيغ الهدف إن يفضل فيه process شغالة طول الوقت. وورقة 2024 بتصيغه كـ maximize CPU utilization. الاتنين نفس الفكرة: إشغال الـ CPU.',
+      ar: 'ورقة 2020 بتصيغ الهدف إنه يفضل فيه process شغّالة طول الوقت. وورقة 2024 بتصيغه كتعظيم للـ CPU utilization. الصيغتين نفس الفكرة: نخلي الـ CPU مشغول على طول.',
     },
     optionNotes: {
-      a: { en: 'Correct: keep a process running at all times.', ar: 'صح: process شغالة طول الوقت.' },
-      b: { en: 'A consequence/mechanism, not the objective.', ar: 'نتيجة/آلية مش الهدف.' },
+      a: { en: 'Correct: keep a process running at all times.', ar: 'صح: تفضل فيه process شغّالة طول الوقت.' },
+      b: { en: 'A consequence/mechanism, not the objective.', ar: 'دي نتيجة للآلية مش الهدف.' },
       c: { en: 'Opposite of the objective.', ar: 'عكس الهدف.' },
-      d: { en: 'Incorrect because (a) fits.', ar: 'غلط لأن (a) مناسب.' },
+      d: { en: 'Incorrect because (a) fits.', ar: 'غلط لأن (a) هي الإجابة الصح.' },
     },
     takeaway: {
       en: 'Same concept, two phrasings: “some process running at all times” ≈ “maximize CPU utilization.”',
-      ar: 'نفس المفهوم بصيغتين: process شغالة طول الوقت ≈ maximize CPU utilization.',
-    },
-  },
-  {
-    id: 's4-virtual-memory-tf',
-    sectionId: 'multiprogramming',
-    topic: 'Operating-system structure',
-    concept: 'Virtual memory (Chapter 1 preview)',
-    difficulty: 'core',
-    type: 'tf',
-    origin: 'historical',
-    prompt: 'Virtual memory allows the execution of processes that are stored completely in memory.',
-    correct: false,
-    sourceRefs: [{ examId: 'midterm_2022', question: 'Q1.5' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'False. Virtual memory allows the execution of processes that are not completely in memory. The OS keeps parts on secondary storage and brings them in as needed. This is a Chapter 1 preview; page-fault mechanics are developed later.',
-      ar: 'غلط. الـ virtual memory بتسمح بتنفيذ processes مش كاملة في الـ memory. الـ OS بيحتفظ بجزء على الـ secondary storage وبيجيبه عند الحاجة. دي مقدمة في Chapter 1، وتفاصيل page faults بتيجي بعدين.',
-    },
-    optionNotes: {
-      true: { en: 'Incorrect: “completely in memory” reverses the point.', ar: 'غلط: “completely in memory” عكس الفكرة.' },
-      false: { en: 'Correct: not completely in memory.', ar: 'صح: مش كاملة في الـ memory.' },
-    },
-    takeaway: {
-      en: 'Virtual memory’s headline benefit: run processes larger than available physical memory.',
-      ar: 'أهم فايدة: تشغيل processes أكبر من الـ physical memory المتاحة.',
-    },
-  },
-  {
-    id: 's4-multiprogramming-short',
-    sectionId: 'multiprogramming',
-    topic: 'Operating-system structure',
-    concept: 'Multiprogramming vs. multitasking',
-    difficulty: 'core',
-    type: 'short',
-    origin: 'historical',
-    prompt: 'What is the difference between Multiprogramming and Multitasking?',
-    modelAnswer:
-      'Multiprogramming organizes several jobs in memory so the CPU always has one to execute; when the running job waits (for example for I/O), the OS switches to another job. Its primary goal is efficiency and high CPU utilization. Multitasking (time-sharing) is a logical extension: the CPU switches among jobs so frequently, typically using a timer interrupt and a time quantum, that users can interact with each running program and receive a short response time.',
-    keywordGroups: [
-      { label: 'several jobs in memory', patterns: ['multiple jobs', 'several jobs', 'more than one', 'memory'] },
-      { label: 'CPU switching', patterns: ['switch', 'schedul'] },
-      { label: 'I/O wait / utilization', patterns: ['i/o', 'wait', 'utilization', 'efficien'] },
-      { label: 'interactive response', patterns: ['interactive', 'response', 'user'] },
-      { label: 'timer / time quantum', patterns: ['timer', 'quantum', 'time slice', 'time-sharing', 'timesharing'] },
-    ],
-    passRatio: 0.6,
-    sourceRefs: [{ examId: 'midterm_2021', question: 'Q2.2' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'The key is purpose plus mechanism. Multiprogramming is about keeping the CPU busy by overlapping jobs. Multitasking/time-sharing adds rapid timer-driven switching and interactive response. They are related, but not synonyms.',
-      ar: 'الفرق في الهدف والآلية. الـ multiprogramming هدفه إشغال الـ CPU عن طريق تداخل jobs. الـ multitasking/time-sharing بيضيف تبديل سريع بالـ timer واستجابة تفاعلية. بينهم علاقة لكن مش synonyms.',
-    },
-    takeaway: {
-      en: 'Multiprogramming = efficiency; time-sharing/multitasking = interactive responsiveness built on the same switching idea.',
-      ar: 'multiprogramming = كفاءة، وtime-sharing = استجابة تفاعلية مبنية على نفس فكرة التبديل.',
+      ar: 'نفس المفهوم بصيغتين: process شغّالة طول الوقت ≈ تعظيم الـ CPU utilization.',
     },
   },
   {
@@ -360,11 +267,11 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Time-sharing systems aim for a short response time — typically less than one second in the lecture — so users feel that they are interacting with their own program. Response time is the delay from a request until the first response is produced.',
-      ar: 'أنظمة الـ time-sharing بتهدف لـ response time قصير، عادة أقل من ثانية في المحاضرة، عشان المستخدم يحس إنه بيتفاعل مع برنامجه. الـ response time هو الوقت من الطلب لحد أول استجابة.',
+      ar: 'أنظمة الـ time-sharing بتهدف لـ response time قصير (عادة أقل من ثانية في المحاضرة) عشان المستخدم يحس إنه بيتفاعل مع برنامجه مباشرة. الـ response time هو الوقت من لحظة الطلب لحد ما يطلع أول رد.',
     },
     takeaway: {
       en: 'Time-sharing quality is measured heavily by response time, not just throughput.',
-      ar: 'جودة الـ time-sharing بتتقاس بالـ response time مش بس throughput.',
+      ar: 'جودة الـ time-sharing بتتقاس بالـ response time مش بالـ throughput بس.',
     },
   },
 ]

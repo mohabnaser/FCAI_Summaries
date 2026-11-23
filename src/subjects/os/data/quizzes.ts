@@ -43,7 +43,7 @@ function buildSectionQuizzes(chapterId: ChapterId, chapterNumber: string, sectio
       sectionId: section.id,
       kind: 'section',
       title: `${section.shortTitle} — Exam Practice`,
-      description: `${questions.length} historical Chapter ${Number(chapterNumber)} ${
+      description: `${questions.length} historical Chapter ${Number(chapterNumber)} final-exam ${
         questions.length === 1 ? 'question' : 'questions'
       }${shared ? ` (${shared} shared with another chapter)` : ''}, preserved with their original wording and provenance. Answers and explanations unlock after submission.`,
       questionIds: questions.map((question) => question.id),
@@ -65,19 +65,20 @@ export const sectionQuizzes: Quiz[] = [
 ]
 
 /**
- * Chapter 1 final assessment — a deliberately curated paper built only from historical
- * items. Section quizzes remain the complete source coverage; this paper samples every
- * section (weighted by how often each is examined) without inventing questions.
+ * Chapter 1 final assessment — a deliberately curated paper built only from past
+ * final-exam items. Section quizzes remain the complete source coverage; this paper
+ * samples every section (weighted by how often each is examined) without inventing
+ * questions.
  */
 export const finalAssessmentQuestionIds = [
   // 1 · What an OS is
   's1-kernel-not-true',
-  's1-define-os',
+  's1-kernel-fill',
   // 2 · Startup & interrupts
   's2-bootstrap-mcq',
   's2-trap-mcq',
-  's2-interrupt-tf',
-  's2-firmware-fill',
+  's2-trap-fill',
+  's2-system-boot',
   // 3 · Storage & caching
   's9-main-memory-tf',
   's9-caching-fill',
@@ -86,21 +87,19 @@ export const finalAssessmentQuestionIds = [
   's9-sync-io-tf',
   's9-device-driver-tf',
   // 5 · System architecture
-  's3-reliability-tf',
-  's3-multicore-short',
+  's3-multiprocessor-tf',
   // 6 · Multiprogramming
   's4-objective-f20',
   's4-degree-mcq',
+  's4-multiprogramming-env',
   's4-timesharing-f23',
-  's4-virtual-memory-tf',
   's4-response-fill',
   // 7 · Dual mode & timer
+  's5-three-modes-tf',
   's5-privileged-tf',
   's5-dual-mode-short',
   // 8 · Process, memory & storage
-  's6-program-vs-process',
-  's6-define-process',
-  's6-multithread-pc-tf',
+  's6-process-fill',
   's8-file-abstraction-tf',
   // 9 · Protection & environments
   's11-virtual-machine-tf',
@@ -113,8 +112,7 @@ export const finalAssessmentQuiz: Quiz = {
   sectionId: 'chapter-1',
   kind: 'final',
   title: 'Chapter 1 Final Assessment',
-  description:
-    'A 25-question mixed-format paper drawn from past examinations, sampling every Chapter 1 section. Flagged review items are excluded.',
+  description: `A ${finalAssessmentQuestionIds.length}-question mixed-format paper drawn from past final examinations, sampling every Chapter 1 section.`,
   questionIds: finalAssessmentQuestionIds,
 }
 
@@ -126,7 +124,7 @@ export const chapter2FinalAssessmentQuiz: Quiz = {
   sectionId: 'chapter-2',
   kind: 'final',
   title: 'Chapter 2 Final Assessment',
-  description: `A ${chapter2FinalAssessmentQuestionIds.length}-question mixed-format paper drawn from past examinations, sampling every Chapter 2 section. Flagged review items are excluded.`,
+  description: `A ${chapter2FinalAssessmentQuestionIds.length}-question mixed-format paper drawn from past final examinations, sampling every Chapter 2 section.`,
   questionIds: chapter2FinalAssessmentQuestionIds,
 }
 
@@ -138,7 +136,7 @@ export const chapter3FinalAssessmentQuiz: Quiz = {
   sectionId: 'chapter-3',
   kind: 'final',
   title: 'Chapter 3 Final Assessment',
-  description: `A ${chapter3FinalAssessmentQuestionIds.length}-question mixed-format paper drawn from past examinations, sampling every Chapter 3 section. Flagged review items are excluded.`,
+  description: `A ${chapter3FinalAssessmentQuestionIds.length}-question mixed-format paper drawn from past final examinations, sampling every Chapter 3 section. Flagged review items are excluded.`,
   questionIds: chapter3FinalAssessmentQuestionIds,
 }
 
@@ -150,7 +148,7 @@ export const chapter5FinalAssessmentQuiz: Quiz = {
   sectionId: 'chapter-5',
   kind: 'final',
   title: 'Chapter 5 Final Assessment',
-  description: `A ${chapter5FinalAssessmentQuestionIds.length}-question mixed-format paper drawn from past examinations, sampling every Chapter 5 section.`,
+  description: `A ${chapter5FinalAssessmentQuestionIds.length}-question mixed-format paper drawn from past final examinations, sampling every Chapter 5 lesson.`,
   questionIds: chapter5FinalAssessmentQuestionIds,
 }
 
@@ -162,7 +160,7 @@ export const chapter6FinalAssessmentQuiz: Quiz = {
   sectionId: 'chapter-6',
   kind: 'final',
   title: 'Chapter 6 Final Assessment',
-  description: `A ${chapter6FinalAssessmentQuestionIds.length}-question mixed-format paper drawn from past examinations, sampling every Chapter 6 lesson. Flagged review items are excluded.`,
+  description: `A ${chapter6FinalAssessmentQuestionIds.length}-question mixed-format paper drawn from past final examinations, sampling every Chapter 6 lesson. Flagged review items are excluded.`,
   questionIds: chapter6FinalAssessmentQuestionIds,
 }
 

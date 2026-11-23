@@ -14,7 +14,7 @@ interface Device {
   queue: Request[]
 }
 
-/** Initial state reproduced from slide 22. */
+/** Initial device-status table example. */
 const initialDevices: Device[] = [
   { name: 'card reader 1', queue: [] },
   { name: 'line printer 3', queue: [{ lines: ['request for line printer', 'address: 38546', 'length: 1372'] }] },
@@ -75,7 +75,15 @@ export function DeviceStatusVisual({ title, hint }: { title: LText; hint?: LText
   }
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Select a device, then queue or complete requests.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Select a device, then queue new I/O requests or complete one with an interrupt.',
+          ar: 'اختار جهاز، وبعدين ضيف طلبات I/O أو خلّص طلب بـ `interrupt`.',
+        }
+      }
+    >
       <div className="grid gap-4 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div className="overflow-hidden rounded-xl border border-line">
           <div className="grid grid-cols-[1fr_auto] bg-ink-800/80 px-3 py-2 font-mono text-[0.64rem] uppercase tracking-wider text-mist-300">

@@ -1,8 +1,17 @@
 import { Fragment } from 'react'
-import { Brain, Check, ChevronDown, ChevronRight, Sparkles, X } from 'lucide-react'
+import {
+  AlertTriangle,
+  Brain,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  ListOrdered,
+  Sigma,
+  Sparkles,
+} from 'lucide-react'
 import type { Block, LText, Tone } from '../../types'
 import { useLanguage } from '../../context/LanguageContext'
-import { BilingualInline, BilingualProse, RichText } from '../ui/Text'
+import { BilingualInline, BilingualProse, RichText, hasDistinctArabic } from '../ui/Text'
 import { cn } from '../../lib/cn'
 import { Icon, toneClasses, toneCycle } from './icons'
 
@@ -15,11 +24,29 @@ function toneAt(tone: Tone | undefined, index: number): Tone {
 /** Arabic explanation of an English heading, shown only in Arabic mode. */
 function ArabicLine({ text, className }: { text?: LText; className?: string }) {
   const { isArabic } = useLanguage()
-  if (!isArabic || !text?.ar) return null
+  if (!isArabic || !text || !hasDistinctArabic(text)) return null
   return (
-    <p className={cn('arabic-note mt-1.5 text-[0.9rem]', className)} lang="ar" dir="rtl">
-      <RichText text={text.ar} />
+    <p className={cn('arabic-note mt-1.5 text-[0.92rem]', className)} lang="ar" dir="rtl">
+      <RichText text={text.ar!} rtl />
     </p>
+  )
+}
+
+/** Crisp inline Exam Trap strip embedded right inside a concept block. */
+export function InlineTrapStrip({ trap }: { trap?: LText }) {
+  if (!trap) return null
+  return (
+    <div className="vb-trap" role="note" aria-label="Exam trap">
+      <AlertTriangle className="mt-0.5 h-4 w-4 flex-none text-amber-neon" aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <p className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.13em] text-amber-neon">
+          Exam trap
+        </p>
+        <div className="mt-1 text-[0.92rem] leading-relaxed text-mist-100">
+          <BilingualInline text={trap} />
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -65,7 +92,7 @@ export function CardsBlock({ block }: { block: BlockOf<'cards'> }) {
           const tone = toneClasses[toneAt(item.tone, index)]
           return (
             <li
-              key={item.title}
+              key={`${item.title}-${index}`}
               className={cn(
                 'vb-card group relative flex flex-col overflow-hidden rounded-2xl border bg-ink-900/45 p-4 sm:p-5',
                 tone.border,
@@ -111,6 +138,7 @@ export function CardsBlock({ block }: { block: BlockOf<'cards'> }) {
           )
         })}
       </ul>
+      <InlineTrapStrip trap={block.trap} />
     </section>
   )
 }
@@ -123,7 +151,7 @@ export function FlowBlock({ block }: { block: BlockOf<'flow'> }) {
         {block.steps.map((step, index) => {
           const tone = toneClasses[toneAt(step.tone, index)]
           return (
-            <Fragment key={step.label}>
+            <Fragment key={`${step.label}-${index}`}>
               <li
                 className={cn(
                   'relative flex min-w-0 flex-1 flex-col rounded-xl border bg-ink-950/45 p-3.5',
@@ -147,7 +175,7 @@ export function FlowBlock({ block }: { block: BlockOf<'flow'> }) {
                   <RichText text={step.label} />
                 </h4>
                 {step.detail ? (
-                  <BilingualProse text={step.detail} className="mt-1.5 text-[0.86rem] leading-relaxed text-mist-300" />
+                  <BilingualProse text={step.detail} className="mt-1.5 text-[0.88rem] leading-relaxed text-mist-300" />
                 ) : null}
               </li>
               {index < block.steps.length - 1 ? (
@@ -163,6 +191,7 @@ export function FlowBlock({ block }: { block: BlockOf<'flow'> }) {
       {block.caption ? (
         <BilingualProse text={block.caption} className="mt-4 text-[0.9rem] text-mist-400" />
       ) : null}
+      <InlineTrapStrip trap={block.trap} />
     </section>
   )
 }
@@ -184,7 +213,7 @@ export function LayersBlock({ block }: { block: BlockOf<'layers'> }) {
             const tone = toneClasses[toneAt(layer.tone, index)]
             return (
               <li
-                key={layer.label}
+                key={`${layer.label}-${index}`}
                 className={cn(
                   'flex flex-col gap-2 rounded-xl border border-s-4 px-4 py-3 sm:flex-row sm:items-center sm:justify-between',
                   tone.border,
@@ -223,6 +252,7 @@ export function LayersBlock({ block }: { block: BlockOf<'layers'> }) {
       {block.caption ? (
         <BilingualProse text={block.caption} className="mt-4 text-[0.9rem] text-mist-400" />
       ) : null}
+      <InlineTrapStrip trap={block.trap} />
     </section>
   )
 }
@@ -250,25 +280,28 @@ export function VersusBlock({ block }: { block: BlockOf<'versus'> }) {
         ))}
       </div>
       <dl className="mt-2 divide-y divide-line-soft/70">
-        {block.rows.map((row) => (
-          <div key={row.aspect} className="grid gap-2 py-3 md:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-3">
-            <dt className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-mist-400 md:pt-1">
-              {row.aspect}
-            </dt>
-            {[
-              { text: row.left, ...sides[0] },
-              { text: row.right, ...sides[1] },
-            ].map(({ text, side, tone }) => (
-              <dd key={side.title} className="flex items-start gap-2.5 text-[0.95rem] leading-relaxed text-mist-200">
-                <span className={cn('mt-[0.55em] h-2 w-2 flex-none rounded-full', tone.solid)} aria-hidden="true" />
-                <span className="min-w-0">
-                  <span className={cn('me-1.5 font-semibold md:hidden', tone.text)}>{side.title}:</span>
-                  <BilingualInline text={text} />
-                </span>
-              </dd>
-            ))}
-          </div>
-        ))}
+        {block.rows.map((row, rowIndex) => {
+          const aspectKey = typeof row.aspect === 'string' ? `${row.aspect}-${rowIndex}` : `${row.aspect.en}-${rowIndex}`
+          return (
+            <div key={aspectKey} className="grid gap-2 py-3 md:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-3">
+              <dt className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-mist-400 md:pt-1">
+                {typeof row.aspect === 'string' ? row.aspect : <BilingualInline text={row.aspect} />}
+              </dt>
+              {[
+                { text: row.left, ...sides[0] },
+                { text: row.right, ...sides[1] },
+              ].map(({ text, side, tone }) => (
+                <dd key={side.title} className="flex items-start gap-2.5 text-[0.95rem] leading-relaxed text-mist-200">
+                  <span className={cn('mt-[0.55em] h-2 w-2 flex-none rounded-full', tone.solid)} aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className={cn('me-1.5 font-semibold md:hidden', tone.text)}>{side.title}:</span>
+                    <BilingualInline text={text} />
+                  </span>
+                </dd>
+              ))}
+            </div>
+          )
+        })}
       </dl>
       {block.verdict ? (
         <div className="mt-3 flex items-start gap-3 rounded-xl border border-amber-neon/25 bg-amber-neon/[0.05] px-4 py-3">
@@ -281,6 +314,7 @@ export function VersusBlock({ block }: { block: BlockOf<'versus'> }) {
           </div>
         </div>
       ) : null}
+      <InlineTrapStrip trap={block.trap} />
     </section>
   )
 }
@@ -305,6 +339,7 @@ export function StatsBlock({ block }: { block: BlockOf<'stats'> }) {
           )
         })}
       </ul>
+      <InlineTrapStrip trap={block.trap} />
     </section>
   )
 }
@@ -345,42 +380,144 @@ export function HookBlock({ block }: { block: BlockOf<'hook'> }) {
   )
 }
 
-export function ConfusionsBlock({ block }: { block: BlockOf<'confusions'> }) {
+/** High-retention formula card grid with symbol intuition and inline exam traps. */
+export function FormulaBlock({ block }: { block: BlockOf<'formula'> }) {
+  const multi = block.formulas.length > 1
   return (
-    <section>
-      <BlockHeading title={block.title ?? { en: 'Say this, not that' }} label="Common confusions" />
-      <ul className="space-y-2.5">
-        {block.items.map((item, index) => (
-          <li key={index} className="grid gap-2 md:grid-cols-2">
-            <div className="flex items-start gap-3 rounded-xl border border-rose-neon/25 bg-rose-neon/[0.045] px-4 py-3">
-              <span className="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-md bg-rose-neon/15 text-rose-neon">
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 text-[0.94rem] leading-relaxed text-mist-300">
-                <span className="sr-only">Don’t say: </span>
-                <BilingualInline text={item.wrong} />
+    <section className="vb-panel relative overflow-hidden">
+      <span
+        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-neon via-cyan-neon to-transparent"
+        aria-hidden="true"
+      />
+      <div className="mb-4">
+        <div className="flex items-center gap-2">
+          <Sigma className="h-4 w-4 text-teal-neon" aria-hidden="true" />
+          <p className="vb-label text-teal-neon">Formula card</p>
+        </div>
+        {block.title ? (
+          <>
+            <h3 className="concept-heading mt-1.5">
+              <RichText text={block.title.en} />
+            </h3>
+            <ArabicLine text={block.title} />
+          </>
+        ) : null}
+      </div>
+
+      <ul className={cn('grid gap-3', multi && 'md:grid-cols-2')}>
+        {block.formulas.map((formula, index) => (
+          <li key={`${formula.expr}-${index}`} className="vb-formula-tile flex flex-col justify-between gap-2.5">
+            <div>
+              <p className="vb-formula-expr">{formula.expr}</p>
+              <div className="mt-2 text-[0.92rem] leading-relaxed text-mist-200">
+                <BilingualInline text={formula.label} />
               </div>
             </div>
-            <div className="flex items-start gap-3 rounded-xl border border-teal-neon/25 bg-teal-neon/[0.045] px-4 py-3">
-              <span className="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-md bg-teal-neon/15 text-teal-neon">
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 text-[0.94rem] leading-relaxed text-mist-100">
-                <span className="sr-only">Say instead: </span>
-                <BilingualInline text={item.right} />
+            {formula.note ? (
+              <div className="border-t border-line-soft/70 pt-2 text-[0.84rem] leading-relaxed text-mist-300">
+                <BilingualInline text={formula.note} />
               </div>
-            </div>
+            ) : null}
           </li>
         ))}
       </ul>
+
+      {block.caption ? (
+        <BilingualProse text={block.caption} className="mt-4 text-[0.9rem] text-mist-400" />
+      ) : null}
+      <InlineTrapStrip trap={block.trap} />
     </section>
+  )
+}
+
+/** Static step-by-step execution trace table (always visible & print-friendly). */
+export function TraceBlock({ block }: { block: BlockOf<'trace'> }) {
+  return (
+    <figure className="relative overflow-hidden rounded-2xl border border-line bg-ink-900/40 shadow-lg">
+      <span
+        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-neon via-cyan-neon to-transparent"
+        aria-hidden="true"
+      />
+      <figcaption className="border-b border-line-soft bg-ink-950/45 px-5 py-4">
+        <div className="flex items-center gap-2">
+          <span className="content-card-tag !border-violet-neon/35 !bg-violet-neon/10 !text-violet-neon">
+            <ListOrdered className="h-3 w-3" aria-hidden="true" />
+            Step-by-step trace
+          </span>
+        </div>
+        {block.title ? (
+          <>
+            <h3 className="mt-2 font-display text-[1.18rem] font-semibold leading-snug text-mist-50">
+              <RichText text={block.title.en} />
+            </h3>
+            <ArabicLine text={block.title} />
+          </>
+        ) : null}
+        {block.caption ? (
+          <div className="mt-2">
+            <BilingualProse text={block.caption} className="text-[0.9rem] text-mist-400" />
+          </div>
+        ) : null}
+      </figcaption>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[36rem] border-collapse text-left text-[0.9rem]">
+          <thead>
+            <tr className="border-b border-line bg-ink-800/90">
+              {block.headers.map((header, headerIndex) => (
+                <th
+                  key={`${typeof header === 'string' ? header : header.en}-${headerIndex}`}
+                  scope="col"
+                  className="px-4 py-3 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-mist-200"
+                >
+                  {typeof header === 'string' ? header : <BilingualInline text={header} />}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {block.rows.map((row, rowIndex) => (
+              <tr
+                key={rowIndex}
+                className={cn(
+                  'border-b border-line-soft/60 last:border-b-0 transition-colors',
+                  row.highlight
+                    ? 'bg-amber-neon/[0.085] hover:bg-amber-neon/[0.12]'
+                    : 'odd:bg-ink-950/30 hover:bg-cyan-neon/[0.03]',
+                )}
+              >
+                {row.cells.map((cell, cellIndex) => (
+                  <td
+                    key={cellIndex}
+                    className={cn(
+                      'px-4 py-3 align-top leading-relaxed',
+                      cellIndex === 0 && 'font-mono text-[0.84rem] font-semibold text-mist-100',
+                      cellIndex > 0 && 'text-mist-200',
+                      row.highlight && cellIndex === 0 && 'border-s-2 border-s-amber-neon text-amber-neon',
+                    )}
+                  >
+                    <BilingualInline text={cell} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {block.trap ? (
+        <div className="border-t border-line-soft bg-ink-950/30 px-4 pb-4 pt-1">
+          <InlineTrapStrip trap={block.trap} />
+        </div>
+      ) : null}
+    </figure>
   )
 }
 
 export function RecapBlock({ block }: { block: BlockOf<'recap'> }) {
   return (
     <section className="rounded-2xl border border-teal-neon/25 bg-gradient-to-br from-teal-neon/[0.06] via-ink-900/40 to-ink-950/60 p-5 sm:p-6">
-      <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-teal-neon">Recap</p>
+      <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-teal-neon">
+        30-second recap
+      </p>
       <h3 className="mt-1.5 font-display text-[1.2rem] font-semibold text-mist-50">
         <RichText text={block.title?.en ?? 'Remember this part in 30 seconds'} />
       </h3>

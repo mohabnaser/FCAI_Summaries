@@ -6,6 +6,7 @@ import {
   ClipboardList,
   FileSearch,
   GraduationCap,
+  Layers,
   LayoutDashboard,
   ListChecks,
   ScrollText,
@@ -33,6 +34,7 @@ function toolLinksFor(base: string) {
     { to: `${base}/review`, label: 'Final review', icon: GraduationCap },
     { to: `${base}/assessment`, label: 'Final assessment', icon: Target },
     { to: `${base}/cheat-sheet`, label: 'Cheat sheet', icon: ScrollText },
+    { to: osPath('/cheat-sheet/all'), label: 'Full-course cheat sheet', icon: Layers },
     { to: `${base}/coverage`, label: 'Coverage ledger', icon: FileSearch },
     { to: osPath('/bookmarks'), label: 'Bookmarks & revision', icon: BookMarked },
     { to: osPath('/progress'), label: 'Progress dashboard', icon: LayoutDashboard },
@@ -75,7 +77,7 @@ export function Sidebar({ open, collapsed, onClose }: SidebarProps) {
             onClick={onClose}
             title="OS Atlas — all chapters"
           >
-            <span className="mt-0.5 flex h-10 w-10 flex-none items-center justify-center rounded-xl border border-cyan-neon/25 bg-cyan-neon/10 text-cyan-neon shadow-[0_0_28px_-12px_rgba(53,216,238,0.7)]">
+            <span className="mt-0.5 flex h-10 w-10 flex-none items-center justify-center rounded-xl border border-cyan-neon/25 bg-cyan-neon/10 text-cyan-neon shadow-[0_0_28px_-12px_var(--color-cyan-neon)]">
               <BookOpen className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className={cn(collapsed && 'lg:hidden')}>

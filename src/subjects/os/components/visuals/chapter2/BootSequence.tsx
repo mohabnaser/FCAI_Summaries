@@ -22,19 +22,26 @@ const grubEntries = [
   { id: 'c', label: 'Linux 3.2 · disk 1 · older kernel version', kernel: 'kernel 3.2', disk: 'disk 1' },
 ]
 
-function buildSteps(mode: Mode, kernel: string, disk: string): Step[] {
+function buildSteps(mode: Mode, chosen: { kernel: string; disk: string } | null): Step[] {
+  const kernelLabel = chosen ? chosen.kernel : 'kernel'
   const start: Step[] = [
     {
       title: 'Power on',
       where: ['cpu'],
       memory: [],
-      text: { en: 'When power is initialized, **execution starts at a fixed memory location**.', ar: 'لما الكهربا تيجي، **التنفيذ بيبدأ من مكان ثابت في الـ memory**.' },
+      text: {
+        en: 'When power is initialized, **execution starts at a fixed memory location**.',
+        ar: 'أول ما الجهاز يشتغل، **التنفيذ بيبدأ من عنوان ثابت في الـ memory**.',
+      },
     },
     {
       title: 'Firmware ROM',
       where: ['cpu', 'rom'],
       memory: [],
-      text: { en: 'That location is in **firmware ROM**, which holds the **initial boot code**.', ar: 'المكان ده في **firmware ROM**، وفيه **كود الـ boot الأولاني**.' },
+      text: {
+        en: 'That location is in **firmware ROM**, which holds the **initial boot code**.',
+        ar: 'المكان ده في **`firmware ROM`**، وفيه **كود الإقلاع الأولي (`initial boot code`)**.',
+      },
     },
   ]
   const end: Step[] = [
@@ -42,19 +49,33 @@ function buildSteps(mode: Mode, kernel: string, disk: string): Step[] {
       title: 'Locate the kernel',
       where: ['rom', 'disk'],
       memory: mode === 'two' ? ['bootstrap loader'] : [],
-      text: { en: `The **bootstrap loader** locates the kernel (${kernel} on ${disk}).`, ar: `الـ **bootstrap loader** بيلاقي الـ kernel (${kernel} على ${disk}).` },
+      text: chosen
+        ? {
+            en: `The **bootstrap loader** locates **${chosen.kernel}** on **${chosen.disk}**.`,
+            ar: `الـ \`bootstrap loader\` بيلاقي **\`${chosen.kernel}\`** على **\`${chosen.disk}\`**.`,
+          }
+        : {
+            en: 'The **bootstrap loader** locates the OS kernel on disk.',
+            ar: 'الـ `bootstrap loader` بيلاقي نواة النظام (`OS kernel`) على القرص (`disk`).',
+          },
     },
     {
       title: 'Load it into memory',
       where: ['disk', 'memory'],
-      memory: [...(mode === 'two' ? ['bootstrap loader'] : []), kernel],
-      text: { en: 'It **loads the kernel into memory**.', ar: 'وبي**حمّل الـ kernel في الـ memory**.' },
+      memory: [...(mode === 'two' ? ['bootstrap loader'] : []), kernelLabel],
+      text: {
+        en: 'It **loads the kernel into memory**.',
+        ar: 'بعدها **بيحمّل الـ kernel في الـ memory**.',
+      },
     },
     {
       title: 'Start the kernel',
       where: ['cpu', 'memory'],
-      memory: [kernel],
-      text: { en: '…and **starts it**. “The kernel loads and the system is then running.”', ar: '…وبي**شغّله**. “The kernel loads and the system is then running.”' },
+      memory: [kernelLabel],
+      text: {
+        en: '…and **starts it**. The kernel finishes initializing and the system is now running.',
+        ar: '…**وبيشغّله**. كده الـ kernel يتحمّل والنظام يبدأ يشتغل.',
+      },
     },
   ]
   if (mode === 'one') {
@@ -64,7 +85,10 @@ function buildSteps(mode: Mode, kernel: string, disk: string): Step[] {
         title: 'Bootstrap loader in ROM/EEPROM',
         where: ['rom'],
         memory: [],
-        text: { en: 'A small piece of code — the **bootstrap loader**, stored in **ROM or EEPROM** — takes over.', ar: 'كود صغير — الـ **bootstrap loader**، متخزن في **ROM أو EEPROM** — بياخد التحكم.' },
+        text: {
+          en: 'A small piece of code — the **bootstrap loader**, stored in **ROM or EEPROM** — takes over.',
+          ar: 'كود صغير — الـ `bootstrap loader` المتخزن في **`ROM` أو `EEPROM`** — بيستلم التحكم.',
+        },
       },
       ...end,
     ]
@@ -75,20 +99,29 @@ function buildSteps(mode: Mode, kernel: string, disk: string): Step[] {
       title: 'ROM loads the boot block',
       where: ['rom', 'disk', 'memory'],
       memory: ['boot block'],
-      text: { en: 'Two-step boot: ROM code loads a **boot block at a fixed location** on the disk.', ar: 'Boot بخطوتين: كود الـ ROM بيحمّل **boot block من مكان ثابت** على الـ disk.' },
+      text: {
+        en: 'Two-step boot: ROM code loads a **boot block at a fixed location** on the disk.',
+        ar: 'إقلاع على خطوتين: كود الـ `ROM` بيحمّل **`boot block` من مكان ثابت** على القرص.',
+      },
     },
     {
       title: 'Boot block loads the loader',
       where: ['disk', 'memory'],
       memory: ['boot block', 'bootstrap loader'],
-      text: { en: 'The boot block **loads the bootstrap loader from disk**.', ar: 'الـ boot block بي**حمّل الـ bootstrap loader من الـ disk**.' },
+      text: {
+        en: 'The boot block **loads the bootstrap loader from disk**.',
+        ar: 'الـ `boot block` **بيحمّل الـ `bootstrap loader` من القرص**.',
+      },
     },
     {
       title: 'GRUB menu',
       where: ['memory'],
       memory: ['bootstrap loader'],
       grub: true,
-      text: { en: '**GRUB**, a common bootstrap loader, lets you choose the kernel **from multiple disks, kernel versions and kernel options**. Pick one.', ar: 'الـ **GRUB**، bootstrap loader مشهور، بيخليك تختار الـ kernel **من أكتر من disk، ونسخ الـ kernel، وخياراته**. اختار واحد.' },
+      text: {
+        en: '**GRUB**, a common bootstrap loader, lets you choose the kernel **from multiple disks, kernel versions and kernel options**. Pick one.',
+        ar: 'برنامج **`GRUB`** (أشهر `bootstrap loader`) بيسمحلك تختار الـ kernel **من أكتر من قرص أو نسخة أو خيارات تشغيل**. اختار واحد.',
+      },
     },
     ...end,
   ]
@@ -99,7 +132,7 @@ export function BootSequenceVisual({ title, hint }: { title: LText; hint?: LText
   const [step, setStep] = useState(0)
   const [entry, setEntry] = useState(grubEntries[0].id)
   const chosen = grubEntries.find((candidate) => candidate.id === entry) ?? grubEntries[0]
-  const steps = buildSteps(mode, mode === 'two' ? chosen.kernel : 'the kernel', mode === 'two' ? chosen.disk : 'disk')
+  const steps = buildSteps(mode, mode === 'two' ? { kernel: chosen.kernel, disk: chosen.disk } : null)
   const current = steps[Math.min(step, steps.length - 1)]
 
   const place = (id: Where, label: string, Icon: typeof Cpu) => (
@@ -110,7 +143,15 @@ export function BootSequenceVisual({ title, hint }: { title: LText; hint?: LText
   )
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Step through the boot; try the two-step path.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Step through the boot sequence; try the two-step GRUB path.',
+          ar: 'امشي خطوة بخطوة في عملية الـ boot، وجرّب مسار الخطوتين مع `GRUB`.',
+        }
+      }
+    >
       <div className="flex flex-wrap gap-1.5">
         {(['one', 'two'] as Mode[]).map((candidate) => (
           <button
@@ -169,7 +210,7 @@ export function BootSequenceVisual({ title, hint }: { title: LText; hint?: LText
       </div>
 
       {current.grub ? (
-        <div className="mt-3 rounded-xl border border-line bg-[#0b0f0d] p-3 font-mono text-[0.76rem] text-[#cfe8d6]" dir="ltr">
+        <div className="mt-3 rounded-xl border border-teal-neon/35 bg-ink-950 p-3 font-mono text-[0.76rem] text-mist-200" dir="ltr">
           <p className="mb-1.5 text-center text-mist-400">GNU GRUB</p>
           <ul className="space-y-1" role="radiogroup" aria-label="GRUB menu">
             {grubEntries.map((candidate) => (
@@ -179,7 +220,7 @@ export function BootSequenceVisual({ title, hint }: { title: LText; hint?: LText
                   role="radio"
                   aria-checked={entry === candidate.id}
                   onClick={() => setEntry(candidate.id)}
-                  className={cn('w-full rounded px-2 py-1 text-left', entry === candidate.id ? 'bg-teal-neon/25 text-white' : 'hover:bg-ink-800')}
+                  className={cn('w-full rounded px-2 py-1 text-left transition-colors', entry === candidate.id ? 'bg-teal-neon/20 text-teal-neon' : 'hover:bg-ink-800')}
                 >
                   {entry === candidate.id ? '▶ ' : '  '}
                   {candidate.label}

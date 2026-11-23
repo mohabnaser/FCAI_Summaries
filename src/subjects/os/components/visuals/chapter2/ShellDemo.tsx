@@ -42,8 +42,8 @@ const baseCommands: Command[] = [
     kind: 'builtin',
     output: ['/Users/pbg'],
     what: {
-      en: 'Prints the working directory. Here the shell contains the code itself (a built-in) — the first of the lecture’s two options.',
-      ar: 'بيطبع الـ directory الحالي. هنا الـ shell نفسه جواه الكود (built-in) — أول اختيار من الاختيارين في المحاضرة.',
+      en: 'Prints the working directory. Here the shell contains the code itself (a built-in) — the first implementation style.',
+      ar: 'بيطبع المجلد الحالي. هنا الـ shell نفسه جواه كود الأمر (`built-in`) — وده الأسلوب الأول في تنفيذ الأوامر.',
     },
   },
   {
@@ -75,7 +75,15 @@ export function ShellDemoVisual({ title, hint }: { title: LText; hint?: LText })
   const run = (command: Command) => setHistory((entries) => [...entries.slice(-3), command])
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Click a command to run it.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Click a command to run it, or install a new program without modifying the shell.',
+          ar: 'اضغط على أي أمر عشان تشغّله، أو سطّب برنامج جديد وشوف إزاي الـ shell بيشغّله من غير تعديل.',
+        }
+      }
+    >
       <div className="flex flex-wrap gap-1.5">
         {commands.map((command) => (
           <button
@@ -96,12 +104,12 @@ export function ShellDemoVisual({ title, hint }: { title: LText; hint?: LText })
         </button>
       </div>
 
-      <div className="mt-3 overflow-hidden rounded-xl border border-line bg-[#0b0f0d]" dir="ltr">
+      <div className="mt-3 overflow-hidden rounded-xl border border-line bg-ink-950" dir="ltr">
         <div className="flex items-center gap-1.5 border-b border-line-soft bg-ink-800/80 px-3 py-1.5">
           <TerminalSquare className="h-3.5 w-3.5 text-mist-400" aria-hidden="true" />
           <span className="font-mono text-[0.66rem] text-mist-400">Terminal — Bourne shell (illustrative output)</span>
         </div>
-        <pre className="min-h-[9rem] overflow-x-auto p-3 font-mono text-[0.74rem] leading-relaxed text-[#cfe8d6]">
+        <pre className="min-h-[9rem] overflow-x-auto p-3 font-mono text-[0.74rem] leading-relaxed text-mist-200">
           {history.length === 0 ? <span className="text-mist-500">{PROMPT} </span> : null}
           {history.map((command, index) => (
             <span key={index} className="block">

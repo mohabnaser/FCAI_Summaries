@@ -14,7 +14,7 @@ const waits = (procs: ProcSpec[], algorithm: Algorithm, options?: ScheduleOption
   schedule(procs, algorithm, options).results.map((result) => result.waiting)
 
 describe('Chapter 6 question bank', () => {
-  it('has 42 historical implementations, all owned by Chapter 6', () => {
+  it('has 42 final-exam implementations, all owned by Chapter 6', () => {
     expect(chapter6Questions).toHaveLength(42)
     for (const question of chapter6Questions) {
       expect(question.origin).toBe('historical')
@@ -35,17 +35,17 @@ describe('Chapter 6 question bank', () => {
 })
 
 describe('Chapter 6 coverage ledger', () => {
-  it('reconciles every paper and the totals', () => {
+  it('reconciles every final paper and the totals', () => {
     expect(chapter6Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter6Coverage.summary).toMatchObject({
-      total: 356,
-      relevant: 63,
-      implemented: 63,
-      excluded: 293,
-      unique: 48,
+      total: 318,
+      relevant: 61,
+      implemented: 61,
+      excluded: 257,
+      unique: 46,
       owned: 42,
-      crossRef: 7,
+      crossRef: 5,
       duplicatePairs: 15,
       duplicateOccurrences: 15,
       review: 7,
@@ -53,7 +53,7 @@ describe('Chapter 6 coverage ledger', () => {
     expect(chapter1Coverage.summary.total).toBe(chapter6Coverage.summary.total)
   })
 
-  it('records the expected relevant items per paper', () => {
+  it('records the expected relevant items per final paper', () => {
     const relevant = Object.fromEntries(chapter6Coverage.examCoverage.map((entry) => [entry.audit.examId, entry.relevant]))
     expect(relevant).toEqual({
       final_2024: 10,
@@ -61,16 +61,14 @@ describe('Chapter 6 coverage ledger', () => {
       final_nodate: 14,
       final_nodate2: 9,
       final_2020: 14,
-      midterm_2022: 0,
-      midterm_2021: 2,
     })
   })
 })
 
 describe('Chapter 6 quizzes', () => {
-  it('has five lessons, each with its own past-exam questions', () => {
+  it('has five lessons, each with its own past-final questions', () => {
     expect(chapter6Sections.map((section) => [section.id, questionsForSection(section.id).length])).toEqual([
-      ['c6-basics', 13],
+      ['c6-basics', 11],
       ['c6-fcfs-sjf', 10],
       ['c6-priority-rr', 16],
       ['c6-multilevel', 4],
@@ -87,6 +85,7 @@ describe('Chapter 6 quizzes', () => {
     const chapter = getChapter('chapter-6')
     const questions = chapter6FinalAssessmentQuiz.questionIds.map((id) => getQuestion(id))
     expect(questions).toHaveLength(19)
+    expect(new Set(chapter6FinalAssessmentQuiz.questionIds).size).toBe(19)
     expect(new Set(questions.map((question) => sectionInChapter(chapter, question)?.id)).size).toBe(chapter6Sections.length)
     expect(questions.filter((question) => question.unscored)).toEqual([])
     expect(chapter.meta.theme).toBe('garnet')

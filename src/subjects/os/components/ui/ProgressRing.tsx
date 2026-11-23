@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 interface ProgressRingProps {
   value: number
   max?: number
@@ -9,9 +11,9 @@ interface ProgressRingProps {
 }
 
 const toneColors = {
-  cyan: { start: '#25d8f2', end: '#2dd4bf' },
-  teal: { start: '#2dd4bf', end: '#a3e635' },
-  violet: { start: '#a78bfa', end: '#25d8f2' },
+  cyan: { start: 'var(--color-cyan-neon)', end: 'var(--color-teal-neon)' },
+  teal: { start: 'var(--color-teal-neon)', end: 'var(--color-lime-neon)' },
+  violet: { start: 'var(--color-violet-neon)', end: 'var(--color-cyan-neon)' },
 }
 
 export function ProgressRing({
@@ -23,6 +25,8 @@ export function ProgressRing({
   sublabel,
   tone = 'cyan',
 }: ProgressRingProps) {
+  const uid = useId()
+  const gradientId = `ring-${tone}-${uid}`
   const ratio = max <= 0 ? 0 : Math.min(1, Math.max(0, value / max))
   const radius = (size - stroke) / 2
   const circumference = 2 * Math.PI * radius
@@ -39,7 +43,7 @@ export function ProgressRing({
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <defs>
-          <linearGradient id={`ring-${tone}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor={colors.start} />
             <stop offset="100%" stopColor={colors.end} />
           </linearGradient>
@@ -49,7 +53,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(32, 54, 83, 0.85)"
+          stroke="color-mix(in srgb, var(--color-line) 75%, transparent)"
           strokeWidth={stroke}
         />
         <circle
@@ -57,7 +61,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke={`url(#ring-${tone})`}
+          stroke={`url(#${gradientId})`}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}

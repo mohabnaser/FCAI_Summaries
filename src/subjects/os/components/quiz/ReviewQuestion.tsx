@@ -135,7 +135,7 @@ function OptionBreakdown({ entry }: { entry: GradedQuestion }) {
               </div>
               {option.note ? (
                 <div className="mt-1.5 text-[0.85rem]">
-                  <FeedbackText text={option.note} />
+                  <FeedbackText text={option.note} compact />
                 </div>
               ) : null}
             </div>

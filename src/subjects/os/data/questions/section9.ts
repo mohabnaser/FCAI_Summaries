@@ -15,41 +15,11 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Caching copies information that is currently in use from slower storage into a faster storage system temporarily. The faster storage is checked first: a hit is used directly, while a miss causes the data to be copied into the cache. Caches are smaller than the storage they cache, so size and replacement policy matter.',
-      ar: 'الـ caching بينقل المعلومات المستخدمة حاليًا من storage أبطأ لstorage أسرع بشكل مؤقت. بنشيك على الـ cache الأول: لو hit نستخدمها مباشرة، ولو miss ننقل البيانات للـ cache. الـ cache أصغر من الـ storage الأصلي، عشان كده الحجم وسياسة الاستبدال مهمين.',
+      ar: 'الـ caching بينسخ المعلومات المستخدمة حاليًا بشكل مؤقت من وسط تخزين أبطأ لوسط تخزين أسرع. بنفحص الـ cache الأول: لو لقيناها (hit) نستخدمها مباشرة، ولو مش موجودة (miss) ننسخها للـ cache. ولأن الـ cache أصغر من التخزين الأصلي، فحجمه وسياسة الاستبدال (replacement policy) مهمين جدًا.',
     },
     takeaway: {
       en: 'Caching = temporary copy in faster storage; check cache first.',
-      ar: 'caching = نسخة مؤقتة في storage أسرع، وبنشيك على الـ cache الأول.',
-    },
-  },
-  {
-    id: 's9-define-caching',
-    sectionId: 'storage-caching',
-    topic: 'Storage hierarchy and caching',
-    concept: 'Definition and purpose of caching',
-    difficulty: 'core',
-    type: 'short',
-    origin: 'historical',
-    prompt: 'Briefly define the following term: Caching.',
-    modelAnswer:
-      'Caching is the process of copying information that is currently in use from a slower storage system into a faster storage system temporarily. When the information is needed, the faster cache is checked first; a hit is served quickly, while a miss causes the information to be copied into the cache. Caches are smaller than the storage they cache, so cache size and replacement policy are important design decisions. Caching is performed at many levels, including hardware, the operating system, and software.',
-    keywordGroups: [
-      { label: 'temporary copy', patterns: ['temporary', 'copy', 'copies'] },
-      { label: 'slower to faster', patterns: ['slower', 'faster'] },
-      { label: 'check cache first / hit', patterns: ['check', 'hit', 'first'] },
-      { label: 'miss / copy into cache', patterns: ['miss', 'copy'] },
-      { label: 'size / replacement policy', patterns: ['size', 'replacement', 'policy'] },
-    ],
-    passRatio: 0.6,
-    sourceRefs: [{ examId: 'midterm_2022', question: 'Q3.3' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'Mention the direction (slow → fast), the temporary nature, the hit/miss check, and the management problem (size and replacement). A definition that only says “storing data temporarily” misses why caching improves performance.',
-      ar: 'اذكر الاتجاه (slow → fast)، إنها مؤقتة، فكرة hit/miss، ومشكلة الإدارة (size وreplacement). تعريف “تخزين مؤقت” بس مش كفاية لشرح ليه الـ caching بيحسن الأداء.',
-    },
-    takeaway: {
-      en: 'Caching is a bet that recently used data will be used again; the cache is smaller and must evict.',
-      ar: 'الـ caching رهان إن البيانات المستخدمة قريبًا هتتستخدم تاني؛ والـ cache أصغر فلازم يطرد.',
+      ar: 'الـ caching = نسخة مؤقتة في تخزين أسرع، وبنفحص الـ cache الأول دايمًا.',
     },
   },
   {
@@ -67,11 +37,11 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Direct memory access (DMA) lets a high-speed device controller transfer blocks of data directly between its buffer and main memory without CPU intervention. The controller generates one interrupt per block rather than one per byte, greatly reducing CPU overhead.',
-      ar: 'الـ DMA بيخلي device controller عالي السرعة ينقل blocks من البيانات مباشرة بين الـ buffer بتاعه والـ main memory من غير تدخل الـ CPU. وبيعمل interrupt واحدة لكل block بدل واحدة لكل byte، وده بيقلل الحمل على الـ CPU.',
+      ar: 'الـ DMA (Direct Memory Access) بيخلي الـ device controller عالي السرعة ينقل blocks كاملة من البيانات مباشرة بين الـ buffer بتاعه والـ main memory من غير تدخل الـ CPU. وبيعمل interrupt واحد لكل block بدل واحد لكل byte، وده بيقلل الحمل على الـ CPU بشكل ضخم.',
     },
     takeaway: {
       en: 'DMA = block transfer without CPU copying each byte; one interrupt per block.',
-      ar: 'DMA = نقل block من غير CPU تنسخ كل byte، وinterrupt واحدة لكل block.',
+      ar: 'الـ DMA = نقل block كامل من غير ما الـ CPU ينسخ كل byte، ومعاه interrupt واحد بس لكل block.',
     },
   },
   {
@@ -94,17 +64,17 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'DMA is intended for high-speed devices that can transmit close to memory speeds. It frees the CPU from copying each byte and generates one interrupt per block. Low-speed devices do not need this mechanism, and DMA reduces rather than utilizes CPU cycles for copying.',
-      ar: 'الـ DMA مخصص للأجهزة عالية السرعة اللي بتنقل قريب من سرعة الـ memory. بيحرر الـ CPU من نسخ كل byte وبيعمل interrupt لكل block. الأجهزة البطيئة مش محتاجاه، والـ DMA بيقلل استخدام الـ CPU في النسخ مش بيزوده.',
+      ar: 'الـ DMA مخصص للأجهزة عالية السرعة اللي بتنقل بيانات بسرعة قريبة من سرعة الـ memory. بيحرر الـ CPU من نسخ كل byte وبيبعت interrupt واحد لكل block. الأجهزة البطيئة مش محتاجاه، والـ DMA بيوفّر دورات الـ CPU مش بيستهلكها في النسخ.',
     },
     optionNotes: {
-      a: { en: 'Correct: high-speed devices benefit most.', ar: 'صح: الأجهزة السريعة هي المستفيد الأساسي.' },
-      b: { en: 'Low-speed devices are usually handled with simpler programmed I/O or interrupts.', ar: 'الأجهزة البطيئة عادة بتستخدم طرق أبسط.' },
-      c: { en: 'DMA avoids CPU copying; it does not exist to consume CPU cycles.', ar: 'DMA بيقلل نسخ الـ CPU مش بيستهلك cycles.' },
-      d: { en: 'Incorrect because (b) and (c) are false.', ar: 'غلط لأن (b) و(c) غير صحيحين.' },
+      a: { en: 'Correct: high-speed devices benefit most.', ar: 'صح: الأجهزة عالية السرعة هي المستفيد الأساسي.' },
+      b: { en: 'Low-speed devices are usually handled with simpler programmed I/O or interrupts.', ar: 'الأجهزة البطيئة عادةً بتتعامل بطرق I/O أبسط.' },
+      c: { en: 'DMA avoids CPU copying; it does not exist to consume CPU cycles.', ar: 'الـ DMA بيقلل تدخل الـ CPU مش بيستهلك دوراته.' },
+      d: { en: 'Incorrect because (b) and (c) are false.', ar: 'غلط لأن (b) و (c) غير صحيحين.' },
     },
     takeaway: {
       en: 'DMA is a high-bandwidth optimization; it reduces CPU involvement.',
-      ar: 'DMA تحسين للنقل عالي السرعة وبيقلل تدخل الـ CPU.',
+      ar: 'الـ DMA تحسين للأجهزة عالية السرعة وبيقلل تدخل الـ CPU.',
     },
   },
   {
@@ -121,15 +91,15 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. Each device controller generally needs a device driver that understands its device type. The OS provides a general device-driver interface so the kernel can use different drivers uniformly, but that interface is not a single common driver for every controller.',
-      ar: 'غلط. كل device controller عادة محتاج device driver فاهم نوعه. الـ OS بيوفر general device-driver interface عشان الـ kernel يستخدم drivers مختلفة بشكل موحد، لكن ده مش driver واحد لكل الأجهزة.',
+      ar: 'غلط. كل device controller عادةً محتاج device driver خاص بيه فاهم نوع الجهاز. الـ OS بيوفّر واجهة موحّدة (uniform interface) عشان الـ kernel يتعامل مع الـ drivers المختلفة بنفس الطريقة، لكن مفيش driver واحد مشترك لكل الأجهزة.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: a common interface, not a common driver.', ar: 'غلط: فيه common interface مش common driver.' },
-      false: { en: 'Correct: drivers are device-specific, hidden behind a uniform interface.', ar: 'صح: drivers خاصة بالأجهزة ومتخفية ورا interface موحد.' },
+      true: { en: 'Incorrect: a common interface, not a common driver.', ar: 'غلط: فيه واجهة موحّدة (common interface) مش driver واحد مشترك.' },
+      false: { en: 'Correct: drivers are device-specific, hidden behind a uniform interface.', ar: 'صح: الـ drivers خاصة بكل جهاز ومخفية ورا واجهة موحّدة.' },
     },
     takeaway: {
       en: 'Common interface ≠ common driver. Drivers are device-specific.',
-      ar: 'common interface ≠ common driver. الـ drivers خاصة بكل جهاز.',
+      ar: 'واجهة موحّدة ≠ driver موحّد؛ كل جهاز ليه الـ driver الخاص بيه.',
     },
   },
   {
@@ -147,41 +117,15 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. In synchronous I/O, control returns to the user program only after the I/O completes. Returning immediately without waiting describes asynchronous I/O.',
-      ar: 'غلط. في synchronous I/O، التحكم بيرجع للمستخدم بعد ما الـ I/O يخلص. أما الرجوع فورًا من غير انتظار فهو asynchronous I/O.',
+      ar: 'غلط. في الـ synchronous I/O، التحكم بيرجع لبرنامج المستخدم بعد ما الـ I/O يخلص بس. أما الرجوع فورًا من غير انتظار فهو الـ asynchronous I/O.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: that is the asynchronous behavior.', ar: 'غلط: ده سلوك asynchronous.' },
-      false: { en: 'Correct: synchronous waits for completion.', ar: 'صح: synchronous بيستنى الإكمال.' },
+      true: { en: 'Incorrect: that is the asynchronous behavior.', ar: 'غلط: ده سلوك الـ asynchronous I/O.' },
+      false: { en: 'Correct: synchronous waits for completion.', ar: 'صح: الـ synchronous بيستنى اكتمال العملية.' },
     },
     takeaway: {
       en: 'Synchronous = wait; asynchronous = return and be notified later.',
-      ar: 'synchronous = استنى، asynchronous = ارجع وهتبلغ بعدين.',
-    },
-  },
-  {
-    id: 's9-async-io-tf',
-    sectionId: 'io-structure',
-    topic: 'I/O structure',
-    concept: 'Asynchronous I/O',
-    difficulty: 'core',
-    type: 'tf',
-    origin: 'historical',
-    prompt:
-      'In the asynchronous I/O method, the OS returns the control to the user program before the request is completed.',
-    correct: true,
-    sourceRefs: [{ examId: 'midterm_2022', question: 'Q1.3' }],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'True. Asynchronous I/O starts the device transfer and returns control to the user program before completion. The OS later notifies the program through an interrupt or status mechanism. This allows the CPU and the device to work concurrently.',
-      ar: 'صح. الـ asynchronous I/O بيبدأ نقل الجهاز ويرجع التحكم للمستخدم قبل ما يخلص. بعدين الـ OS بيبلغ البرنامج عن طريق interrupt أو status. ده بيسمح للـ CPU والجهاز يشتغلوا مع بعض.',
-    },
-    optionNotes: {
-      true: { en: 'Correct: control returns immediately.', ar: 'صح: التحكم يرجع فورًا.' },
-      false: { en: 'Incorrect: waiting for completion is synchronous I/O.', ar: 'غلط: الانتظار هو synchronous I/O.' },
-    },
-    takeaway: {
-      en: 'Asynchronous I/O overlaps device transfer with user computation.',
-      ar: 'asynchronous I/O بيخلط نقل الجهاز مع شغل المستخدم.',
+      ar: 'الـ synchronous = استنى لحد ما يخلص؛ والـ asynchronous = ارجع وهيجيلك إشعار بعدين.',
     },
   },
   {
@@ -198,15 +142,15 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. Main memory is the only large storage medium the CPU can access directly. It is random access and typically volatile. Secondary storage is larger and non-volatile but requires I/O operations to move data into memory.',
-      ar: 'صح. الـ main memory هي أكبر storage medium الـ CPU يقدر يوصله مباشرة. وهي random access وعادة volatile. الـ secondary storage أكبر وnon-volatile لكن محتاج I/O عشان البيانات تدخل الـ memory.',
+      ar: 'صح. الـ main memory هي الوسط التخزيني الكبير الوحيد اللي الـ CPU يقدر يوصله مباشرة (الـ registers والـ cache أصغر، والـ secondary storage أكبر بس مش بيتم الوصول ليه مباشرة). الـ main memory بتكون random access وغالبًا متطايرة (volatile)، أما الـ secondary storage فغير متطاير (non-volatile) لكن بيحتاج عمليات I/O عشان البيانات تدخل الـ memory.',
     },
     optionNotes: {
-      true: { en: 'Correct: direct CPU access is the key property.', ar: 'صح: الوصول المباشر من الـ CPU هو الأساس.' },
-      false: { en: 'Incorrect: disks and SSDs are not directly addressable by the CPU.', ar: 'غلط: الـ disks والـ SSDs مش مباشرة للـ CPU.' },
+      true: { en: 'Correct: direct CPU access is the key property.', ar: 'صح: الوصول المباشر من الـ CPU لوسط تخزيني كبير هو الخاصية الأساسية.' },
+      false: { en: 'Incorrect: disks and SSDs are not directly addressable by the CPU.', ar: 'غلط: الـ disks والـ SSDs مش متاح للـ CPU الوصول ليها مباشرة.' },
     },
     takeaway: {
       en: 'CPU directly accesses main memory; everything else goes through I/O.',
-      ar: 'الـ CPU بيوصل للـ main memory مباشرة، وأي حاجة تانية عن طريق I/O.',
+      ar: 'الـ CPU بيوصل للـ main memory مباشرة، وأي تخزين أكبر بيعدّي على الـ I/O.',
     },
   },
 ]

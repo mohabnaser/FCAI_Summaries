@@ -17,6 +17,7 @@ const toolLabels: Record<string, string> = {
 
 const globalLabels: Record<string, string> = {
   '/': 'All chapters',
+  '/cheat-sheet/all': 'Full-course cheat sheet',
   '/bookmarks': 'Bookmarks & revision',
   '/bookmarks/practice': 'Bookmarked practice',
   '/progress': 'Progress dashboard',

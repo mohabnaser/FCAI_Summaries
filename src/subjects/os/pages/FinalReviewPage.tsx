@@ -215,35 +215,44 @@ export function FinalReviewPage() {
                   <div>
                     <BilingualProse text={section.summary} className="text-sm" />
 
-                    <div className="mt-3">
-                      <p className="flex items-center gap-1.5 font-mono text-[0.56rem] uppercase tracking-[0.12em] text-amber-neon">
-                        <Target className="h-3 w-3" aria-hidden="true" />
-                        Exam focus
-                      </p>
-                      <ul className="mt-1.5 space-y-1.5">
-                        {section.examFocus.map((focus, index) => (
-                          <li key={index} className="flex items-start gap-2 text-[0.78rem] leading-relaxed">
-                            <span className="mt-1.5 h-1 w-1 flex-none rounded-full bg-amber-neon/80" aria-hidden="true" />
-                            <span className="text-mist-300">
-                              <BilingualInline text={focus} />
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    {(() => {
+                      const focusItems =
+                        section.examFocus && section.examFocus.length > 0
+                          ? section.examFocus
+                          : section.blocks.flatMap((block) => (block.kind === 'recap' ? block.items : []))
+                      if (focusItems.length === 0) return null
+                      return (
+                        <div className="mt-3">
+                          <p className="flex items-center gap-1.5 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-amber-neon">
+                            <Target className="h-3 w-3" aria-hidden="true" />
+                            Exam focus
+                          </p>
+                          <ul className="mt-1.5 space-y-2">
+                            {focusItems.map((focus, index) => (
+                              <li key={index} className="flex items-start gap-2 text-[0.85rem] leading-relaxed">
+                                <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-amber-neon/80" aria-hidden="true" />
+                                <span className="text-mist-200">
+                                  <BilingualInline text={focus} />
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )
+                    })()}
                   </div>
 
-                  <div className="rounded-lg border border-line-soft bg-ink-950/30 p-3">
-                    <p className="flex items-center gap-1.5 font-mono text-[0.56rem] uppercase tracking-[0.12em] text-mist-500">
+                  <div className="rounded-lg border border-line-soft bg-ink-950/30 p-3.5">
+                    <p className="flex items-center gap-1.5 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-mist-400">
                       <Sparkles className="h-3 w-3 text-violet-neon" aria-hidden="true" />
                       Key distinctions
                     </p>
-                    <dl className="mt-1.5 space-y-2">
+                    <dl className="mt-2 space-y-2.5">
                       {section.keyTerms.map((term) => (
                         <div key={term.term}>
-                          <dt className="text-[0.72rem] font-semibold text-mist-100">{term.term}</dt>
-                          <dd className="mt-0.5 text-[0.64rem] leading-relaxed text-mist-400">
-                            {term.definition.en}
+                          <dt className="text-[0.84rem] font-semibold text-mist-100">{term.term}</dt>
+                          <dd className="mt-0.5 text-[0.8rem] leading-relaxed text-mist-300">
+                            <BilingualInline text={term.definition} />
                           </dd>
                         </div>
                       ))}
@@ -293,23 +302,15 @@ export function FinalReviewPage() {
         <div className="panel p-5">
           <div className="flex items-center gap-2">
             <Trophy className="h-4 w-4 text-amber-neon" aria-hidden="true" />
-            <h2 className="font-display text-base font-semibold text-mist-50">Last-minute checklist</h2>
+            <h2 className="font-display text-base font-semibold text-mist-50">
+              Chapter {Number(chapter.meta.number)} last-minute checklist
+            </h2>
           </div>
-          <ul className="mt-2.5 space-y-2">
-            {[
-              'OS = intermediary + resource allocator + control program. Kernel = always-running core.',
-              'Bootstrap loads the kernel; interrupts and traps are how control reaches the OS.',
-              'SMP shares memory; multi-core shares a chip; a cluster joins complete computers.',
-              'Multiprogramming overlaps I/O with CPU work; time-sharing adds rapid timer-driven interaction.',
-              'Dual mode + timer + privileged instructions are the protection trio.',
-              'Process = program in execution; program = passive. Virtual memory = not completely resident.',
-              'Caching copies to faster storage; DMA moves blocks with one interrupt per block.',
-              'Protection is internal access control; security defends against attacks.',
-              'Virtualization: one computer → several environments. Cloud service models map to managed layers.',
-            ].map((item) => (
-              <li key={item} className="flex items-start gap-2 text-[0.78rem] leading-relaxed text-mist-400">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 flex-none text-teal-neon" aria-hidden="true" />
-                {item}
+          <ul className="mt-3 space-y-2.5">
+            {(chapter.meta.checklist ?? []).map((item, idx) => (
+              <li key={idx} className="flex items-start gap-2.5 text-[0.86rem] leading-relaxed text-mist-200">
+                <CheckCircle2 className="mt-1 h-3.5 w-3.5 flex-none text-teal-neon" aria-hidden="true" />
+                <BilingualInline text={item} />
               </li>
             ))}
           </ul>
@@ -325,7 +326,9 @@ export function FinalReviewPage() {
             {[
               ['Relevant source occurrences', coverageSummary.relevant],
               ['Unique historical implementations', coverageSummary.unique],
-              ['Flagged review items (unscored)', coverageSummary.review],
+              ...(coverageSummary.review > 0
+                ? [['Flagged review items (unscored)', coverageSummary.review] as const]
+                : []),
               ['Exact duplicate provenance pairs', coverageSummary.duplicatePairs],
               ['Documented exclusions', coverageSummary.excluded],
             ].map(([label, value]) => (

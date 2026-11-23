@@ -9,6 +9,7 @@ import { useOsPathname } from '../../paths'
 
 const pageTitles: Record<string, string> = {
   '/': 'OS Atlas · Operating Systems',
+  '/cheat-sheet/all': 'Full Final Cheat Sheet · All Chapters · OS Atlas',
   '/bookmarks': 'Bookmarks · OS Atlas',
   '/bookmarks/practice': 'Bookmarked Practice · OS Atlas',
   '/progress': 'Progress Dashboard · OS Atlas',

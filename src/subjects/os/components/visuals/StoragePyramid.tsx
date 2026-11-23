@@ -41,7 +41,7 @@ const levels: Level[] = [
     },
     note: {
       en: 'Inside the CPU. The fastest and smallest level; the **compiler** decides what lives here.',
-      ar: 'جوه الـ CPU. أسرع وأصغر مستوى؛ والـ **compiler** هو اللي بيقرر إيه اللي يتحط فيه.',
+      ar: 'جوه الـ CPU. أسرع وأصغر مستوى؛ والـ `compiler` هو اللي بيقرر إيه اللي يتحط فيه.',
     },
   },
   {
@@ -56,11 +56,11 @@ const levels: Level[] = [
       bandwidth: '5,000 – 10,000 MB/s',
       managedBy: 'hardware',
       backedBy: 'main memory',
-      scaled: { en: '1 – 50 seconds', ar: 'من ثانية لـ 50 ثانية' },
+      scaled: { en: '1 – 50 seconds', ar: 'من ثانية إلى 50 ثانية' },
     },
     note: {
       en: 'Managed by **hardware**, not by the OS. Holds copies of main-memory data that is in use.',
-      ar: 'بيديره الـ **hardware** مش الـ OS. فيه نسخ من داتا الـ main memory اللي بتتستخدم حاليًا.',
+      ar: 'بيديره الـ `hardware` مش الـ OS. بيحتفظ بنسخ من بيانات الـ `main memory` المستخدمة حاليًا.',
     },
   },
   {
@@ -75,11 +75,11 @@ const levels: Level[] = [
       bandwidth: '1,000 – 5,000 MB/s',
       managedBy: 'operating system',
       backedBy: 'disk',
-      scaled: { en: '≈ 3 – 8 minutes', ar: 'حوالي 3 لـ 8 دقايق' },
+      scaled: { en: '≈ 3 – 8 minutes', ar: 'حوالي 3 إلى 8 دقايق' },
     },
     note: {
-      en: 'The **only large storage the CPU can access directly**. Random access and typically **volatile**. Can be viewed as a cache for secondary storage. (The lecture transcript prints “CMOS SRAM” for this row; the textbook figure it reproduces says DRAM.)',
-      ar: '**الـ storage الكبير الوحيد اللي الـ CPU توصله مباشرة**. Random access وغالبًا **volatile**. وممكن نعتبرها cache للـ secondary storage. (نص المحاضرة مكتوب فيه “CMOS SRAM” للصف ده، لكن شكل الكتاب الأصلي مكتوب فيه DRAM.)',
+      en: 'The **only large storage the CPU can access directly**. Random access and typically **volatile**. Can be viewed as a cache for secondary storage.',
+      ar: '**الوسط التخزيني الكبير الوحيد اللي يقدر الـ CPU يوصله مباشرة**. وصول عشوائي (`Random access`) وغالبًا **متطاير (`volatile`)**. وممكن نعتبره `cache` للـ `secondary storage`.',
     },
   },
   {
@@ -94,11 +94,11 @@ const levels: Level[] = [
       bandwidth: '500 MB/s',
       managedBy: 'operating system',
       backedBy: 'disk',
-      scaled: { en: '≈ 14 – 28 hours', ar: 'حوالي 14 لـ 28 ساعة' },
+      scaled: { en: '≈ 14 – 28 hours', ar: 'حوالي 14 إلى 28 ساعة' },
     },
     note: {
       en: 'Non-volatile and **faster than magnetic disks**; various technologies, becoming more popular.',
-      ar: 'Non-volatile و**أسرع من الـ magnetic disks**؛ تقنيات مختلفة وبتنتشر أكتر.',
+      ar: 'غير متطاير (`Non-volatile`) **وأسرع من الـ `magnetic disks`**؛ بتقنيات متعددة وبقى أكثر انتشارًا.',
     },
   },
   {
@@ -117,7 +117,7 @@ const levels: Level[] = [
     },
     note: {
       en: 'Rigid metal or glass **platters**; each surface is logically divided into **tracks**, which are subdivided into **sectors**. The **disk controller** handles the logical interaction with the computer.',
-      ar: '**Platters** من معدن أو زجاج؛ كل سطح متقسم منطقيًا لـ **tracks** وكل track لـ **sectors**. والـ **disk controller** بيدير التعامل المنطقي مع الكمبيوتر.',
+      ar: 'أقراص صلبة (**platters**) من معدن أو زجاج؛ كل سطح متقسم منطقيًا إلى **tracks**، وكل `track` متقسم إلى **sectors**. والـ `disk controller` بيدير التعامل المنطقي مع الكمبيوتر.',
     },
   },
   {
@@ -126,8 +126,8 @@ const levels: Level[] = [
     tone: 'from-rose-neon/20 to-amber-neon/10 border-rose-neon/35',
     bar: 'bg-amber-neon',
     note: {
-      en: '**Tertiary storage**: does not need to be fast but must still be managed. May be **WORM** or **RW**. Not in the lecture’s table.',
-      ar: '**Tertiary storage**: مش لازم يبقى سريع بس لازم يتدار. ممكن يبقى **WORM** أو **RW**. ومش موجود في جدول المحاضرة.',
+      en: '**Tertiary storage**: does not need to be fast but must still be managed. May be **WORM** or **RW**.',
+      ar: '**تخزين ثانوي/ثالثي (`Tertiary storage`)**: مش لازم يكون سريع بس لازم الـ OS يديره. ممكن يكون **WORM** أو **RW**.',
     },
   },
   {
@@ -137,7 +137,7 @@ const levels: Level[] = [
     bar: 'bg-amber-neon/70',
     note: {
       en: 'Also **tertiary storage**: the largest and cheapest per byte, the slowest, and accessed **sequentially**.',
-      ar: 'برضه **tertiary storage**: الأكبر والأرخص لكل byte، والأبطأ، والوصول ليه **sequential**.',
+      ar: 'برضه **`tertiary storage`**: الأكبر والأرخص لكل `byte`، والأبطأ، والوصول ليه بيكون **تسلسلي (`sequential`)**.',
     },
   },
 ]
@@ -148,7 +148,15 @@ export function StoragePyramidVisual({ title, hint }: { title: LText; hint?: LTe
   const level = levels[selected]
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Click any level of the hierarchy.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Click any level of the storage hierarchy to compare speed, size, and volatility.',
+          ar: 'اضغط على أي مستوى في هرم التخزين عشان تقارن السرعة والحجم والتطاير.',
+        }
+      }
+    >
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid grid-cols-[1.6rem_minmax(0,1fr)_1.6rem] gap-2">
           <div className="flex flex-col items-center justify-between py-1 text-cyan-neon" aria-hidden="true">
@@ -226,20 +234,25 @@ export function StoragePyramidVisual({ title, hint }: { title: LText; hint?: LTe
                 <dt className="font-mono text-[0.6rem] uppercase tracking-wider text-amber-neon">
                   If a register access took 1 second…
                 </dt>
-                <dd className="mt-0.5 font-medium text-mist-100">
-                  {level.table.scaled.en}
+                <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 font-medium text-mist-100">
+                  <span>{level.table.scaled.en}</span>
                   {isArabic && level.table.scaled.ar ? (
-                    <span className="arabic-note ms-2 inline border-0 p-0" lang="ar" dir="rtl">
-                      <RichText text={level.table.scaled.ar} />
+                    <span className="text-[0.88rem] font-normal text-mist-300" lang="ar" dir="rtl">
+                      <RichText text={level.table.scaled.ar} rtl />
                     </span>
                   ) : null}
                 </dd>
               </div>
             </dl>
           ) : (
-            <p className="rounded-lg border border-line-soft bg-ink-900/55 px-3 py-2 text-[0.82rem] text-mist-400">
-              The lecture’s table covers levels 1–5 only; optical disks and tapes appear elsewhere in the lecture.
-            </p>
+            <div className="rounded-lg border border-line-soft bg-ink-900/55 px-3 py-2.5 text-[0.84rem] text-mist-300">
+              <BilingualProse
+                text={{
+                  en: 'Standard performance metrics cover levels 1–5 (registers through magnetic disks); optical disks and magnetic tapes sit below them as tertiary storage.',
+                  ar: 'جدول أرقام الأداء القياسي بيغطي المستويات 1 إلى 5 (من الـ `registers` لحد الـ `magnetic disks`)؛ أما الأقراص الضوئية والأشرطة المغناطيسية فبتمثّل الـ `tertiary storage` تحتها.',
+                }}
+              />
+            </div>
           )}
 
           <div className="rounded-lg border border-line-soft bg-ink-900/40 px-3 py-2.5">

@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, Cpu, KeyRound, Shield, ShieldAlert, Timer } from 'lucide-react'
 import type { LText } from '../../types'
-import { useLanguage } from '../../context/LanguageContext'
-import { RichText } from '../ui/Text'
+import { BilingualProse } from '../ui/Text'
 import { cn } from '../../lib/cn'
 import { VisualFrame } from './VisualFrame'
 
@@ -29,7 +28,7 @@ const scenarios: Record<ScenarioId, Scenario> = {
     label: 'System call',
     summary: {
       en: 'A controlled request: user code asks the kernel to do privileged work, then returns.',
-      ar: 'طلب متحكم فيه: user code بيطلب من الkernel يعمل شغل privileged، وبعدين يرجع.',
+      ar: 'طلب متحكم فيه: كود المستخدم (`user code`) بيطلب من الـ kernel ينفّذ شغل `privileged`، وبعدها يرجع تاني.',
     },
     steps: [
       {
@@ -39,11 +38,11 @@ const scenarios: Record<ScenarioId, Scenario> = {
         actor: 'User program',
         detail: {
           en: 'The program executes a system-call instruction (often through a library wrapper). This instruction is intentionally allowed in user mode.',
-          ar: 'البرنامج ينفذ system-call instruction (غالبًا عن طريق library wrapper). والتعليمة دي مسموح بها في user mode بشكل مقصود.',
+          ar: 'البرنامج بينفّذ تعليمة `system call` (غالبًا عن طريق `library wrapper`). والتعليمة دي مسموح بيها عمدًا في الـ `user mode`.',
         },
         note: {
           en: 'The user program does not perform the privileged operation directly.',
-          ar: 'البرنامج مش بينفذ العملية الprivileged مباشرة.',
+          ar: 'برنامج المستخدم مش بينفّذ العملية الـ `privileged` بنفسه مباشرة.',
         },
       },
       {
@@ -53,11 +52,11 @@ const scenarios: Record<ScenarioId, Scenario> = {
         actor: 'Hardware',
         detail: {
           en: 'The trap saves the user context and the return address, switches the mode bit to 0, and transfers control to a controlled kernel entry point.',
-          ar: 'الtrap بيحفظ user context وعنوان الرجوع، يغير mode bit ل0، وينقل التحكم لcontrolled kernel entry point.',
+          ar: 'الـ `trap` بيحفظ الـ `user context` وعنوان الرجوع، ويغيّر الـ `mode bit` إلى `0`، وينقل التحكم لنقطة دخول محمية جوه الـ kernel.',
         },
         note: {
           en: 'The hardware changes the mode — user code cannot freely set the mode bit.',
-          ar: 'الhardware هي اللي بتغير الmode — والuser code مش بيغير mode bit بحرية.',
+          ar: 'الـ hardware هو اللي بيغيّر الـ mode — كود المستخدم مش يقدر يغيّر الـ `mode bit` بحرية.',
         },
       },
       {
@@ -67,11 +66,11 @@ const scenarios: Record<ScenarioId, Scenario> = {
         actor: 'OS kernel',
         detail: {
           en: 'The kernel checks permissions and parameters, performs the operation, and prepares a return value. Privileged instructions execute only here.',
-          ar: 'الkernel بيتأكد من الصلاحيات والparameters، ينفذ العملية، ويجهز return value. والprivileged instructions بتتنفذ هنا بس.',
+          ar: 'الـ kernel بيتأكد من الصلاحيات والـ parameters، وينفّذ العملية، ويجهّز قيمة الرجوع (`return value`). الـ `privileged instructions` بتتنفذ هنا بس.',
         },
         note: {
           en: 'This is the protection boundary in action.',
-          ar: 'ده الprotection boundary وهو شغال.',
+          ar: 'ده حاجز الحماية (`protection boundary`) وهو شغّال فعليًا.',
         },
       },
       {
@@ -81,11 +80,11 @@ const scenarios: Record<ScenarioId, Scenario> = {
         actor: 'Hardware / OS',
         detail: {
           en: 'The return-from-call restores the saved user context and resets the mode bit to 1. The user program continues after the call.',
-          ar: 'الرجوع من الcall بيرجع user context المحفوظ ويعيد mode bit ل1. والبرنامج يكمل بعد الcall.',
+          ar: 'الرجوع من الاستدعاء بيرجّع الـ `user context` المحفوظ ويضبط الـ `mode bit` تاني على `1`، والبرنامج بيكمل بعد الاستدعاء.',
         },
         note: {
           en: 'The mode change was controlled; the user never held kernel privileges directly.',
-          ar: 'تغيير الmode كان متحكم فيه؛ والuser عمره ما مسك kernel privileges مباشرة.',
+          ar: 'تغيير الـ mode كان تحت السيطرة بالكامل؛ والمستخدم عمره ما امتلك صلاحيات الـ kernel مباشرة.',
         },
       },
     ],
@@ -94,7 +93,7 @@ const scenarios: Record<ScenarioId, Scenario> = {
     label: 'Timer interrupt',
     summary: {
       en: 'The timer stops a user process from monopolizing the CPU by forcing control back to the kernel.',
-      ar: 'الtimer بيمنع user process تحتكر الCPU عن طريق إرجاع التحكم للkernel.',
+      ar: 'الـ `timer` بيمنع أي `user process` تحتكر الـ CPU عن طريق إجبار التحكم يرجع للـ kernel.',
     },
     steps: [
       {
@@ -104,11 +103,11 @@ const scenarios: Record<ScenarioId, Scenario> = {
         actor: 'OS kernel',
         detail: {
           en: 'Before dispatching a process, the kernel sets the timer to a chosen interval. The timer is privileged hardware.',
-          ar: 'قبل dispatch الprocess، الkernel بيضبط الtimer لمدة معينة. والtimer جهاز privileged.',
+          ar: 'قبل ما يسلّم الـ CPU للـ process، الـ kernel بيضبط الـ `timer` على مدة محددة؛ والـ `timer` جهاز `privileged`.',
         },
         note: {
           en: 'The interval may be fixed or variable.',
-          ar: 'المدة ممكن تكون ثابتة أو متغيرة.',
+          ar: 'المدة ممكن تكون ثابتة (`fixed`) أو متغيرة (`variable`).',
         },
       },
       {
@@ -118,11 +117,11 @@ const scenarios: Record<ScenarioId, Scenario> = {
         actor: 'User process',
         detail: {
           en: 'The CPU runs the user process in user mode. The hardware decrements the timer counter while time passes.',
-          ar: 'الCPU بتشغل الuser process في user mode. والhardware بيقلل timer counter مع مرور الوقت.',
+          ar: 'الـ CPU بيشغّل الـ `user process` في الـ `user mode`، والـ hardware بيقلل عدّاد الـ `timer` مع مرور الوقت.',
         },
         note: {
           en: 'Dual mode alone would not stop an infinite user-mode loop.',
-          ar: 'الdual mode لوحدها مش هتمنع infinite loop في user mode.',
+          ar: 'الـ `dual mode` لوحده مش هيقدر يوقف `infinite loop` شغالة في الـ `user mode`.',
         },
       },
       {
@@ -132,11 +131,11 @@ const scenarios: Record<ScenarioId, Scenario> = {
         actor: 'Hardware',
         detail: {
           en: 'The timer generates an interrupt. The hardware saves the user context and switches to kernel mode so the OS can regain control.',
-          ar: 'الtimer بيعمل interrupt. الhardware بيحفظ user context ويحول لkernel mode عشان الOS يستعيد التحكم.',
+          ar: 'الـ `timer` بيولّد `interrupt`، والـ hardware بيحفظ الـ `user context` ويحوّل لـ `kernel mode` عشان الـ OS يستعيد التحكم.',
         },
         note: {
           en: 'The process could not disable the timer from user mode.',
-          ar: 'الprocess مش قدرت تعطل الtimer من user mode.',
+          ar: 'الـ process ما قدرتش تعطّل الـ `timer` من جوه الـ `user mode`.',
         },
       },
       {
@@ -146,11 +145,11 @@ const scenarios: Record<ScenarioId, Scenario> = {
         actor: 'OS scheduler',
         detail: {
           en: 'The OS may terminate the process, charge it more time, or schedule another process. It later returns to user mode for whichever process runs next.',
-          ar: 'الOS ممكن ينهي الprocess أو يديها وقت إضافي أو يجدول process تانية. وبعدين يرجع user mode للprocess اللي هتشتغل.',
+          ar: 'الـ OS ممكن ينهي الـ process أو يديها وقت إضافي أو يجدول process تانية، وبعدين يرجع للـ `user mode` مع الـ process اللي هتشتغل.',
         },
         note: {
-          en: 'The timer turns an monopolistic loop into a recoverable event.',
-          ar: 'الtimer بيحول الloop الاحتكارية لحدث يمكن التعامل معه.',
+          en: 'The timer turns a monopolistic loop into a recoverable event.',
+          ar: 'الـ `timer` بيحوّل أي حلقة احتكارية لحدث يقدر الـ OS يسترد منه التحكم بسهولة.',
         },
       },
     ],
@@ -159,7 +158,7 @@ const scenarios: Record<ScenarioId, Scenario> = {
     label: 'Illegal privileged instruction',
     summary: {
       en: 'User code tries to execute a privileged operation directly. The hardware traps it.',
-      ar: 'user code بيحاول ينفذ privileged operation مباشرة. والhardware يعمللها trap.',
+      ar: 'كود المستخدم بيحاول ينفّذ عملية `privileged` مباشرة، فالـ hardware بيوقفه بـ `trap`.',
     },
     steps: [
       {
@@ -169,11 +168,11 @@ const scenarios: Record<ScenarioId, Scenario> = {
         actor: 'User program',
         detail: {
           en: 'The program tries to execute a privileged instruction — for example, disabling interrupts or performing I/O directly — while the mode bit is 1.',
-          ar: 'البرنامج بيحاول ينفذ privileged instruction — مثل تعطيل interrupts أو عمل I/O مباشرة — والmode bit = 1.',
+          ar: 'البرنامج بيحاول ينفّذ تعليمة `privileged` — زي تعطيل الـ interrupts أو عمل I/O مباشرة — وهو لسه `mode bit = 1`.',
         },
         note: {
           en: 'Ordinary user code is not allowed to perform this operation.',
-          ar: 'الuser code العادي مش مسموح له يعمل العملية دي.',
+          ar: 'كود المستخدم العادي مش مسموح له يعمل العملية دي.',
         },
       },
       {
@@ -183,11 +182,11 @@ const scenarios: Record<ScenarioId, Scenario> = {
         actor: 'Hardware',
         detail: {
           en: 'The hardware detects the privilege violation and traps to the kernel. The mode bit is now 0.',
-          ar: 'الhardware بيكتشف privilege violation ويعمل trap للkernel. والmode bit بقت 0.',
+          ar: 'الـ hardware بيكتشف مخالفة الصلاحيات (`privilege violation`) ويعمل `trap` للـ kernel، وبكده الـ `mode bit` بتتحول إلى `0`.',
         },
         note: {
           en: 'This is a protection failure by the program, not a successful privileged operation.',
-          ar: 'ده protection failure من البرنامج، مش عملية privileged ناجحة.',
+          ar: 'ده انتهاك حماية (`protection failure`) من البرنامج، مش عملية `privileged` نجحت.',
         },
       },
       {
@@ -197,11 +196,11 @@ const scenarios: Record<ScenarioId, Scenario> = {
         actor: 'OS kernel',
         detail: {
           en: 'The OS typically terminates the offending process (or delivers a signal). The illegal instruction never executed in user mode.',
-          ar: 'الOS عادة بينهي الprocess المخالفة (أو يبعت signal). والتعليمة غير القانونية عمرها ما اتنفذت في user mode.',
+          ar: 'الـ OS غالبًا بينهي الـ process المخالفة (أو يبعت لها `signal`). والتعليمة المخالفة عمرها ما اتنفذت في الـ `user mode`.',
         },
         note: {
           en: 'The boundary worked: user code could not bypass kernel privileges.',
-          ar: 'الحدود اشتغلت: الuser code مش قدر يتجاوز kernel privileges.',
+          ar: 'حاجز الحماية نجح: كود المستخدم ما قدرش يتجاوز صلاحيات الـ kernel.',
         },
       },
     ],
@@ -217,7 +216,6 @@ const scenarioIcons = {
 export function DualModeVisual({ title, hint }: { title: LText; hint?: LText }) {
   const [scenarioId, setScenarioId] = useState<ScenarioId>('system-call')
   const [step, setStep] = useState(0)
-  const { isArabic } = useLanguage()
   const scenario = scenarios[scenarioId]
   const current = scenario.steps[step]
   const Icon = scenarioIcons[scenarioId]
@@ -254,9 +252,9 @@ export function DualModeVisual({ title, hint }: { title: LText; hint?: LText }) 
 
       <div className="mt-3 grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="rounded-xl border border-line-soft bg-ink-950/50 p-3.5">
-          <div className="flex items-center gap-2">
-            <Icon className="h-4 w-4 text-cyan-neon" aria-hidden="true" />
-            <p className="text-[0.82rem] text-mist-300">{scenario.summary.en}</p>
+          <div className="flex items-start gap-2">
+            <Icon className="mt-0.5 h-4 w-4 flex-none text-cyan-neon" aria-hidden="true" />
+            <BilingualProse text={scenario.summary} className="text-[0.82rem] text-mist-300" />
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
@@ -264,9 +262,12 @@ export function DualModeVisual({ title, hint }: { title: LText; hint?: LText }) 
               className={cn(
                 'rounded-xl border p-3 transition-all',
                 current.mode === 'user'
-                  ? 'border-cyan-neon/55 bg-cyan-neon/[0.09] shadow-[0_0_30px_-12px_rgba(37,216,242,0.7)]'
+                  ? 'border-cyan-neon/55 bg-cyan-neon/[0.09]'
                   : 'border-line-soft bg-ink-900/50 opacity-50',
               )}
+              style={{
+                boxShadow: current.mode === 'user' ? '0 0 28px -10px var(--color-cyan-neon)' : undefined,
+              }}
               aria-current={current.mode === 'user' ? 'step' : undefined}
             >
               <div className="flex items-center gap-1.5">
@@ -282,9 +283,12 @@ export function DualModeVisual({ title, hint }: { title: LText; hint?: LText }) 
               className={cn(
                 'rounded-xl border p-3 transition-all',
                 current.mode === 'kernel'
-                  ? 'border-amber-neon/55 bg-amber-neon/[0.08] shadow-[0_0_30px_-12px_rgba(251,191,36,0.6)]'
+                  ? 'border-amber-neon/55 bg-amber-neon/[0.08]'
                   : 'border-line-soft bg-ink-900/50 opacity-50',
               )}
+              style={{
+                boxShadow: current.mode === 'kernel' ? '0 0 28px -10px var(--color-amber-neon)' : undefined,
+              }}
               aria-current={current.mode === 'kernel' ? 'step' : undefined}
             >
               <div className="flex items-center gap-1.5">
@@ -357,17 +361,12 @@ export function DualModeVisual({ title, hint }: { title: LText; hint?: LText }) 
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-cyan-neon">
             Step {step + 1} · {current.title}
           </p>
-          <p className="prose-atlas mt-2 text-[0.92rem]">{current.detail.en}</p>
-          {isArabic && current.detail.ar ? (
-            <p className="arabic-note mt-2 text-[0.88rem]" lang="ar" dir="rtl">
-              <RichText text={current.detail.ar} />
-            </p>
-          ) : null}
-          <div className="mt-3 rounded-lg border border-line-soft bg-ink-950/45 p-2.5">
+          <BilingualProse text={current.detail} className="mt-2 text-[0.92rem]" />
+          <div className="mt-3 rounded-lg border border-line-soft bg-ink-950/45 p-3">
             <p className="font-mono text-[0.65rem] uppercase tracking-wider text-mist-500">
               Key point
             </p>
-            <p className="mt-1 text-[0.82rem] leading-relaxed text-mist-300">{current.note.en}</p>
+            <BilingualProse text={current.note} className="mt-1 text-[0.84rem] text-mist-300" />
           </div>
           <div className="mt-3 flex items-center justify-between gap-2">
             <div className="flex gap-1.5">

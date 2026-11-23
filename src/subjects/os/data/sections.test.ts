@@ -7,6 +7,7 @@ import { hasVisual } from '../components/visuals/VisualRenderer'
 import { accessCache } from '../components/visuals/CacheLookup'
 
 const arabicPattern = /[؀-ۿݐ-ݿ]/
+const slideLeakPattern = /\bslides?\s+\d+\b|السلايدز|السلايد\b/i
 
 function isLText(value: unknown): value is LText {
   return typeof value === 'object' && value !== null && 'en' in value && typeof (value as LText).en === 'string'
@@ -20,6 +21,43 @@ function collectLTexts(value: unknown, out: LText[] = []): LText[] {
     out.push(value)
   } else if (typeof value === 'object' && value !== null) {
     for (const entry of Object.values(value)) collectLTexts(entry, out)
+  }
+  return out
+}
+
+/** Flatten blocks recursively, descending into `details` reference drawers. */
+function flattenBlocks(blocks: Block[]): Block[] {
+  const out: Block[] = []
+  for (const block of blocks) {
+    out.push(block)
+    if (block.kind === 'details') {
+      out.push(...flattenBlocks(block.blocks))
+    }
+  }
+  return out
+}
+
+/** Collect LTexts that must carry an Arabic explanation (excluding bare table/trace cell data). */
+function collectTeachingLTexts(blocks: Block[]): LText[] {
+  const out: LText[] = []
+  for (const block of blocks) {
+    if (block.kind === 'table') {
+      if (block.caption) out.push(block.caption)
+      if (block.trap) out.push(block.trap)
+      continue
+    }
+    if (block.kind === 'trace') {
+      if (block.title) out.push(block.title)
+      if (block.caption) out.push(block.caption)
+      if (block.trap) out.push(block.trap)
+      continue
+    }
+    if (block.kind === 'details') {
+      out.push(block.title)
+      out.push(...collectTeachingLTexts(block.blocks))
+      continue
+    }
+    collectLTexts(block, out)
   }
   return out
 }
@@ -47,10 +85,26 @@ describe.each(chapters.map((chapter) => [chapter.meta.id, chapter] as const))('%
     }
   })
 
+  it('provides a bilingual final-review checklist on every chapter', () => {
+    expect(chapter.meta.checklist?.length ?? 0).toBeGreaterThanOrEqual(5)
+    for (const item of chapter.meta.checklist ?? []) {
+      expect(item.en).not.toMatch(arabicPattern)
+      expect(item.ar).toBeTruthy()
+    }
+  })
+
   it('uses only registered visuals', () => {
     for (const section of chapter.sections) {
-      for (const block of section.blocks) {
+      for (const block of flattenBlocks(section.blocks)) {
         if (block.kind === 'visual') expect(hasVisual(block.id), `${section.id}: ${block.id}`).toBe(true)
+      }
+    }
+  })
+
+  it('contains zero legacy confusions blocks', () => {
+    for (const section of chapter.sections) {
+      for (const block of flattenBlocks(section.blocks)) {
+        expect((block as { kind: string }).kind, `${section.id} has legacy confusions block`).not.toBe('confusions')
       }
     }
   })
@@ -71,7 +125,7 @@ describe.each(chapters.map((chapter) => [chapter.meta.id, chapter] as const))('%
         ...[...questionsById.values()].filter((question) => question.sectionId === section.id).map((question) => question.id),
         ...(section.crossRefQuestionIds ?? []),
       ])
-      for (const block of section.blocks) {
+      for (const block of flattenBlocks(section.blocks)) {
         if ((block.kind === 'exam' || block.kind === 'callout') && block.refs) {
           for (const ref of block.refs) expect(allowed.has(ref), `${section.id}: ${ref}`).toBe(true)
         }
@@ -82,7 +136,7 @@ describe.each(chapters.map((chapter) => [chapter.meta.id, chapter] as const))('%
   it('cites every one of its quiz questions in an exam note', () => {
     for (const section of chapter.sections) {
       const cited = new Set(
-        section.blocks.flatMap((block: Block) => (block.kind === 'exam' ? (block.refs ?? []) : [])),
+        flattenBlocks(section.blocks).flatMap((block: Block) => (block.kind === 'exam' ? (block.refs ?? []) : [])),
       )
       const own = [...questionsById.values()].filter((question) => question.sectionId === section.id)
       for (const question of own) expect(cited.has(question.id), `${section.id}: ${question.id}`).toBe(true)
@@ -97,19 +151,36 @@ describe.each(chapters.map((chapter) => [chapter.meta.id, chapter] as const))('%
     }
   })
 
-  it('keeps English text free of Arabic and supplies an Arabic explanation for teaching text', () => {
+  it('keeps English text free of Arabic, supplies Arabic explanations, and leaks zero slide numbers', () => {
     for (const section of chapter.sections) {
-      const texts = [
+      const teachingTexts: LText[] = [
         section.summary,
-        ...section.objectives,
-        ...section.examFocus,
+        ...(section.tldr ? [section.tldr] : []),
+        ...(section.objectives ?? []),
+        ...(section.examFocus ?? []),
         ...section.keyTerms.map((term) => term.definition),
-        // Table cells may be bare names or numbers; everything else must be bilingual.
-        ...section.blocks.filter((block) => block.kind !== 'table').flatMap((block) => collectLTexts(block)),
+        ...collectTeachingLTexts(section.blocks),
       ]
-      for (const text of texts) {
+      for (const text of teachingTexts) {
         expect(text.en, `${section.id}: ${text.en}`).not.toMatch(arabicPattern)
         expect(text.ar, `${section.id}: missing Arabic for “${text.en}”`).toBeTruthy()
+      }
+
+      // Every LText anywhere in the section (including tables & traces) must keep EN free of Arabic and free of slide leaks
+      const allTexts = collectLTexts({
+        summary: section.summary,
+        tldr: section.tldr,
+        objectives: section.objectives,
+        examFocus: section.examFocus,
+        keyTerms: section.keyTerms,
+        blocks: section.blocks,
+      })
+      for (const text of allTexts) {
+        expect(text.en, `${section.id}: Arabic leaked into en: ${text.en}`).not.toMatch(arabicPattern)
+        expect(text.en, `${section.id}: slide reference leaked in en: ${text.en}`).not.toMatch(slideLeakPattern)
+        if (text.ar) {
+          expect(text.ar, `${section.id}: slide reference leaked in ar: ${text.ar}`).not.toMatch(slideLeakPattern)
+        }
       }
     }
   })

@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
 import type { Block } from '../../types'
 import { algorithmLabels, schedule } from '../../lib/scheduling'
-import { BilingualProse, RichText } from '../ui/Text'
+import { BilingualProse, RichText, hasDistinctArabic } from '../ui/Text'
 import { useLanguage } from '../../context/LanguageContext'
 import { GanttChart, ResultsTable } from '../visuals/chapter6/gantt'
+import { InlineTrapStrip } from './VisualBlocks'
 
 type GanttBlockData = Extract<Block, { kind: 'gantt' }>
 
@@ -35,9 +36,9 @@ export function GanttBlock({ block }: { block: GanttBlockData }) {
             <RichText text={block.title.en} />
           </h3>
         ) : null}
-        {block.title?.ar && isArabic ? (
-          <p className="arabic-note mt-1.5 text-[0.88rem]" lang="ar" dir="rtl">
-            <RichText text={block.title.ar} />
+        {block.title && isArabic && hasDistinctArabic(block.title) ? (
+          <p className="arabic-note mt-1.5 text-[0.9rem]" lang="ar" dir="rtl">
+            <RichText text={block.title.ar!} rtl />
           </p>
         ) : null}
       </div>
@@ -56,6 +57,7 @@ export function GanttBlock({ block }: { block: GanttBlockData }) {
         <GanttChart slices={result.slices} order={order} label={label} />
         {!block.chartOnly ? <ResultsTable schedule={result} showArrival={showArrival} showPriority={showPriority} /> : null}
         {block.caption ? <BilingualProse text={block.caption} className="text-[0.92rem]" /> : null}
+        <InlineTrapStrip trap={block.trap} />
       </div>
     </figure>
   )

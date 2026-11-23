@@ -23,7 +23,7 @@ import { NotFoundPage } from './NotFoundPage'
 import { useProgress } from '../context/ProgressContext'
 import { getProgressOverview, formatDuration, percent } from '../lib/progress'
 import { ProgressRing } from '../components/ui/ProgressRing'
-import { BilingualProse } from '../components/ui/Text'
+import { BilingualInline, BilingualProse } from '../components/ui/Text'
 import { cn } from '../lib/cn'
 import { osPath } from '../paths'
 
@@ -247,7 +247,10 @@ export function HomePage() {
           </span>
           <div>
             <p className="block-label">Past papers</p>
-            <p className="mt-1 text-[0.88rem] font-medium text-mist-200">7 examinations</p>
+            <p className="mt-1 text-[0.88rem] font-medium text-mist-200">
+              {chapter.coverage.examCoverage.length} final{' '}
+              {chapter.coverage.examCoverage.length === 1 ? 'examination' : 'examinations'}
+            </p>
             <p className="mt-0.5 text-[0.76rem] text-mist-500">
               {totalOccurrences} relevant occurrences · {uniqueHistorical} unique
             </p>
@@ -325,9 +328,9 @@ export function HomePage() {
                 <h3 className="mt-2 font-display text-[1.08rem] font-semibold leading-snug text-mist-100 group-hover:text-white">
                   {section.shortTitle}
                 </h3>
-                <p className="mt-1.5 text-[0.86rem] leading-relaxed text-mist-500">
-                  {section.summary.en}
-                </p>
+                <div className="mt-1.5 text-[0.86rem] leading-relaxed text-mist-400">
+                  <BilingualInline text={section.summary} />
+                </div>
                 <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-[0.76rem] text-mist-500">
                   <span className="inline-flex items-center gap-1">
                     <Clock3 className="h-3 w-3" aria-hidden="true" />

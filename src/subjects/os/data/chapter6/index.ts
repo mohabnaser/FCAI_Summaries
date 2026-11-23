@@ -26,15 +26,45 @@ export const chapter6Meta: ChapterMeta = {
     'The CPU–I/O burst cycle, preemptive and nonpreemptive scheduling, the dispatcher and the criteria; FCFS, SJF, SRTF, priority, round robin and multilevel queues; multiprocessor scheduling; and how algorithms are evaluated — with every past-exam problem solved step by step.',
   lede: {
     en: 'Who gets the CPU next, and why: scheduling criteria, seven algorithms with every Gantt chart worked out, multiple-processor scheduling, and the four ways to evaluate an algorithm.',
-    ar: 'مين ياخد الـ CPU بعد كده وليه: معايير الـ scheduling، وسبع algorithms وكل Gantt chart محلول، والـ multiple-processor scheduling، والأربع طرق لتقييم أي algorithm.',
+    ar: 'مين ياخد الـ CPU بعد كده وليه: معايير الجدولة وقوانينها، 7 خوارزميات بكل مخططات Gantt ومسائل الفاينل محلولة، جدولة الـ multiprocessors، وطرق التقييم الأربعة مع قانون Little.',
   },
+  checklist: [
+    {
+      en: 'Four decision points: (1) `running → waiting` and (4) `terminate` are nonpreemptive; (2) `running → ready` and (3) `waiting → ready` are preemptive. Dispatch latency = stop one process, start another.',
+      ar: 'نقط القرار الأربعة: `running → waiting` و `terminate` غير مقاطعة (nonpreemptive)، بينما `running → ready` و `waiting → ready` مقاطعة (preemptive). والـ dispatch latency هو وقت إيقاف process وتشغيل أخرى.',
+    },
+    {
+      en: 'Core formulas: `TAT = F − A`, `WT = TAT − B = F − A − B`, `RT = FirstStart − A`. Warning: `FirstStart − A` equals WT ONLY in nonpreemptive scheduling, never in SRTF or RR!',
+      ar: 'القوانين الأساسية: `TAT = F − A` و `WT = TAT − B = F − A − B` و `RT = FirstStart − A`. تنبيه قاتل: `FirstStart − A` بيساوي WT في الـ nonpreemptive بس، لكن في SRTF و RR ده Response Time مش WT!',
+    },
+    {
+      en: 'Maximize CPU utilization & throughput; minimize turnaround, waiting, and response time (response ends at the FIRST response, not final output).',
+      ar: 'بنعظّم الـ CPU utilization والـ throughput، وبنقلل الـ turnaround والـ waiting والـ response time (والـ response بيخلص عند أول رد مش عند اكتمال كل الـ output).',
+    },
+    {
+      en: 'FCFS causes convoy effect (never starvation); SJF/SRTF is optimal for minimum average waiting time (SRTF preempts strictly on `<`, never `<=`); Priority suffers starvation fixed by Aging.',
+      ar: 'الـ FCFS بيسبّب convoy effect مش starvation؛ والـ SJF/SRTF هو الأمثل لأقل متوسط انتظار (و SRTF بيقاطع بـ `<` فقط مش `<=`)؛ والـ Priority بيسبّب starvation وحلها الـ Aging.',
+    },
+    {
+      en: 'Round Robin is built for time-sharing and best interactive response: `q → ∞` becomes FCFS, tiny `q` adds heavy context-switch overhead; always state your RR tie-breaking rule.',
+      ar: 'الـ Round Robin مثالي للـ time-sharing وأحسن response time: لو `q → ∞` بيتحول لـ FCFS، ولو `q` صغير جدًا بيزود الـ context-switch overhead؛ واكتب قاعدة فك التعادل بوضوح في المسائل.',
+    },
+    {
+      en: 'MLQ permanently assigns processes to queues (fixed priority between queues can starve); MLFQ lets processes move between queues (implements aging); SMP private queues need load balancing.',
+      ar: 'في MLQ العمليات ثابتة في الـ queues والـ fixed priority ممكن يعمل starvation؛ في MLFQ العمليات بتتنقل بين الـ queues؛ وفي الـ multiprocessors مع queues خاصة بنحتاج load balancing.',
+    },
+    {
+      en: 'Four evaluation methods (10-mark essay!): Deterministic modeling, Queueing models (`n = λW` Little’s Law), Simulation (trace tapes), and Implementation — know 1 pro and 1 con for each.',
+      ar: 'طرق التقييم الأربعة (سؤال مقالي شهير): Deterministic modeling، و Queueing models (قانون Little `n = λW`)، و Simulation، و Implementation — احفظ ميزة وعيب لكل واحدة.',
+    },
+  ],
   slideCount: 45,
   sourceFile: 'chapter6.md',
   sourceLabel: 'Operating System Concepts, 9th ed. · Chapter 6 · Dr. Khaled Wassif',
   theme: 'garnet',
 }
 
-/** A 19-question historical paper sampling every Chapter 6 lesson (no flagged items). */
+/** A 19-question final-exam paper sampling every Chapter 6 lesson (no flagged items). */
 export const chapter6FinalAssessmentQuestionIds = [
   // 1 · Basics & criteria
   'c6-objective-2024',

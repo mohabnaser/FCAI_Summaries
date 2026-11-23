@@ -170,7 +170,7 @@ export const toneClasses: Record<
     soft: 'bg-cyan-neon/[0.07]',
     solid: 'bg-cyan-neon',
     ring: 'ring-cyan-neon/40',
-    glow: 'shadow-[0_0_28px_-14px_rgba(53,216,238,0.9)]',
+    glow: 'shadow-[0_0_28px_-14px_var(--color-cyan-neon)]',
   },
   teal: {
     text: 'text-teal-neon',
@@ -178,7 +178,7 @@ export const toneClasses: Record<
     soft: 'bg-teal-neon/[0.07]',
     solid: 'bg-teal-neon',
     ring: 'ring-teal-neon/40',
-    glow: 'shadow-[0_0_28px_-14px_rgba(57,213,189,0.9)]',
+    glow: 'shadow-[0_0_28px_-14px_var(--color-teal-neon)]',
   },
   violet: {
     text: 'text-violet-neon',
@@ -186,7 +186,7 @@ export const toneClasses: Record<
     soft: 'bg-violet-neon/[0.07]',
     solid: 'bg-violet-neon',
     ring: 'ring-violet-neon/40',
-    glow: 'shadow-[0_0_28px_-14px_rgba(176,154,250,0.9)]',
+    glow: 'shadow-[0_0_28px_-14px_var(--color-violet-neon)]',
   },
   amber: {
     text: 'text-amber-neon',
@@ -194,7 +194,7 @@ export const toneClasses: Record<
     soft: 'bg-amber-neon/[0.07]',
     solid: 'bg-amber-neon',
     ring: 'ring-amber-neon/40',
-    glow: 'shadow-[0_0_28px_-14px_rgba(247,196,84,0.9)]',
+    glow: 'shadow-[0_0_28px_-14px_var(--color-amber-neon)]',
   },
   rose: {
     text: 'text-rose-neon',
@@ -202,7 +202,7 @@ export const toneClasses: Record<
     soft: 'bg-rose-neon/[0.07]',
     solid: 'bg-rose-neon',
     ring: 'ring-rose-neon/40',
-    glow: 'shadow-[0_0_28px_-14px_rgba(251,132,149,0.9)]',
+    glow: 'shadow-[0_0_28px_-14px_var(--color-rose-neon)]',
   },
   lime: {
     text: 'text-lime-neon',
@@ -210,7 +210,7 @@ export const toneClasses: Record<
     soft: 'bg-lime-neon/[0.07]',
     solid: 'bg-lime-neon',
     ring: 'ring-lime-neon/40',
-    glow: 'shadow-[0_0_28px_-14px_rgba(176,233,92,0.9)]',
+    glow: 'shadow-[0_0_28px_-14px_var(--color-lime-neon)]',
   },
 }
 

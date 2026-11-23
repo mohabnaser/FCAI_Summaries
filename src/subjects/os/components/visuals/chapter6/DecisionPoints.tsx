@@ -100,7 +100,15 @@ export function DecisionPointsVisual({ title, hint }: { title: LText; hint?: LTe
   const active = (entry: Point) => mode === 'preemptive' || entry.kind === 'nonpreemptive'
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Pick a scheduler type, then click a numbered transition.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Pick nonpreemptive or preemptive mode, then click a numbered transition.',
+          ar: 'اختار `nonpreemptive` أو `preemptive`، واضغط على أي نقطة قرار مرقمة.',
+        }
+      }
+    >
       <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Scheduler type">
         {(['nonpreemptive', 'preemptive'] as Mode[]).map((entry) => (
           <button
@@ -225,9 +233,20 @@ export function DecisionPointsVisual({ title, hint }: { title: LText; hint?: LTe
             <p className={cn('mt-1 font-display text-[1.02rem] font-semibold', point.kind === 'preemptive' ? 'text-amber-neon' : 'text-cyan-neon')}>
               {point.kind === 'preemptive' ? 'Preemptive' : 'Nonpreemptive'}
             </p>
-            <p className="mt-1 text-[0.8rem] text-mist-300">
-              {active(point) ? 'This scheduler runs here.' : 'A nonpreemptive scheduler does nothing here: the running process keeps the CPU.'}
-            </p>
+            <BilingualProse
+              text={
+                active(point)
+                  ? {
+                      en: 'This scheduler runs here.',
+                      ar: 'الـ scheduler ده بيشتغل عند النقطة دي.',
+                    }
+                  : {
+                      en: 'A nonpreemptive scheduler does nothing here: the running process keeps the CPU.',
+                      ar: 'الـ `nonpreemptive scheduler` مش بيعمل حاجة هنا: الـ process الشغالة بتفضل ماسكة الـ CPU.',
+                    }
+              }
+              className="mt-1 text-[0.82rem] text-mist-300"
+            />
           </div>
         </div>
       </div>

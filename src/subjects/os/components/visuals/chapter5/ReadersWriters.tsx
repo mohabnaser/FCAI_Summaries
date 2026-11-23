@@ -187,24 +187,59 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
     })
 
   const visible = world.actors.filter((actor) => !actor.done)
+  const blockedRw = visible.filter((actor) => actor.blockedOn === 'rw_mutex')
+  const blockedMutex = visible.filter((actor) => actor.blockedOn === 'mutex')
+  const readingNow = visible.filter((actor) => !actor.blockedOn && actor.kind === 'reader')
+  const writingNow = visible.filter((actor) => !actor.blockedOn && actor.kind === 'writer')
+
   const explain: LText | null = (() => {
-    const blockedRw = visible.filter((actor) => actor.blockedOn === 'rw_mutex')
-    const blockedMutex = visible.filter((actor) => actor.blockedOn === 'mutex')
-    if (blockedRw.some((actor) => actor.kind === 'reader') && blockedMutex.length)
+    if (blockedRw.some((actor) => actor.kind === 'reader') && blockedMutex.length) {
+      const firstReader = blockedRw.find((a) => a.kind === 'reader')!.id
       return {
-        en: `The first reader (${blockedRw.find((a) => a.kind === 'reader')!.id}) is blocked on **rw_mutex** while holding **mutex**, so the other readers (${blockedMutex.map((a) => a.id).join(', ')}) are blocked on **mutex**.`,
-        ar: `أول reader (${blockedRw.find((a) => a.kind === 'reader')!.id}) متعطّل على **rw_mutex** وهو ماسك **mutex**، فباقي الـ readers (${blockedMutex.map((a) => a.id).join(' و')}) متعطّلين على **mutex**.`,
+        en: `The first reader (${firstReader}) is blocked on **rw_mutex** while holding **mutex**, so the other readers (${blockedMutex.map((a) => a.id).join(', ')}) are blocked on **mutex**.`,
+        ar: `أول reader (\`${firstReader}\`) متوقف على **\`rw_mutex\`** وهو لسه ماسك **\`mutex\`**، فباقي الـ readers (${blockedMutex.map((a) => `\`${a.id}\``).join(' و ')}) اتوقفوا على **\`mutex\`**.`,
       }
-    if (blockedRw.some((actor) => actor.kind === 'writer') && world.readCount > 0)
+    }
+    if (blockedRw.some((actor) => actor.kind === 'writer') && world.readCount > 0) {
+      const writers = blockedRw.filter((a) => a.kind === 'writer')
       return {
-        en: `${blockedRw.filter((a) => a.kind === 'writer').map((a) => a.id).join(', ')} waits on **rw_mutex** until read_count drops to 0. New readers still get in — keep adding readers and the writer **starves**.`,
-        ar: `${blockedRw.filter((a) => a.kind === 'writer').map((a) => a.id).join(' و')} مستني على **rw_mutex** لحد ما read_count يوصل 0. والـ readers الجداد لسه بيدخلوا — لو فضلت تضيف readers الـ writer **هيتجوّع**.`,
+        en: `${writers.map((a) => a.id).join(', ')} waits on **rw_mutex** until \`read_count\` drops to 0. New readers still get in — keep adding readers and the writer **starves**.`,
+        ar: `${writers.map((a) => `\`${a.id}\``).join(' و ')} مستني على **\`rw_mutex\`** لحد ما \`read_count\` ينزل لصفر. الـ readers الجداد لسه بيدخلوا — لو فضلت تضيف readers هيحصل للـ writer **starvation**.`,
       }
+    }
+    if (blockedRw.length > 0 || blockedMutex.length > 0) {
+      const rwListEn = blockedRw.length ? `${blockedRw.map((a) => a.id).join(', ')} on rw_mutex` : ''
+      const mListEn = blockedMutex.length ? `${blockedMutex.map((a) => a.id).join(', ')} on mutex` : ''
+      const rwListAr = blockedRw.length ? `${blockedRw.map((a) => `\`${a.id}\``).join(' و ')} على \`rw_mutex\`` : ''
+      const mListAr = blockedMutex.length ? `${blockedMutex.map((a) => `\`${a.id}\``).join(' و ')} على \`mutex\`` : ''
+      return {
+        en: `Blocked queues: ${[rwListEn, mListEn].filter(Boolean).join(' · ')}. Finish the active process to release its semaphore.`,
+        ar: `طوابير الانتظار (\`blocked queues\`): ${[rwListAr, mListAr].filter(Boolean).join(' · ')}. أنهي العملية الشغّالة عشان تفك الـ semaphore.`,
+      }
+    }
+    if (readingNow.length > 0 || writingNow.length > 0) {
+      return {
+        en: writingNow.length
+          ? `${writingNow.map((a) => a.id).join(', ')} holds \`rw_mutex\` exclusively — no other reader or writer can enter.`
+          : `${readingNow.map((a) => a.id).join(', ')} reading concurrently (\`read_count = ${world.readCount}\`). The first reader locked \`rw_mutex\`; additional readers enter without waiting.`,
+        ar: writingNow.length
+          ? `${writingNow.map((a) => `\`${a.id}\``).join(' و ')} ماسك \`rw_mutex\` لوحده — ممنوع أي reader أو writer تاني يدخل.`
+          : `${readingNow.map((a) => `\`${a.id}\``).join(' و ')} بيقرأوا في نفس الوقت (\`read_count = ${world.readCount}\`). أول reader قفل \`rw_mutex\`، والباقي دخل من غير انتظار.`,
+      }
+    }
     return null
   })()
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Add readers and writers; finish them to release.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Add readers and writers, or load a classic blocking case and finish processes to release queues.',
+          ar: 'ضيف readers و writers، أو حمّل حالة جاهزة وشوف مين بيتوقف على `rw_mutex` ومين على `mutex`.',
+        }
+      }
+    >
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-primary btn-sm" onClick={() => update((draft) => arrive(draft, 'reader'))}>
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Reader arrives
@@ -242,7 +277,15 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
 
       <div className="mt-3 grid min-h-[5.5rem] grid-cols-2 gap-2 sm:grid-cols-4">
         {visible.length === 0 ? (
-          <p className="col-span-full self-center text-center text-[0.86rem] text-mist-500">No processes yet — add a reader or a writer, or load a case.</p>
+          <div className="col-span-full self-center text-center">
+            <BilingualProse
+              text={{
+                en: 'No active processes yet — add a reader or a writer, or load one of the cases above.',
+                ar: 'مفيش processes شغالة دلوقتي — ضيف reader أو writer، أو حمّل واحدة من الحالات اللي فوق.',
+              }}
+              className="text-[0.86rem] text-mist-400"
+            />
+          </div>
         ) : (
           visible.map((actor) => {
             const s = status(actor)

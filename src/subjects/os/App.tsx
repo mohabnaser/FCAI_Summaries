@@ -77,6 +77,7 @@ export default function OsApp() {
                 <Route path="chapter/:chapterId/review" element={<FinalReviewPage />} />
                 <Route path="chapter/:chapterId/assessment" element={<FinalAssessmentPage />} />
                 <Route path="chapter/:chapterId/cheat-sheet" element={<CheatSheetPage />} />
+                <Route path="cheat-sheet/all" element={<CheatSheetPage allChapters />} />
                 <Route path="chapter/:chapterId/coverage" element={<CoveragePage />} />
                 {chapterTools.map((tool) => (
                   <Route

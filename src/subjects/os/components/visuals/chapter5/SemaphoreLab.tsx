@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { RotateCcw } from 'lucide-react'
+import { AlertTriangle, Lock, RotateCcw } from 'lucide-react'
 import type { LText } from '../../../types'
 import { BilingualProse } from '../../ui/Text'
 import { cn } from '../../../lib/cn'
@@ -33,8 +33,54 @@ const fresh = (): Lab => ({
   value: 1,
   queue: [],
   procs: NAMES.map(() => ({ pc: 0, blocked: false })),
-  log: { en: 'mutex = 1. Step the processes through their code.', ar: 'mutex = 1. مشّي الـ processes في الكود بتاعهم.' },
+  log: { en: 'mutex = 1. Step the processes through their code.', ar: '`mutex = 1`. مشّي الـ processes خطوة بخطوة في الكود بتاعها.' },
 })
+
+function applyStep(state: Lab, index: number, modeConfig: { entry: Op; exit: Op }): Lab {
+  const procs = state.procs.map((proc) => ({ ...proc }))
+  const proc = procs[index]
+  if (proc.blocked) return state
+  const op = proc.pc === 0 ? modeConfig.entry : modeConfig.exit
+  const name = NAMES[index]
+  let { value } = state
+  let queue = [...state.queue]
+  let log: LText
+  if (op === 'wait') {
+    value -= 1
+    if (value < 0) {
+      proc.blocked = true
+      queue.push(index)
+      log = {
+        en: `${name}: wait(mutex) → value ${value} < 0, so **block()**: ${name} joins the waiting queue.`,
+        ar: `\`${name}\` نفّذت \`wait(mutex)\` فالقيمة بقت \`${value} < 0\`، وبكده **\`block()\`**: \`${name}\` دخلت الـ waiting queue.`,
+      }
+    } else {
+      proc.pc = proc.pc === 0 ? 1 : 0
+      log = {
+        en: `${name}: wait(mutex) → value ${value}, continues.`,
+        ar: `\`${name}\` نفّذت \`wait(mutex)\` فالقيمة بقت \`${value}\`، وكمّلت دخول.`,
+      }
+    }
+  } else {
+    value += 1
+    proc.pc = proc.pc === 0 ? 1 : 0
+    log = {
+      en: `${name}: signal(mutex) → value ${value}.`,
+      ar: `\`${name}\` نفّذت \`signal(mutex)\` فالقيمة بقت \`${value}\`.`,
+    }
+    if (value <= 0 && queue.length) {
+      const [woken, ...rest] = queue
+      queue = rest
+      procs[woken].blocked = false
+      procs[woken].pc = procs[woken].pc === 0 ? 1 : 0
+      log = {
+        en: `${log.en} value ≤ 0, so **wakeup(${NAMES[woken]})**: it leaves the queue and continues.`,
+        ar: `${log.ar} لأن القيمة \`≤ 0\`، اتعمل **\`wakeup(${NAMES[woken]})\`**: خرجت من الـ queue وكمّلت.`,
+      }
+    }
+  }
+  return { value, queue, procs, log }
+}
 
 export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText }) {
   const [mode, setMode] = useState<Mode>('correct')
@@ -42,42 +88,26 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
   const current = modes.find((entry) => entry.id === mode)!
 
   const step = (index: number) => {
-    setLab((state) => {
-      const procs = state.procs.map((proc) => ({ ...proc }))
-      const proc = procs[index]
-      if (proc.blocked) return state
-      const op = proc.pc === 0 ? current.entry : current.exit
-      const name = NAMES[index]
-      let { value } = state
-      let queue = [...state.queue]
-      let log: LText
-      if (op === 'wait') {
-        value -= 1
-        if (value < 0) {
-          proc.blocked = true
-          queue.push(index)
-          log = { en: `${name}: wait(mutex) → value ${value} < 0, so **block()**: ${name} joins the waiting queue.`, ar: `${name}: wait(mutex) ← القيمة ${value} < 0، فـ **block()**: الـ ${name} دخلت الـ waiting queue.` }
-        } else {
-          proc.pc = proc.pc === 0 ? 1 : 0
-          log = { en: `${name}: wait(mutex) → value ${value}, continues.`, ar: `${name}: wait(mutex) ← القيمة ${value}، وبتكمّل.` }
-        }
-      } else {
-        value += 1
-        proc.pc = proc.pc === 0 ? 1 : 0
-        log = { en: `${name}: signal(mutex) → value ${value}.`, ar: `${name}: signal(mutex) ← القيمة ${value}.` }
-        if (value <= 0 && queue.length) {
-          const [woken, ...rest] = queue
-          queue = rest
-          procs[woken].blocked = false
-          procs[woken].pc = procs[woken].pc === 0 ? 1 : 0
-          log = {
-            en: `${log.en} value ≤ 0, so **wakeup(${NAMES[woken]})**: it leaves the queue and continues.`,
-            ar: `${log.ar} القيمة ≤ 0، فـ **wakeup(${NAMES[woken]})**: خرجت من الـ queue وكمّلت.`,
-          }
-        }
-      }
-      return { value, queue, procs, log }
-    })
+    setLab((state) => applyStep(state, index, current))
+  }
+
+  const runMeViolationPreset = () => {
+    const cfg = modes.find((entry) => entry.id === 'signal-wait')!
+    setMode('signal-wait')
+    let next = fresh()
+    next = applyStep(next, 0, cfg)
+    next = applyStep(next, 1, cfg)
+    setLab(next)
+  }
+
+  const runDeadlockPreset = () => {
+    const cfg = modes.find((entry) => entry.id === 'wait-wait')!
+    setMode('wait-wait')
+    let next = fresh()
+    next = applyStep(next, 0, cfg)
+    next = applyStep(next, 0, cfg)
+    next = applyStep(next, 1, cfg)
+    setLab(next)
   }
 
   const inside = lab.procs.map((proc, index) => ({ proc, index })).filter(({ proc }) => proc.pc === 1 && !proc.blocked)
@@ -89,7 +119,7 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
         tone: 'border-rose-neon bg-rose-neon/12',
         text: {
           en: '**Deadlock.** The blocked process is the one that would have signalled mutex — nobody can ever wake it, and every later wait(mutex) blocks too.',
-          ar: '**Deadlock.** الـ process المتعطّلة هي نفسها اللي كانت هتعمل signal للـ mutex — محدش هيقدر يصحّيها أبدًا، وكل wait(mutex) بعد كده هتتعطّل كمان.',
+          ar: '**`Deadlock`.** الـ process المتوقفة هي نفسها اللي كانت المفروض تعمل `signal(mutex)` — محدش هيقدر يصحّيها أبدًا، وأي `wait(mutex)` بعدها هتتوقف هي كمان.',
         },
       }
     : violation
@@ -97,13 +127,21 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
           tone: 'border-amber-neon bg-amber-neon/12',
           text: {
             en: `**Mutual exclusion violated:** ${inside.map(({ index }) => NAMES[index]).join(', ')} are in their critical sections at the same time.`,
-            ar: `**الـ Mutual exclusion اتكسر:** ${inside.map(({ index }) => NAMES[index]).join(' و')} في الـ critical section في نفس الوقت.`,
+            ar: `**كسر للـ \`Mutual exclusion\`:** ${inside.map(({ index }) => `\`${NAMES[index]}\``).join(' و ')} موجودين جوه الـ critical section في نفس الوقت.`,
           },
         }
       : null
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Pick a code order, then step each process.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Pick a code order and step each process, or load a 1-click failure preset.',
+          ar: 'اختار ترتيب الكود ومشّي كل process، أو جرّب أزرار عرض الأخطاء الجاهزة.',
+        }
+      }
+    >
       <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Code order">
         {modes.map((entry) => (
           <button
@@ -193,9 +231,17 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
         </div>
       ) : null}
 
-      <button type="button" className="btn btn-ghost btn-sm mt-3" onClick={() => setLab(fresh())}>
-        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset
-      </button>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" className="btn btn-secondary btn-sm" onClick={runMeViolationPreset}>
+          <AlertTriangle className="h-3.5 w-3.5 text-amber-neon" aria-hidden="true" /> Show ME Violation
+        </button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={runDeadlockPreset}>
+          <Lock className="h-3.5 w-3.5 text-rose-neon" aria-hidden="true" /> Show Deadlock
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLab(fresh())}>
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset
+        </button>
+      </div>
     </VisualFrame>
   )
 }

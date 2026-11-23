@@ -26,6 +26,8 @@ export interface ChapterMeta {
   subtitle: string
   /** One-sentence pitch for the chapter home hero. */
   lede: LText
+  /** Final-night review checklist items tailored to this chapter. */
+  checklist?: LText[]
   slideCount: number
   sourceFile: string
   sourceLabel: string
@@ -195,6 +197,17 @@ export interface StatItem {
   icon?: IconName
 }
 
+export interface FormulaItem {
+  expr: string
+  label: LText
+  note?: LText
+}
+
+export interface TraceRow {
+  cells: LText[]
+  highlight?: boolean
+}
+
 export type Block =
   /** A short, prominent opening paragraph — use instead of a prose card where possible. */
   | { kind: 'lead'; text: LText }
@@ -204,8 +217,9 @@ export type Block =
       intro?: LText
       columns?: 2 | 3 | 4
       items: CardItem[]
+      trap?: LText
     }
-  | { kind: 'flow'; title?: LText; caption?: LText; steps: FlowStep[] }
+  | { kind: 'flow'; title?: LText; caption?: LText; steps: FlowStep[]; trap?: LText }
   | {
       kind: 'layers'
       title?: LText
@@ -213,16 +227,18 @@ export type Block =
       layers: LayerItem[]
       /** Optional axis labels drawn beside the stack (e.g. address 0 → 512M). */
       axis?: { top: string; bottom: string }
+      trap?: LText
     }
   | {
       kind: 'versus'
       title?: LText
       left: VersusSide
       right: VersusSide
-      rows: Array<{ aspect: string; left: LText; right: LText }>
+      rows: Array<{ aspect: string | LText; left: LText; right: LText }>
       verdict?: LText
+      trap?: LText
     }
-  | { kind: 'stats'; title?: LText; items: StatItem[] }
+  | { kind: 'stats'; title?: LText; items: StatItem[]; trap?: LText }
   /** A memory hook: an English phrase or acronym that makes a list stick. */
   | {
       kind: 'hook'
@@ -231,23 +247,32 @@ export type Block =
       letters?: Array<{ letter: string; word: string }>
       body?: LText
     }
-  /** "Don't say / say instead" pairs for distinctions students commonly blur. */
-  | { kind: 'confusions'; title?: LText; items: Array<{ wrong: LText; right: LText }> }
+  | { kind: 'formula'; title?: LText; formulas: FormulaItem[]; caption?: LText; trap?: LText }
+  | {
+      kind: 'trace'
+      title?: LText
+      headers: Array<string | LText>
+      rows: TraceRow[]
+      caption?: LText
+      trap?: LText
+    }
+  | { kind: 'details'; title: LText; badge?: string; blocks: Block[] }
   | { kind: 'recap'; title?: LText; items: LText[] }
   | { kind: 'subsection'; title: LText; intro?: LText }
-  | { kind: 'prose'; title?: LText; body: LText[] }
-  | { kind: 'list'; title?: LText; ordered?: boolean; items: LText[] }
-  | { kind: 'definition'; term: string; definition: LText; detail?: LText }
+  | { kind: 'prose'; title?: LText; body: LText[]; trap?: LText }
+  | { kind: 'list'; title?: LText; ordered?: boolean; items: LText[]; trap?: LText }
+  | { kind: 'definition'; term: string; definition: LText; detail?: LText; trap?: LText }
   | { kind: 'callout'; tone: CalloutTone; title: LText; body: LText; refs?: string[] }
-  | { kind: 'table'; caption?: LText; headers: string[]; rows: LText[][] }
-  | { kind: 'code'; title?: string; language: string; code: string; caption?: LText }
-  | { kind: 'steps'; title?: LText; steps: Array<{ title: string; body: LText }> }
+  | { kind: 'table'; caption?: LText; headers: Array<string | LText>; rows: LText[][]; trap?: LText }
+  | { kind: 'code'; title?: string; language: string; code: string; caption?: LText; trap?: LText }
+  | { kind: 'steps'; title?: LText; steps: Array<{ title: string | LText; body: LText }>; trap?: LText }
   | {
       kind: 'compare'
       left: { title: string; points: LText[] }
       right: { title: string; points: LText[] }
+      trap?: LText
     }
-  | { kind: 'visual'; id: VisualId; title: LText; caption?: LText }
+  | { kind: 'visual'; id: VisualId; title: LText; caption?: LText; trap?: LText }
   | { kind: 'exam'; title: LText; body: LText; refs?: string[] }
   | { kind: 'checklist'; title: LText; items: LText[] }
   | { kind: 'quote'; text: LText; attribution?: string }
@@ -268,12 +293,15 @@ export type Block =
       showPriority?: boolean
       /** Hide the worked results table (chart only). */
       chartOnly?: boolean
+      trap?: LText
     }
 
 export interface KeyTerm {
   term: string
   definition: LText
 }
+
+export type ExamWeight = 'high' | 'core' | 'light'
 
 export interface Section {
   id: string
@@ -283,11 +311,13 @@ export interface Section {
   title: string
   shortTitle: string
   summary: LText
-  objectives: LText[]
+  tldr?: LText
+  examWeight?: ExamWeight
+  objectives?: LText[]
   estimatedMinutes: number
   quizId: string
   blocks: Block[]
-  examFocus: LText[]
+  examFocus?: LText[]
   keyTerms: KeyTerm[]
   /**
    * Past-exam questions implemented (and owned) by another chapter that also test
@@ -303,8 +333,6 @@ export type ExamId =
   | 'final_nodate'
   | 'final_nodate2'
   | 'final_2020'
-  | 'midterm_2022'
-  | 'midterm_2021'
 
 export interface SourceRef {
   examId: ExamId

@@ -16,7 +16,7 @@ const categories: Array<{ id: Category; label: string; tone: string }> = [
   { id: 'protection', label: 'Protection', tone: 'border-lime-neon/45 text-lime-neon' },
 ]
 
-/** Slide 24, row by row: the Windows and UNIX columns line up position by position. */
+/** Windows and UNIX system-call equivalents aligned by category. */
 const table: Array<{ category: Category; windows: string[]; unix: string[] }> = [
   { category: 'process', windows: ['CreateProcess()', 'ExitProcess()', 'WaitForSingleObject()'], unix: ['fork()', 'exit()', 'wait()'] },
   { category: 'file', windows: ['CreateFile()', 'ReadFile()', 'WriteFile()', 'CloseHandle()'], unix: ['open()', 'read()', 'write()', 'close()'] },
@@ -77,14 +77,22 @@ export function SyscallClassifierVisual({ title, hint }: { title: LText; hint?: 
         en: `${correct ? 'Correct.' : `Not quite — it is ${card.accepted.map(label).join(' / ')}.`} **${card.name}** (${card.os}) ↔ **${card.partner}** (${card.os === 'UNIX' ? 'Windows' : 'UNIX'}).${
           card.accepted.length > 1 ? ' UNIX uses read() and write() for both files and devices.' : ''
         }`,
-        ar: `${correct ? 'صح.' : `مش بالظبط — دي ${card.accepted.map(label).join(' / ')}.`} **${card.name}** (${card.os}) ↔ **${card.partner}** (${card.os === 'UNIX' ? 'Windows' : 'UNIX'}).${
-          card.accepted.length > 1 ? ' UNIX بيستخدم read() وwrite() للـ files والأجهزة الاتنين.' : ''
+        ar: `${correct ? 'صح!' : `مش بالظبط — تبع **${card.accepted.map(label).join(' / ')}**.`} \`${card.name}\` (${card.os}) تقابل \`${card.partner}\` (${card.os === 'UNIX' ? 'Windows' : 'UNIX'}).${
+          card.accepted.length > 1 ? ' نظام `UNIX` بيستخدم `read()` و `write()` للملفات والأجهزة الاتنين.' : ''
         }`,
       }
     : null
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Choose the family for each call.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Choose which of the six system-call families each call belongs to.',
+          ar: 'اختار كل `system call` بينتمي لأنهي فئة من الفئات الستة.',
+        }
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="badge">
           card {(index % deck.length) + 1} / {deck.length}
@@ -129,7 +137,13 @@ export function SyscallClassifierVisual({ title, hint }: { title: LText; hint?: 
         {feedback ? (
           <BilingualProse text={feedback} className="text-[0.92rem]" />
         ) : (
-          <p className="text-[0.88rem] text-mist-400">Which of the six families does this call belong to?</p>
+          <BilingualProse
+            text={{
+              en: 'Which of the six families does this system call belong to?',
+              ar: 'الـ `system call` ده بينتمي لأنهي فئة من الفئات الستة؟',
+            }}
+            className="text-[0.88rem] text-mist-300"
+          />
         )}
       </div>
 

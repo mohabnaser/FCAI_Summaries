@@ -1,7 +1,7 @@
 import type { Section } from '../../../types'
 import { part, t } from '../../sections/helpers'
 
-/** Slides 19–24: process creation (tree, pid, options, fork/exec/wait) and termination. */
+/** Process creation (tree, PID, options, fork/exec/wait) and process termination. */
 export const operations: Section = {
   id: 'c3-operations',
   chapterId: 'chapter-3',
@@ -9,16 +9,15 @@ export const operations: Section = {
   kicker: 'Lesson 03',
   title: 'Creating & Ending Processes',
   shortTitle: 'Process Operations',
-  summary: t(
-    'Parents create children and form a tree of processes. The parent and child can share resources, run concurrently or wait, and the child can copy the parent or load a new program — fork(), exec() and wait() in UNIX. Processes end with exit(), or are aborted by their parent.',
-    'الـ processes الأب بتعمل أبناء وبيتكوّن tree of processes. الأب والابن ممكن يشاركوا الموارد، ويشتغلوا مع بعض أو الأب يستنى، والابن ممكن يبقى نسخة من الأب أو يتحمّل فيه برنامج جديد — fork() وexec() وwait() في UNIX. والـ processes بتخلص بـ exit()، أو الأب بيعملها abort.',
+  examWeight: 'core',
+  tldr: t(
+    'Parents create children into a PID-managed tree (rooted at init, pid=1). In UNIX, fork() duplicates the parent (2^n processes after n calls), exec() replaces its image, wait() collects its status, and processes end via normal exit(), fatal error, or parent abort() / cascading termination.',
+    'الـ parent process بتنشئ أبناء في شجرة متعرّفة بالـ PID (جذرها init بـ pid=1). وفي UNIX بتستخدم `fork()` لإنشاء نسخة (2^n عملية بعد n استدعاء)، و`exec()` لتبديل البرنامج، و`wait()` للانتظار؛ وبتنتهي الـ process بـ `exit()` طبيعي أو fatal error أو `abort()` من الأب.',
   ),
-  objectives: [
-    t('Read a tree of processes and explain the role of the pid.', 'تقرا tree of processes وتشرح دور الـ pid.'),
-    t('List the resource-sharing, execution and address-space options of a child.', 'تعدّ اختيارات الـ resource sharing والـ execution والـ address space للابن.'),
-    t('Trace fork(), exec() and wait() through the lecture’s C program.', 'تتابع fork() وexec() وwait() في برنامج الـ C اللي في المحاضرة.'),
-    t('Explain exit(), abort() and cascading termination.', 'تشرح exit() وabort() والـ cascading termination.'),
-  ],
+  summary: t(
+    'How operating systems create and terminate processes: the process tree and PIDs, resource-sharing/execution/address-space options, UNIX fork()/exec()/wait() semantics and 2^n rule, plus all causes of process termination including fatal errors and cascading termination.',
+    'إزاي أنظمة التشغيل بتنشئ وتنهي الـ processes: شجرة الـ processes والـ PID، وخيارات مشاركة الموارد والتنفيذ ومساحة الذاكرة، وقواعد `fork()` و`exec()` و`wait()` في UNIX ومعادلة `2^n`، وكل أسباب إنهاء الـ process بما فيها الـ fatal error والـ cascading termination.',
+  ),
   estimatedMinutes: 13,
   quizId: 'quiz-c3-operations',
   crossRefQuestionIds: ['c2-fork-create', 'c2-fork-create-2020', 'c2-fork-exit'],
@@ -26,169 +25,250 @@ export const operations: Section = {
     {
       kind: 'lead',
       text: t(
-        'The system must provide mechanisms for **process creation and termination**. The lecture’s everyday example: in Google Chrome **each tab is a separate process**, so one crashed page does not take the others down.',
-        'النظام لازم يوفّر طرق لـ **إنشاء الـ processes وإنهائها**. ومثال المحاضرة اليومي: في Google Chrome **كل tab عبارة عن process منفصلة**، فلو صفحة وقعت مش بتوقّع الباقي.',
+        'Every OS must provide mechanisms for **process creation** and **process termination**. Everyday motivation: in Google Chrome, **each tab runs as a separate process** so one crashed tab never takes down the rest of the browser.',
+        'أي نظام تشغيل لازم يوفّر آليات لـ **إنشاء الـ processes وإنهائها**. ومثال عملي واضح: في Google Chrome، **كل tab بتشتغل كـ process مستقلة** عشان لو صفحة وقعت ما توقّعش باقي المتصفح.',
       ),
     },
 
-    part(t('A tree of processes', 'الـ Tree of processes'), t('Parents create children, which create other processes.', 'الأب بيعمل أبناء، والأبناء بيعملوا processes تانية.')),
+    part(t('Process tree & creation choices', 'شجرة الـ Processes وخيارات الإنشاء'), t('Parents create children, which in turn create other processes.', 'الـ parent بتنشئ أبناء، والأبناء بدورهم بينشئوا processes تانية.')),
     {
-      kind: 'cards',
-      columns: 3,
-      intro: t(
-        'Each process is identified and managed through a **process identifier (pid)**. In Linux the root is **init (pid = 1)**; the lecture shows three of its branches:',
-        'كل process ليها **process identifier (pid)** بيتعرّف ويتدار بيه. في Linux الجذر هو **init (pid = 1)**؛ والمحاضرة بتوري تلات فروع منه:',
+      kind: 'definition',
+      term: 'Process tree & PID',
+      definition: t(
+        'Each process is identified and managed via a unique integer **process identifier (`pid`)**. Parent–child creation forms a **tree of processes** — in Linux, the root of all user processes is ==`init` (`pid = 1`)==.',
+        'كل process بتتعرّف وتُدار برقم صحيح فريد اسمه **process identifier (`pid`)**. وعلاقة الأب بالأبناء بتكوّن **tree of processes** — وفي Linux الجذر الأساسي للشجرة هو ==`init` (`pid = 1`)==.',
       ),
-      items: [
-        { icon: 'user', tag: 'pid 8415', title: 'login', body: t('→ **bash** (8416) → **ps** (9298) and **emacs** (9204).', '← **bash** (8416) ← **ps** (9298) و**emacs** (9204).'), tone: 'cyan' },
-        { icon: 'settings', tag: 'pid 2', title: 'kthreadd', body: t('→ kernel helpers **khelper** (6) and **pdflush** (200).', '← kernel helpers: **khelper** (6) و**pdflush** (200).'), tone: 'violet' },
-        { icon: 'network', tag: 'pid 3028', title: 'sshd', body: t('→ **sshd** (3610) for a remote session → **tcsch** (4005) shell.', '← **sshd** (3610) لجلسة remote ← shell اسمها **tcsch** (4005).'), tone: 'teal' },
+    },
+    {
+      kind: 'details',
+      title: t('Sample Linux process tree branches (under init pid = 1)', 'مثال فروع شجرة Linux تحت init (pid = 1)'),
+      badge: 'Lecture example',
+      blocks: [
+        {
+          kind: 'cards',
+          columns: 3,
+          items: [
+            {
+              icon: 'user',
+              tag: 'pid 8415',
+              title: 'login',
+              body: t('Spawns `bash` (8416), which runs `ps` (9298) and `emacs` (9204).', 'بينشئ `bash` (8416)، اللي بدوره بيشغّل `ps` (9298) ومعاه `emacs` (9204).'),
+              tone: 'cyan',
+            },
+            {
+              icon: 'settings',
+              tag: 'pid 2',
+              title: 'kthreadd',
+              body: t('Creates kernel helpers `khelper` (6) and `pdflush` (200).', 'بينشئ عمليات مساعدة للـ kernel زي `khelper` (6) ومعاه `pdflush` (200).'),
+              tone: 'violet',
+            },
+            {
+              icon: 'network',
+              tag: 'pid 3028',
+              title: 'sshd',
+              body: t('Spawns remote-session `sshd` (3610) running `tcsch` (4005).', 'بينشئ `sshd` (3610) لجلسة اتصال عن بُعد بتشغّل `tcsch` (4005).'),
+              tone: 'teal',
+            },
+          ],
+        },
       ],
     },
     {
       kind: 'table',
-      caption: t('What a parent and its child can do', 'الأب والابن يقدروا يعملوا إيه'),
-      headers: ['Choice', 'Options'],
+      caption: t('Three design dimensions when a parent creates a child', 'التلات خيارات الأساسية عند إنشاء process ابن'),
+      headers: [t('Dimension', 'البُعد'), t('Possible options', 'الخيارات الممكنة')],
       rows: [
-        [t('Resource sharing'), t('Parent and children share **all** resources · children share a **subset** of the parent’s resources · parent and child share **no** resources', 'الأب والأبناء يشاركوا **كل** الموارد · الأبناء ياخدوا **جزء** من موارد الأب · الأب والابن **ميشاركوش** أي موارد')],
-        [t('Execution'), t('Parent and children execute **concurrently** · parent **waits** until all or some children terminate', 'الأب والأبناء يشتغلوا **مع بعض** · الأب **يستنى** لحد ما كل الأبناء أو بعضهم يخلصوا')],
-        [t('Address space'), t('Child is a **duplicate** of the parent program · child has a **new program loaded** into it', 'الابن **نسخة** من برنامج الأب · الابن **يتحمّل فيه برنامج جديد**')],
+        [
+          t('Resource sharing', 'مشاركة الموارد'),
+          t('Share **all** resources · child shares a **subset** of parent’s resources · share **no** resources', 'يشاركوا **كل** الموارد · الابن ياخد **جزء (subset)** من موارد الأب · **مفيش** مشاركة موارد'),
+        ],
+        [
+          t('Execution', 'أسلوب التنفيذ'),
+          t('Parent and children run **concurrently** · parent **waits** until some or all children terminate', 'الأب والأبناء يشتغلوا **في نفس الوقت (concurrently)** · الأب **يستنى** لحد ما بعض أو كل الأبناء ينتهوا'),
+        ],
+        [
+          t('Address space', 'مساحة الذاكرة'),
+          t('Child is a **duplicate** of the parent program · child has a **new program loaded** into it', 'الابن يكون **نسخة مطابقة** من برنامج الأب · الابن **يتحمّل فيه برنامج جديد**'),
+        ],
       ],
     },
 
-    part(t('fork(), exec() and wait() in UNIX', 'الـ fork() والـ exec() والـ wait() في UNIX')),
+    part(t('UNIX fork(), exec() & wait()', 'أوامر `fork()` و`exec()` و`wait()` في UNIX')),
     {
       kind: 'flow',
-      title: t('Process creation', 'إنشاء الـ Process'),
+      title: t('Standard UNIX creation lifecycle', 'دورة إنشاء الـ Process في UNIX'),
       steps: [
-        { icon: 'fork', label: 'fork()', detail: t('Creates a **new process** — a duplicate of the parent. Both continue after the call.', 'بتعمل **process جديدة** — نسخة من الأب. والاتنين بيكمّلوا بعد الـ call.'), tone: 'cyan' },
-        { icon: 'package', label: 'child: exec()', detail: t('Used after fork() to **replace the process’s memory space with a new program**.', 'بتتستخدم بعد الـ fork() عشان **تبدّل memory space الـ process ببرنامج جديد**.'), tone: 'violet' },
-        { icon: 'pause', label: 'parent: wait()', detail: t('The parent pauses until the child finishes.', 'الأب بيوقف لحد ما الابن يخلص.'), tone: 'amber' },
-        { icon: 'check', label: 'child exit() → parent resumes', detail: t('The child’s status returns to the parent through wait().', 'الـ status بتاعة الابن بترجع للأب عن طريق الـ wait().'), tone: 'teal' },
+        {
+          icon: 'fork',
+          label: 'fork()',
+          detail: t('==Creates a new child process== duplicating the parent. Both resume **right after `fork()`** (not at `main()`).', '==بتنشئ process ابن جديدة== كنسخة من الأب. والاتنين بيكمّلوا التنفيذ **من السطر اللي بعد `fork()` مباشرة** (مش من أول `main()`).'),
+          tone: 'cyan',
+        },
+        {
+          icon: 'package',
+          label: 'child: exec()',
+          detail: t('Replaces the child’s memory space with a **new program**. Code after a successful `exec()` **never runs**.', 'بتبدّل ذاكرة الابن بـ **برنامج جديد بالكامل**. وأي كود مكتوب بعد `exec()` ناجحة **عمره ما بيتنفّذ**.'),
+          tone: 'violet',
+        },
+        {
+          icon: 'pause',
+          label: 'parent: wait()',
+          detail: t('Parent moves off the CPU and pauses until the child terminates.', 'الأب بيتوقف مؤقتًا لحد ما الابن يخلص تنفيذ.'),
+          tone: 'amber',
+        },
+        {
+          icon: 'check',
+          label: 'child exit() → parent resumes',
+          detail: t('Child returns its exit status through `wait()`, and the parent continues.', 'الابن بيرجّع الـ exit status للأب عبر `wait()`، والأب بيكمّل شغله.'),
+          tone: 'teal',
+        },
       ],
+      trap: t(
+        'Do not swap them: ==`fork()`== creates a new process; ==`exec()`== does NOT create a process — it only loads a new program into the existing process’s address space; ==`exit()`== terminates a process.',
+        'ما تبدّلش بينهم: ==`fork()`== هي اللي بتنشئ process جديدة؛ أما ==`exec()`== فمبتنشئش process جديدة، دي بس بتبدّل البرنامج داخل الـ process الحالية؛ و==`exit()`== هي اللي بتنهي الـ process.',
+      ),
     },
     {
-      kind: 'code',
-      title: 'C program forking a separate process',
-      language: 'c',
-      code: `#include <sys/types.h>
-#include <stdio.h>
-#include <unistd.h>
-
-int main()
-{
-    pid_t pid;
-
-    /* fork a child process */
-    pid = fork();
-
-    if (pid < 0) { /* error occurred */
-        fprintf(stderr, "Fork Failed");
-        return 1;
-    }
-    else if (pid == 0) { /* child process */
-        execlp("/bin/ls", "ls", NULL);
-    }
-    else { /* parent process */
-        /* parent will wait for the child to complete */
-        wait(NULL);
-        printf("Child Complete");
-    }
-
-    return 0;
-}`,
-      caption: t(
-        'One call, two returns: fork() returns **0 in the child** and the **child’s pid (> 0) in the parent**; a negative value means it failed.',
-        'Call واحدة ونتيجتين: الـ fork() بترجّع **0 في الابن** و**الـ pid بتاع الابن (> 0) في الأب**؛ والقيمة السالبة معناها إنها فشلت.',
-      ),
+      kind: 'formula',
+      title: t('fork() rules & process count formula', 'قواعد `fork()` وحساب عدد الـ Processes'),
+      formulas: [
+        {
+          expr: 'Total processes = 2^n   (new children = 2^n - 1)',
+          label: t('After `n` sequential `fork()` calls (with no conditionals)', 'بعد `n` استدعاءات متتالية لـ `fork()` بدون شروط'),
+          note: t('Example: 3 consecutive `fork()` calls → `2^3 = 8` total processes (1 original parent + 7 children).', 'مثال: 3 استدعاءات متتالية لـ `fork()` بتنتج `2^3 = 8` processes (الأب الأصلي + 7 أبناء).'),
+        },
+        {
+          expr: 'pid = fork()  =>  0 (child) | > 0 (parent gets child PID) | < 0 (error)',
+          label: t('One call, two distinct return values', 'استدعاء واحد بقيمتين مختلفتين للرجوع'),
+          note: t('The child receives `0`; the parent receives the child’s positive `pid`; a negative value means fork failed.', 'الابن بياخد `0`؛ والأب بياخد الـ `pid` الموجب بتاع الابن؛ والقيمة السالبة معناها فشل الإنشاء.'),
+        },
+      ],
     },
     {
       kind: 'visual',
       id: 'fork-trace',
-      title: t('Trace the program: parent and child side by side', 'تابع البرنامج: الأب والابن جنب بعض'),
+      title: t('Trace parent & child side by side', 'تتبّع الأب والابن خطوة بخطوة'),
       caption: t(
-        'Step through the lecture’s program. Watch the process split at fork(), the child become ls at execlp(), and the parent sleep in wait() until the child exits.',
-        'امشي خطوة خطوة في برنامج المحاضرة. شوف الـ process وهي بتتقسم عند الـ fork()، والابن وهو بيتحوّل لـ ls عند الـ execlp()، والأب وهو نايم في الـ wait() لحد ما الابن يخلص.',
+        'Step through `fork()`, `execlp("/bin/ls", ...)`, and `wait(NULL)`. Watch both processes branch after `fork()` and see the child’s memory image replaced on `execlp()`.',
+        'امشي خطوة بخطوة مع `fork()` ثم `execlp("/bin/ls", ...)` ثم `wait(NULL)`. لاحظ انقسام المسار بعد `fork()` وتبديل برنامج الابن عند `execlp()`.',
       ),
     },
+    {
+      kind: 'details',
+      title: t('Full UNIX C program (fork / execlp / wait)', 'كود الـ C الكامل من المحاضرة (fork / execlp / wait)'),
+      badge: 'C reference',
+      blocks: [
+        {
+          kind: 'code',
+          title: 'C program forking a separate process',
+          language: 'c',
+          code: `#include <sys/types.h>
+#include <stdio.h>
+#include <unistd.h>
 
-    part(t('Process termination', 'إنهاء الـ Process')),
+int main() {
+    pid_t pid = fork();
+
+    if (pid < 0) {                      /* error occurred */
+        fprintf(stderr, "Fork Failed");
+        return 1;
+    } else if (pid == 0) {              /* child process */
+        execlp("/bin/ls", "ls", NULL);  /* replaces memory image; nothing below runs on success */
+    } else {                            /* parent process */
+        wait(NULL);                     /* wait for child to complete */
+        printf("Child Complete");
+    }
+    return 0;
+}`,
+          caption: t(
+            'Parent waits on `wait(NULL)` while the child executes `/bin/ls` and exits.',
+            'الأب بيستنى عند `wait(NULL)` بينما الابن بينفّذ `/bin/ls` ثم ينتهي.',
+          ),
+        },
+      ],
+    },
+
+    part(t('Process termination', 'إنهاء الـ Process'), t('Normal exit, fatal error, or killed by another process.', 'إنهاء طبيعي، أو خطأ قاتل، أو إنهاء بواسطة process تانية.')),
     {
       kind: 'cards',
-      columns: 3,
+      columns: 2,
       items: [
         {
           icon: 'check',
-          tag: 'normal end',
-          title: 'exit()',
-          body: t('The process executes its last statement and asks the OS to delete it. It **returns its status to the parent (via wait())**, and the OS **deallocates its resources**.', 'الـ process بتنفّذ آخر سطر وبتطلب من الـ OS يمسحها. **بترجّع الـ status بتاعتها للأب (عن طريق wait())**، والـ OS **بيرجّع مواردها**.'),
+          tag: 'normal exit',
+          title: 'Normal termination — exit()',
+          body: t(
+            'The process executes its last statement and asks the OS to delete it via ==`exit()`==. It returns its status to the parent (collected by `wait()`), and the OS **deallocates all of its resources**.',
+            'الـ process بتنفّذ آخر سطر وتطلب من الـ OS حذفها بـ ==`exit()`==. بترجّع الـ status للأب (عبر `wait()`)، والـ OS **بيحرر مواردها** بالكامل.',
+          ),
           tone: 'teal',
         },
         {
+          icon: 'alert',
+          tag: 'abnormal',
+          title: 'Fatal error (abnormal termination)',
+          body: t(
+            'If a process triggers a ==fatal error== (such as divide-by-zero, illegal memory access, or invalid instruction), the OS terminates it abnormally and reclaims its resources.',
+            'لو الـ process وقعت في ==fatal error== (زي القسمة على صفر أو وصول غير قانوني للذاكرة)، الـ OS بينهيها بشكل غير طبيعي (abnormal) ويحرر مواردها.',
+          ),
+          tone: 'amber',
+        },
+        {
           icon: 'x',
-          tag: 'parent decides',
-          title: 'abort()',
-          body: t('A parent may terminate its children when the child has **exceeded its allocated resources**, the **task is no longer required**, or the **parent is exiting**.', 'الأب ممكن ينهي أبناؤه لو الابن **عدّى الموارد المسموحة له**، أو **المهمة مبقتش مطلوبة**، أو **الأب نفسه خارج**.'),
+          tag: 'parent kills child',
+          title: 'Killed by another process — abort()',
+          body: t(
+            'A parent may terminate its children via `abort()` when: (1) the child **exceeded allocated resources**, (2) the **task is no longer required**, or (3) the **parent is exiting**.',
+            'الأب ممكن ينهي أبناءه بأمر `abort()` في 3 حالات: (1) الابن **تجاوز الموارد المخصصة ليه**، أو (2) **المهمة مبقتش مطلوبة**، أو (3) **الأب نفسه بينتهي**.',
+          ),
           tone: 'rose',
         },
         {
           icon: 'trash',
           tag: 'parent exits',
           title: 'Cascading termination',
-          body: t('Some operating systems **do not allow a child to continue if its parent terminates**: all children must also be terminated.', 'بعض أنظمة التشغيل **مش بتسمح للابن يكمّل لو الأب خلص**: يبقى كل الأبناء لازم يخلصوا كمان.'),
-          tone: 'amber',
+          body: t(
+            'Some operating systems do not allow a child to continue after its parent exits — the OS automatically terminates **all children and descendants**.',
+            'بعض أنظمة التشغيل مبتسمحش للابن يكمّل بعد خروج الأب — فالـ OS بينهي **كل الأبناء والفروع التابعة ليه** تلقائيًا.',
+          ),
+          tone: 'violet',
         },
       ],
+      trap: t(
+        'Do NOT assume `exit()` is the only way a process ends: ==normal exit==, ==fatal error==, and ==being killed by another process (`abort()` / cascading)== are ALL valid causes of process termination.',
+        'ما تفتكرش إن `exit()` هي الطريقة الوحيدة لإنهاء الـ process: ==الإنهاء الطبيعي (normal exit)==، و==الخطأ القاتل (fatal error)==، و==الإنهاء من process تانية (`abort()` أو cascading)== كلهم أسباب صحيحة لإنهاء الـ process.',
+      ),
     },
-    {
-      kind: 'confusions',
-      items: [
-        {
-          wrong: t('“exec() creates a new process.”', '“الـ exec() بتعمل process جديدة.”'),
-          right: t('**fork()** creates it; exec() replaces the memory of an existing process with a new program.', '**الـ fork()** هي اللي بتعملها؛ والـ exec() بتبدّل ذاكرة process موجودة ببرنامج جديد.'),
-        },
-        {
-          wrong: t('“fork() returns the child’s pid to the child.”', '“الـ fork() بترجّع الـ pid بتاع الابن للابن.”'),
-          right: t('The child gets **0**; the parent gets the child’s pid.', 'الابن بياخد **0**؛ والأب هو اللي بياخد الـ pid بتاع الابن.'),
-        },
-        {
-          wrong: t('“A process can only end by calling exit().”', '“الـ process مش بتخلص غير بـ exit().”'),
-          right: t('Also by a **fatal error**, or by being **killed by another process** (abort() from its parent, cascading termination).', 'كمان بـ **fatal error**، أو لو **process تانية قتلتها** (abort() من الأب، cascading termination).'),
-        },
-      ],
-    },
+
     {
       kind: 'exam',
-      title: t('Exam radar: fork() in every final', 'رادار الامتحان: الـ fork() في كل final'),
+      title: t('Final exam radar: UNIX calls & termination causes', 'رادار الفاينل: أوامر UNIX وأسباب الإنهاء'),
       body: t(
-        'Five items. Three ask for the UNIX create call (fork) or the create + terminate pair (fork and exit) — implemented in Chapter 2, where the system calls are introduced, and included here. Chapter 3 owns the two others: the child’s **execution and address-space possibilities** (all of them) and the **reasons a process is terminated** (all of them).',
-        'خمس أسئلة. تلاتة بيسألوا عن الـ call اللي بتعمل process في UNIX (fork) أو الاتنين create وterminate (fork وexit) — متنفّذين في Chapter 2 اللي فيه اتشرحت الـ system calls، ومعروضين هنا. وChapter 3 عنده التانيين: **اختيارات التنفيذ والـ address space** للابن (كلهم)، و**أسباب إنهاء الـ process** (كلهم).',
+        'Four final-exam questions appear here: three cross-referenced from Chapter 2 test the UNIX system calls for creating and terminating processes (`fork()` and `exit()`), and Chapter 3 tests the complete set of reasons a process may be terminated.',
+        'أربع أسئلة فاينل مرتبطين بالدرس ده: تلات أسئلة مشتركة مع Chapter 2 بتختبر أوامر UNIX المسؤولة عن إنشاء وإنهاء الـ processes (`fork()` و`exit()`)، وسؤال في Chapter 3 بيختبر كل الأسباب الممكنة لإنهاء الـ process.',
       ),
-      refs: ['c3-child-possibilities', 'c3-termination-reasons', 'c2-fork-create', 'c2-fork-create-2020', 'c2-fork-exit'],
+      refs: ['c3-termination-reasons', 'c2-fork-create', 'c2-fork-create-2020', 'c2-fork-exit'],
     },
     {
       kind: 'recap',
       items: [
-        t('Parents create children → a tree of processes; each has a pid; Linux root = init (pid 1).', 'الأب بيعمل أبناء ← tree of processes؛ كل واحدة ليها pid؛ والجذر في Linux هو init (pid 1).'),
-        t('Resources: share all · a subset · none.', 'الموارد: يشاركوا الكل · جزء · ولا حاجة.'),
-        t('Execution: concurrent · parent waits.', 'التنفيذ: مع بعض · الأب يستنى.'),
-        t('Address space: duplicate of parent · new program loaded.', 'الـ Address space: نسخة من الأب · برنامج جديد.'),
-        t('fork() creates (0 in child, pid in parent); exec() loads a new program; wait() collects the child.', 'الـ fork() بتعمل (0 في الابن، والـ pid في الأب)؛ والـ exec() بتحمّل برنامج جديد؛ والـ wait() بتستنى الابن.'),
-        t('Termination: exit() normally; abort() by parent; cascading termination.', 'الإنهاء: exit() طبيعي؛ abort() من الأب؛ cascading termination.'),
+        t('Processes form a PID-managed tree; Linux root is `init` (`pid = 1`).', 'الـ processes بتكوّن شجرة متعرّفة بالـ PID، وجذرها في Linux هو `init` (`pid = 1`).'),
+        t('Child choices — resources (all / subset / none), execution (concurrent / parent waits), address space (duplicate / new program).', 'خيارات الابن: الموارد (الكل / جزء / لا شيء)، التنفيذ (مع بعض / الأب يستنى)، ومساحة الذاكرة (نسخة / برنامج جديد).'),
+        t('`fork()` creates a child (`0` in child, child PID in parent; `2^n` after `n` calls); `exec()` replaces the image; `wait()` collects status.', 'دالة `fork()` بتنشئ ابن (`0` في الابن والـ PID بتاع الابن في الأب؛ و`2^n` بعد `n` استدعاء)؛ و`exec()` بتبدّل البرنامج؛ و`wait()` بتستقبل الحالة.'),
+        t('Termination causes: normal `exit()` (OS deallocates resources), fatal error, or killed by another process (`abort()` / cascading termination).', 'أسباب الإنهاء: `exit()` طبيعي (مع تحرير الموارد)، أو fatal error، أو قتلها بواسطة process تانية (`abort()` أو cascading termination).'),
       ],
     },
   ],
   examFocus: [
-    t('In UNIX, fork() creates a new process and exit() terminates it.', 'في UNIX، الـ fork() بتعمل process جديدة والـ exit() بتنهيها.'),
-    t('A child may run concurrently with its parent, be a duplicate of it, or have a new program loaded — all are possible.', 'الابن ممكن يشتغل مع الأب في نفس الوقت، أو يبقى نسخة منه، أو يتحمّل فيه برنامج جديد — كلهم ممكنين.'),
-    t('A process can end by normal exit, a fatal error, or being killed by another process.', 'الـ process ممكن تخلص بـ normal exit، أو fatal error، أو process تانية تقتلها.'),
+    t('UNIX process creation uses `fork()` and normal termination uses `exit()`; `exec()` replaces the program image without creating a new process.', 'في UNIX الإنشاء بيكون بـ `fork()` والإنهاء الطبيعي بـ `exit()`؛ أما `exec()` فبتبدّل البرنامج بدون إنشاء process جديدة.'),
+    t('A process may terminate via normal exit, a fatal error, or being killed by another process (parent `abort()` / cascading termination).', 'الـ process ممكن تنتهي بـ normal exit، أو fatal error، أو إنها تتقتل بواسطة process تانية (`abort()` أو cascading termination).'),
   ],
   keyTerms: [
-    { term: 'pid', definition: t('Process identifier used to identify and manage a process.', 'الـ Process identifier اللي بيتعرّف ويتدار بيه الـ process.') },
-    { term: 'fork()', definition: t('UNIX system call that creates a new (child) process.', 'System call في UNIX بتعمل process جديدة (ابن).') },
-    { term: 'exec()', definition: t('Replaces the process’s memory space with a new program.', 'بتبدّل memory space الـ process ببرنامج جديد.') },
-    { term: 'wait()', definition: t('Parent waits for a child to finish and receives its status.', 'الأب بيستنى الابن يخلص وبياخد الـ status بتاعته.') },
-    { term: 'abort()', definition: t('Parent terminates a child process.', 'الأب بينهي process ابن.') },
-    { term: 'Cascading termination', definition: t('When a parent terminates, all its children are terminated too.', 'لما الأب يخلص، كل أبناؤه بيخلصوا معاه.') },
+    { term: 'pid', definition: t('Unique integer process identifier used by the OS to identify and manage a process.', 'رقم صحيح فريد بيستخدمه الـ OS للتعرف على الـ process وإدارتها.') },
+    { term: 'fork()', definition: t('UNIX system call that creates a new child process (returns 0 to child, child PID to parent).', 'System call في UNIX بتنشئ process ابن جديدة (بترجّع 0 للابن والـ PID بتاع الابن للأب).') },
+    { term: 'exec()', definition: t('Replaces the calling process’s memory space with a new program; code after it never runs on success.', 'بتبدّل مساحة الذاكرة للـ process الحالية ببرنامج جديد؛ والكود بعدها مبيشتغلش لو نجحت.') },
+    { term: 'wait()', definition: t('Causes the parent to pause until a child terminates and collects its exit status.', 'بتخلّي الأب يستنى لحد ما الابن ينتهي وياخد الـ exit status بتاعته.') },
+    { term: 'abort()', definition: t('System call allowing a parent to terminate a child process.', 'أمر بيسمح للأب إنه ينهي process ابن قسرًا.') },
+    { term: 'Cascading termination', definition: t('OS policy terminating all children automatically when their parent terminates.', 'سياسة في بعض الأنظمة بتنهي كل الأبناء تلقائيًا بمجرد انتهاء الأب.') },
   ],
 }

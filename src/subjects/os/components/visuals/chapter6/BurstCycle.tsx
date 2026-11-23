@@ -22,7 +22,7 @@ const programs: Record<Kind, { label: string; bursts: Array<{ type: 'cpu' | 'io'
     ],
     note: {
       en: 'An **I/O-bound** program (an editor, a shell) spends most of its time waiting for I/O, so it has **many very short CPU bursts**. They make up the tall peak on the left of the histogram.',
-      ar: 'البرنامج الـ **I/O-bound** (زي editor أو shell) بيقضي أغلب وقته مستني I/O، فعنده **CPU bursts كتير جدًا وقصيرة جدًا**. ودول القمة العالية على شمال الـ histogram.',
+      ar: 'البرنامج الـ `I/O-bound` (زي محرر نصوص أو `shell`) بيقضي أغلب وقته مستني I/O، فعنده **`CPU bursts` كتير جدًا وقصيرة جدًا** — ودول اللي بيعملوا القمة العالية على شمال الـ histogram.',
     },
   },
   cpu: {
@@ -32,7 +32,7 @@ const programs: Record<Kind, { label: string; bursts: Array<{ type: 'cpu' | 'io'
     ],
     note: {
       en: 'A **CPU-bound** program (a long computation) has **a few very long CPU bursts** — the thin tail on the right of the histogram.',
-      ar: 'البرنامج الـ **CPU-bound** (حسابات طويلة) عنده **شوية CPU bursts طويلة جدًا** — الذيل الرفيع على يمين الـ histogram.',
+      ar: 'البرنامج الـ `CPU-bound` (حسابات تقيلة) عنده **عدد قليل من الـ `CPU bursts` الطويلة جدًا** — الذيل الرفيع على يمين الـ histogram.',
     },
   },
 }
@@ -48,7 +48,15 @@ export function CpuIoBurstsVisual({ title, hint }: { title: LText; hint?: LText 
   const highlight = kind === 'io' ? { from: 0, to: 8 } : { from: 8, to: 40 }
 
   return (
-    <VisualFrame title={title} hint={hint ?? { en: 'Switch between the two kinds of program.' }}>
+    <VisualFrame
+      title={title}
+      hint={
+        hint ?? {
+          en: 'Switch between I/O-bound and CPU-bound programs to compare their burst patterns.',
+          ar: 'بدّل بين برنامج `I/O-bound` وبرنامج `CPU-bound` وقارن شكل الـ bursts.',
+        }
+      }
+    >
       <svg viewBox="0 0 580 228" className="w-full" role="img" aria-label="Histogram of CPU-burst durations: very many short bursts, few long ones">
         <rect
           x={X(highlight.from)}
