@@ -175,7 +175,7 @@ export function ProcessStatesVisual({ title, hint }: { title: LText; hint?: LTex
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start" dir="ltr">
         <svg
           viewBox="0 6 660 286"
-          className="mx-auto w-full max-w-[44rem] select-none"
+          className="mx-auto block w-full max-w-[36rem] select-none"
           role="group"
           aria-label={`Process state diagram. Current state: ${state}.`}
         >

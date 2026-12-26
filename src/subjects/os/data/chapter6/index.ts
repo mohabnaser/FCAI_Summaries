@@ -6,14 +6,14 @@ import { multilevel } from './sections/s4-multilevel'
 import { evaluation } from './sections/s5-evaluation'
 
 /**
- * Chapter 6 follows its table of contents (basic concepts → evaluation), grouped into
+ * Chapter 6 follows its lecture sequence (basic concepts → evaluation), grouped into
  * five lessons:
  *
  *  1 Basics: burst cycle, scheduler and decision points, dispatcher, criteria
  *  2 FCFS, SJF, burst prediction, SRTF
- *  3 Priority scheduling and round robin
+ *  3 Priority scheduling, Round Robin, and context-switch overhead
  *  4 Multilevel (feedback) queues and multiple-processor scheduling
- *  5 Algorithm evaluation and the exam problem clinic
+ *  5 Algorithm evaluation and multi-algorithm comparison lab
  */
 export const chapter6Sections: Section[] = [basics, fcfsSjf, priorityRr, multilevel, evaluation].sort((a, b) => a.order - b.order)
 
@@ -23,39 +23,39 @@ export const chapter6Meta: ChapterMeta = {
   title: 'CPU Scheduling',
   shortTitle: 'CPU Scheduling',
   subtitle:
-    'The CPU–I/O burst cycle, preemptive and nonpreemptive scheduling, the dispatcher and the criteria; FCFS, SJF, SRTF, priority, round robin and multilevel queues; multiprocessor scheduling; and how algorithms are evaluated — with every past-exam problem solved step by step.',
+    'The CPU–I/O burst cycle, preemptive and nonpreemptive scheduling, the dispatcher and scheduling criteria; FCFS, SJF, SRTF, priority, round robin, and multilevel queues; multiprocessor scheduling; and the four algorithm evaluation methods.',
   lede: {
-    en: 'Who gets the CPU next, and why: scheduling criteria, seven algorithms with every Gantt chart worked out, multiple-processor scheduling, and the four ways to evaluate an algorithm.',
-    ar: 'مين ياخد الـ CPU بعد كده وليه: معايير الجدولة وقوانينها، 7 خوارزميات بكل مخططات Gantt ومسائل الفاينل محلولة، جدولة الـ multiprocessors، وطرق التقييم الأربعة مع قانون Little.',
+    en: 'Who gets the CPU next, and why: scheduling criteria, seven algorithms with interactive Gantt charts, multiple-processor scheduling, and the four evaluation methods with Little’s formula.',
+    ar: 'من يحصل على المعالج ولماذا: معايير الجدولة ومعادلاتها، 7 خوارزميات بمخططات Gantt تفاعلية، جدولة المعالجات المتعددة، وطرق التقييم الأربع مع قانون Little.',
   },
   checklist: [
     {
-      en: 'Four decision points: (1) `running → waiting` and (4) `terminate` are nonpreemptive; (2) `running → ready` and (3) `waiting → ready` are preemptive. Dispatch latency = stop one process, start another.',
-      ar: 'نقط القرار الأربعة: `running → waiting` و `terminate` غير مقاطعة (nonpreemptive)، بينما `running → ready` و `waiting → ready` مقاطعة (preemptive). والـ dispatch latency هو وقت إيقاف process وتشغيل أخرى.',
+      en: 'Four decision points: (1) `running → waiting` and (4) `terminated` are nonpreemptive; (2) `running → ready` and (3) `waiting → ready` are preemptive. Dispatch latency = time to stop one process and start another.',
+      ar: 'نقاط القرار الأربع: `running → waiting` و `terminated` غير استباقية (`nonpreemptive`)، بينما `running → ready` و `waiting → ready` استباقية (`preemptive`). والـ `dispatch latency` هو زمن إيقاف عملية وتشغيل أخرى.',
     },
     {
-      en: 'Core formulas: `TAT = F − A`, `WT = TAT − B = F − A − B`, `RT = FirstStart − A`. Warning: `FirstStart − A` equals WT ONLY in nonpreemptive scheduling, never in SRTF or RR!',
-      ar: 'القوانين الأساسية: `TAT = F − A` و `WT = TAT − B = F − A − B` و `RT = FirstStart − A`. تنبيه قاتل: `FirstStart − A` بيساوي WT في الـ nonpreemptive بس، لكن في SRTF و RR ده Response Time مش WT!',
+      en: 'Core formulas: `Turnaround = Finish − Arrival`, `Waiting = Finish − (Arrival + Burst)`, `Response = FirstStart − Arrival`. Never use `FirstStart − Arrival` as Waiting Time in SRTF or RR!',
+      ar: 'المعادلات الأساسية: `Turnaround = Finish − Arrival` و `Waiting = Finish − (Arrival + Burst)` و `Response = FirstStart − Arrival`. ولا تستخدم `FirstStart − Arrival` كـ Waiting Time في SRTF أو RR.',
     },
     {
       en: 'Maximize CPU utilization & throughput; minimize turnaround, waiting, and response time (response ends at the FIRST response, not final output).',
-      ar: 'بنعظّم الـ CPU utilization والـ throughput، وبنقلل الـ turnaround والـ waiting والـ response time (والـ response بيخلص عند أول رد مش عند اكتمال كل الـ output).',
+      ar: 'نعظّم الـ CPU utilization والـ throughput، ونقلّل الـ turnaround والـ waiting والـ response time (ينتهي الـ response عند أول استجابة لا اكتمال المخرجات).',
     },
     {
-      en: 'FCFS causes convoy effect (never starvation); SJF/SRTF is optimal for minimum average waiting time (SRTF preempts strictly on `<`, never `<=`); Priority suffers starvation fixed by Aging.',
-      ar: 'الـ FCFS بيسبّب convoy effect مش starvation؛ والـ SJF/SRTF هو الأمثل لأقل متوسط انتظار (و SRTF بيقاطع بـ `<` فقط مش `<=`)؛ والـ Priority بيسبّب starvation وحلها الـ Aging.',
+      en: 'FCFS causes the convoy effect (never starvation); SJF/SRTF is optimal for minimum average waiting time (SRTF preempts strictly on `<`, never `<=`); Priority suffers starvation cured by Aging.',
+      ar: 'تسبب `FCFS` ظاهرة `convoy effect` لا `starvation`؛ وتُعد `SJF/SRTF` المثلى لأقل متوسط انتظار (`SRTF` تقاطع بشرط `<` الصارم)؛ وتعاني `Priority` من `starvation` ويُعالج بـ `Aging`.',
     },
     {
-      en: 'Round Robin is built for time-sharing and best interactive response: `q → ∞` becomes FCFS, tiny `q` adds heavy context-switch overhead; always state your RR tie-breaking rule.',
-      ar: 'الـ Round Robin مثالي للـ time-sharing وأحسن response time: لو `q → ∞` بيتحول لـ FCFS، ولو `q` صغير جدًا بيزود الـ context-switch overhead؛ واكتب قاعدة فك التعادل بوضوح في المسائل.',
+      en: 'Round Robin powers time-sharing and best interactive response: `occurrences = ⌈Bi / q⌉`, `q → ∞` becomes FCFS, decreasing `q` too far decreases efficiency via context-switch overhead; state your same-instant tie rule.',
+      ar: 'تُستخدم `Round Robin` للمشاركة الزمنية وأفضل استجابة: عدد الشرائح `⌈Bi / q⌉`، وكِبر `q` يحولها لـ FCFS، وصِغر `q` يخفض الكفاءة بسبب تبديلات السياق؛ واذكر قاعدة التعادل بوضوح.',
     },
     {
-      en: 'MLQ permanently assigns processes to queues (fixed priority between queues can starve); MLFQ lets processes move between queues (implements aging); SMP private queues need load balancing.',
-      ar: 'في MLQ العمليات ثابتة في الـ queues والـ fixed priority ممكن يعمل starvation؛ في MLFQ العمليات بتتنقل بين الـ queues؛ وفي الـ multiprocessors مع queues خاصة بنحتاج load balancing.',
+      en: 'MLQ uses permanent queues (fixed priority can starve; smaller `q` top / larger `q` bottom); MLFQ lets processes move between queues (aging); multiple CPUs enable load sharing, and SMP private queues need load balancing.',
+      ar: 'تستخدم `MLQ` طوابير دائمة (الأولوية الثابتة قد تسبب starvation)؛ وتسمح `MLFQ` بالانتقال بين الطوابير؛ وتتيح المعالجات المتعددة `load sharing` وتحتاج طوابير `SMP` الخاصة إلى `load balancing`.',
     },
     {
-      en: 'Four evaluation methods (10-mark essay!): Deterministic modeling, Queueing models (`n = λW` Little’s Law), Simulation (trace tapes), and Implementation — know 1 pro and 1 con for each.',
-      ar: 'طرق التقييم الأربعة (سؤال مقالي شهير): Deterministic modeling، و Queueing models (قانون Little `n = λW`)، و Simulation، و Implementation — احفظ ميزة وعيب لكل واحدة.',
+      en: 'Four evaluation methods: define criteria first, then Deterministic modeling, Queueing models (`n = λ × W` Little’s formula), Simulation (trace tapes), and Implementation — know pros and cons of each.',
+      ar: 'طرق التقييم الأربع: تحديد المعايير أولًا، ثم `Deterministic modeling`، و `Queueing models` (قانون Little `n = λ × W`)، و `Simulation` (`trace tapes`)، و `Implementation` — مع مميزات وعيوب كل طريقة.',
     },
   ],
   slideCount: 45,
@@ -64,30 +64,35 @@ export const chapter6Meta: ChapterMeta = {
   theme: 'garnet',
 }
 
-/** A 19-question final-exam paper sampling every Chapter 6 lesson (no flagged items). */
+/** A 24-question final-only assessment sampling every Chapter 6 lesson (zero flagged/unscored items). */
 export const chapter6FinalAssessmentQuestionIds = [
-  // 1 · Basics & criteria
+  // 1 · Basics & criteria (6)
   'c6-objective-2024',
   'c6-dispatch-latency',
   'c6-preemptive-difference',
   'c6-response-time',
-  // 2 · FCFS, SJF, SRTF
+  'c6-throughput-tf',
+  'c6-decision-waiting-ready-tf',
+  // 2 · FCFS, SJF, SRTF (5)
   'c6-convoy-algorithm',
   'c6-fcfs-starvation-tf',
-  'c6-sjf-optimal-tf-2020',
+  'c6-srtf-convoy-tf',
   'c6-calc-fcfs',
   'c6-calc-srtf',
-  // 3 · Priority & RR
+  // 3 · Priority & RR (6)
   'c6-aging-2020',
   'c6-rr-large-quantum-2024',
-  'c6-response-interactive',
+  'c6-rr-decrease-quantum-tf',
   'c6-calc-priority',
   'c6-rr3-calc',
-  // 4 · Multilevel & multiprocessor
+  'c6-calc-cs-overhead',
+  // 4 · Multilevel & multiprocessor (4)
   'c6-mlq-starvation-tf',
-  'c6-mlfq-fill',
+  'c6-mlfq-move-tf',
   'c6-multiprocessor-challenge',
-  // 5 · Evaluation & clinic
+  'c6-mlq-quantum-sizes-essay',
+  // 5 · Evaluation & multi-algorithm problems (3)
   'c6-evaluation-essay',
+  'c6-calc-5proc-4algos',
   'c6-b-minimum',
 ]

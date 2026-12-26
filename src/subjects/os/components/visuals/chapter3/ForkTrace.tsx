@@ -295,7 +295,7 @@ function ForkTreeMode() {
         <div className="overflow-x-auto rounded-xl border border-line-soft bg-ink-950/60 p-2">
           <svg
             viewBox={`0 0 ${W} ${H}`}
-            className="mx-auto w-full min-w-[26rem] select-none"
+            className="mx-auto block w-full min-w-[24rem] max-w-[35rem] select-none"
             role="img"
             aria-label={`Fork tree for ${n} sequential fork calls creating ${total} total processes`}
           >

@@ -218,7 +218,7 @@ function LayeredTab() {
 
   return (
     <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]" dir="ltr">
-      <div className="mx-auto w-full max-w-[18.5rem]">
+      <div className="mx-auto w-full max-w-[16.5rem]">
         <svg
           viewBox="0 0 260 260"
           className="w-full select-none"
@@ -508,7 +508,7 @@ function ModulesTab() {
 
   return (
     <div className="space-y-3">
-      <div className="relative mx-auto aspect-square w-full max-w-[23.5rem] sm:max-w-[26rem]" dir="ltr">
+      <div className="relative mx-auto aspect-square w-full max-w-[20rem] sm:max-w-[22rem]" dir="ltr">
         <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
           {points.map((pt) => {
             const on = loaded.includes(pt.name)

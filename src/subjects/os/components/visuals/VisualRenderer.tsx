@@ -39,10 +39,14 @@ import { ReadersWritersVisual } from './chapter5/ReadersWriters'
 import { DiningPhilosophersVisual } from './chapter5/DiningPhilosophers'
 import { CpuIoBurstsVisual } from './chapter6/BurstCycle'
 import { DecisionPointsVisual } from './chapter6/DecisionPoints'
+import { DispatchAndCriteriaVisual } from './chapter6/DispatchAndCriteria'
 import { GanttFcfsSjfVisual, GanttPriorityRrVisual, SchedulingLabVisual } from './chapter6/SchedulingLab'
 import { BurstPredictorVisual } from './chapter6/BurstPredictor'
+import { PriorityAgingVisual } from './chapter6/PriorityAging'
 import { QuantumExplorerVisual } from './chapter6/QuantumExplorer'
 import { MlfqSimVisual } from './chapter6/MlfqSim'
+import { MultiprocessorLabVisual } from './chapter6/MultiprocessorLab'
+import { EvaluationWorkbenchVisual } from './chapter6/EvaluationWorkbench'
 
 type VisualComponent = (props: { title: LText; hint?: LText }) => React.ReactElement
 
@@ -96,11 +100,15 @@ export const visuals: Partial<Record<VisualId, VisualComponent>> = {
   // Chapter 6
   'cpu-io-bursts': CpuIoBurstsVisual,
   'decision-points': DecisionPointsVisual,
+  'dispatch-criteria': DispatchAndCriteriaVisual,
   'gantt-fcfs-sjf': GanttFcfsSjfVisual,
   'burst-predictor': BurstPredictorVisual,
+  'priority-aging': PriorityAgingVisual,
   'gantt-priority-rr': GanttPriorityRrVisual,
   'quantum-explorer': QuantumExplorerVisual,
   'mlfq-sim': MlfqSimVisual,
+  'multiprocessor-lab': MultiprocessorLabVisual,
+  'evaluation-workbench': EvaluationWorkbenchVisual,
   'scheduling-lab': SchedulingLabVisual,
 }
 

@@ -60,19 +60,27 @@ export function correctAnswerText(question: Question): string {
         .join(' → ')
     }
     case 'matrix': {
-      return question.rows
+      const colHeaders = question.columns
+        .slice(1)
+        .map((c) => (typeof c === 'string' ? c : c.en))
+        .join(' | ')
+      const body = question.rows
         .map(
           (row) =>
             `${row.label}: ${row.cells.map((cell) => cell.display).join(' | ')}`,
         )
         .join('\n')
+      return colHeaders ? `Columns: ${colHeaders}\n${body}` : body
     }
     case 'gantt-build': {
       return question.charts
         .map((chart) => {
-          const result = schedule(chart.processes, chart.algorithm, { quantum: chart.quantum })
+          const result = schedule(chart.processes, chart.algorithm, {
+            quantum: chart.quantum,
+            contextSwitch: chart.contextSwitchOverhead,
+          })
           const seq = result.slices
-            .map((slice) => `${slice.pid ?? 'IDLE'}[${slice.start}–${slice.end}]`)
+            .map((slice) => `${slice.kind === 'cs' ? 'CS' : (slice.pid ?? 'IDLE')}[${slice.start}–${slice.end}]`)
             .join(' · ')
           return `${chart.label}: ${seq}`
         })

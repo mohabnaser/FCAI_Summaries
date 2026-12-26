@@ -5,8 +5,9 @@ import { chapter6FinalAssessmentQuiz, chapter6SectionQuizzes, questionsForSectio
 import { chapter6Sections } from './chapter6'
 import { getChapter, sectionInChapter } from './chapters'
 import { fmt, predictBursts, schedule, type Algorithm, type ProcSpec, type ScheduleOptions } from '../lib/scheduling'
+import { gradeQuestion } from '../lib/grading'
 import { runMlfq } from '../components/visuals/chapter6/MlfqSim'
-import type { McqQuestion, Question } from '../types'
+import type { GanttBuildQuestion, MatrixQuestion, McqQuestion } from '../types'
 
 const arabicPattern = /[؀-ۿݐ-ݿ]/
 const P = (rows: number[][]): ProcSpec[] => rows.map((row, index) => ({ id: `P${index + 1}`, arrival: row[0], burst: row[1], priority: row[2] }))
@@ -14,8 +15,8 @@ const waits = (procs: ProcSpec[], algorithm: Algorithm, options?: ScheduleOption
   schedule(procs, algorithm, options).results.map((result) => result.waiting)
 
 describe('Chapter 6 question bank', () => {
-  it('has 42 final-exam implementations, all owned by Chapter 6', () => {
-    expect(chapter6Questions).toHaveLength(42)
+  it('has 53 final-exam implementations across 2015–2024, all owned by Chapter 6', () => {
+    expect(chapter6Questions).toHaveLength(53)
     for (const question of chapter6Questions) {
       expect(question.origin).toBe('historical')
       expect(question.chapterId).toBe('chapter-6')
@@ -35,19 +36,19 @@ describe('Chapter 6 question bank', () => {
 })
 
 describe('Chapter 6 coverage ledger', () => {
-  it('reconciles every final paper and the totals', () => {
+  it('reconciles all 10 final papers (458 audited items) and exact totals', () => {
     expect(chapter6Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter6Coverage.summary).toMatchObject({
-      total: 318,
-      relevant: 61,
-      implemented: 61,
-      excluded: 257,
-      unique: 46,
-      owned: 42,
-      crossRef: 5,
-      duplicatePairs: 15,
-      duplicateOccurrences: 15,
+      total: 458,
+      relevant: 82,
+      implemented: 82,
+      excluded: 376,
+      unique: 59,
+      owned: 53,
+      crossRef: 8,
+      duplicatePairs: 21,
+      duplicateOccurrences: 23,
       review: 7,
     })
   })
@@ -58,8 +59,13 @@ describe('Chapter 6 coverage ledger', () => {
       final_2024: 10,
       final_2023: 14,
       final_nodate: 14,
-      final_nodate2: 9,
       final_2020: 14,
+      final_2019_spring: 5,
+      final_2019_fall: 4,
+      final_nodate2: 9,
+      final_2017: 4,
+      final_2016: 3,
+      final_2015: 5,
     })
   })
 })
@@ -67,11 +73,11 @@ describe('Chapter 6 coverage ledger', () => {
 describe('Chapter 6 quizzes', () => {
   it('has five lessons, each with its own past-final questions', () => {
     expect(chapter6Sections.map((section) => [section.id, questionsForSection(section.id).length])).toEqual([
-      ['c6-basics', 11],
-      ['c6-fcfs-sjf', 10],
-      ['c6-priority-rr', 16],
-      ['c6-multilevel', 4],
-      ['c6-evaluation', 5],
+      ['c6-basics', 16],
+      ['c6-fcfs-sjf', 11],
+      ['c6-priority-rr', 19],
+      ['c6-multilevel', 6],
+      ['c6-evaluation', 7],
     ])
   })
 
@@ -80,18 +86,18 @@ describe('Chapter 6 quizzes', () => {
     for (const question of chapter6Questions) expect(quizIds.filter((id) => id === question.id), question.id).toHaveLength(1)
   })
 
-  it('has a final assessment sampling every lesson, without flagged items', () => {
+  it('has a 24-question final assessment sampling every lesson, without flagged items', () => {
     const chapter = getChapter('chapter-6')
     const questions = chapter6FinalAssessmentQuiz.questionIds.map((id) => getQuestion(id))
-    expect(questions).toHaveLength(19)
-    expect(new Set(chapter6FinalAssessmentQuiz.questionIds).size).toBe(19)
+    expect(questions).toHaveLength(24)
+    expect(new Set(chapter6FinalAssessmentQuiz.questionIds).size).toBe(24)
     expect(new Set(questions.map((question) => sectionInChapter(chapter, question)?.id)).size).toBe(chapter6Sections.length)
     expect(questions.filter((question) => question.unscored)).toEqual([])
     expect(chapter.meta.theme).toBe('garnet')
   })
 })
 
-describe('scheduling simulator reproduces the lecture', () => {
+describe('scheduling simulator reproduces the lecture & context-switch overhead', () => {
   it('FCFS: order matters (17 vs 3)', () => {
     expect(schedule(P([[0, 24], [0, 3], [0, 3]]), 'fcfs').avgWaiting).toBe(17)
     const reordered: ProcSpec[] = [
@@ -102,19 +108,24 @@ describe('scheduling simulator reproduces the lecture', () => {
     expect(schedule(reordered, 'fcfs').avgWaiting).toBe(3)
   })
 
-  it('SJF, non-preemptive SJF with arrivals, SRTF', () => {
+  it('SJF, non-preemptive SJF with arrivals, SRTF (including no-preempt arrival checks)', () => {
     expect(waits(P([[0, 6], [0, 8], [0, 7], [0, 3]]), 'sjf')).toEqual([3, 16, 9, 0])
     const arrivals = P([[0, 7], [2, 4], [4, 1], [5, 4]])
     expect(schedule(arrivals, 'sjf').avgWaiting).toBe(4)
     expect(waits(arrivals, 'srtf')).toEqual([9, 1, 0, 2])
-    expect(schedule(P([[0, 8], [1, 4], [2, 9], [3, 5]]), 'srtf').avgWaiting).toBe(6.5)
+    const srtf2 = schedule(P([[0, 8], [1, 4], [2, 9], [3, 5]]), 'srtf')
+    expect(srtf2.avgWaiting).toBe(6.5)
+    expect(srtf2.decisions.some((d) => d.keptRunning)).toBe(true)
   })
 
-  it('priority and round robin', () => {
+  it('priority and round robin (including Dr. Wassif ceil(Bi / q) occurrences)', () => {
     expect(schedule(P([[0, 10, 3], [0, 1, 1], [0, 2, 4], [0, 1, 5], [0, 5, 2]]), 'priority').avgWaiting).toBeCloseTo(8.2)
-    expect(waits(P([[0, 24], [0, 3], [0, 3]]), 'rr', { quantum: 4 })).toEqual([6, 4, 7])
+    const rr4 = schedule(P([[0, 24], [0, 3], [0, 3]]), 'rr', { quantum: 4 })
+    expect(rr4.results.map((r) => r.waiting)).toEqual([6, 4, 7])
+    expect(rr4.results.map((r) => r.occurrences)).toEqual([6, 1, 1])
     const rr20 = schedule(P([[0, 53], [0, 17], [0, 68], [0, 24]]), 'rr', { quantum: 20 })
     expect(rr20.avgWaiting).toBe(73)
+    expect(rr20.results.map((r) => r.occurrences)).toEqual([3, 1, 4, 2])
     expect(rr20.slices.map((slice) => slice.end)).toEqual([20, 37, 57, 77, 97, 117, 121, 134, 154, 162])
   })
 
@@ -145,17 +156,12 @@ describe('every computed exam answer agrees with its question', () => {
     const question = getQuestion(id) as McqQuestion
     return question.options.find((entry) => entry.id === question.correct)?.text
   }
-  const accepts = (question: Question, blankId: string, value: number) => {
-    if (question.type !== 'fill') throw new Error(question.id)
-    return question.blanks.find((entry) => entry.id === blankId)!.accepted.includes(fmt(value))
-  }
 
   it('Final 2023 Q3.61–Q3.64', () => {
     const set = P([[0, 5, 2], [1, 3, 1], [2, 8, 4], [3, 6, 3]])
     expect(option('c6-calc-fcfs')).toBe(fmt(schedule(set, 'fcfs').avgWaiting))
     expect(option('c6-calc-srtf')).toBe(fmt(schedule(set, 'srtf').avgWaiting))
     expect(option('c6-calc-priority')).toBe(fmt(schedule(set, 'priority').avgWaiting))
-    // No printed option equals the RR value under either tie rule.
     const rr = (getQuestion('c6-calc-rr') as McqQuestion).options.map((entry) => entry.text)
     expect(schedule(set, 'rr', { quantum: 2 }).avgWaiting).toBe(9.75)
     expect(rr).not.toContain(fmt(schedule(set, 'rr', { quantum: 2 }).avgWaiting))
@@ -170,43 +176,161 @@ describe('every computed exam answer agrees with its question', () => {
     expect(result.results[3].waiting).toBe(9)
   })
 
-  it('Final 2024 Q2.3a under both tie rules', () => {
+  it('Final 2024 Q2.3a matrix grader accepts both tie rules atomically and rejects mixing', () => {
     const set = P([[0, 6], [1, 3], [2, 8], [3, 4]])
-    const question = getQuestion('c6-rr3-calc')
+    const question = getQuestion('c6-rr3-calc') as MatrixQuestion
     for (const rrTie of ['arrival-first', 'preempted-first'] as const) {
       const result = schedule(set, 'rr', { quantum: 3, rrTie })
+      const answers: Record<string, string> = {
+        wa: fmt(result.avgWaiting),
+        ta: fmt(result.avgTurnaround),
+      }
       result.results.forEach((entry, index) => {
-        expect(accepts(question, `w${index + 1}`, entry.waiting), `${rrTie} w${index + 1}`).toBe(true)
-        expect(accepts(question, `t${index + 1}`, entry.turnaround), `${rrTie} t${index + 1}`).toBe(true)
+        answers[`w${index + 1}`] = fmt(entry.waiting)
+        answers[`t${index + 1}`] = fmt(entry.turnaround)
       })
-      expect(accepts(question, 'wa', result.avgWaiting)).toBe(true)
-      expect(accepts(question, 'ta', result.avgTurnaround)).toBe(true)
+      expect(gradeQuestion(question, answers).correct, rrTie).toBe(true)
     }
+    // Mixing arrival-first P1 with preempted-first averages must fail atomically!
+    expect(
+      gradeQuestion(question, {
+        w1: '9', t1: '15', w2: '2', t2: '5', w3: '11', t3: '19', w4: '12', t4: '16', wa: '7.75', ta: '13',
+      }).correct,
+    ).toBe(false)
   })
 
-  it('Undated B Q6b–Q6d', () => {
-    const set = P([[0, 10, 2], [1, 29, 3], [2, 3, 4], [3, 7, 3], [4, 12, 1]])
-    const algorithms = [
-      ['f', 'fcfs'],
-      ['s', 'srtf'],
-      ['p', 'priority'],
-      ['r', 'rr'],
-    ] as const
-    const turnaround = getQuestion('c6-b-turnaround')
-    const waiting = getQuestion('c6-b-waiting')
-    const averages: Record<string, number> = {}
-    for (const [prefix, algorithm] of algorithms) {
-      for (const rrTie of ['arrival-first', 'preempted-first'] as const) {
-        const result = schedule(set, algorithm, { quantum: 3, rrTie })
-        result.results.forEach((entry, index) => {
-          expect(accepts(turnaround, `${prefix}${index + 1}`, entry.turnaround), `${algorithm} T${index + 1}`).toBe(true)
-          expect(accepts(waiting, `${prefix}${index + 1}`, entry.waiting), `${algorithm} W${index + 1}`).toBe(true)
-        })
-        expect(accepts(turnaround, `${prefix}a`, result.avgTurnaround)).toBe(true)
-        expect(accepts(waiting, `${prefix}a`, result.avgWaiting)).toBe(true)
-        averages[algorithm] = result.avgWaiting
-      }
+  it('Final 2016 Q7 context-switch overhead (CS = 1) matches simulator & matrix grader', () => {
+    const set = P([[0, 8], [2, 2], [3, 5], [5, 1]])
+    const rrCs = schedule(set, 'rr', { quantum: 2, contextSwitch: 1, rrTie: 'arrival-first' })
+    const sjfCs = schedule(set, 'sjf', { contextSwitch: 1 })
+    expect(rrCs.results.map((r) => r.turnaround)).toEqual([22, 3, 21, 8])
+    expect(rrCs.avgTurnaround).toBe(13.5)
+    expect(rrCs.contextSwitches).toBe(8)
+    expect(sjfCs.results.map((r) => r.turnaround)).toEqual([8, 11, 16, 5])
+    expect(sjfCs.avgTurnaround).toBe(10)
+    expect(sjfCs.contextSwitches).toBe(3)
+
+    const q = getQuestion('c6-calc-cs-overhead') as MatrixQuestion
+    expect(
+      gradeQuestion(q, {
+        r1: '22', r2: '3', r3: '21', r4: '8', ra: '13.5',
+        s1: '8', s2: '11', s3: '16', s4: '5', sa: '10',
+      }).correct,
+    ).toBe(true)
+  })
+
+  it('Final 2015 Q4 / 2017 Q5 / 2019 Spring Q6 official key matches simulator & matrix grader', () => {
+    const set = P([[4, 3], [1, 4], [3, 9], [2, 9], [0, 7]])
+    const fcfs = schedule(set, 'fcfs')
+    const sjf = schedule(set, 'sjf')
+    const srtf = schedule(set, 'srtf')
+    const rr = schedule(set, 'rr', { quantum: 2, rrTie: 'arrival-first' })
+
+    expect(fcfs.avgWaiting).toBeCloseTo(11.4)
+    expect(fcfs.avgTurnaround).toBeCloseTo(17.8)
+    expect(sjf.avgWaiting).toBeCloseTo(8.8)
+    expect(sjf.avgTurnaround).toBeCloseTo(15.2)
+    expect(srtf.avgWaiting).toBeCloseTo(8)
+    expect(srtf.avgTurnaround).toBeCloseTo(14.4)
+    expect(rr.avgWaiting).toBeCloseTo(16)
+    expect(rr.avgTurnaround).toBeCloseTo(22.4)
+
+    const q = getQuestion('c6-calc-5proc-4algos') as MatrixQuestion
+    const answers: Record<string, string> = {
+      fwa: fmt(fcfs.avgWaiting), fta: fmt(fcfs.avgTurnaround),
+      swa: fmt(sjf.avgWaiting), sta: fmt(sjf.avgTurnaround),
+      pwa: fmt(srtf.avgWaiting), pta: fmt(srtf.avgTurnaround),
+      rwa: fmt(rr.avgWaiting), rta: fmt(rr.avgTurnaround),
     }
-    expect(Math.min(...Object.values(averages))).toBe(averages.srtf)
+    for (let i = 0; i < 5; i++) {
+      answers[`fw${i + 1}`] = fmt(fcfs.results[i].waiting)
+      answers[`ft${i + 1}`] = fmt(fcfs.results[i].turnaround)
+      answers[`sw${i + 1}`] = fmt(sjf.results[i].waiting)
+      answers[`st${i + 1}`] = fmt(sjf.results[i].turnaround)
+      answers[`pw${i + 1}`] = fmt(srtf.results[i].waiting)
+      answers[`pt${i + 1}`] = fmt(srtf.results[i].turnaround)
+      answers[`rw${i + 1}`] = fmt(rr.results[i].waiting)
+      answers[`rt${i + 1}`] = fmt(rr.results[i].turnaround)
+    }
+    expect(gradeQuestion(q, answers).correct).toBe(true)
+  })
+
+  it('Final 2019 Fall Q6 official key (arrival order P3, P5, P1, P4, P2 at t = 0) matches simulator & matrix grader', () => {
+    const ordered: ProcSpec[] = [
+      { id: 'P3', arrival: 0, burst: 8, priority: 4 },
+      { id: 'P5', arrival: 0, burst: 5, priority: 3 },
+      { id: 'P1', arrival: 0, burst: 2, priority: 2 },
+      { id: 'P4', arrival: 0, burst: 4, priority: 2 },
+      { id: 'P2', arrival: 0, burst: 1, priority: 1 },
+    ]
+    const fcfs = schedule(ordered, 'fcfs')
+    const sjf = schedule(ordered, 'sjf')
+    const prio = schedule(ordered, 'priority')
+    const rr = schedule(ordered, 'rr', { quantum: 2 })
+
+    expect(fcfs.avgWaiting).toBeCloseTo(11)
+    expect(sjf.avgWaiting).toBeCloseTo(4.6)
+    expect(prio.avgWaiting).toBeCloseTo(4.6)
+    expect(rr.avgWaiting).toBeCloseTo(9.6)
+
+    const byId = (res: typeof fcfs, id: string) => res.results.find((r) => r.id === id)!
+    const q = getQuestion('c6-calc-5proc-t0-4algos') as MatrixQuestion
+    const answers: Record<string, string> = {
+      fwa: fmt(fcfs.avgWaiting), fta: fmt(fcfs.avgTurnaround),
+      swa: fmt(sjf.avgWaiting), sta: fmt(sjf.avgTurnaround),
+      pwa: fmt(prio.avgWaiting), pta: fmt(prio.avgTurnaround),
+      rwa: fmt(rr.avgWaiting), rta: fmt(rr.avgTurnaround),
+    }
+    for (let i = 1; i <= 5; i++) {
+      const id = `P${i}`
+      answers[`fw${i}`] = fmt(byId(fcfs, id).waiting)
+      answers[`ft${i}`] = fmt(byId(fcfs, id).turnaround)
+      answers[`sw${i}`] = fmt(byId(sjf, id).waiting)
+      answers[`st${i}`] = fmt(byId(sjf, id).turnaround)
+      answers[`pw${i}`] = fmt(byId(prio, id).waiting)
+      answers[`pt${i}`] = fmt(byId(prio, id).turnaround)
+      answers[`rw${i}`] = fmt(byId(rr, id).waiting)
+      answers[`rt${i}`] = fmt(byId(rr, id).turnaround)
+    }
+    expect(gradeQuestion(q, answers).correct).toBe(true)
+  })
+
+  it('Final 2018 Q6a–Q6d interactive gantt-build and atomic turnaround/waiting matrices', () => {
+    const set = P([[0, 10, 2], [1, 29, 3], [2, 3, 4], [3, 7, 3], [4, 12, 1]])
+    const ganttQ = getQuestion('c6-b-gantt') as GanttBuildQuestion
+    const ganttAns = Object.fromEntries(
+      ganttQ.charts.map((c) => [
+        c.id,
+        schedule(c.processes, c.algorithm, { quantum: c.quantum }).slices.map((s) => ({
+          id: s.pid ?? 'IDLE',
+          start: s.start,
+          end: s.end,
+        })),
+      ]),
+    )
+    expect(gradeQuestion(ganttQ, ganttAns).correct).toBe(true)
+
+    const turnaround = getQuestion('c6-b-turnaround') as MatrixQuestion
+    const waiting = getQuestion('c6-b-waiting') as MatrixQuestion
+    for (const rrTie of ['arrival-first', 'preempted-first'] as const) {
+      const tatAns: Record<string, string> = {}
+      const wtAns: Record<string, string> = {}
+      for (const [prefix, algorithm] of [
+        ['f', 'fcfs'],
+        ['s', 'srtf'],
+        ['p', 'priority'],
+        ['r', 'rr'],
+      ] as const) {
+        const res = schedule(set, algorithm, { quantum: 3, rrTie })
+        res.results.forEach((entry, index) => {
+          tatAns[`${prefix}${index + 1}`] = fmt(entry.turnaround)
+          wtAns[`${prefix}${index + 1}`] = fmt(entry.waiting)
+        })
+        tatAns[`${prefix}a`] = fmt(res.avgTurnaround)
+        wtAns[`${prefix}a`] = fmt(res.avgWaiting)
+      }
+      expect(gradeQuestion(turnaround, tatAns).correct, `tat ${rrTie}`).toBe(true)
+      expect(gradeQuestion(waiting, wtAns).correct, `wt ${rrTie}`).toBe(true)
+    }
   })
 })

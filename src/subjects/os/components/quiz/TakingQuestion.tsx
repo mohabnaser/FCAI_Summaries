@@ -179,7 +179,7 @@ function MatrixInput({
   }
 
   return (
-    <fieldset className="space-y-2.5">
+    <fieldset className="min-w-0 w-full space-y-2.5">
       <legend className="flex items-center gap-1.5 text-[0.82rem] font-medium text-mist-400">
         <Table2 className="h-4 w-4 text-cyan-neon" aria-hidden="true" />
         Fill each cell in the table (each cell is checked individually)
@@ -192,7 +192,10 @@ function MatrixInput({
                 <th
                   key={idx}
                   scope="col"
-                  className="px-3 py-2.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-mist-200"
+                  className={cn(
+                    'px-3 py-2.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-mist-200',
+                    idx === 0 && 'sticky left-0 z-10 bg-ink-800',
+                  )}
                 >
                   {typeof col === 'string' ? col : col.en}
                 </th>
@@ -202,11 +205,11 @@ function MatrixInput({
           <tbody>
             {question.rows.map((row, rowIdx) => (
               <tr key={rowIdx} className="border-b border-line-soft/60 last:border-b-0">
-                <th scope="row" className="px-3 py-2.5 font-mono text-[0.84rem] font-semibold text-mist-100">
+                <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-ink-900/95 px-3 py-2.5 font-mono text-[0.84rem] font-semibold text-mist-100">
                   {row.label}
                 </th>
                 {row.cells.map((cell) => (
-                  <td key={cell.id} className="px-2.5 py-2">
+                  <td key={cell.id} className="px-2 py-2">
                     {cell.kind === 'toggle' && cell.toggleOptions?.length ? (
                       <div className="flex flex-wrap gap-1">
                         {cell.toggleOptions.map((opt) => {
@@ -234,7 +237,10 @@ function MatrixInput({
                         id={`${groupId}-${cell.id}`}
                         type="text"
                         inputMode={cell.kind === 'number' ? 'decimal' : 'text'}
-                        className="field !py-1.5 !text-[0.86rem] font-mono"
+                        className={cn(
+                          'field !py-1.5 !text-[0.86rem] font-mono',
+                          cell.kind === 'number' ? 'min-w-[4.25rem]' : 'min-w-[6rem]',
+                        )}
                         value={values[cell.id] ?? ''}
                         onChange={(e) => updateCell(cell.id, e.target.value)}
                         placeholder={cell.kind === 'number' ? '0' : '…'}
@@ -294,7 +300,11 @@ function GanttBuildInput({
       {question.charts.map((chart) => {
         const slices = map[chart.id] ?? []
         const currentTime = slices.length > 0 ? slices[slices.length - 1]!.end : 0
-        const pidOptions = [...chart.processes.map((p) => p.id), 'IDLE']
+        const pidOptions = [
+          ...chart.processes.map((p) => p.id),
+          ...(chart.contextSwitchOverhead ? ['CS'] : []),
+          'IDLE',
+        ]
         const activePid = selectedPid[chart.id] ?? pidOptions[0]!
         return (
           <div key={chart.id} className="rounded-xl border border-line bg-ink-950/45 p-4">
@@ -407,7 +417,7 @@ export function TakingQuestion({
   const hintId = `${groupId}-hint`
 
   return (
-    <section className="panel overflow-hidden" aria-labelledby={`${groupId}-prompt`}>
+    <section className="panel min-w-0 overflow-hidden" aria-labelledby={`${groupId}-prompt`}>
       <div className="border-b border-line-soft bg-ink-900/35 px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-cyan-neon">

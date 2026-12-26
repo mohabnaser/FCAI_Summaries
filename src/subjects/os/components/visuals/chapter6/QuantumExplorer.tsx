@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import type { LText } from '../../../types'
 import { fmt, schedule, type ProcSpec } from '../../../lib/scheduling'
+import { useLanguage } from '../../../context/LanguageContext'
 import { BilingualProse } from '../../ui/Text'
 import { cn } from '../../../lib/cn'
 import { VisualFrame } from '../VisualFrame'
@@ -14,33 +15,39 @@ const procs: ProcSpec[] = [
   { id: 'P3', arrival: 0, burst: 1 },
   { id: 'P4', arrival: 0, burst: 7 },
 ]
-const QS = [1, 2, 3, 4, 5, 6, 7]
-const curve = QS.map((q) => schedule(procs, 'rr', { quantum: q }).avgTurnaround)
+const QS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LText }) {
+  const { isArabic } = useLanguage()
   const [q, setQ] = useState(4)
-  const result = schedule(procs, 'rr', { quantum: q })
-  const fcfs = schedule(procs, 'fcfs')
+  const [cs, setCs] = useState<0 | 1>(0)
+  const curve = QS.map((qq) => schedule(procs, 'rr', { quantum: qq, contextSwitch: cs }).avgTurnaround)
+  const result = schedule(procs, 'rr', { quantum: q, contextSwitch: cs })
+  const fcfs = schedule(procs, 'fcfs', { contextSwitch: cs })
   const behavesLikeFcfs = result.slices.length === fcfs.slices.length
   const pieces = Math.ceil(10 / q)
   const switches = pieces - 1
   const shorter = procs.filter((proc) => proc.burst <= q).length
-  const X = (qq: number) => 44 + ((qq - 1) / 6) * 500
-  const Y = (v: number) => 150 - ((v - 9.5) / 3.5) * 130
+  const shorterPct = Math.round((shorter / procs.length) * 100)
+  const minY = Math.floor(Math.min(...curve) - 0.5)
+  const maxY = Math.ceil(Math.max(...curve) + 0.5)
+  const yTicks = Array.from({ length: 5 }, (_, i) => minY + ((maxY - minY) / 4) * i)
+  const X = (qq: number) => 44 + ((qq - 1) / 11) * 500
+  const Y = (v: number) => 150 - ((v - minY) / Math.max(1, maxY - minY)) * 130
 
   const verdict: LText = behavesLikeFcfs
     ? {
-        en: `q = ${q} is at least as long as every burst, so no process is ever preempted: RR has become **FCFS**.`,
-        ar: `الـ quantum \`q = ${q}\` أكبر من أو يساوي كل الـ bursts، فمفيش أي process بيتعمل لها ` + '`preempt`' + `: كده الـ \`RR\` اتحوّل لـ **\`FCFS\`**.`,
+        en: `\`q = ${q}\` is at least as long as every burst (\`max = 7\`), so no process is preempted: RR degenerates into **FCFS** (flat plateau).`,
+        ar: `قيمة \`q = ${q}\` أكبر من أو تساوي كل الـ bursts (\`max = 7\`)، فلا تحدث أي مقاطعة ويتحول \`RR\` إلى **\`FCFS\`** تمامًا.`,
       }
     : q <= 1
       ? {
-          en: 'q = 1: very fair and responsive, but the CPU switches after **every** time unit. If a context switch is not much shorter than q, the overhead dominates.',
-          ar: '`q = 1`: عادل جدًا وسريع الاستجابة، بس الـ CPU بيبدّل بعد **كل** وحدة زمن. ولو وقت الـ `context switch` مش أقصر بكتير من `q`، الـ `overhead` بيبقى ضخم.',
+          en: '`q = 1`: very responsive, but the CPU switches after **every** time unit. With non-zero context-switch time (`CS = 1`), overhead cuts CPU utilization dramatically.',
+          ar: 'عند `q = 1`: استجابة فورية، لكن المعالج يبدّل بعد **كل** وحدة زمن. ومع إضافة زمن تبديل السياق (`CS = 1`) يهبط استغلال الـ CPU بحدة.',
         }
       : {
-          en: `q = ${q}: ${shorter} of the 4 bursts fit in one quantum. The rule of thumb: about **80% of CPU bursts should be shorter than q**.`,
-          ar: `عند \`q = ${q}\`: عدد ${shorter} من الـ 4 \`bursts\` بيخلصوا في quantum واحد. القاعدة العملية: حوالي **80% من الـ CPU bursts لازم تكون أقصر من \`q\`**.`,
+          en: `\`q = ${q}\`: **${shorter} of 4 bursts (${shorterPct}%)** finish within one quantum. Rule of thumb: about **80% of CPU bursts should be shorter than \`q\`**.`,
+          ar: `عند \`q = ${q}\`: ينتهي **${shorter} من 4 عمليات (${shorterPct}%)** داخل شريحة واحدة. القاعدة العملية: يجب أن تكون **80% من الـ CPU bursts أقصر من \`q\`**.`,
         }
 
   return (
@@ -48,8 +55,8 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
       title={title}
       hint={
         hint ?? {
-          en: 'Change q (or click any point on the curve) to compare context switches and average turnaround.',
-          ar: 'غيّر `q` (أو اضغط على أي نقطة في المنحنى) وقارن عدد الـ `context switches` بمتوسط الـ `turnaround`.',
+          en: 'Adjust q (1–12), toggle context-switch overhead (CS = 0 or 1), or click any point on the curve.',
+          ar: 'عدّل `q` (من 1 إلى 12)، أو فعّل تكلفة تبديل السياق (`CS = 1`)، أو اضغط على أي نقطة في المنحنى.',
         }
       }
     >
@@ -64,28 +71,69 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="ms-auto flex flex-wrap gap-2 font-mono text-[0.78rem]">
-          <span className="rounded-lg border border-line bg-ink-850 px-2.5 py-1 text-mist-300">avg turnaround <strong className="text-cyan-neon">{fmt(result.avgTurnaround)}</strong></span>
-          <span className="rounded-lg border border-line bg-ink-850 px-2.5 py-1 text-mist-300">context switches <strong className="text-amber-neon">{result.contextSwitches}</strong></span>
+        <button
+          type="button"
+          aria-pressed={cs === 1}
+          onClick={() => setCs((prev) => (prev === 0 ? 1 : 0))}
+          className={cn(
+            'rounded-lg border px-2.5 py-1 font-mono text-[0.76rem] font-semibold transition-all',
+            cs === 1
+              ? 'border-rose-neon bg-rose-neon/15 text-rose-neon'
+              : 'border-line bg-ink-850 text-mist-300 hover:border-cyan-neon/50',
+          )}
+        >
+          CS overhead = {cs}
+        </button>
+        <div className="ms-auto flex flex-wrap gap-2 font-mono text-[0.76rem]">
+          <span className="rounded-lg border border-line bg-ink-850 px-2.5 py-1 text-mist-300">
+            avg TAT <strong className="text-cyan-neon">{fmt(result.avgTurnaround)}</strong>
+          </span>
+          <span className="rounded-lg border border-line bg-ink-850 px-2.5 py-1 text-mist-300">
+            CPU util <strong className={cn(result.cpuUtilization < 70 ? 'text-rose-neon' : 'text-teal-neon')}>{fmt(result.cpuUtilization, 0)}%</strong>
+          </span>
+          <span className="rounded-lg border border-line bg-ink-850 px-2.5 py-1 text-mist-300">
+            ≤ q <strong className={cn(shorterPct >= 75 ? 'text-teal-neon' : 'text-amber-neon')}>{shorterPct}%</strong>
+          </span>
         </div>
       </div>
 
+      {/* Dr. Wassif's ceil(Bi/Q) occurrence check */}
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 font-mono text-[0.72rem]" dir="ltr">
+        <span className="text-mist-400">Occurrences ⌈Bi / q⌉:</span>
+        {procs.map((p) => (
+          <span key={p.id} className="rounded-md border border-line bg-ink-950/50 px-2 py-0.5 text-mist-200">
+            {p.id} ({p.burst}): <strong className="text-violet-neon">{Math.ceil(p.burst / q)}×</strong>
+          </span>
+        ))}
+      </div>
+
       <div className="mt-3">
-        <p className="mb-1.5 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-mist-500">P1 = 6, P2 = 3, P3 = 1, P4 = 7 · RR (q = {q})</p>
+        <p className="mb-1.5 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-mist-500">
+          P1 = 6, P2 = 3, P3 = 1, P4 = 7 · RR (q = {q}{cs ? ', CS = 1' : ''})
+        </p>
         <GanttChart slices={result.slices} order={procs.map((proc) => proc.id)} label={`Round robin, q = ${q}`} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <div>
-          <p className="mb-1 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-mist-500">Average turnaround vs q</p>
-          <svg viewBox="0 0 560 180" className="w-full" role="group" aria-label={`Average turnaround for q = 1 to 7: ${curve.map((v) => fmt(v)).join(', ')}`}>
-            {[10, 11, 12, 13].map((v) => (
-              <g key={v}>
+        <div dir="ltr">
+          <p
+            className={cn('mb-1.5 text-mist-400', isArabic ? 'text-[0.78rem] font-semibold' : 'font-mono text-[0.68rem] uppercase tracking-[0.12em] text-mist-500')}
+            lang={isArabic ? 'ar' : undefined}
+            dir={isArabic ? 'rtl' : undefined}
+          >
+            {isArabic ? 'متوسط الـ Turnaround مقابل q (من 1 إلى 12)' : 'Average turnaround vs q (1–12)'}
+          </p>
+          <svg viewBox="0 0 560 180" className="mx-auto block w-full max-w-[31rem]" role="group" aria-label={`Average turnaround for q = 1 to 12: ${curve.map((v) => fmt(v)).join(', ')}`}>
+            {yTicks.map((v, idx) => (
+              <g key={idx}>
                 <line x1={44} x2={544} y1={Y(v)} y2={Y(v)} strokeWidth={1} style={{ stroke: 'var(--color-line-soft)' }} />
-                <text x={36} y={Y(v) + 4} textAnchor="end" fontSize="11" fontFamily="var(--font-mono)" style={{ fill: 'var(--color-mist-500)' }}>{v}</text>
+                <text x={36} y={Y(v) + 4} textAnchor="end" fontSize="10.5" fontFamily="var(--font-mono)" style={{ fill: 'var(--color-mist-500)' }}>{fmt(v, 1)}</text>
               </g>
             ))}
             <path d={curve.map((v, i) => `${i ? 'L' : 'M'} ${X(QS[i])} ${Y(v)}`).join(' ')} fill="none" strokeWidth={2.6} style={{ stroke: 'var(--color-cyan-neon)' }} />
+            <text x={X(9.5)} y={Y(curve[7]!) - 12} textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" style={{ fill: 'var(--color-mist-400)' }}>
+              FCFS plateau (q ≥ 7)
+            </text>
             {curve.map((v, i) => (
               <g
                 key={i}
@@ -93,32 +141,38 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
                 tabIndex={0}
                 aria-pressed={QS[i] === q}
                 aria-label={`Set quantum q = ${QS[i]}, average turnaround ${fmt(v)}`}
-                onClick={() => setQ(QS[i])}
+                onClick={() => setQ(QS[i]!)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault()
-                    setQ(QS[i])
+                    setQ(QS[i]!)
                   }
                 }}
                 className="cursor-pointer focus:outline-none"
               >
-                <circle cx={X(QS[i])} cy={Y(v)} r={14} fill="transparent" />
-                <circle cx={X(QS[i])} cy={Y(v)} r={QS[i] === q ? 7 : 4.5} strokeWidth={2} style={{ fill: QS[i] === q ? 'var(--color-amber-neon)' : 'var(--color-ink-900)', stroke: 'var(--color-cyan-neon)' }} />
-                <text x={X(QS[i])} y={172} textAnchor="middle" fontSize="11" fontFamily="var(--font-mono)" style={{ fill: QS[i] === q ? 'var(--color-mist-50)' : 'var(--color-mist-500)' }}>{QS[i]}</text>
+                <circle cx={X(QS[i]!)} cy={Y(v)} r={12} fill="transparent" />
+                <circle cx={X(QS[i]!)} cy={Y(v)} r={QS[i] === q ? 7 : 4.2} strokeWidth={2} style={{ fill: QS[i] === q ? 'var(--color-amber-neon)' : 'var(--color-ink-900)', stroke: 'var(--color-cyan-neon)' }} />
+                <text x={X(QS[i]!)} y={172} textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" style={{ fill: QS[i] === q ? 'var(--color-mist-50)' : 'var(--color-mist-500)' }}>{QS[i]}</text>
               </g>
             ))}
           </svg>
           <BilingualProse
             text={{
-              en: 'Turnaround does not simply improve as `q` grows — it zig-zags.',
-              ar: 'متوسط الـ `turnaround` مش بيتحسن تلقائيًا كل ما `q` يكبر — المنحنى بيطلع وينزل.',
+              en: 'Turnaround does not improve monotonically with `q` — it zig-zags before flattening at FCFS (`q ≥ max burst`).',
+              ar: 'لا يتحسن متوسط الـ `turnaround` تدريجيًا بزيادة `q` — بل يتذبذب قبل أن يثبت عند مستوى `FCFS` (`q ≥ max burst`).',
             }}
             className="mt-1 text-[0.78rem] text-mist-400"
           />
         </div>
 
-        <div>
-          <p className="mb-1 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-mist-500">One process of 10 time units</p>
+        <div dir="ltr">
+          <p
+            className={cn('mb-1.5 text-mist-400', isArabic ? 'text-[0.78rem] font-semibold' : 'font-mono text-[0.68rem] uppercase tracking-[0.12em] text-mist-500')}
+            lang={isArabic ? 'ar' : undefined}
+            dir={isArabic ? 'rtl' : undefined}
+          >
+            {isArabic ? 'عملية واحدة طولها 10 وحدات' : 'One process of 10 time units'}
+          </p>
           <div className="flex h-10 overflow-hidden rounded-lg border border-line" role="img" aria-label={`${pieces} pieces, ${switches} context switches`}>
             {Array.from({ length: pieces }, (_, i) => {
               const len = Math.min(q, 10 - i * q)
@@ -138,8 +192,8 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
           </div>
           <BilingualProse
             text={{
-              en: `\`q = ${q}\`: this 10-unit process is cut into ${pieces} piece${pieces === 1 ? '' : 's'} → **${switches}** context switch${switches === 1 ? '' : 'es'}.`,
-              ar: `عند \`q = ${q}\`: الـ process اللي طولها 10 وحدات بتتقطع لـ ${pieces} أجزاء، يعني **${switches}** \`context switches\`.`,
+              en: `\`q = ${q}\`: a 10-unit process splits into \`⌈10/${q}⌉ = ${pieces}\` slice${pieces === 1 ? '' : 's'} → **${switches}** context switch${switches === 1 ? '' : 'es'}.`,
+              ar: `عند \`q = ${q}\`: تنقسم العملية ذات الـ 10 وحدات إلى \`⌈10/${q}⌉ = ${pieces}\` شرائح، أي **${switches}** تبديل سياق (\`context switches\`).`,
             }}
             className="mt-2 text-[0.82rem] text-mist-300"
           />

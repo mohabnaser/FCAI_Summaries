@@ -219,7 +219,13 @@ function normaliseSlices(slices: Array<{ id: string | null; start: number; end: 
 }
 
 function slicesMatch(expected: Slice[], actual: GanttUserSlice[]): boolean {
-  const normExpected = normaliseSlices(expected.map((s) => ({ id: s.pid, start: s.start, end: s.end })))
+  const normExpected = normaliseSlices(
+    expected.map((s) => ({
+      id: s.kind === 'cs' ? 'CS' : (s.pid ?? 'IDLE'),
+      start: s.start,
+      end: s.end,
+    })),
+  )
   const normActual = normaliseSlices(actual)
   if (normExpected.length !== normActual.length) return false
   return normExpected.every(
@@ -342,12 +348,14 @@ export function gradeQuestion(question: Question, answer: AnswerValue | undefine
         const expectedPrimary = schedule(chart.processes, chart.algorithm, {
           quantum: chart.quantum,
           rrTie: 'arrival-first',
+          contextSwitch: chart.contextSwitchOverhead,
         }).slices
         let ok = slicesMatch(expectedPrimary, userSlices)
         if (!ok && chart.algorithm === 'rr' && chart.acceptBothRrTies) {
           const expectedAlt = schedule(chart.processes, chart.algorithm, {
             quantum: chart.quantum,
             rrTie: 'preempted-first',
+            contextSwitch: chart.contextSwitchOverhead,
           }).slices
           ok = slicesMatch(expectedAlt, userSlices)
         }

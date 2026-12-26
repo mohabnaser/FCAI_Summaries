@@ -151,7 +151,7 @@ function QueueingTab() {
       <div className="overflow-x-auto rounded-xl border border-line-soft bg-ink-950/60 p-2 sm:p-3" dir="ltr">
         <svg
           viewBox={showMedium ? '0 0 680 350' : '0 62 680 288'}
-          className="mx-auto w-full min-w-[32rem] max-w-[44rem] select-none"
+          className="mx-auto block w-full min-w-[26rem] max-w-[36rem] select-none"
           role="img"
           aria-label="Queueing diagram of process scheduling"
         >

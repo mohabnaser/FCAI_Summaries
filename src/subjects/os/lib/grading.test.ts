@@ -6,7 +6,7 @@ import {
   normaliseAnswer,
   patternMatches,
 } from './grading'
-import { allQuestions, chapter1Questions, chapter2Questions, chapter3Questions, chapter5Questions, getQuestion } from '../data/questions'
+import { allQuestions, chapter1Questions, chapter2Questions, chapter3Questions, chapter5Questions, chapter6Questions, getQuestion } from '../data/questions'
 import type { GanttBuildQuestion, MatrixQuestion, OrderQuestion } from '../types'
 
 const mcq = getQuestion('s1-kernel-not-true')
@@ -130,14 +130,15 @@ describe('gradeQuestion', () => {
     ).toBe(false)
   })
 
-  it('guarantees every Chapter 1, 2, 3, and 5 short-answer modelAnswer passes its own rubric and avoids numbered part labels', () => {
+  it('guarantees every Chapter 1, 2, 3, 5, and 6 short-answer modelAnswer passes its own rubric and avoids numbered part labels', () => {
     const upgradedEssays = [
       ...chapter1Questions,
       ...chapter2Questions,
       ...chapter3Questions,
       ...chapter5Questions,
+      ...chapter6Questions,
     ].filter((q) => q.type === 'short')
-    expect(upgradedEssays.length).toBeGreaterThanOrEqual(22)
+    expect(upgradedEssays.length).toBeGreaterThanOrEqual(24)
     for (const essay of upgradedEssays) {
       const result = gradeQuestion(essay, essay.modelAnswer)
       expect(result.correct, `${essay.id} modelAnswer failed: missed=${JSON.stringify(result.missedGroups)}`).toBe(true)
@@ -148,6 +149,32 @@ describe('gradeQuestion', () => {
         }
       }
     }
+  })
+
+  it('enforces structured rubrics on Chapter 6 essays', () => {
+    const mlqQ = getQuestion('c6-mlq-quantum-sizes-essay')
+    expect(
+      gradeQuestion(
+        mlqQ,
+        'Higher-priority interactive processes get a smaller quantum for fast response time; lower-priority CPU-bound batch processes get a larger quantum for fewer context switches.',
+      ).correct,
+    ).toBe(true)
+    expect(gradeQuestion(mlqQ, 'Smaller quantum gives fast response time.').correct).toBe(false)
+
+    const evalQ = getQuestion('c6-evaluation-essay')
+    expect(
+      gradeQuestion(
+        evalQ,
+        '1. Deterministic modeling: exact and simple on a fixed workload, but only for that specific workload. 2. Queueing models: uses Little’s formula without running code, but only approximations. 3. Simulation: trace tapes give more accurate results, but expensive and slow. 4. Implementation: only completely accurate method in a real OS, but high cost and risk.',
+      ).correct,
+    ).toBe(true)
+    // Missing Implementation must fail!
+    expect(
+      gradeQuestion(
+        evalQ,
+        'Deterministic modeling is simple but specific. Queueing models use probabilities but are approximations. Simulation uses trace tapes but is expensive.',
+      ).correct,
+    ).toBe(false)
   })
 
   it('enforces zero spoiler placeholders and valid rubric partIds across all OS essays', () => {

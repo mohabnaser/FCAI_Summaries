@@ -1,29 +1,23 @@
-import type { FillBlank, Question } from '../../types'
+import type { MatrixCellSpec, Question } from '../../types'
 
 /**
- * Chapter 6 historical question bank (owned final-exam implementations).
+ * Chapter 6 historical question bank (owned final-exam implementations across all 10
+ * audited final papers, 2015–2024).
  *
- * Same rules as the other chapters: printed wording is preserved, one printed item →
+ * Same rules as Chapters 1–5: printed wording is preserved, one printed item →
  * one implementation, near-verbatim reprints share an implementation through a second
  * sourceRef, and items with different wording or options keep their own.
  *
  * Every numerical answer below was computed with `lib/scheduling.ts` and is pinned by
  * `chapter6.test.ts`, so an explanation can never disagree with the simulator.
- *
- * Items Chapters 1 and 3 already implement (ready queue, I/O-bound bursts, response
- * time, “time slot completed → ready”) are cross-referenced by the Chapter 6 sections.
  */
 
-/** Accepted spellings of a number: "9", "9 ms", "9ms", "9 units", and "8.50" for 8.5. */
-const num = (...values: Array<number | string>): string[] =>
-  values.flatMap((value) => {
-    const text = String(value)
-    const forms = [text, `${text} ms`, `${text}ms`, `${text} units`]
-    if (/^\d+\.\d$/.test(text)) forms.push(`${text}0`, `${text}0 ms`)
-    return forms
-  })
-
-const blank = (id: string, label: string, ...values: Array<number | string>): FillBlank => ({ id, label, accepted: num(...values) })
+const mCell = (id: string, value: number, tol = 0.02): MatrixCellSpec => ({
+  id,
+  kind: 'number',
+  display: String(value),
+  accepted: [{ num: value, tol }],
+})
 
 const final2023Table = `| Process | Arrival Time | Burst Time | Priority |
 | P1 | 0 | 5 | 2 |
@@ -291,6 +285,104 @@ export const chapter6Questions: Question[] = [
     },
     takeaway: { en: 'Suspending a runnable process = preemptive scheduling.', ar: 'تعليق process جاهزة مؤقتًا وسحب الـ CPU منها = preemptive scheduling.' },
   },
+  {
+    id: 'c6-throughput-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-basics',
+    topic: 'Scheduling criteria',
+    concept: 'Throughput vs response time',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'Throughput is the time needed by the process to interact with the computers system user.',
+    correct: false,
+    sourceRefs: [
+      { examId: 'final_2015', question: 'Q1.11' },
+      { examId: 'final_2019_spring', question: 'Q1.11', note: 'Official typed professor key: (F).' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'False. **Throughput** is the **number of processes that complete their execution per time unit**. The time from submitting a request until the first user response/interaction is **response time**.',
+      ar: 'غلط. الـ **Throughput** هو **عدد العمليات التي تكمل تنفيذها في وحدة الزمن**، أما الزمن اللازم لأول تفاعل أو استجابة للمستخدم فهو **response time**.',
+    },
+    optionNotes: {
+      true: { en: 'Interacting with the user describes response time, not throughput.', ar: 'زمن التفاعل مع المستخدم يخص الـ response time لا الـ throughput.' },
+      false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
+    },
+    takeaway: { en: 'Throughput = completed processes / time unit (NOT interaction time).', ar: 'الـ Throughput = عدد العمليات المكتملة لكل وحدة زمن.' },
+  },
+  {
+    id: 'c6-preemptive-interrupt-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-basics',
+    topic: 'Preemptive vs nonpreemptive',
+    concept: 'Preemptive scheduling can interrupt a running process',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'Preemptive scheduling allows a process to be interrupted in the midst of its execution, taking the CPU away and allocating it to another process.',
+    correct: true,
+    sourceRefs: [
+      { examId: 'final_2015', question: 'Q1.12' },
+      { examId: 'final_2019_spring', question: 'Q1.12', note: 'Official typed professor key: (T).' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'True. That is the exact definition of **preemptive scheduling**: interrupting a running process mid-burst and reassigning the CPU to another process (e.g., on a timer interrupt or higher-priority/shorter arrival).',
+      ar: 'صح. هذا هو التعريف الدقيق للـ **preemptive scheduling**: مقاطعة العملية أثناء تنفيذها وسحب المعالج منها لتخصيصه لعملية أخرى.',
+    },
+    optionNotes: {
+      true: { en: 'Correct (official key: T).', ar: 'صح (الإجابة الرسمية: T).' },
+      false: { en: 'Nonpreemptive scheduling forbids interrupting mid-burst; preemptive explicitly allows it.', ar: 'الجدولة الاستباقية تسمح صراحةً بالمقاطعة أثناء التنفيذ.' },
+    },
+    takeaway: { en: 'Preemptive = can interrupt a running process mid-execution.', ar: 'الـ Preemptive يسمح بمقاطعة العملية أثناء التنفيذ وسحب المعالج.' },
+  },
+  {
+    id: 'c6-burst-cycle-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-basics',
+    topic: 'Basic concepts',
+    concept: 'CPU–I/O burst cycle',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'Process execution consists of a cycle of CPU execution and I/O wait.',
+    correct: true,
+    sourceRefs: [{ examId: 'final_2017', question: 'Q1.8' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'True — verbatim definition of the **CPU–I/O burst cycle**: every process alternates between a CPU burst (execution) and an I/O burst (I/O wait) until it terminates.',
+      ar: 'صح — هذا نص تعريف **دورة CPU–I/O burst**: يتناوب تنفيذ كل عملية بين التنفيذ على المعالج (`CPU execution`) وانتظار الإدخال والإخراج (`I/O wait`).',
+    },
+    optionNotes: {
+      true: { en: 'Correct: alternating CPU bursts and I/O waits.', ar: 'صح: تناوب بين CPU bursts و I/O waits.' },
+      false: { en: 'Matches the textbook definition of the CPU–I/O burst cycle verbatim.', ar: 'يطابق تعريف دورة CPU–I/O burst نصًا.' },
+    },
+    takeaway: { en: 'CPU–I/O burst cycle = alternating CPU execution and I/O wait.', ar: 'دورة CPU–I/O = تناوب بين تنفيذ المعالج وانتظار I/O.' },
+  },
+  {
+    id: 'c6-decision-waiting-ready-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-basics',
+    topic: 'Decision points',
+    concept: 'Waiting → ready is decision point #3',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'A decision of CPU scheduling may take place when a process switches from waiting to ready state.',
+    correct: true,
+    sourceRefs: [{ examId: 'final_2017', question: 'Q1.10' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'True. Switching from **waiting to ready** (on I/O or event completion) is circumstance **#3** of the four CPU-scheduling decision points (a preemptive decision point).',
+      ar: 'صح. الانتقال من حالة **waiting إلى ready** (عند اكتمال I/O أو حدث) هو النقطة **رقم 3** من نقاط اتخاذ قرار جدولة المعالج الأربع (وهو انتقال استباقي).',
+    },
+    optionNotes: {
+      true: { en: 'Correct: circumstance #3 (preemptive decision point).', ar: 'صح: النقطة رقم 3 في نقاط القرار الأربع.' },
+      false: { en: 'Waiting → ready is explicitly one of the four CPU-scheduling decision points.', ar: 'الانتقال `waiting → ready` أحد نقاط القرار الأربع صراحةً.' },
+    },
+    takeaway: { en: '4 decision points: run→wait (1), run→ready (2), wait→ready (3), terminate (4).', ar: 'نقاط القرار الأربع: `run→wait` (1) و `run→ready` (2) و `wait→ready` (3) و `terminate` (4).' },
+  },
 
   // ───────────────────── Lesson 2 · FCFS, SJF and SRTF ─────────────────────
   {
@@ -551,6 +643,31 @@ What is the average waiting time for the process set if the preemptive shortest-
     },
     takeaway: { en: 'SRTF: re-check at every arrival; compare with the remaining time.', ar: 'في SRTF: افحص عند كل لحظة وصول وقارن بالوقت المتبقي فقط.' },
   },
+  {
+    id: 'c6-srtf-convoy-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-fcfs-sjf',
+    topic: 'SRTF vs FCFS',
+    concept: 'Convoy effect belongs to FCFS, not SRTF',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'A major problem with SRTF scheduling algorithms is convoy effect.',
+    correct: false,
+    sourceRefs: [
+      { examId: 'final_2019_fall', question: 'Q1.9', note: 'Official typed professor key: (F).' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'False. The **convoy effect** is the major problem of **FCFS** (where short processes wait behind one long process). **SRTF** preempts a long process whenever a shorter job arrives, eliminating the convoy effect (SRTF’s real risk is **starvation** of long processes).',
+      ar: 'غلط. ظاهرة **convoy effect** هي المشكلة الأساسية في **FCFS**، أما **SRTF** فتقاطع العملية الطويلة فور وصول عملية أقصر، وخطرها الحقيقي هو **starvation** للعمليات الطويلة.',
+    },
+    optionNotes: {
+      true: { en: 'Convoy effect is FCFS’s problem; SRTF preempts long jobs.', ar: 'الـ convoy effect مشكلة FCFS وليس SRTF.' },
+      false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
+    },
+    takeaway: { en: 'Convoy effect → FCFS (NEVER SRTF). SRTF risk → starvation.', ar: 'الـ convoy effect يخص FCFS فقط؛ أما SRTF فمخاطرته الـ starvation.' },
+  },
 
   // ───────────────────── Lesson 3 · Priority and round robin ─────────────────────
   {
@@ -787,7 +904,7 @@ What is the average waiting time for the process set if the round-robin (RR) sch
     ],
     correct: '',
     sourceRefs: [
-      { examId: 'final_2023', question: 'Q3.63', note: 'The transcript prints the quantum as “27”, an OCR slip for “2?”; with q = 27 the answer would be the FCFS value 5.75, which is not an option either.' },
+      { examId: 'final_2023', question: 'Q3.63', note: 'Printed cleanly as “with a time quantum of 2?”; option (d) = 10.25 comes from ignoring arrival times during Gantt construction, whereas exact simulation yields 9.75 (arrival-first) or 9.25 (preempted-first).' },
       { examId: 'final_nodate', question: 'Q3.63', note: 'The scan circles (d) and adds the handwritten note “9.75 is the correct answer”.' },
     ],
     answerStatus: 'needs-review',
@@ -848,7 +965,7 @@ The waiting time for process P1 is ______`,
       { id: 'd', text: '21 MS' },
     ],
     correct: '',
-    sourceRefs: [{ examId: 'final_2020', question: 'Q3.63', note: 'A USB drive covers part of the printed table in the scan; the transcribed values do not give any printed option.' }],
+    sourceRefs: [{ examId: 'final_2020', question: 'Q3.63', note: 'Table is unobstructed on the scan (P1 0/6, P2 2/8, P3 5/7, P4 7/3); under printed q = 2 neither tie rule yields a printed option (the paper’s option set matches q = 3 ignoring arrival times in the Gantt chart).' }],
     answerStatus: 'needs-review',
     unscored: true,
     explanation: {
@@ -928,7 +1045,7 @@ ${final2020Table}
 Assume the processes are scheduled with the RR (time quantum: 2) scheduling algorithm.
 The average turnaround time is ______`,
     options: [
-      { id: 'a', text: '7.5 MS' },
+      { id: 'a', text: '7 MS' },
       { id: 'b', text: '9 MS' },
       { id: 'c', text: '15 MS' },
       { id: 'd', text: '25 MS' },
@@ -943,13 +1060,40 @@ The average turnaround time is ______`,
     takeaway: { en: 'Average turnaround = Σ(finish − arrival) / n = 15.', ar: 'متوسط الـ turnaround = مجموع `(finish − arrival)` على عدد العمليات = 15 ms.' },
   },
   {
+    id: 'c6-rr-decrease-quantum-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-priority-rr',
+    topic: 'Round robin',
+    concept: 'Decreasing time quantum increases overhead and lowers efficiency',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'The decrease of time quantum in RR algorithm increases the system efficiency.',
+    correct: false,
+    sourceRefs: [
+      { examId: 'final_2015', question: 'Q1.13' },
+      { examId: 'final_2016', question: 'Q1.19' },
+      { examId: 'final_2019_spring', question: 'Q1.13', note: 'Official typed professor key: (F).' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'False. Decreasing the time quantum `q` causes **more context switches** (dispatch latency overhead), which **decreases** CPU efficiency (`q` must be large with respect to context-switch time, otherwise overhead is too high).',
+      ar: 'غلط. تقليل الـ time quantum (`q`) يزيد عدد **تبديلات السياق (context switches)** والـ overhead، مما **يخفض** كفاءة النظام بدلًا من زيادتها.',
+    },
+    optionNotes: {
+      true: { en: 'Smaller q creates excessive context-switch overhead, hurting efficiency.', ar: 'تقليل `q` يرفع تكلفة الـ context switches ويُضعف الكفاءة.' },
+      false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
+    },
+    takeaway: { en: 'Smaller q → more context switches → LOWER system efficiency.', ar: 'تقليل `q` ← تبديلات سياق أكثر ← كفاءة أقل.' },
+  },
+  {
     id: 'c6-rr3-calc',
     chapterId: 'chapter-6',
     sectionId: 'c6-priority-rr',
     topic: 'Scheduling calculation',
     concept: 'Round robin q = 3: waiting and turnaround of each process',
     difficulty: 'stretch',
-    type: 'fill',
+    type: 'matrix',
     origin: 'historical',
     prompt: `Consider the following set of processes with their arrival times and burst times:
 | Process | Arrival Time | Burst Time |
@@ -958,25 +1102,82 @@ The average turnaround time is ______`,
 | P3 | 2 | 8 |
 | P4 | 3 | 4 |
 Assume the time quantum for Round Robin scheduling is 3 units. Calculate average waiting time and turnaround time for each process.`,
-    blanks: [
-      blank('w1', 'Waiting · P1', 9, 6),
-      blank('w2', 'Waiting · P2', 2),
-      blank('w3', 'Waiting · P3', 11),
-      blank('w4', 'Waiting · P4', 12),
-      blank('wa', 'Average waiting', 8.5, 7.75),
-      blank('t1', 'Turnaround · P1', 15, 12),
-      blank('t2', 'Turnaround · P2', 5),
-      blank('t3', 'Turnaround · P3', 19),
-      blank('t4', 'Turnaround · P4', 16),
-      blank('ta', 'Average turnaround', 13.75, 13),
+    columns: ['Process', 'Waiting Time', 'Turnaround Time'],
+    rows: [
+      { label: 'P1', cells: [mCell('w1', 9), mCell('t1', 15)] },
+      { label: 'P2', cells: [mCell('w2', 2), mCell('t2', 5)] },
+      { label: 'P3', cells: [mCell('w3', 11), mCell('t3', 19)] },
+      { label: 'P4', cells: [mCell('w4', 12), mCell('t4', 16)] },
+      { label: 'Average', cells: [mCell('wa', 8.5), mCell('ta', 13.75)] },
+    ],
+    alternateSolutions: [
+      {
+        w1: [{ num: 6, tol: 0.02 }],
+        t1: [{ num: 12, tol: 0.02 }],
+        wa: [{ num: 7.75, tol: 0.02 }],
+        ta: [{ num: 13, tol: 0.02 }],
+      },
     ],
     sourceRefs: [{ examId: 'final_2024', question: 'Q2.3a' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'Gantt (new arrivals join before the preempted process): P1 0–3 · P2 3–6 (done) · P3 6–9 · P4 9–12 · P1 12–15 (done) · P3 15–18 · P4 18–19 (done) · P3 19–21 (done). Turnaround = finish − arrival: P1 15, P2 6 − 1 = 5, P3 21 − 2 = 19, P4 19 − 3 = 16 → average **13.75**. Waiting = turnaround − burst: P1 9, P2 2, P3 11, P4 12 → average **8.5**. At t = 3 P1’s quantum ends just as P4 arrives; if P1 is re-queued first, the order becomes P1 0–3 · P2 3–6 · P3 6–9 · P1 9–12 · P4 12–15 · P3 15–18 · P4 18–19 · P3 19–21, so P1 = 12 / 6 and the averages are 13 / 7.75 — both readings are accepted.',
-      ar: 'مخطط Gantt (الواصل الجديد يدخل الـ queue قبل اللي اتعمله preempt): P1 0–3 · P2 3–6 (خلصت) · P3 6–9 · P4 9–12 · P1 12–15 (خلصت) · P3 15–18 · P4 18–19 (خلصت) · P3 19–21 (خلصت). الـ Turnaround (`F − A`): P1 = 15، P2 = 5، P3 = 19، P4 = 16، والمتوسط = **13.75**. الـ Waiting (`TAT − B`): P1 = 9، P2 = 2، P3 = 11، P4 = 12، والمتوسط = **8.5**. عند t = 3 فيه تعادل بين انتهاء شريحة P1 ووصول P4؛ لو P1 رجعت الأول بيكون P1 = 12 / 6 والمتوسطات 13 / 7.75 — والحلين مقبولين.',
+      en: 'Gantt (`arrival-first` at `t = 3`): `P1 0–3 · P2 3–6 (done) · P3 6–9 · P4 9–12 · P1 12–15 (done) · P3 15–18 · P4 18–19 (done) · P3 19–21 (done)`. Turnaround (`F − A`): `P1 = 15, P2 = 5, P3 = 19, P4 = 16` → avg **13.75**. Waiting (`TAT − B`): `P1 = 9, P2 = 2, P3 = 11, P4 = 12` → avg **8.5**. Under `preempted-first` at `t = 3` (`P1` runs `9–12`, `P4` `12–15`), `P1` becomes `WT = 6, TAT = 12` and averages become `7.75` and `13` — both consistent tables are accepted atomically.',
+      ar: 'مخطط Gantt بقاعدة `arrival-first` عند `t = 3`: `P1 0–3 · P2 3–6 · P3 6–9 · P4 9–12 · P1 12–15 · P3 15–18 · P4 18–19 · P3 19–21`. الـ `TAT (F − A)`: `15, 5, 19, 16` (المتوسط **13.75**). الـ `WT (TAT − B)`: `9, 2, 11, 12` (المتوسط **8.5**). وبقاعدة `preempted-first` عند `t = 3` تصبح `P1 = 6 / 12` والمتوسطات `7.75 / 13` — ويُقبل أي من الجدولين المتسقين بالكامل.',
     },
-    takeaway: { en: 'TAT = finish − arrival; WT = TAT − burst; say which tie rule you used.', ar: 'احسب `TAT = F − A` و `WT = TAT − B`، واكتب قاعدة التعادل اللي استخدمتها بوضوح.' },
+    takeaway: { en: 'TAT = F − A; WT = F − (A + B); keep one consistent tie rule across the entire table.', ar: 'احسب `TAT = F − A` و `WT = F − (A + B)`، والتزم بقاعدة تعادل واحدة متسقة لكل الجدول.' },
+  },
+  {
+    id: 'c6-calc-cs-overhead',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-priority-rr',
+    topic: 'Context-switch overhead calculation',
+    concept: 'RR (q = 2) and Nonpreemptive SJF turnaround times with CS = 1',
+    difficulty: 'stretch',
+    type: 'matrix',
+    origin: 'historical',
+    prompt: `Assume the following set of processes in the ready queue with their arrival and burst time:
+| Process | CPU Burst | Arrival Time |
+| P1 | 8 | 0 |
+| P2 | 2 | 2 |
+| P3 | 5 | 3 |
+| P4 | 1 | 5 |
+Draw a gannet chart to illustrate the execution sequence and calculate the turnaround time of each process and the average turnaround time, assuming a context-switch overhead of 1 unit of time, for the following scheduling schemes:
+I. Round-Robin (RR) with quantum, q = 2
+II. Nonpreemptive Shortest Job First (SJF)
+Assume no context switch overhead for the first process.`,
+    columns: ['Process', 'RR (q=2, CS=1) TAT', 'SJF (CS=1) TAT'],
+    rows: [
+      { label: 'P1', cells: [mCell('r1', 22), mCell('s1', 8)] },
+      { label: 'P2', cells: [mCell('r2', 3), mCell('s2', 11)] },
+      { label: 'P3', cells: [mCell('r3', 21), mCell('s3', 16)] },
+      { label: 'P4', cells: [mCell('r4', 8), mCell('s4', 5)] },
+      { label: 'Average', cells: [mCell('ra', 13.5), mCell('sa', 10)] },
+    ],
+    alternateSolutions: [
+      // Preempted-first at t = 2 without self-CS (P1 runs 0-2, 2-4)
+      {
+        r1: [{ num: 21, tol: 0.02 }],
+        r2: [{ num: 5, tol: 0.02 }],
+        r3: [{ num: 20, tol: 0.02 }],
+        r4: [{ num: 10, tol: 0.02 }],
+        ra: [{ num: 14, tol: 0.02 }],
+      },
+      // Preempted-first at t = 2 with self-CS (CS 2-3 before P1 3-5)
+      {
+        r1: [{ num: 22, tol: 0.02 }],
+        r2: [{ num: 6, tol: 0.02 }],
+        r3: [{ num: 21, tol: 0.02 }],
+        r4: [{ num: 11, tol: 0.02 }],
+        ra: [{ num: 15, tol: 0.02 }],
+      },
+    ],
+    sourceRefs: [{ examId: 'final_2016', question: 'Q7' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: '**I. RR (`q = 2, CS = 1`, arrival-first):** `P1 0–2 | CS 2–3 | P2 3–5 | CS 5–6 | P1 6–8 | CS 8–9 | P3 9–11 | CS 11–12 | P4 12–13 | CS 13–14 | P1 14–16 | CS 16–17 | P3 17–19 | CS 19–20 | P1 20–22 | CS 22–23 | P3 23–24` (`8` switches, ends at `24`). Finish: `P1 = 22, P2 = 5, P3 = 24, P4 = 13` → **TAT (`F − A`)**: `22, 3, 21, 8`, **Avg = 13.5**. *(Preempted-first at `t = 2` gives `21, 5, 20, 10 → Avg 14`, also accepted atomically.)* **II. Nonpreemptive SJF (`CS = 1`):** `P1 0–8 | CS 8–9 | P4 9–10 | CS 10–11 | P2 11–13 | CS 13–14 | P3 14–19` (`3` switches, ends at `19`). Finish: `P1 = 8, P2 = 13, P3 = 19, P4 = 10` → **TAT**: `8, 11, 16, 5`, **Avg = 10**.',
+      ar: '**أولًا: RR (`q = 2, CS = 1`، وصول جديد أولًا):** `P1 0–2 | CS 2–3 | P2 3–5 | CS 5–6 | P1 6–8 | CS 8–9 | P3 9–11 | CS 11–12 | P4 12–13 | CS 13–14 | P1 14–16 | CS 16–17 | P3 17–19 | CS 19–20 | P1 20–22 | CS 22–23 | P3 23–24` (`8` تبديلات ← ينتهي عند `24`). أزمنة الـ `TAT (F − A)`: `22, 3, 21, 8` والمتوسط **13.5**. **ثانيًا: SJF غير استباقي (`CS = 1`):** `P1 0–8 | CS 8–9 | P4 9–10 | CS 10–11 | P2 11–13 | CS 13–14 | P3 14–19` (`3` تبديلات ← ينتهي عند `19`). الـ `TAT`: `8, 11, 16, 5` والمتوسط **10**.',
+    },
+    takeaway: { en: 'Insert 1-unit CS gaps between distinct processes (0 before P1): RR (8 switches) avg TAT 13.5 vs SJF (3 switches) avg TAT 10.', ar: 'أدرج فاصل `CS = 1` بين كل عمليتين مختلفتين (دون CS قبل الأولى): متوسط RR هو `13.5` مقابل `10` في SJF.' },
   },
 
   // ───────────────────── Lesson 4 · Multilevel queues and multiprocessors ─────────────────────
@@ -1096,8 +1297,79 @@ Assume the time quantum for Round Robin scheduling is 3 units. Calculate average
     },
     takeaway: { en: 'Multiprocessor scheduling challenge → load balancing.', ar: 'التحدي الأساسي في الـ multiprocessor scheduling هو الـ load balancing.' },
   },
+  {
+    id: 'c6-mlfq-move-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-multilevel',
+    topic: 'Multilevel feedback queue',
+    concept: 'MLFQ allows moving between queues',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'The multilevel feedback queue scheduling algorithm allows a process to move between queues.',
+    correct: true,
+    sourceRefs: [
+      { examId: 'final_2017', question: 'Q1.9' },
+      { examId: 'final_2019_fall', question: 'Q1.10', note: 'Official typed professor key: (T).' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'True. Unlike plain multilevel queue (where processes remain permanently in one queue), **multilevel feedback queue (MLFQ)** allows a process to move between queues — enabling demotion of CPU-bound jobs and **aging** promotion of waiting jobs.',
+      ar: 'صح. على عكس الـ `MLQ` العادية ذات الطوابير الثابتة، تسمح **MLFQ** بانتقال العملية بين الطوابير المختلفة (مما يتيح تنفيذ الـ aging).',
+    },
+    optionNotes: {
+      true: { en: 'Correct (official key: T).', ar: 'صح (الإجابة الرسمية: T).' },
+      false: { en: 'Moving between queues is the defining feature of MLFQ.', ar: 'الانتقال بين الطوابير هو الميزة الجوهرية لـ MLFQ.' },
+    },
+    takeaway: { en: 'MLQ = permanent queues · MLFQ = processes move between queues.', ar: 'MLQ طوابير دائمة · MLFQ انتقال بين الطوابير.' },
+  },
+  {
+    id: 'c6-mlq-quantum-sizes-essay',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-multilevel',
+    topic: 'Multilevel queues',
+    concept: 'Advantage of different time-quantum sizes across levels',
+    difficulty: 'stretch',
+    type: 'short',
+    origin: 'historical',
+    prompt: 'What advantage is there in having different time-quantum sizes at different levels of a multilevel queuing system?',
+    modelAnswer:
+      '- **Higher-priority queues (smaller quantum):** Processes needing **frequent servicing** — such as **interactive / I/O-bound** processes — get a **smaller time quantum** so they cycle quickly and achieve **fast response time**.\n- **Lower-priority queues (larger quantum):** Processes that do not need frequent servicing — such as long **CPU-bound / batch** processes — get a **larger time quantum**, executing longer bursts with **fewer context switches** and higher CPU efficiency.',
+    rubric: [
+      {
+        id: 'mlq-q-small',
+        required: true,
+        label: { en: 'Interactive / frequent-service / higher queues use a smaller quantum for fast response', ar: 'العمليات التفاعلية / الطوابير العليا تأخذ quantum أصغر لاستجابة أسرع' },
+        allOf: [
+          ['small*', 'short*', 'less'],
+          ['interactive', 'frequent*', 'i o', 'high*', 'response', 'foreground'],
+        ],
+      },
+      {
+        id: 'mlq-q-large',
+        required: true,
+        label: { en: 'CPU-bound / batch / lower queues use a larger quantum for fewer context switches / higher efficiency', ar: 'العمليات الطويلة (CPU-bound / batch) / الطوابير الدنيا تأخذ quantum أكبر لتقليل تبديلات السياق' },
+        allOf: [
+          ['larg*', 'long*', 'big*', 'fcfs'],
+          ['cpu bound', 'batch', 'low*', 'background', 'context switch*', 'overhead', 'efficien*', 'less frequent*', 'infrequent*'],
+        ],
+      },
+    ],
+    keywordGroups: [
+      { label: 'smaller quantum for interactive / fast response', patterns: ['small', 'short', 'interactive', 'response'] },
+      { label: 'larger quantum for CPU-bound / fewer context switches', patterns: ['large', 'long', 'batch', 'context switch', 'overhead'] },
+    ],
+    passRatio: 1,
+    sourceRefs: [{ examId: 'final_2016', question: 'Q5' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'Write two crisp points for full marks: (1) **Higher queues get a smaller quantum** for **interactive / I/O-bound** processes needing frequent service → **fast response time**; (2) **Lower queues get a larger quantum** for **CPU-bound / batch** processes → **fewer context switches (less overhead)** and better CPU efficiency.',
+      ar: 'للحصول على الدرجة الكاملة اكتب نقطتين واضحتين: (1) **الطوابير العليا تأخذ quantum أصغر** للعمليات **التفاعلية / I/O-bound** لتحقيق **استجابة سريعة (response time)**؛ (2) **الطوابير الدنيا تأخذ quantum أكبر** للعمليات الطويلة (**CPU-bound / batch**) لتقليل **تبديلات السياق (context-switch overhead)** ورفع الكفاءة.',
+    },
+    takeaway: { en: 'Smaller q at top (interactive → fast response) · Larger q at bottom (batch → fewer context switches).', ar: '`q` أصغر في الأعلى (استجابة سريعة للتفاعلية) · `q` أكبر في الأسفل (تبديلات سياق أقل للطويلة).' },
+  },
 
-  // ───────────────────── Lesson 5 · Evaluation and the problem clinic ─────────────────────
+  // ───────────────────── Lesson 5 · Evaluation and multi-algorithm calculations ─────────────────────
   {
     id: 'c6-evaluation-essay',
     chapterId: 'chapter-6',
@@ -1110,7 +1382,42 @@ Assume the time quantum for Round Robin scheduling is 3 units. Calculate average
     prompt:
       'Selecting a CPU scheduling algorithm for a particular OS can be difficult. Briefly describe the different evaluation methods to select the suitable algorithm and show the advantages and disadvantages of using each method.',
     modelAnswer:
-      'First define the criteria (e.g. maximize CPU utilization with response time under 1 s), then evaluate candidate algorithms with one of four methods. 1) Deterministic modeling (analytic evaluation): take a particular predetermined workload and compute the performance of each algorithm on it (e.g. Gantt charts giving average waiting FCFS 28, SJF 13, RR 23 ms). Advantages: simple, fast, gives exact numbers that are easy to compare. Disadvantage: needs exact input, and the result applies only to that workload. 2) Queueing models: describe arrivals and CPU / I/O bursts probabilistically (often exponential, by their mean); model the computer as a network of servers, each with a queue of waiting processes; from arrival and service rates compute utilization, average queue length and average wait, e.g. with Little’s formula n = λ × W (valid for any algorithm and arrival distribution). Advantage: useful for comparing algorithms without running them. Disadvantage: only approximations; realistic algorithms and distributions are hard to analyse, so the distributions are often simplified and may be unrealistic. 3) Simulation: program a model of the computer system (data structures for the components, a clock variable, statistics gathered) and drive it with random numbers from probability or empirical distributions, or with trace tapes recording real event sequences. Advantage: more accurate than queueing models; trace tapes compare algorithms on the same real input. Disadvantage: expensive in computation and storage, takes a long time, and is still only a model. 4) Implementation: code the algorithm in a real OS and measure it. Advantage: the only completely accurate method. Disadvantages: high cost and high risk (coding, testing, user reaction), and the environment changes over time; flexible, tunable schedulers and APIs that change priorities help.',
+      'First define the selection criteria, then evaluate candidate algorithms using four methods:\n1. **Deterministic modeling (analytic evaluation):** Computes exact performance on one predetermined workload. *Pro:* Simple, fast, exact comparable numbers. *Con:* Requires exact input and applies **only to that specific workload**.\n2. **Queueing models:** Models arrivals and CPU/I/O bursts probabilistically as a network of servers (using Little’s formula `n = λ × W`). *Pro:* Compares algorithms mathematically without coding or running them. *Con:* Only **approximations**; realistic distributions are hard to analyze.\n3. **Simulation:** Programs a system model (data structures + clock variable) driven by random distributions or **trace tapes**. *Pro:* **More accurate** than queueing; trace tapes compare on identical real inputs. *Con:* **Expensive** in compute time and trace storage, and still only a model.\n4. **Implementation:** Codes the scheduler into a real OS and measures live performance. *Pro:* The **only completely accurate** method. *Con:* **High cost and high risk** (coding, user reactions) and the environment keeps changing.',
+    rubric: [
+      {
+        id: 'eval-deterministic',
+        required: true,
+        label: { en: 'Deterministic modeling (fixed workload; simple/fast vs specific workload only)', ar: 'Deterministic modeling (workload ثابتة؛ بسيطة وسريعة لكنها خاصة بحالتها فقط)' },
+        allOf: [['deterministic', 'analytic'], ['workload', 'predetermined', 'simple', 'fast', 'exact', 'specific', 'only']],
+      },
+      {
+        id: 'eval-queueing',
+        required: true,
+        label: { en: 'Queueing models (probabilistic / Little’s formula; math comparison vs approximations)', ar: 'Queueing models (احتمالات / قانون Little؛ بدون تشغيل لكنها تقريبية)' },
+        allOf: [['queueing', 'queuing', 'little', 'queue model*'], ['probabil*', 'server*', 'little', 'approximat*', 'exponential', 'without running', 'math*']],
+      },
+      {
+        id: 'eval-simulation',
+        required: true,
+        label: { en: 'Simulation (programmed model / trace tapes; more accurate vs expensive/slow)', ar: 'Simulation (نموذج برمجي / trace tapes؛ أدق لكنها مكلفة وبطيئة)' },
+        allOf: [['simulation*', 'simulat*'], ['model*', 'clock', 'trace*', 'random', 'accurate', 'expensive', 'storage', 'slow']],
+      },
+      {
+        id: 'eval-implementation',
+        required: true,
+        label: { en: 'Implementation (real OS; only completely accurate vs high cost/risk/changing env)', ar: 'Implementation (نظام تشغيل حقيقي؛ الوحيدة الدقيقة تمامًا لكن عالية التكلفة والمخاطرة)' },
+        allOf: [['implementation', 'implement*', 'real os', 'real system'], ['accurate', 'completely', 'cost', 'risk', 'environment', 'real']],
+      },
+      {
+        id: 'eval-pros-cons',
+        required: true,
+        label: { en: 'States both advantages and disadvantages across methods', ar: 'ذكر المميزات والعيوب بوضوح' },
+        allOf: [
+          ['simple', 'fast', 'exact', 'accurate', 'advantage*', 'pro'],
+          ['expensive', 'cost', 'risk', 'only', 'approximat*', 'disadvantage*', 'con', 'limitation*', 'slow'],
+        ],
+      },
+    ],
     keywordGroups: [
       { label: 'deterministic modeling', patterns: ['deterministic', 'analytic'] },
       { label: 'queueing models', patterns: ['queueing', 'queuing', 'little', 'queue model', 'probabilistic'] },
@@ -1119,41 +1426,84 @@ Assume the time quantum for Round Robin scheduling is 3 units. Calculate average
       { label: 'advantages (simple/fast/accurate)', patterns: ['simple', 'fast', 'accurate', 'exact'] },
       { label: 'disadvantages (specific/expensive/risk)', patterns: ['expensive', 'cost', 'risk', 'only for', 'specific', 'approximation', 'time consuming'] },
     ],
-    passRatio: 0.67,
+    passRatio: 1,
     sourceRefs: [
       { examId: 'final_2024', question: 'Q2.1' },
-      { examId: 'final_nodate2', question: 'Q7', note: 'Printed “Describe briefly …” instead of “Briefly describe …”; otherwise identical.' },
+      { examId: 'final_nodate2', question: 'Q7', note: 'Final 2018 Q7 prints “Describe briefly …” instead of “Briefly describe …”; otherwise identical.' },
     ],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'Name **four** methods, and give a pro and a con for each: **deterministic modeling** (simple and fast; exact numbers but only for that one workload), **queueing models** (no need to run anything, Little’s formula; but approximations, distributions simplified), **simulation** (more accurate, trace tapes; but expensive and slow), **implementation** (completely accurate; but high cost, high risk, environment changes).',
-      ar: 'اذكر **4 طرق** ولكل طريقة ميزة وعيب: (1) **Deterministic modeling** (بسيطة وسريعة وأرقامها دقيقة، لكن تنطبق على الـ workload المحدد ده فقط)؛ (2) **Queueing models** (تقارن بدون تشغيل وبتستخدم قانون Little `n = λW`، لكنها تقريبية وبتبسط التوزيعات)؛ (3) **Simulation** (أدق وتقدر تستخدم trace tapes حقيقية، لكن مكلفة وبطيئة في الحساب والتخزين)؛ (4) **Implementation** (الطريقة الوحيدة الدقيقة 100%، لكن تكلفتها ومخاطرتها عالية والبيئة بتتغير).',
+      en: 'Open by defining selection criteria, then cover all **four** methods with a concise pro and con each: **Deterministic modeling** (simple/fast/exact; applies only to that workload), **Queueing models** (no coding, Little’s `n = λ × W`; approximations only), **Simulation** (more accurate, trace tapes; expensive compute & storage), **Implementation** (only completely accurate method; high cost/risk, shifting environment).',
+      ar: 'ابدأ بتحديد معايير الاختيار، ثم اكتب **الطرق الأربع** مع ميزة وعيب لكل طريقة: **Deterministic modeling** (بسيطة وسريعة ودقيقة، لكن لتلك الـ workload فقط)، **Queueing models** (بدون برمجة وقانون Little `n = λW`، لكنها تقريبية)، **Simulation** (أدق مع `trace tapes`، لكنها مكلفة وبطيئة)، **Implementation** (الوحيدة الدقيقة 100%، لكن تكلفتها ومخاطرتها عالية والبيئة متغيرة).',
     },
-    takeaway: { en: 'Deterministic · queueing · simulation · implementation — each with a pro and a con.', ar: 'الأربع طرق: Deterministic · Queueing · Simulation · Implementation — ولكل واحدة ميزة وعيب.' },
+    takeaway: { en: 'Define criteria → Deterministic · Queueing · Simulation · Implementation (pro + con each).', ar: 'حدد المعايير ← Deterministic · Queueing · Simulation · Implementation (ميزة وعيب لكل طريقة).' },
   },
   {
     id: 'c6-b-gantt',
     chapterId: 'chapter-6',
     sectionId: 'c6-evaluation',
     topic: 'Scheduling calculation',
-    concept: 'Four Gantt charts on one workload',
+    concept: 'Four Gantt charts on one workload (Final 2018 Q6a)',
     difficulty: 'stretch',
-    type: 'short',
+    type: 'gantt-build',
     origin: 'historical',
     prompt: undatedBStem,
-    modelAnswer:
-      'FCFS: P1 0-10 | P2 10-39 | P3 39-42 | P4 42-49 | P5 49-61. Preemptive SJF: P1 0-2 | P3 2-5 | P4 5-12 | P1 12-20 | P5 20-32 | P2 32-61. Non-preemptive priority: P1 0-10 | P5 10-22 | P2 22-51 | P4 51-58 | P3 58-61. RR (q = 3): P1 0-3 | P2 3-6 | P3 6-9 | P4 9-12 | P1 12-15 | P5 15-18 | P2 18-21 | P4 21-24 | P1 24-27 | P5 27-30 | P2 30-33 | P4 33-34 | P1 34-35 | P5 35-38 | P2 38-41 | P5 41-44 | P2 44-61.',
-    keywordGroups: [
-      { label: 'FCFS: P1, P2, P3, P4, P5 ending at 61', patterns: ['p1 p2 p3 p4 p5', '10 39 42 49', '39 42 49 61'] },
-      { label: 'Preemptive SJF: P3 preempts P1 at 2', patterns: ['p1 p3 p4 p1 p5 p2', '2 5 12 20 32', 'p3 2', '2-5'] },
-      { label: 'Priority: P1, P5, P2, P4, P3', patterns: ['p1 p5 p2 p4 p3', '10 22 51 58', '22 51 58'] },
-      { label: 'RR q = 3 slices', patterns: ['p1 p2 p3 p4 p1', '0 3 6 9 12', '3 6 9 12 15', '0-3'] },
+    charts: [
+      {
+        id: 'fcfs',
+        label: '1 · FCFS',
+        algorithm: 'fcfs',
+        processes: [
+          { id: 'P1', arrival: 0, burst: 10, priority: 2 },
+          { id: 'P2', arrival: 1, burst: 29, priority: 3 },
+          { id: 'P3', arrival: 2, burst: 3, priority: 4 },
+          { id: 'P4', arrival: 3, burst: 7, priority: 3 },
+          { id: 'P5', arrival: 4, burst: 12, priority: 1 },
+        ],
+      },
+      {
+        id: 'srtf',
+        label: '2 · Preemptive SJF (SRTF)',
+        algorithm: 'srtf',
+        processes: [
+          { id: 'P1', arrival: 0, burst: 10, priority: 2 },
+          { id: 'P2', arrival: 1, burst: 29, priority: 3 },
+          { id: 'P3', arrival: 2, burst: 3, priority: 4 },
+          { id: 'P4', arrival: 3, burst: 7, priority: 3 },
+          { id: 'P5', arrival: 4, burst: 12, priority: 1 },
+        ],
+      },
+      {
+        id: 'priority',
+        label: '3 · Non-preemptive Priority',
+        algorithm: 'priority',
+        processes: [
+          { id: 'P1', arrival: 0, burst: 10, priority: 2 },
+          { id: 'P2', arrival: 1, burst: 29, priority: 3 },
+          { id: 'P3', arrival: 2, burst: 3, priority: 4 },
+          { id: 'P4', arrival: 3, burst: 7, priority: 3 },
+          { id: 'P5', arrival: 4, burst: 12, priority: 1 },
+        ],
+      },
+      {
+        id: 'rr',
+        label: '4 · Round Robin (q = 3)',
+        algorithm: 'rr',
+        quantum: 3,
+        acceptBothRrTies: true,
+        processes: [
+          { id: 'P1', arrival: 0, burst: 10, priority: 2 },
+          { id: 'P2', arrival: 1, burst: 29, priority: 3 },
+          { id: 'P3', arrival: 2, burst: 3, priority: 4 },
+          { id: 'P4', arrival: 3, burst: 7, priority: 3 },
+          { id: 'P5', arrival: 4, burst: 12, priority: 1 },
+        ],
+      },
     ],
-    passRatio: 0.75,
     sourceRefs: [{ examId: 'final_nodate2', question: 'Q6a' }],
     answerStatus: 'independently-verified',
     explanation: undatedBSolution,
-    takeaway: { en: 'Draw each chart with every boundary time; P3 preempts P1 at t = 2 in SRTF.', ar: 'ارسم كل مخطط Gantt بأوقاته بدقة؛ وفي الـ SRTF بتقاطع P3 العملية P1 عند t = 2.' },
+    takeaway: { en: 'Build each chart with every boundary time; P3 preempts P1 at t = 2 in SRTF.', ar: 'ابنِ كل مخطط Gantt بأوقاته الدقيقة؛ وفي SRTF تقاطع P3 العملية P1 عند t = 2.' },
   },
   {
     id: 'c6-b-turnaround',
@@ -1162,21 +1512,30 @@ Assume the time quantum for Round Robin scheduling is 3 units. Calculate average
     topic: 'Scheduling calculation',
     concept: 'Turnaround time of each process, four algorithms',
     difficulty: 'stretch',
-    type: 'fill',
+    type: 'matrix',
     origin: 'historical',
     prompt: `${undatedBStem}
 b. What is the turnaround time of each process for each of the scheduling algorithms in part a?`,
-    blanks: [
-      blank('f1', 'FCFS · P1', 10), blank('f2', 'FCFS · P2', 38), blank('f3', 'FCFS · P3', 40), blank('f4', 'FCFS · P4', 46), blank('f5', 'FCFS · P5', 57), blank('fa', 'FCFS · avg', 38.2),
-      blank('s1', 'SJF · P1', 20), blank('s2', 'SJF · P2', 60), blank('s3', 'SJF · P3', 3), blank('s4', 'SJF · P4', 9), blank('s5', 'SJF · P5', 28), blank('sa', 'SJF · avg', 24),
-      blank('p1', 'Priority · P1', 10), blank('p2', 'Priority · P2', 50), blank('p3', 'Priority · P3', 59), blank('p4', 'Priority · P4', 55), blank('p5', 'Priority · P5', 18), blank('pa', 'Priority · avg', 38.4),
-      blank('r1', 'RR · P1', 35, 34), blank('r2', 'RR · P2', 60), blank('r3', 'RR · P3', 7), blank('r4', 'RR · P4', 31, 32), blank('r5', 'RR · P5', 40), blank('ra', 'RR · avg', 34.6),
+    columns: ['Process', 'FCFS', 'Preemptive SJF', 'Priority', 'RR (q=3)'],
+    rows: [
+      { label: 'P1', cells: [mCell('f1', 10), mCell('s1', 20), mCell('p1', 10), mCell('r1', 35)] },
+      { label: 'P2', cells: [mCell('f2', 38), mCell('s2', 60), mCell('p2', 50), mCell('r2', 60)] },
+      { label: 'P3', cells: [mCell('f3', 40), mCell('s3', 3), mCell('p3', 59), mCell('r3', 7)] },
+      { label: 'P4', cells: [mCell('f4', 46), mCell('s4', 9), mCell('p4', 55), mCell('r4', 31)] },
+      { label: 'P5', cells: [mCell('f5', 57), mCell('s5', 28), mCell('p5', 18), mCell('r5', 40)] },
+      { label: 'Average', cells: [mCell('fa', 38.2), mCell('sa', 24), mCell('pa', 38.4), mCell('ra', 34.6)] },
+    ],
+    alternateSolutions: [
+      {
+        r1: [{ num: 34, tol: 0.02 }],
+        r4: [{ num: 32, tol: 0.02 }],
+      },
     ],
     sourceRefs: [{ examId: 'final_nodate2', question: 'Q6b' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: `Turnaround = finish − arrival, from the four charts of part a. FCFS: 10, 38, 40, 46, 57 → avg 38.2. Preemptive SJF: 20, 60, 3, 9, 28 → avg **24**. Priority: 10, 50, 59, 55, 18 → avg 38.4. RR q = 3: 35, 60, 7, 31, 40 → avg 34.6 (P1 and P4 become 34 and 32 if P1 is re-queued before P4 at t = 3; the average stays 34.6). ${undatedBSolution.en}`,
-      ar: `الـ Turnaround (\`finish − arrival\`) من الأربع مخططات في الجزء (a): FCFS: 10، 38، 40، 46، 57 (المتوسط 38.2). Preemptive SJF: 20، 60، 3، 9، 28 (المتوسط **24**). Priority: 10، 50، 59، 55، 18 (المتوسط 38.4). RR (q = 3): 35، 60، 7، 31، 40 (المتوسط 34.6؛ وبتبقى P1 و P4 يساووا 34 و 32 لو P1 رجعت قبل P4 عند t = 3 مع بقاء المتوسط 34.6). ${undatedBSolution.ar}`,
+      en: `Turnaround = finish − arrival, from the four charts of part a. FCFS: 10, 38, 40, 46, 57 → avg 38.2. Preemptive SJF: 20, 60, 3, 9, 28 → avg **24**. Priority: 10, 50, 59, 55, 18 → avg 38.4. RR q = 3: 35, 60, 7, 31, 40 → avg 34.6 (P1 and P4 become 34 and 32 under preempted-first at t = 3; average stays 34.6). ${undatedBSolution.en}`,
+      ar: `الـ Turnaround (\`finish − arrival\`) من الأربع مخططات: FCFS: 10، 38، 40، 46، 57 (المتوسط 38.2). Preemptive SJF: 20، 60، 3، 9، 28 (المتوسط **24**). Priority: 10، 50، 59، 55، 18 (المتوسط 38.4). RR (q = 3): 35، 60، 7، 31، 40 (المتوسط 34.6، وتصبح P1 و P4 يساووا 34 و 32 بقاعدة preempted-first عند t = 3 مع بقاء المتوسط 34.6). ${undatedBSolution.ar}`,
     },
     takeaway: { en: 'Turnaround = finish − arrival, for every process and every algorithm.', ar: 'قاعدة ثابتة لكل عملية وخوارزمية: `Turnaround = finish − arrival`.' },
   },
@@ -1187,23 +1546,32 @@ b. What is the turnaround time of each process for each of the scheduling algori
     topic: 'Scheduling calculation',
     concept: 'Waiting time of each process, four algorithms',
     difficulty: 'stretch',
-    type: 'fill',
+    type: 'matrix',
     origin: 'historical',
     prompt: `${undatedBStem}
 c. What is the waiting time of each process for each of the scheduling algorithms in part a?`,
-    blanks: [
-      blank('f1', 'FCFS · P1', 0), blank('f2', 'FCFS · P2', 9), blank('f3', 'FCFS · P3', 37), blank('f4', 'FCFS · P4', 39), blank('f5', 'FCFS · P5', 45), blank('fa', 'FCFS · avg', 26),
-      blank('s1', 'SJF · P1', 10), blank('s2', 'SJF · P2', 31), blank('s3', 'SJF · P3', 0), blank('s4', 'SJF · P4', 2), blank('s5', 'SJF · P5', 16), blank('sa', 'SJF · avg', 11.8),
-      blank('p1', 'Priority · P1', 0), blank('p2', 'Priority · P2', 21), blank('p3', 'Priority · P3', 56), blank('p4', 'Priority · P4', 48), blank('p5', 'Priority · P5', 6), blank('pa', 'Priority · avg', 26.2),
-      blank('r1', 'RR · P1', 25, 24), blank('r2', 'RR · P2', 31), blank('r3', 'RR · P3', 4), blank('r4', 'RR · P4', 24, 25), blank('r5', 'RR · P5', 28), blank('ra', 'RR · avg', 22.4),
+    columns: ['Process', 'FCFS', 'Preemptive SJF', 'Priority', 'RR (q=3)'],
+    rows: [
+      { label: 'P1', cells: [mCell('f1', 0), mCell('s1', 10), mCell('p1', 0), mCell('r1', 25)] },
+      { label: 'P2', cells: [mCell('f2', 9), mCell('s2', 31), mCell('p2', 21), mCell('r2', 31)] },
+      { label: 'P3', cells: [mCell('f3', 37), mCell('s3', 0), mCell('p3', 56), mCell('r3', 4)] },
+      { label: 'P4', cells: [mCell('f4', 39), mCell('s4', 2), mCell('p4', 48), mCell('r4', 24)] },
+      { label: 'P5', cells: [mCell('f5', 45), mCell('s5', 16), mCell('p5', 6), mCell('r5', 28)] },
+      { label: 'Average', cells: [mCell('fa', 26), mCell('sa', 11.8), mCell('pa', 26.2), mCell('ra', 22.4)] },
+    ],
+    alternateSolutions: [
+      {
+        r1: [{ num: 24, tol: 0.02 }],
+        r4: [{ num: 25, tol: 0.02 }],
+      },
     ],
     sourceRefs: [{ examId: 'final_nodate2', question: 'Q6c' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'Waiting = turnaround − burst. FCFS: 0, 9, 37, 39, 45 → avg 26. Preemptive SJF: 10, 31, 0, 2, 16 → avg **11.8**. Priority: 0, 21, 56, 48, 6 → avg 26.2. RR q = 3: 25, 31, 4, 24, 28 → avg 22.4 (24 and 25 for P1 and P4 under the other tie rule at t = 3; same average).',
-      ar: 'الـ Waiting (`turnaround − burst`): FCFS: 0، 9، 37، 39، 45 (المتوسط 26). Preemptive SJF: 10، 31، 0، 2، 16 (المتوسط **11.8**). Priority: 0، 21، 56، 48، 6 (المتوسط 26.2). RR (q = 3): 25، 31، 4، 24، 28 (المتوسط 22.4؛ و P1 و P4 بيبقوا 24 و 25 بقاعدة التعادل التانية عند t = 3 مع نفس المتوسط).',
+      en: 'Waiting = turnaround − burst. FCFS: 0, 9, 37, 39, 45 → avg 26. Preemptive SJF: 10, 31, 0, 2, 16 → avg **11.8**. Priority: 0, 21, 56, 48, 6 → avg 26.2. RR q = 3: 25, 31, 4, 24, 28 → avg 22.4 (24 and 25 for P1 and P4 under preempted-first at t = 3; same average).',
+      ar: 'الـ Waiting (`turnaround − burst`): FCFS: 0، 9، 37، 39، 45 (المتوسط 26). Preemptive SJF: 10، 31، 0، 2، 16 (المتوسط **11.8**). Priority: 0، 21، 56، 48، 6 (المتوسط 26.2). RR (q = 3): 25، 31، 4، 24، 28 (المتوسط 22.4؛ و P1 و P4 تصبح 24 و 25 بقاعدة preempted-first مع نفس المتوسط).',
     },
-    takeaway: { en: 'Waiting = turnaround − burst.', ar: 'وقت الانتظار دايمًا `Waiting = turnaround − burst`.' },
+    takeaway: { en: 'Waiting = turnaround − burst.', ar: 'وقت الانتظار دائمًا `Waiting = turnaround − burst`.' },
   },
   {
     id: 'c6-b-minimum',
@@ -1232,8 +1600,96 @@ d. Highlight the algorithm results in the minimum average turnaround time and th
     answerStatus: 'independently-verified',
     explanation: {
       en: '**Preemptive SJF** wins both: average turnaround 24 (vs FCFS 38.2, priority 38.4, RR 34.6) and average waiting 11.8 (vs 26, 26.2, 22.4). For one workload the two minima always come from the same algorithm, because waiting = turnaround − burst and the bursts do not change.',
-      ar: '**الـ Preemptive SJF (SRTF)** بيكسب في الاتنين: أقل متوسط turnaround = 24 (قصاد FCFS 38.2 و Priority 38.4 و RR 34.6) وأقل متوسط waiting = 11.8 (قصاد 26 و 26.2 و 22.4). ولنفس الـ workload، الخوارزمية اللي بتحقق أقل متوسط في واحد منهم هي دايمًا نفسها في التاني لأن `waiting = turnaround − burst` والـ bursts ثابتة.',
+      ar: '**الـ Preemptive SJF (SRTF)** يفوز في الاثنين: أقل متوسط turnaround = 24 وأقل متوسط waiting = 11.8. ولنفس الـ workload تؤول القيمتان الصغريان دائمًا لنفس الخوارزمية.',
     },
-    takeaway: { en: 'Same workload: minimum average turnaround ⇔ minimum average waiting.', ar: 'لنفس الـ workload: أقل متوسط turnaround ⇔ أقل متوسط waiting (دايمًا نفس الخوارزمية).' },
+    takeaway: { en: 'Same workload: minimum average turnaround ⇔ minimum average waiting.', ar: 'لنفس الـ workload: أقل متوسط turnaround ⇔ أقل متوسط waiting.' },
+  },
+  {
+    id: 'c6-calc-5proc-4algos',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-evaluation',
+    topic: 'Scheduling calculation',
+    concept: '5-process arrival table: FCFS, Nonpreemptive SJF, SRTF, RR (q = 2)',
+    difficulty: 'stretch',
+    type: 'matrix',
+    origin: 'historical',
+    prompt: `The following 5 processes arrive in the ready queue at different time and have CPU burst times as shown. Fill the entries of the shown table with waiting time and turnaround time for each indicated scheduling policy for each process. (You must to draw a Gantt chart for each scheduling policy).
+| Process | CPU Burst | Arrival Time |
+| P1 | 3 | 4 |
+| P2 | 4 | 1 |
+| P3 | 9 | 3 |
+| P4 | 9 | 2 |
+| P5 | 7 | 0 |`,
+    columns: ['Process', 'FCFS WT', 'FCFS TAT', 'SJF WT', 'SJF TAT', 'SRTF WT', 'SRTF TAT', 'RR(2) WT', 'RR(2) TAT'],
+    rows: [
+      { label: 'P1', cells: [mCell('fw1', 25), mCell('ft1', 28), mCell('sw1', 3), mCell('st1', 6), mCell('pw1', 1), mCell('pt1', 4), mCell('rw1', 14), mCell('rt1', 17)] },
+      { label: 'P2', cells: [mCell('fw2', 6), mCell('ft2', 10), mCell('sw2', 9), mCell('st2', 13), mCell('pw2', 0), mCell('pt2', 4), mCell('rw2', 9), mCell('rt2', 13)] },
+      { label: 'P3', cells: [mCell('fw3', 17), mCell('ft3', 26), mCell('sw3', 20), mCell('st3', 29), mCell('pw3', 20), mCell('pt3', 29), mCell('rw3', 20), mCell('rt3', 29)] },
+      { label: 'P4', cells: [mCell('fw4', 9), mCell('ft4', 18), mCell('sw4', 12), mCell('st4', 21), mCell('pw4', 12), mCell('pt4', 21), mCell('rw4', 20), mCell('rt4', 29)] },
+      { label: 'P5', cells: [mCell('fw5', 0), mCell('ft5', 7), mCell('sw5', 0), mCell('st5', 7), mCell('pw5', 7), mCell('pt5', 14), mCell('rw5', 17), mCell('rt5', 24)] },
+      { label: 'Average', cells: [mCell('fwa', 11.4), mCell('fta', 17.8), mCell('swa', 8.8), mCell('sta', 15.2), mCell('pwa', 8), mCell('pta', 14.4), mCell('rwa', 16), mCell('rta', 22.4)] },
+    ],
+    alternateSolutions: [
+      // Preempted-first RR tie rule at t=2 and t=4
+      {
+        rw2: [{ num: 7, tol: 0.02 }],
+        rt2: [{ num: 11, tol: 0.02 }],
+        rw5: [{ num: 15, tol: 0.02 }],
+        rt5: [{ num: 22, tol: 0.02 }],
+        rwa: [{ num: 15.2, tol: 0.02 }],
+        rta: [{ num: 21.6, tol: 0.02 }],
+      },
+    ],
+    sourceRefs: [
+      { examId: 'final_2015', question: 'Q4' },
+      { examId: 'final_2017', question: 'Q5' },
+      { examId: 'final_2019_spring', question: 'Q6', note: 'Official typed professor key (9 marks); all 48 cells match arrival-first simulation 100%.' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: '**1. FCFS:** `P5 0–7 | P2 7–11 | P4 11–20 | P3 20–29 | P1 29–32` → Avg WT **11.4**, Avg TAT **17.8**.\n**2. Nonpreemptive SJF:** `P5 0–7 | P1 7–10 | P2 10–14 | P4 14–23 | P3 23–32` (`P4` beats `P3` on burst-9 tie via earlier arrival `2 < 3`) → Avg WT **8.8**, Avg TAT **15.2**.\n**3. Preemptive SJF (SRTF):** `P5 0–1 | P2 1–5 | P1 5–8 | P5 8–14 | P4 14–23 | P3 23–32` → Avg WT **8**, Avg TAT **14.4**.\n**4. RR (`q = 2`, arrival-first — official key):** `P5 0–2 | P2 2–4 | P4 4–6 | P5 6–8 | P3 8–10 | P1 10–12 | P2 12–14 | P4 14–16 | P5 16–18 | P3 18–20 | P1 20–21 | P4 21–23 | P5 23–24 | P3 24–26 | P4 26–28 | P3 28–30 | P4 30–31 | P3 31–32` → Avg WT **16**, Avg TAT **22.4** *(preempted-first gives `15.2 / 21.6`, also accepted atomically)* .',
+      ar: '**1. FCFS:** `P5 0–7 | P2 7–11 | P4 11–20 | P3 20–29 | P1 29–32` ← متوسط WT **11.4** و TAT **17.8**.\n**2. Nonpreemptive SJF:** `P5 0–7 | P1 7–10 | P2 10–14 | P4 14–23 | P3 23–32` (فُصل تعادل 9 لصالح `P4` لوصولها قبل `P3`) ← متوسط WT **8.8** و TAT **15.2**.\n**3. SRTF:** `P5 0–1 | P2 1–5 | P1 5–8 | P5 8–14 | P4 14–23 | P3 23–32` ← متوسط WT **8** و TAT **14.4**.\n**4. RR (`q = 2` — المفتاح الرسمي بقاعدة arrival-first):** متوسط WT **16** و TAT **22.4** (ويُقبل أيضًا حل `preempted-first` بمتوسط `15.2 / 21.6`).',
+    },
+    takeaway: { en: 'Always check arrival order first: P5 starts at t = 0, not P1! Official RR convention is arrival-first.', ar: 'تحقق من أوقات الوصول أولًا: `P5` تبدأ عند `t = 0` وليس `P1`! والقاعدة الرسمية لـ RR هي `arrival-first`.' },
+  },
+  {
+    id: 'c6-calc-5proc-t0-4algos',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-evaluation',
+    topic: 'Scheduling calculation',
+    concept: '5 processes arriving at t = 0 in order P3, P5, P1, P4, P2 (FCFS, SJF, Priority, RR q = 2)',
+    difficulty: 'stretch',
+    type: 'matrix',
+    origin: 'historical',
+    prompt: `Consider the following set of processes, with the length of the CPU burst given in milliseconds:
+| Process | Burst Time | Priority |
+| P1 | 2 | 2 |
+| P2 | 1 | 1 |
+| P3 | 8 | 4 |
+| P4 | 4 | 2 |
+| P5 | 5 | 3 |
+The processes are assumed to have arrived in the order P3, P5, P1, P4, P2, all at time 0.
+a. Draw four Gantt charts that illustrate the execution of these processes using the following scheduling algorithms: FCFS, SJF, priority (a smallest priority number implies a higher priority), and RR (quantum = 2).
+b. What is the turnaround time of each process for each of the scheduling algorithms in part a?
+c. What is the waiting time of each process for each of these scheduling algorithms?
+d. Which of the algorithms results in the minimum average waiting time (over all processes)?`,
+    columns: ['Process', 'FCFS WT', 'FCFS TAT', 'SJF WT', 'SJF TAT', 'Prio WT', 'Prio TAT', 'RR(2) WT', 'RR(2) TAT'],
+    rows: [
+      { label: 'P1', cells: [mCell('fw1', 13), mCell('ft1', 15), mCell('sw1', 1), mCell('st1', 3), mCell('pw1', 1), mCell('pt1', 3), mCell('rw1', 4), mCell('rt1', 6)] },
+      { label: 'P2', cells: [mCell('fw2', 19), mCell('ft2', 20), mCell('sw2', 0), mCell('st2', 1), mCell('pw2', 0), mCell('pt2', 1), mCell('rw2', 8), mCell('rt2', 9)] },
+      { label: 'P3', cells: [mCell('fw3', 0), mCell('ft3', 8), mCell('sw3', 12), mCell('st3', 20), mCell('pw3', 12), mCell('pt3', 20), mCell('rw3', 12), mCell('rt3', 20)] },
+      { label: 'P4', cells: [mCell('fw4', 15), mCell('ft4', 19), mCell('sw4', 3), mCell('st4', 7), mCell('pw4', 3), mCell('pt4', 7), mCell('rw4', 11), mCell('rt4', 15)] },
+      { label: 'P5', cells: [mCell('fw5', 8), mCell('ft5', 13), mCell('sw5', 7), mCell('st5', 12), mCell('pw5', 7), mCell('pt5', 12), mCell('rw5', 13), mCell('rt5', 18)] },
+      { label: 'Average', cells: [mCell('fwa', 11), mCell('fta', 15), mCell('swa', 4.6), mCell('sta', 8.6), mCell('pwa', 4.6), mCell('pta', 8.6), mCell('rwa', 9.6), mCell('rta', 13.6)] },
+    ],
+    sourceRefs: [
+      { examId: 'final_2019_fall', question: 'Q6', note: 'Official typed professor key (8 marks); all 48 cells match exact simulation 100%, with SJF & Priority tied for minimum average waiting time (4.6 ms).' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'Arrival order at `t = 0` is **`P3, P5, P1, P4, P2`** (NOT `P1..P5`!).\n**1. FCFS:** `P3 0–8 | P5 8–13 | P1 13–15 | P4 15–19 | P2 19–20` → Avg WT **11**, Avg TAT **15**.\n**2. SJF:** `P2 0–1 | P1 1–3 | P4 3–7 | P5 7–12 | P3 12–20` → Avg WT **4.6**, Avg TAT **8.6**.\n**3. Priority (smallest # = highest):** `P1` and `P4` tie at priority `2`; broken by arrival order (`P1` arrives before `P4`) → `P2 0–1 | P1 1–3 | P4 3–7 | P5 7–12 | P3 12–20` (identical to SJF!) → Avg WT **4.6**, Avg TAT **8.6**.\n**4. RR (`q = 2`):** `P3 0–2 | P5 2–4 | P1 4–6 | P4 6–8 | P2 8–9 | P3 9–11 | P5 11–13 | P4 13–15 | P3 15–17 | P5 17–18 | P3 18–20` → Avg WT **9.6**, Avg TAT **13.6**.\n**Part d (minimum avg waiting time):** **Tie between SJF and Priority (both `4.6 ms`)**.',
+      ar: 'ترتيب الوصول عند `t = 0` هو **`P3, P5, P1, P4, P2`** (وليس `P1..P5`!).\n**1. FCFS:** `P3 0–8 | P5 8–13 | P1 13–15 | P4 15–19 | P2 19–20` ← متوسط WT **11** و TAT **15**.\n**2. SJF:** `P2 0–1 | P1 1–3 | P4 3–7 | P5 7–12 | P3 12–20` ← متوسط WT **4.6** و TAT **8.6**.\n**3. Priority:** تعادل `P1` و `P4` عند أولوية `2` يُفصل بترتيب الوصول (`P1` قبل `P4`) فيطابق SJF تمامًا ← متوسط WT **4.6** و TAT **8.6**.\n**4. RR (`q = 2`):** `P3 0–2 | P5 2–4 | P1 4–6 | P4 6–8 | P2 8–9 | P3 9–11 | P5 11–13 | P4 13–15 | P3 15–17 | P5 17–18 | P3 18–20` ← متوسط WT **9.6** و TAT **13.6**.\n**الجزء (d):** **تعادل بين SJF و Priority (كلاهما `4.6 ms`)**.',
+    },
+    takeaway: { en: 'Always honor the stated arrival order (P3, P5, P1, P4, P2) for FCFS, RR, and Priority ties! Here SJF & Priority tie at 4.6 ms.', ar: 'التزم بترتيب الوصول المذكور (`P3, P5, P1, P4, P2`) في FCFS و RR وكسر تعادل Priority! هنا تعادلت SJF و Priority عند `4.6 ms`.' },
   },
 ]

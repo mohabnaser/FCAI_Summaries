@@ -24,9 +24,9 @@ import { sections } from '../data/sections'
 const arabicPattern = /[\u0600-\u06ff\u0750-\u077f]/
 
 describe('question bank integrity', () => {
-  it('contains 52 Chapter 1 and 197 total final-exam questions with no invented items', () => {
+  it('contains 52 Chapter 1 and 208 total final-exam questions with no invented items', () => {
     expect(chapter1Questions).toHaveLength(52)
-    expect(allQuestions).toHaveLength(197)
+    expect(allQuestions).toHaveLength(208)
     expect(allQuestions.every((question) => question.origin === 'historical')).toBe(true)
   })
 

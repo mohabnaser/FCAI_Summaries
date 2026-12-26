@@ -80,11 +80,15 @@ export type VisualId =
   // Chapter 6
   | 'cpu-io-bursts'
   | 'decision-points'
+  | 'dispatch-criteria'
   | 'gantt-fcfs-sjf'
   | 'burst-predictor'
+  | 'priority-aging'
   | 'gantt-priority-rr'
   | 'quantum-explorer'
   | 'mlfq-sim'
+  | 'multiprocessor-lab'
+  | 'evaluation-workbench'
   | 'scheduling-lab'
 
 /** Semantic accent colours shared by every visual block. */
@@ -294,6 +298,8 @@ export type Block =
       algorithm: 'fcfs' | 'sjf' | 'srtf' | 'priority' | 'priority-p' | 'rr'
       quantum?: number
       rrTie?: 'arrival-first' | 'preempted-first'
+      contextSwitch?: number
+      priorityOrder?: 'lower-is-higher' | 'higher-is-higher'
       processes: Array<{ id: string; arrival: number; burst: number; priority?: number }>
       /** Hide the arrival column when every process arrives at time 0. */
       showArrival?: boolean

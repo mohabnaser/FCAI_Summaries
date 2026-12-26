@@ -465,7 +465,7 @@ export function QuizEngine({
 
       {mode === 'taking' ? (
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div>
+          <div className="min-w-0">
             <TakingQuestion
               key={currentQuestion.id}
               question={currentQuestion}

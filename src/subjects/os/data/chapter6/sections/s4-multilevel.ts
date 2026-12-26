@@ -9,34 +9,33 @@ export const multilevel: Section = {
   kicker: 'Lesson 04',
   title: 'Multilevel Queues & Multiple-Processor Scheduling',
   shortTitle: 'Multilevel & Multiprocessor',
-  examWeight: 'core',
   tldr: t(
-    'MLQ partitions processes permanently by attributes (memory size, priority, type) so each queue runs its own algorithm — fixed priority between queues can ==starve== lower queues. ==MLFQ== lets processes move between queues (supporting aging). On SMP with private queues, ==load balancing== (push/pull migration) trades off against processor affinity and NUMA locality.',
-    'الـ MLQ تقسّم العمليات بشكل دائم حسب خصائصها (حجم الذاكرة أو الأولوية أو النوع) بحيث لكل queue خوارزميتها — والأولوية الثابتة بين الـ queues قد تسبب ==starvation==. أما ==MLFQ== فتسمح بانتقال العمليات بين الـ queues (لتنفيذ aging). وفي SMP ذات الـ private queues نحتاج ==load balancing== (بـ push و pull migration) مع موازنته ضد processor affinity و NUMA.',
+    'MLQ permanently assigns processes to separate queues (by memory size, priority, or type) with per-queue algorithms — fixed priority between queues can ==starve== lower queues, while varying quantum sizes across levels gives interactive jobs fast response and batch jobs low overhead. ==MLFQ== lets processes **move between queues** (enabling aging). Multiple CPUs enable ==load sharing==; SMP with private queues needs ==load balancing== (push/pull migration) balanced against processor affinity and NUMA locality.',
+    'توزّع `MLQ` العمليات بشكل دائم على طوابير منفصلة (حسب حجم الذاكرة أو الأولوية أو النوع) ولكل طابور خوارزميته — والأولوية الثابتة قد تسبب ==starvation==، كما أن تنويع أحجام الـ quantum بين المستويات يمنح المهام التفاعلية استجابة سريعة ومهام الـ batch كفاءة عالية. أما ==MLFQ== فتسمح بـ **انتقال العمليات بين الطوابير** (وتنفيذ الـ aging). وتتيح المعالجات المتعددة ==load sharing==، وتحتاج `SMP` ذات الطوابير الخاصة إلى ==load balancing== مع مراعاة الـ affinity وذاكرة NUMA.',
   ),
   summary: t(
-    'Combining algorithms with Multilevel Queues (permanent queues, each with its own policy, fixed priority vs time slicing) and Multilevel Feedback Queues (dynamic movement, 5 design parameters, and the Q0/Q1/Q2 example); then Multiprocessor Scheduling: AMP vs SMP, common vs private ready queues, processor affinity, NUMA locality, and push/pull load balancing.',
-    'دمج الخوارزميات في الـ Multilevel Queue (queues دائمة، لكل منها خوارزمية، وبينها أولوية ثابتة أو تقسيم زمني) والـ Multilevel Feedback Queue (حركة ديناميكية بين الـ queues و 5 معايير تصميم ومثال `Q0 / Q1 / Q2`)؛ ثم جدولة متعددة المعالجات: AMP مقابل SMP، الطابور المشترك مقابل الخاص، الـ processor affinity، محلية ذاكرة NUMA، وموازنة الحمل بالـ push والـ pull migration.',
+    'Multilevel Queues (permanent queues, per-queue algorithms, fixed priority vs time slicing, why quantum sizes vary by level) and Multilevel Feedback Queues (dynamic movement, 5 parameters, Q0/Q1/Q2 example); then Multiple-Processor Scheduling: load sharing, homogeneous processors, AMP vs SMP, processor affinity, NUMA locality, and push/pull load balancing.',
+    'الطوابير متعددة المستويات (`MLQ`: الطوابير الدائمة، الأولوية الثابتة مقابل التقسيم الزمني، وفائدة اختلاف أحجام الـ quantum بين المستويات) و `MLFQ` (الانتقال بين الطوابير ومعاملاتها الخمسة ومثال `Q0/Q1/Q2`)؛ ثم جدولة متعددة المعالجات: `load sharing`، المعالجات المتجانسة، `AMP` مقابل `SMP`، الـ `processor affinity`، و `NUMA`، وموازنة الحمل بالـ `push` و `pull`.',
   ),
-  estimatedMinutes: 14,
+  estimatedMinutes: 15,
   quizId: 'quiz-c6-multilevel',
   blocks: [
     {
       kind: 'lead',
       text: t(
-        'Real systems run sharply different workloads at once — interactive editors alongside overnight batch jobs. Rather than forcing one policy on every process, partition the ready queue into **several queues** and match each class of work to the algorithm it needs.',
-        'الأنظمة الحقيقية بتشغّل أنواع شغل مختلفة جدًا في نفس الوقت — محررات تفاعلية جنب مهام batch طويلة. بدل ما نفرض خوارزمية واحدة على الكل، بنقسّم الـ ready queue لـ **عدة queues** وندّي كل فئة الخوارزمية الأنسب لها.',
+        'Real systems run sharply different workloads simultaneously — interactive tasks needing immediate response alongside long background batch jobs. Partitioning the ready queue into **multiple queues** lets each class run the scheduling algorithm and time-quantum size best suited to it.',
+        'تشغّل الأنظمة الحقيقية أحمالًا متباينة في آن واحد — مهام تفاعلية تحتاج استجابة فورية إلى جانب مهام `batch` طويلة. تقسيم طابور الجاهزين إلى **طوابير متعددة** يتيح لكل فئة العمل بالخوارزمية وحجم الشريحة الأنسب لها.',
       ),
     },
 
     part(
-      t('Multilevel queue (MLQ)', 'خوارزمية Multilevel Queue (MLQ)'),
-      t('Permanent queues assigned by process attributes, each running its own algorithm.', 'طوابير دائمة يتحدد مكان العملية فيها حسب خصائصها، ولكل طابور خوارزميته الخاصة.'),
+      t('Multilevel queue (MLQ)', 'الطوابير متعددة المستويات (Multilevel Queue)'),
+      t('Permanent queues assigned by process attributes, each running its own algorithm.', 'طوابير دائمة يتحدد موقع العملية فيها حسب خصائصها، ولكل طابور خوارزميته المستقلة.'),
     ),
     {
       kind: 'versus',
-      left: { title: 'Foreground (interactive)', icon: 'keyboard', tone: 'cyan', tagline: t('Needs fast response', 'تحتاج استجابة سريعة') },
-      right: { title: 'Background (batch)', icon: 'archive', tone: 'violet', tagline: t('Needs steady throughput', 'تحتاج throughput مستقر') },
+      left: { title: 'Foreground (interactive)', icon: 'keyboard', tone: 'cyan', tagline: t('Needs fast interactive response', 'تحتاج استجابة تفاعلية سريعة') },
+      right: { title: 'Background (batch)', icon: 'archive', tone: 'violet', tagline: t('Needs high CPU efficiency', 'تحتاج كفاءة معالجة عالية') },
       rows: [
         {
           aspect: t('Queue algorithm', 'خوارزمية الطابور'),
@@ -44,28 +43,28 @@ export const multilevel: Section = {
           right: t('==FCFS==', 'خوارزمية ==FCFS=='),
         },
         {
-          aspect: t('Assignment rule', 'معيار التوزيع'),
-          left: t('**Permanently assigned** by ==memory size, process priority, or process type==', 'تُعيَّن **بشكل دائم** حسب ==حجم الذاكرة أو أولوية العملية أو نوعها=='),
-          right: t('**Permanently assigned** — processes never switch queues in plain MLQ', 'تُعيَّن **بشكل دائم** — ولا تنتقل العمليات بين الطوابير في MLQ العادية'),
+          aspect: t('Assignment rule', 'قاعدة التعيين'),
+          left: t('**Permanently assigned** based on ==memory size, process priority, or process type==.', 'تُعيَّن **بشكل دائم** بناءً على ==حجم الذاكرة أو أولوية العملية أو نوعها==.'),
+          right: t('**Permanently assigned** — processes never move between queues in plain MLQ.', 'تُعيَّن **بشكل دائم** — لا تنتقل العمليات بين الطوابير في `MLQ` العادية.'),
         },
       ],
       verdict: t(
-        'Two key reasons to use MLQ: processes are grouped permanently by attributes (memory size, priority, type), and **each queue runs its own scheduling algorithm**.',
-        'سببان أساسيان لاستخدام MLQ: تصنيف العمليات بشكل دائم حسب خصائصها (حجم الذاكرة أو الأولوية أو النوع)، وإعطاء **كل queue خوارزمية scheduling مستقلة**.',
+        'Why use MLQ over a single queue? Processes are permanently classified by attributes (memory size, priority, type), and **each queue applies its own scheduling algorithm**.',
+        'سبب استخدام `MLQ` بدل طابور واحد: تصنيف العمليات دائمًا حسب خصائصها (حجم الذاكرة أو الأولوية أو النوع)، وتطبيق **خوارزمية مستقلة لكل طابور**.',
       ),
     },
     {
       kind: 'cards',
       columns: 2,
-      intro: t('Scheduling must also decide how CPU time is divided **between** the queues:', 'ولازم نحدد كمان إزاي يتوزع وقت الـ CPU **بين** الطوابير نفسها:'),
+      intro: t('Scheduling must also decide how CPU time is allocated **between** the queues:', 'يجب أيضًا تحديد كيفية توزيع وقت المعالج **بين** الطوابير نفسها:'),
       items: [
         {
           icon: 'trending',
           tag: 'policy 1',
           title: 'Fixed-priority scheduling',
           body: t(
-            'Serve all foreground jobs before any background job runs. ==Possibility of starvation==: background processes never run while foreground work keeps arriving.',
-            'خدمة كل عمليات الـ foreground قبل تشغيل أي عملية background. فيها ==احتمال starvation==: الـ background قد لا تعمل أبدًا طالما تصل مهام foreground.',
+            'Serve all processes from foreground before any background process runs. ==Possibility of starvation==: lower-priority queues wait indefinitely while higher queues stay busy.',
+            'خدمة جميع عمليات الـ `foreground` قبل تشغيل أي عملية `background`. يعرض الطوابير الدنيا لـ ==احتمال starvation== طالما الطوابير العليا مشغولة.',
           ),
           tone: 'rose',
         },
@@ -74,20 +73,29 @@ export const multilevel: Section = {
           tag: 'policy 2',
           title: 'Time slicing between queues',
           body: t(
-            'Give each queue a guaranteed share of CPU time — e.g., **80% to foreground (RR)** and **20% to background (FCFS)** — preventing starvation.',
-            'إعطاء كل queue نسبة مضمونة من وقت الـ CPU — مثلًا **80% للـ foreground بالـ RR** و **20% للـ background بالـ FCFS** — مما يمنع الـ starvation.',
+            'Each queue receives a guaranteed share of CPU time — for example, **80% to foreground in RR** and **20% to background in FCFS** — eliminating starvation.',
+            'يحصل كل طابور على حصة زمنية مضمونة — مثلًا **80% للـ foreground بالـ RR** و **20% للـ background بالـ FCFS** — مما يمنع الـ starvation.',
           ),
           tone: 'teal',
         },
       ],
       trap: t(
-        'A multilevel queue with **fixed priority** between queues **CAN suffer from starvation**! Only time slicing prevents it — and in plain MLQ, processes **cannot** move between queues.',
-        'خوارزمية الـ multilevel queue ذات الـ **fixed priority** بين الطوابير **ممكن تعاني من starvation**! فقط الـ time slicing يمنعها — وفي MLQ العادية **لا يمكن** للعمليات الانتقال بين الطوابير.',
+        'A multilevel queue using **fixed priority** between queues **can suffer from starvation**! Time slicing prevents it — and in plain MLQ, processes **cannot** move between queues.',
+        'تعاني الـ `multilevel queue` ذات **الأولوية الثابتة** من **احتمال starvation**، ويمنعها التقسيم الزمني — وفي `MLQ` العادية **لا يمكن** للعملية الانتقال بين الطوابير.',
+      ),
+    },
+    {
+      kind: 'callout',
+      tone: 'insight',
+      title: t('Advantage of different time-quantum sizes across levels', 'فائدة اختلاف أحجام الـ Time Quantum بين مستويات الطوابير'),
+      body: t(
+        'Processes needing **frequent servicing** (such as **interactive** or I/O-bound processes) are placed in higher-priority queues with a ==smaller time quantum== so they get quick CPU turns and **low response time**. Processes needing **less frequent servicing** (long **CPU-bound / batch** processes) are placed in lower-priority queues with a ==larger time quantum== so they execute longer bursts per turn with **fewer context switches** and higher CPU efficiency.',
+        'العمليات التي تحتاج **خدمة متكررة** (كالعمليات **التفاعلية** و `I/O-bound`) توضع في طوابير أعلى ذات ==time quantum صغير== لضمان سرعة الاستجابة (`low response time`). أما العمليات الطويلة (`CPU-bound / batch`) فتوضع في طوابير أدنى ذات ==time quantum أكبر== لتقليل عدد تبديلات السياق (`context-switch overhead`) ورفع كفاءة المعالج.',
       ),
     },
     {
       kind: 'layers',
-      title: t('Five-level priority queue hierarchy', 'التدرج الهرمي لخمس مستويات أولوية'),
+      title: t('Five-level priority queue hierarchy', 'التدرج الهرمي لخمسة مستويات أولوية'),
       axis: { top: 'highest priority', bottom: 'lowest priority' },
       layers: [
         { label: 'System processes', icon: 'settings', tone: 'rose' },
@@ -97,258 +105,192 @@ export const multilevel: Section = {
         { label: 'Student processes', icon: 'users', tone: 'teal' },
       ],
       caption: t(
-        'Under fixed priority, a batch process runs only when all three queues above it are empty, and a student process only when all four higher queues are empty.',
-        'مع الأولوية الثابتة، عملية الـ batch لا تعمل إلا عندما تفرغ الطوابير الثلاثة فوقها، وعملية الـ student لا تعمل إلا بعد فراغ الأربعة جميعًا.',
+        'Under fixed priority, each level runs only when every queue above it is empty.',
+        'تحت الأولوية الثابتة لا يعمل أي مستوى إلا بعد فراغ جميع الطوابير الأعلى منه.',
       ),
     },
 
     part(
-      t('Multilevel feedback queue (MLFQ)', 'خوارزمية Multilevel Feedback Queue (MLFQ)'),
-      t('Processes move dynamically between queues based on observed CPU behavior.', 'العمليات تتنقل ديناميكيًا بين الطوابير بناءً على سلوكها الفعلي على الـ CPU.'),
+      t('Multilevel feedback queue (MLFQ)', 'الطوابير متعددة المستويات بالتغذية الراجعة (MLFQ)'),
+      t('Processes move dynamically between queues based on observed CPU burst behavior.', 'تنتقل العمليات ديناميكيًا بين الطوابير تبعًا لسلوكها الفعلي على المعالج.'),
     ),
     {
       kind: 'definition',
       term: 'Multilevel feedback queue (MLFQ)',
       definition: t(
-        'A multilevel scheduler in which ==a process can move between the various queues==. Promoting a process that waits too long in a lower queue naturally implements ==aging==.',
-        'جدولة متعددة المستويات تسمح للعملية بـ ==الانتقال بين الطوابير المختلفة==. وترقية عملية طال انتظارها في طابور سفلي تنفّذ آلية الـ ==aging== تلقائيًا.',
+        'A multilevel scheduling algorithm in which ==a process can move between the various queues==. ==Aging== can be implemented this way by promoting processes that wait too long in a lower-priority queue.',
+        'خوارزمية جدولة متعددة الطوابير تسمح للعملية بـ ==الانتقال بين الطوابير المختلفة==، ويمكن تنفيذ ==aging== عبر ترقية العمليات التي طال انتظارها في طابور أدنى.',
       ),
     },
     {
       kind: 'table',
-      caption: t('The five design parameters of an MLFQ scheduler', 'المعايير الخمسة لتصميم خوارزمية MLFQ'),
+      caption: t('The five parameters defining an MLFQ scheduler', 'المعاملات الخمسة التي تعرّف خوارزمية MLFQ'),
       headers: [
-        t('Parameter', 'المعيار'),
+        t('Parameter', 'المعامل'),
         t('What it determines', 'ما الذي يحدده'),
-        t('3-queue example', 'مثال التلات طوابير'),
+        t('Three-queue example', 'مثال الطوابير الثلاثة'),
       ],
       rows: [
         [t('Number of queues', 'عدد الطوابير'), t('How many priority levels exist', 'عدد مستويات الأولوية'), t('3 queues (`Q0, Q1, Q2`)', '3 طوابير (`Q0, Q1, Q2`)')],
-        [t('Algorithm per queue', 'خوارزمية كل طابور'), t('Scheduling policy inside each level', 'سياسة الجدولة داخل كل مستوى'), t('`Q0`: RR 8 · `Q1`: RR 16 · `Q2`: FCFS', '`Q0` بالـ RR (8) · `Q1` بالـ RR (16) · `Q2` بالـ FCFS')],
-        [t('Upgrade rule', 'قاعدة الترقية'), t('When to promote a process to a higher queue', 'متى نرقّي عملية لطابور أعلى'), t('Promote long-waiting `Q2` jobs (aging)', 'ترقية عمليات `Q2` بعد انتظار طويل (aging)')],
-        [t('Demotion rule', 'قاعدة الهبوط'), t('When to demote a process to a lower queue', 'متى ننزّل عملية لطابور أقل'), t('Exceeds `8 ms` in `Q0` or `16 ms` in `Q1`', 'إذا تجاوزت `8 ms` في `Q0` أو `16 ms` في `Q1`')],
-        [t('Entry queue rule', 'طابور الدخول'), t('Which queue a process enters when requesting service', 'أي طابور تدخله العملية عند طلب الخدمة'), t('All new jobs enter top queue `Q0`', 'كل العمليات الجديدة تدخل `Q0` الأعلى')],
+        [t('Scheduling algorithm per queue', 'خوارزمية كل طابور'), t('Policy inside each queue', 'سياسة الجدولة داخل كل مستوى'), t('`Q0`: RR 8 · `Q1`: RR 16 · `Q2`: FCFS', '`Q0`: RR 8 · `Q1`: RR 16 · `Q2`: FCFS')],
+        [t('Upgrade method', 'قاعدة الترقية'), t('When to upgrade (promote) a process', 'متى تُرقّى عملية لطابور أعلى'), t('Promote long-waiting `Q2` jobs (aging)', 'ترقية عمليات `Q2` المنتظرة طويلًا (aging)')],
+        [t('Demotion method', 'قاعدة الهبوط'), t('When to demote a process', 'متى تُخفض عملية لطابور أدنى'), t('Demote if unfinished after `8 ms` (`Q0`) or `16 ms` (`Q1`)', 'الهبوط إذا لم تنتهِ بعد `8 ms` في `Q0` أو `16 ms` في `Q1`')],
+        [t('Entry queue method', 'طابور الدخول'), t('Which queue a process enters when needing service', 'أي طابور تدخله العملية عند طلب الخدمة'), t('All new jobs enter `Q0`', 'تدخل جميع العمليات الجديدة إلى `Q0`')],
       ],
     },
     {
       kind: 'layers',
-      title: t('The classic three-queue MLFQ (`Q0 → Q1 → Q2`)', 'المثال القياسي لـ MLFQ بثلاثة طوابير (`Q0 → Q1 → Q2`)'),
+      title: t('Three-queue MLFQ cascade (`Q0 → Q1 → Q2`)', 'تدرج الـ MLFQ بثلاثة طوابير (`Q0 → Q1 → Q2`)'),
       layers: [
         {
-          label: 'Q0 — RR, quantum = 8 ms',
+          label: 'Q0 — RR, time quantum = 8 ms (served FCFS)',
           tone: 'cyan',
           detail: t(
-            'Every new job enters here and gets **one 8 ms slice**. Short / I/O-bound bursts that finish or yield within 8 ms stay at top priority; unfinished jobs demote to `Q1`.',
-            'كل عملية جديدة تدخل هنا وتأخذ **شريحة 8 ms واحدة**. العمليات القصيرة أو الـ I/O-bound التي تنتهي أو تطلب I/O خلال 8 ms تظل في أعلى أولوية؛ أما من لم تنتهِ فتنزل إلى `Q1`.',
+            'A new job enters `Q0`, which is **served FCFS**. When it gains the CPU it receives **8 ms**; if it does not finish, it is moved to `Q1`.',
+            'تدخل العملية الجديدة إلى `Q0` (وتُخدم بترتيب FCFS) لتحصل على **8 ms**؛ وإذا لم تنتهِ تنتقل إلى `Q1`.',
           ),
         },
         {
-          label: 'Q1 — RR, quantum = 16 ms',
+          label: 'Q1 — RR, time quantum = 16 ms (served FCFS)',
           tone: 'violet',
           detail: t(
-            'Runs **only while Q0 is empty** (a new arrival in `Q0` preempts `Q1`). Gets an extra **16 ms**; if still unfinished, preempted and demoted to `Q2`.',
-            'تعمل **فقط عندما يفرغ Q0** (وصول عملية جديدة في `Q0` يقاطع `Q1`). تأخذ **16 ms** إضافية؛ وإذا لم تنتهِ تُقاطَع وتنزل إلى `Q2`.',
+            'Served **only when `Q0` is empty** (again served FCFS) and receives **16 additional ms**. If still incomplete, it is preempted and moved to `Q2`.',
+            'تُخدم **فقط عند فراغ `Q0`** (بترتيب FCFS) وتحصل على **16 ms إضافية**؛ وإذا لم تنتهِ تُقاطَع وتُنقل إلى `Q2`.',
           ),
         },
         {
-          label: 'Q2 — FCFS (with optional aging)',
+          label: 'Q2 — FCFS',
           tone: 'amber',
           detail: t(
-            'Runs **only when both Q0 and Q1 are empty**. Long CPU-bound jobs settle here; **aging** can promote long-waiting `Q2` jobs upward to prevent starvation.',
-            'تعمل **فقط عند فراغ Q0 و Q1 معًا**. تستقر هنا العمليات الطويلة الـ CPU-bound؛ ويمكن تطبيق **aging** لترقيتها ومنع الـ starvation.',
+            'Runs **only when both `Q0` and `Q1` are empty**. Long CPU-bound jobs execute here with larger turns and no quantum slicing; aging may upgrade waiting jobs.',
+            'تعمل **فقط عند فراغ `Q0` و `Q1` معًا**. تُنفَّذ هنا العمليات الطويلة دون تقسيم متكرر، مع إمكانية الترقية عبر الـ aging.',
           ),
         },
       ],
-      caption: t(
-        'MLFQ automatically separates interactive jobs (which finish inside `Q0`) from long CPU-bound jobs (which sink to `Q2`) without knowing burst lengths in advance.',
-        'خوارزمية MLFQ تفصل تلقائيًا بين المهام التفاعلية القصيرة (التي تنتهي داخل `Q0`) والمهام الطويلة (التي تهبط إلى `Q2`) دون معرفة طول الـ burst مسبقًا.',
-      ),
     },
     {
       kind: 'visual',
       id: 'mlfq-sim',
-      title: t('Trace three jobs through the MLFQ levels', 'تتبّع ثلاث عمليات عبر مستويات الـ MLFQ'),
+      title: t('Interactive simulator: MLQ policies & MLFQ cascade', 'محاكي تفاعلي: سياسات MLQ وتدرّج MLFQ'),
       caption: t(
-        'Watch how short bursts complete in `Q0` while longer bursts step down to `Q1` and `Q2`, and notice that lower queues pause whenever a higher queue has ready work.',
-        'راقب كيف تنتهي الـ bursts القصيرة في `Q0` بينما تهبط الأطول إلى `Q1` و `Q2`، ولاحظ أن أي طابور سفلي يتوقف بمجرد وجود عمل في طابور أعلى.',
+        'Compare MLQ fixed-priority starvation vs 80/20 time slicing, then step through the `Q0 (8) → Q1 (16) → Q2 (FCFS)` MLFQ cascade.',
+        'قارن في `MLQ` بين الـ starvation مع الأولوية الثابتة والتقسيم الزمني `80/20`، ثم تتبّع هبوط العمليات في `MLFQ`.',
       ),
     },
 
     part(
       t('Multiple-processor scheduling', 'جدولة الأنظمة متعددة المعالجات'),
-      t('AMP vs SMP, common vs private queues, NUMA locality, and load balancing.', 'مقارنة AMP و SMP، والطابور المشترك مقابل الخاص، وذاكرة NUMA، وموازنة الحمل.'),
+      t('Load sharing, homogeneous processors, AMP vs SMP, processor affinity, NUMA, and load balancing.', 'مشاركة الحمل (`load sharing`)، المعالجات المتجانسة، AMP مقابل SMP، الـ affinity، ذاكرة NUMA، وموازنة الحمل.'),
     ),
     {
       kind: 'lead',
       text: t(
-        'Scheduling becomes significantly more complex with multiple CPUs. Assuming **homogeneous processors** (any processor can run any process), the OS must choose how processors coordinate scheduling and keep workloads balanced.',
-        'الجدولة بتصبح أعقد بوضوح مع وجود أكثر من CPU. بافتراض **homogeneous processors** (أي معالج يقدر يشغّل أي عملية)، لازم الـ OS يحدد إزاي المعالجات تنسّق الجدولة وتوزّع الحمل بكفاءة.',
+        'With multiple CPUs, ==load sharing== becomes possible, but CPU scheduling becomes significantly more complex. Assuming **homogeneous processors** (any processor can run any process in the ready queue), systems choose between asymmetric and symmetric designs.',
+        'مع تعدد المعالجات تصبح ==مشاركة الحمل (`load sharing`)== ممكنة، لكن جدولة المعالج تصبح أكثر تعقيدًا. وبافتراض **معالجات متجانسة (`homogeneous processors`)** — حيث يمكن لأي معالج تشغيل أي عملية في طابور الجاهزين — تختار الأنظمة بين التصميم غير المتماثل والمتماثل.',
       ),
     },
     {
       kind: 'versus',
-      left: { title: 'Asymmetric multiprocessing', icon: 'server', tone: 'violet', tagline: t('One master server handles all scheduling', 'معالج رئيسي (master) واحد يدير كل الجدولة') },
-      right: { title: 'Symmetric multiprocessing (SMP)', icon: 'boxes', tone: 'cyan', tagline: t('Every processor is self-scheduling', 'كل معالج يجدول نفسه بنفسه') },
+      left: { title: 'Asymmetric multiprocessing', icon: 'server', tone: 'violet', tagline: t('One master CPU accesses system structures', 'معالج master واحد يدير هياكل النظام') },
+      right: { title: 'Symmetric multiprocessing (SMP)', icon: 'boxes', tone: 'cyan', tagline: t('Each processor is self-scheduling', 'كل معالج يجدول نفسه بنفسه') },
       rows: [
         {
           aspect: t('System data structures', 'هياكل بيانات النظام'),
-          left: t('Accessed by **only one master CPU** — eliminates data-sharing locks', 'يصل لها **معالج master واحد فقط** — بلا تعارض على البيانات المشتركة'),
-          right: t('Every CPU accesses scheduling structures (needs careful synchronization)', 'كل معالج يصل لهياكل الجدولة (يتطلب تزامنًا دقيقًا)'),
+          left: t('Only **one master processor** accesses system data structures (no kernel lock sharing).', '**معالج master واحد فقط** يصل لهياكل بيانات النظام (دون تعقيد مشاركة الأقفال).'),
+          right: t('Every processor accesses scheduling structures using proper synchronization.', 'يصل كل معالج لهياكل الجدولة مع ضبط التزامن.'),
         },
         {
           aspect: t('Other CPUs', 'باقي المعالجات'),
-          left: t('Execute **user code only**', 'تنفّذ **كود المستخدم فقط**'),
-          right: t('**Self-schedule** from a common ready queue or private per-CPU queues', '**تجدول نفسها** من طابور مشترك أو طابور خاص لكل معالج'),
+          left: t('Execute **user code only**.', 'تنفّذ **كود المستخدم فقط**.'),
+          right: t('**Self-scheduling** from a common ready queue or private per-CPU ready queues.', '**تجدول نفسها ذاتيًا** من طابور مشترك أو طابور خاص لكل معالج.'),
         },
         {
-          aspect: t('Adoption', 'الانتشار'),
-          left: t('Simple, but the single master becomes a bottleneck', 'بسيط لكن المعالج الرئيسي يصبح عنق زجاجة'),
-          right: t('==Most common== in modern operating systems (Windows, Linux, macOS)', '==الأكثر شيوعًا== في كل أنظمة التشغيل الحديثة'),
+          aspect: t('Prevalence', 'الشيوع'),
+          left: t('Simpler, but master can bottleneck.', 'أبسط، لكن المعالج الرئيسي قد يصبح عنق زجاجة.'),
+          right: t('==Currently, most common== across modern operating systems.', '==الأكثر شيوعًا حاليًا== في أنظمة التشغيل الحديثة.'),
         },
       ],
-      trap: t(
-        'In **Asymmetric** multiprocessing only the master touches system data structures; in ==SMP== every CPU is self-scheduling.',
-        'في الـ **Asymmetric** المعالج الرئيسي فقط يتعامل مع هياكل النظام؛ أما في ==SMP== فكل معالج يجدول نفسه بنفسه.',
-      ),
-    },
-    {
-      kind: 'compare',
-      left: {
-        title: 'SMP: Common Ready Queue',
-        points: [
-          t('All CPUs pull from **one shared ready queue** — naturally balanced.', 'كل المعالجات تسحب من **طابور مشترك واحد** — فالحمل متوازن تلقائيًا.'),
-          t('Requires **locking** so two CPUs never select the same process (race condition / lock contention).', 'يحتاج **أقفال تزامن (locking)** حتى لا يختار معالجان نفس العملية (تزاحم على القفل).'),
-        ],
-      },
-      right: {
-        title: 'SMP: Private Ready Queues (most common)',
-        points: [
-          t('Each CPU has its **own private queue** — fast, low lock contention, better cache reuse.', 'لكل معالج **طابور خاص به** — أسرع وبلا تزاحم وأفضل لاستغلال الـ cache.'),
-          t('Queues can grow uneven, making ==load balancing== essential so no CPU sits idle while another is overloaded.', 'قد يتفاوت طول الطوابير، مما يجعل ==load balancing== ضروريًا حتى لا يجلس معالج فارغًا بينما غيره مزدحم.'),
-        ],
-      },
     },
     {
       kind: 'definition',
       term: 'Load balancing',
       definition: t(
-        'Keeping the workload ==evenly distributed across all processors== in an SMP system — specifically needed when each processor maintains its **own private ready queue**.',
-        'إبقاء الحمل ==موزعًا بالتساوي على كل المعالجات== في أنظمة SMP — وهو ضروري تحديدًا عندما يمتلك كل معالج **private ready queue خاصة به**.',
+        'Attempts to keep the workload ==evenly distributed across all processors== on an SMP system. It is **necessary only when each processor has its own private queue** of ready processes (unnecessary with a single common ready queue).',
+        'محاولة إبقاء الحمل ==موزعًا بالتساوي على جميع المعالجات== في أنظمة SMP، وهو **ضروري فقط عندما يمتلك كل معالج طابورًا خاصًا به** (وغير لازم عند وجود طابور مشترك واحد).',
+      ),
+      detail: t(
+        'Implemented via **Push migration** (a periodic task checks each processor’s load and pushes tasks from an overloaded CPU to less-busy CPUs) and **Pull migration** (an idle processor pulls a waiting task from a busy processor).',
+        'يُنفَّذ بطريقتين: **Push migration** (مهمة دورية تفحص الحمل وتدفع المهام من المعالج المزدحم إلى الأقل ازدحامًا) و **Pull migration** (يسحب المعالج الفارغ مهمة منتظرة من معالج مشغول).',
+      ),
+      trap: t(
+        'Load balancing often **counteracts processor affinity**: migrating a process balances CPU load, but loses the warm cache state built on its previous processor.',
+        'غالبًا ما **يتعارض توزيع الحمل مع الـ processor affinity**: فنقل العملية يوازن الحمل لكنه يفقد البيانات الدافئة المخزّنة في الـ cache على المعالج السابق.',
       ),
     },
     {
-      kind: 'versus',
-      left: { title: 'Push migration', icon: 'send', tone: 'amber', tagline: t('Periodic task pushes excess work away', 'مهمة دورية تنقل الحمل الزائد') },
-      right: { title: 'Pull migration', icon: 'inbox', tone: 'teal', tagline: t('Idle processor pulls waiting work in', 'معالج فارغ يسحب مهمة منتظرة') },
-      rows: [
+      kind: 'cards',
+      columns: 3,
+      title: t('Processor affinity & NUMA', 'الـ Processor Affinity وذاكرة NUMA'),
+      items: [
         {
-          aspect: t('Who initiates', 'من يبدأ الإجراء'),
-          left: t('A **periodic system task** checks the load on every processor', '**مهمة دورية** بتفحص الحمل على كل معالج بانتظام'),
-          right: t('The **idle processor** itself', 'المعالج **الفاضي** نفسه'),
+          icon: 'link',
+          tag: 'soft vs hard',
+          title: 'Processor affinity',
+          body: t(
+            'A process has affinity for the CPU it runs on (warm cache). **Soft affinity**: OS tries to keep it there but may migrate it. **Hard affinity**: restricts allowed CPUs (variations include **processor sets**).',
+            'تميل العملية للبقاء على المعالج الذي يحتفظ ببياناتها في الـ cache. **Soft affinity**: محاولة دون إلزام. **Hard affinity**: تقييد صارم على معالجات محددة (ومن صوره **processor sets**).',
+          ),
+          tone: 'cyan',
         },
         {
-          aspect: t('Action', 'الإجراء'),
-          left: t('Moves processes from an **overloaded** CPU to less-busy CPUs', 'تنقل عمليات من معالج **عليه ضغط** إلى معالجات أقل ازدحامًا'),
-          right: t('Pulls a **waiting** process from a busy processor’s queue', 'يسحب عملية **منتظرة** من طابور معالج مشغول'),
-        },
-      ],
-      verdict: t(
-        'Load balancing directly opposes **processor affinity**: migrating a process balances CPU load, but invalidates its warm cache on the original processor.',
-        'موازنة الحمل (load balancing) تتعارض مع الـ **processor affinity**: نقل العملية يوازن الحمل لكنه يضيّع بياناتها الجاهزة في الـ cache على المعالج الأصلي.',
-      ),
-    },
-    {
-      kind: 'versus',
-      title: t('NUMA (Non-Uniform Memory Access) locality', 'محلية الذاكرة في أنظمة NUMA'),
-      left: { title: 'Local memory access', icon: 'zap', tone: 'teal', tagline: t('CPU accesses its own node’s RAM', 'المعالج يصل لذاكرة العقدة الخاصة به') },
-      right: { title: 'Remote memory access', icon: 'hourglass', tone: 'rose', tagline: t('CPU crosses interconnect to another node', 'المعالج يعبر الوصلة لذاكرة عقدة أخرى') },
-      rows: [
-        {
-          aspect: t('Speed', 'السرعة'),
-          left: t('==Fast access== — directly attached to the processor', '==وصول سريع== — متصلة مباشرة بالمعالج'),
-          right: t('==Slow access== — extra latency across the interconnect', '==وصول بطيء== — تأخير إضافي عبر وصلة الربط'),
+          icon: 'memory',
+          tag: 'locality',
+          title: 'NUMA architecture',
+          body: t(
+            'In **Non-Uniform Memory Access (NUMA)**, a CPU accesses its **local memory fast** and another node’s **remote memory slowly** — memory-placement algorithms therefore consider processor affinity.',
+            'في معمارية **NUMA** يصل المعالج إلى **ذاكرته المحلية بسرعة** وإلى **ذاكرة عقدة أخرى ببطء**؛ لذا تراعي خوارزميات تخصيص الذاكرة مبدأ الـ `affinity`.',
+          ),
+          tone: 'violet',
         },
         {
-          aspect: t('OS scheduling impact', 'تأثيره على الجدولة'),
-          left: t('Keep a process on the CPU closest to its allocated memory', 'أبقِ العملية على المعالج الأقرب لذاكرتها المخصصة'),
-          right: t('Memory-placement algorithms coordinate with **processor affinity** to avoid remote traffic', 'خوارزميات وضع الذاكرة تراعي الـ **processor affinity** لتجنب الوصول البعيد'),
-        },
-      ],
-    },
-    {
-      kind: 'details',
-      title: t('Processor affinity variations (Soft, Hard & Processor Sets)', 'أنواع الـ Processor Affinity (Soft و Hard و Processor Sets)'),
-      badge: 'SMP taxonomy',
-      blocks: [
-        {
-          kind: 'cards',
-          columns: 3,
-          items: [
-            {
-              icon: 'link',
-              tag: 'why it matters',
-              title: 'Processor affinity',
-              body: t(
-                'A process builds up warm cache lines on the CPU where it runs, so it has an affinity to stay on that same processor.',
-                'العملية بتجمع بياناتها في الـ cache بتاع المعالج اللي شغالة عليه، عشان كده بتميل تفضل على نفس المعالج.',
-              ),
-              tone: 'cyan',
-            },
-            {
-              icon: 'shield',
-              tag: 'soft vs hard',
-              title: 'Soft vs hard affinity',
-              body: t(
-                '**Soft affinity**: the OS **attempts** to keep a process on the same CPU, but may migrate it. **Hard affinity**: the process is restricted to run only on a specific CPU (or subset).',
-                '**Soft affinity**: الـ OS بيحاول يبقيها على نفس المعالج لكن يقدر ينقلها. **Hard affinity**: العملية مقيّدة بالعمل على معالج محدد أو مجموعة محددة فقط.',
-              ),
-              tone: 'violet',
-            },
-            {
-              icon: 'boxes',
-              tag: 'grouping',
-              title: 'Processor sets',
-              body: t(
-                'Some OSes partition CPUs into **processor sets** and bind processes to run exclusively inside an assigned set.',
-                'بعض أنظمة التشغيل تقسّم المعالجات إلى **processor sets** وتسمح للعملية بالعمل داخل المجموعة المخصصة لها فقط.',
-              ),
-              tone: 'teal',
-            },
-          ],
+          icon: 'boxes',
+          tag: 'homogeneous',
+          title: 'Homogeneous processors',
+          body: t(
+            'When all CPUs are identical, **any processor can run any process** in the ready queue — enabling flexible **load sharing**.',
+            'عندما تتطابق المعالجات يمكن **لأي معالج تشغيل أي عملية** في طابور الجاهزين، مما يتيح **مشاركة الحمل (`load sharing`)** بمرونة.',
+          ),
+          tone: 'teal',
         },
       ],
     },
     {
-      kind: 'exam',
-      title: t('Exam radar: MLQ vs MLFQ & multiprocessor challenges', 'رادار الفاينل: الفرق بين MLQ و MLFQ وتحدي تعدد المعالجات'),
-      body: t(
-        'Four final-exam items test this lesson: a T/F on **starvation in multilevel queues**, a fill-in on **which algorithm lets processes move between queues**, an MCQ on **why multilevel queues are used over a single queue**, and an MCQ on **a core challenge of multiprocessor scheduling**.',
-        'أربع أسئلة فاينل بتختبر الدرس ده: سؤال صح وغلط عن **إمكانية الـ starvation في الـ multilevel queue**، وسؤال أكمل عن **الخوارزمية التي تسمح بانتقال العملية بين الطوابير**، وسؤال اختياري عن **سبب استخدام multilevel queue بدل طابور واحد**، وسؤال اختياري عن **تحدٍّ أساسي في جدولة الأنظمة متعددة المعالجات**.',
+      kind: 'visual',
+      id: 'multiprocessor-lab',
+      title: t('Interactive lab: AMP, SMP queues, Push/Pull migration & NUMA', 'معمل تفاعلي: AMP و SMP ونقل المهام Push/Pull وذاكرة NUMA'),
+      caption: t(
+        'Test Push and Pull migration on private SMP queues, see why Hard Affinity pins a process, and compare NUMA local vs remote memory paths.',
+        'جرّب `Push` و `Pull migration` على طوابير SMP الخاصة، ولاحظ تثبيت الـ `Hard Affinity`، وقارن مسار الذاكرة المحلية والبعيدة في `NUMA`.',
       ),
-      refs: ['c6-mlq-starvation-tf', 'c6-mlfq-fill', 'c6-mlq-reason', 'c6-multiprocessor-challenge'],
     },
     {
       kind: 'recap',
       items: [
-        t('MLQ: permanent queues assigned by memory size, priority, or type — each queue runs its own algorithm (e.g. foreground RR, background FCFS).', 'خوارزمية MLQ: طوابير دائمة حسب حجم الذاكرة أو الأولوية أو النوع — ولكل طابور خوارزميته الخاصة.'),
-        t('Between MLQ queues: fixed priority (can cause ==starvation==) or time slicing (`80% / 20%`).', 'الجدولة بين طوابير MLQ: إما أولوية ثابتة (ممكن تسبب ==starvation==) أو تقسيم زمني (`80% / 20%`).'),
-        t('==MLFQ==: processes move between queues (`Q0 RR 8 → Q1 RR 16 → Q2 FCFS`); supports aging.', 'خوارزمية ==MLFQ==: العمليات تنتقل بين الطوابير (`Q0 RR 8 → Q1 RR 16 → Q2 FCFS`) وتدعم الـ aging.'),
-        t('AMP = one master CPU; ==SMP== = self-scheduling CPUs (most common). Private queues need ==load balancing== (push & pull migration).', 'نظام AMP له معالج رئيسي واحد؛ أما ==SMP== فكل معالج يجدول نفسه (الأشهر). والطوابير الخاصة تحتاج ==load balancing== عبر push و pull migration.'),
-        t('NUMA: local memory is fast, remote memory is slow — combine affinity with memory placement.', 'في أنظمة NUMA: الذاكرة المحلية سريعة والبعيدة بطيئة — لذا نراعي الـ affinity مع وضع الذاكرة.'),
+        t('MLQ: permanent queues (memory size, priority, type), per-queue algorithms; fixed priority can ==starve== lower queues, whereas `80/20` time slicing prevents starvation.', 'خوارزمية `MLQ`: طوابير دائمة لكل منها خوارزمية؛ الأولوية الثابتة قد تسبب ==starvation== بينما التقسيم الزمني (`80/20`) يمنعها.'),
+        t('Varying quantum sizes across levels gives interactive queues **smaller `q`** (fast response) and batch queues **larger `q`** (low context-switch overhead).', 'تنويع أحجام الـ quantum يمنح الطوابير التفاعلية **`q` أصغر** لاستجابة سريعة وطوابير الـ batch **`q` أكبر** لتقليل تبديلات السياق.'),
+        t('==MLFQ== lets processes **move between queues** (`Q0 RR 8 → Q1 RR 16 → Q2 FCFS`) and implements **aging**.', 'تسمح ==MLFQ== بـ **انتقال العمليات بين الطوابير** وتنفيذ الـ **aging**.'),
+        t('Multiple CPUs enable ==load sharing==; **SMP** is most common, and private queues require ==load balancing== (`push` & `pull` migration) balanced with **processor affinity** and **NUMA**.', 'تتيح المعالجات المتعددة ==load sharing==؛ ونظام `SMP` هو الأشهر، وتحتاج الطوابير الخاصة إلى ==load balancing== مع مراعاة الـ `affinity` و `NUMA`.'),
       ],
     },
   ],
-  examFocus: [
-    t('Fixed-priority MLQ can starve lower queues; time slicing prevents starvation.', 'الـ MLQ بالأولوية الثابتة قد تسبب starvation للطوابير السفلى؛ والتقسيم الزمني يمنعها.'),
-    t('Only MLFQ lets processes move between queues.', 'خوارزمية MLFQ فقط هي التي تسمح بانتقال العمليات بين الطوابير.'),
-    t('Multiprocessor SMP with private queues requires load balancing (push and pull migration).', 'أنظمة SMP ذات الطوابير الخاصة تتطلب load balancing عبر push و pull migration.'),
-  ],
   keyTerms: [
-    { term: 'Multilevel queue', definition: t('Ready queue partitioned into permanent queues, each with its own scheduling algorithm.', 'تقسيم الـ ready queue لطوابير دائمة، لكل منها خوارزمية جدولة مستقلة.') },
-    { term: 'Multilevel feedback queue', definition: t('A multilevel queue where processes dynamically move between queues (enabling aging).', 'جدولة متعددة الطوابير تسمح بانتقال العمليات بينها ديناميكيًا لتنفيذ الـ aging.') },
-    { term: 'SMP', definition: t('Symmetric multiprocessing: every processor is self-scheduling with a common or private queue.', 'تعدد المعالجات المتماثل: كل معالج يجدول نفسه من طابور مشترك أو خاص.') },
-    { term: 'Processor affinity', definition: t('Tendency for a process to remain on the processor whose cache holds its data (soft or hard).', 'ميل العملية للبقاء على نفس المعالج الذي يحتفظ ببياناتها في الـ cache (بنوعيها soft و hard).') },
-    { term: 'NUMA', definition: t('Non-Uniform Memory Access: local node memory is fast, remote node memory is slow.', 'وصول غير منتظم للذاكرة: الذاكرة المحلية سريعة والبعيدة أبطأ.') },
-    { term: 'Push / pull migration', definition: t('Load balancing: periodic task pushes tasks off busy CPUs; idle CPU pulls waiting tasks.', 'موازنة الحمل: مهمة دورية تدفع المهام من المعالج المزدحم، أو معالج فاضٍ يسحب مهمة منتظرة.') },
+    { term: 'Multilevel queue', definition: t('Ready queue partitioned into permanent queues, each with its own scheduling algorithm.', 'تقسيم طابور الجاهزين إلى طوابير دائمة، لكل منها خوارزمية جدولة مستقلة.') },
+    { term: 'Multilevel feedback queue', definition: t('Multilevel scheduler allowing processes to move between queues (supporting aging).', 'جدولة متعددة الطوابير تسمح بانتقال العمليات بينها ديناميكيًا لتنفيذ الـ aging.') },
+    { term: 'Load sharing', definition: t('Distributing process execution across multiple CPUs in a multiprocessor system.', 'مشاركة تنفيذ العمليات عبر عدة معالجات في النظام متعدد المعالجات.') },
+    { term: 'Homogeneous processors', definition: t('Identical CPUs where any processor can run any process in the ready queue.', 'معالجات متطابقة يمكن لأي منها تشغيل أي عملية في طابور الجاهزين.') },
+    { term: 'SMP', definition: t('Symmetric multiprocessing: every processor is self-scheduling from a common or private queue.', 'تعدد المعالجات المتماثل: كل معالج يجدول نفسه من طابور مشترك أو خاص.') },
+    { term: 'Processor affinity', definition: t('Tendency for a process to stay on the CPU holding its warm cache (soft or hard; processor sets).', 'ميل العملية للبقاء على المعالج المحتفظ ببياناتها في الـ cache (`soft` أو `hard` أو `processor sets`).') },
+    { term: 'NUMA', definition: t('Non-Uniform Memory Access: fast local memory access vs slow remote node memory access.', 'وصول غير منتظم للذاكرة: وصول سريع للذاكرة المحلية وبطيء لذاكرة العقد البعيدة.') },
+    { term: 'Push / pull migration', definition: t('Load balancing: periodic task pushes tasks off overloaded CPUs; idle CPU pulls waiting tasks.', 'موازنة الحمل: مهمة دورية تدفع المهام من معالج مزدحم، أو معالج فارغ يسحب مهمة منتظرة.') },
   ],
 }

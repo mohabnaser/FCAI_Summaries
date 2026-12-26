@@ -182,7 +182,7 @@ export function NetworkModelsVisual({ title, hint }: { title: LText; hint?: LTex
             </ul>
           </div>
         ) : (
-          <svg viewBox="0 0 300 225" className="mx-auto block h-auto w-full max-w-md" role="img" aria-label="Peer-to-peer mesh of five nodes">
+          <svg viewBox="0 0 300 225" className="mx-auto block h-auto w-full max-w-[20rem]" role="img" aria-label="Peer-to-peer mesh of five nodes">
             {peers.flatMap((a, i) =>
               peers.slice(i + 1).map((b) => {
                 const broadcast = discovery === 'broadcast' && step === 1 && a.id === 'A'

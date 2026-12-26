@@ -15,13 +15,19 @@ type GanttBlockData = Extract<Block, { kind: 'gantt' }>
 export function GanttBlock({ block }: { block: GanttBlockData }) {
   const { isArabic } = useLanguage()
   const result = useMemo(
-    () => schedule(block.processes, block.algorithm, { quantum: block.quantum, rrTie: block.rrTie }),
+    () =>
+      schedule(block.processes, block.algorithm, {
+        quantum: block.quantum,
+        rrTie: block.rrTie,
+        contextSwitch: block.contextSwitch,
+        priorityOrder: block.priorityOrder,
+      }),
     [block],
   )
   const order = block.processes.map((process) => process.id)
   const showArrival = block.showArrival ?? block.processes.some((process) => process.arrival !== 0)
   const showPriority = block.showPriority ?? block.processes.some((process) => process.priority !== undefined)
-  const label = `${algorithmLabels[block.algorithm]}${block.algorithm === 'rr' ? ` · q = ${block.quantum ?? 4}` : ''}`
+  const label = `${algorithmLabels[block.algorithm]}${block.algorithm === 'rr' ? ` · q = ${block.quantum ?? 4}` : ''}${block.contextSwitch ? ` · CS = ${block.contextSwitch}` : ''}`
 
   return (
     <figure className="relative overflow-hidden rounded-2xl border border-line bg-ink-900/35 shadow-lg">
