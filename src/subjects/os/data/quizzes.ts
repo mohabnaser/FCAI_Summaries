@@ -6,6 +6,7 @@ import { chapter3FinalAssessmentQuestionIds, chapter3Sections } from './chapter3
 import { chapter5FinalAssessmentQuestionIds, chapter5Sections } from './chapter5'
 import { chapter6FinalAssessmentQuestionIds, chapter6Sections } from './chapter6'
 import { chapter8FinalAssessmentQuestionIds, chapter8Sections } from './chapter8'
+import { chapter9FinalAssessmentQuestionIds, chapter9Sections } from './chapter9'
 
 const allSectionList: Section[] = [
   ...chapter1Sections,
@@ -14,6 +15,7 @@ const allSectionList: Section[] = [
   ...chapter5Sections,
   ...chapter6Sections,
   ...chapter8Sections,
+  ...chapter9Sections,
 ]
 const sectionById = new Map(allSectionList.map((section) => [section.id, section]))
 
@@ -65,6 +67,7 @@ export const chapter3SectionQuizzes = buildSectionQuizzes('chapter-3', '03', cha
 export const chapter5SectionQuizzes = buildSectionQuizzes('chapter-5', '05', chapter5Sections)
 export const chapter6SectionQuizzes = buildSectionQuizzes('chapter-6', '06', chapter6Sections)
 export const chapter8SectionQuizzes = buildSectionQuizzes('chapter-8', '08', chapter8Sections)
+export const chapter9SectionQuizzes = buildSectionQuizzes('chapter-9', '09', chapter9Sections)
 export const sectionQuizzes: Quiz[] = [
   ...chapter1SectionQuizzes,
   ...chapter2SectionQuizzes,
@@ -72,6 +75,7 @@ export const sectionQuizzes: Quiz[] = [
   ...chapter5SectionQuizzes,
   ...chapter6SectionQuizzes,
   ...chapter8SectionQuizzes,
+  ...chapter9SectionQuizzes,
 ]
 
 /**
@@ -198,6 +202,18 @@ export const chapter8FinalAssessmentQuiz: Quiz = {
   questionIds: chapter8FinalAssessmentQuestionIds,
 }
 
+export { chapter9FinalAssessmentQuestionIds }
+
+export const chapter9FinalAssessmentQuiz: Quiz = {
+  id: 'c9-final-assessment',
+  chapterId: 'chapter-9',
+  sectionId: 'chapter-9',
+  kind: 'final',
+  title: 'Chapter 9 Final Assessment',
+  description: `A ${chapter9FinalAssessmentQuestionIds.length}-question mixed-format paper drawn from past final examinations, sampling every Chapter 9 lesson.`,
+  questionIds: chapter9FinalAssessmentQuestionIds,
+}
+
 export const finalAssessmentQuizzes: Quiz[] = [
   finalAssessmentQuiz,
   chapter2FinalAssessmentQuiz,
@@ -205,6 +221,7 @@ export const finalAssessmentQuizzes: Quiz[] = [
   chapter5FinalAssessmentQuiz,
   chapter6FinalAssessmentQuiz,
   chapter8FinalAssessmentQuiz,
+  chapter9FinalAssessmentQuiz,
 ]
 
 export const quizzes: Quiz[] = [...sectionQuizzes, ...finalAssessmentQuizzes]

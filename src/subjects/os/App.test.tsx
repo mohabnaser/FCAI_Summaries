@@ -133,7 +133,7 @@ describe('application routes', () => {
   }, 20000)
 
   it('shows not-found for an unknown chapter', async () => {
-    window.history.pushState({}, '', osPath('/chapter/chapter-9'))
+    window.history.pushState({}, '', osPath('/chapter/chapter-99'))
     render(<App />)
     expect(await screen.findByRole('heading', { level: 1, name: /does not exist/i }, { timeout: 8000 })).toBeInTheDocument()
   }, 20000)

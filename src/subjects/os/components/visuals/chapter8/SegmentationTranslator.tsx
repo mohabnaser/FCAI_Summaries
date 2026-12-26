@@ -243,7 +243,7 @@ export function SegmentationTranslatorVisual({ title, hint }: { title: LText; hi
             res.valid && res.entry
               ? {
                   en: `**Valid translation:** Segment \`${seg}\` (\`${res.entry.label}\`) passes \`s < STLR (${stlr})\`, and offset \`${offset} < limit (${res.entry.limit})\` → physical address \`${res.entry.base} + ${offset} = ${res.physical}\`.`,
-                  ar: `**ترجمة سليمة:** المقطع \`${seg}\` (\`${res.entry.label}\`) يحقق \`s < STLR (${stlr})\`، والإزاحة \`${offset} < limit (${res.entry.limit})\` → العنوان الفيزيائي \`${res.entry.base} + ${offset} = ${res.physical}\`.`,
+                  ar: `**ترجمة سليمة:** المقطع \`${seg}\` (\`${res.entry.label}\`) يحقق \`s < STLR (${stlr})\`، والإزاحة \`${offset} < limit (${res.entry.limit})\` ← العنوان الفيزيائي \`${res.entry.base} + ${offset} = ${res.physical}\`.`,
                 }
               : res.trap === 'illegal-segment'
                 ? {

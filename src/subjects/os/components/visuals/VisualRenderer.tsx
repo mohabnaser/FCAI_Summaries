@@ -54,6 +54,12 @@ import { PagingBitLabVisual } from './chapter8/PagingBitLab'
 import { TlbEatLabVisual } from './chapter8/TlbEatLab'
 import { PageTableArchitectVisual } from './chapter8/PageTableArchitect'
 import { TranslationCompareStudioVisual } from './chapter8/TranslationCompareStudio'
+import { DemandPagingFaultVisual } from './chapter9/DemandPagingFault'
+import { DemandEatLabVisual } from './chapter9/DemandEatLab'
+import { PageReplacementLabVisual } from './chapter9/PageReplacementLab'
+import { ClockSecondChanceVisual } from './chapter9/ClockSecondChance'
+import { FrameAllocationLabVisual } from './chapter9/FrameAllocationLab'
+import { ThrashingWorkingSetVisual } from './chapter9/ThrashingWorkingSet'
 
 type VisualComponent = (props: { title: LText; hint?: LText }) => React.ReactElement
 
@@ -125,6 +131,13 @@ export const visuals: Partial<Record<VisualId, VisualComponent>> = {
   'tlb-eat-lab': TlbEatLabVisual,
   'page-table-architect': PageTableArchitectVisual,
   'translation-compare-studio': TranslationCompareStudioVisual,
+  // Chapter 9
+  'demand-paging-fault': DemandPagingFaultVisual,
+  'demand-eat-lab': DemandEatLabVisual,
+  'page-replacement-lab': PageReplacementLabVisual,
+  'clock-second-chance': ClockSecondChanceVisual,
+  'frame-allocation-lab': FrameAllocationLabVisual,
+  'thrashing-working-set': ThrashingWorkingSetVisual,
 }
 
 export function hasVisual(id: VisualId): boolean {

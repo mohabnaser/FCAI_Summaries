@@ -51,9 +51,13 @@ const CHAPTER_SEARCH_HINTS: Record<ChapterId | 'all', { placeholder: string; exa
     placeholder: 'Search Ch 8… e.g. MMU, Best-fit, STLR, paging, TLB, inverted',
     examples: '“MMU”, “Best-fit”, “STLR”, “TLB”, or “inverted”',
   },
+  'chapter-9': {
+    placeholder: 'Search Ch 9… e.g. demand paging, COW, Belady, LRU, Clock, thrashing',
+    examples: '“COW”, “Belady”, “LRU”, “Clock”, or “thrashing”',
+  },
   all: {
-    placeholder: 'Search all 6 chapters… e.g. DMA, fork, semaphore, SRTF, TLB',
-    examples: '“DMA”, “fork”, “semaphore”, “SRTF”, or “TLB”',
+    placeholder: 'Search all 7 chapters… e.g. DMA, fork, semaphore, SRTF, TLB, Belady',
+    examples: '“DMA”, “fork”, “semaphore”, “TLB”, or “Belady”',
   },
 }
 

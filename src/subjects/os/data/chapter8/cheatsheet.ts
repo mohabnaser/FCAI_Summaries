@@ -21,7 +21,7 @@ export const chapter8CheatSheetGroups: CheatSheetGroup[] = [
       {
         expr: 'Logical (CPU) == Physical (RAM)  [Compile / Load]   vs   Logical ≠ Physical  [Execution]',
         label: t('**Logical vs. Physical Address Space**', '**الفضاء المنطقي مقابل الفيزيائي**'),
-        note: t('User programs see ONLY logical addresses; MMU maps logical → physical at runtime.', 'برنامج المستخدم يرى المنطقي فقط؛ وتترجم الـ MMU من منطقي → فيزيائي.'),
+        note: t('User programs see ONLY logical addresses; MMU maps logical → physical at runtime.', 'برنامج المستخدم يرى المنطقي فقط؛ وتترجم الـ `MMU` من منطقي إلى فيزيائي.'),
       },
     ],
     points: [
@@ -35,7 +35,7 @@ export const chapter8CheatSheetGroups: CheatSheetGroup[] = [
       ),
       t(
         '**Swapping:** moves process temporarily to **backing store**; **major cost = transfer time** (`100 MB` out+in @ `50 MB/s` = `4000 ms`). Never swap with pending I/O without kernel **double buffering**. Mobile: **Android** terminates apps; **iOS** asks apps to release memory.',
-        '**Swapping:** ينقل العملية مؤقتًا للـ **backing store** وأكبر تكلفته هي **زمن النقل (`transfer time`)**. لا تبدّل مع I/O معلق دون **double buffering**. والهواتف: **Android** يُنهي التطبيقات و**iOS** يطلب التحرير.',
+        '**Swapping:** ينقل العملية مؤقتًا للـ **backing store** وأكبر تكلفته هي **زمن النقل (`transfer time`)**. لا تبدّل مع I/O معلق دون **double buffering**. والهواتف: **Android** يُنهي التطبيقات، و **iOS** يطلب التحرير.',
       ),
     ],
   },
@@ -129,7 +129,7 @@ export const chapter8CheatSheetGroups: CheatSheetGroup[] = [
     points: [
       t(
         '**3 Compact Page-Table Structures:** **Hierarchical** (2-level `12|10|10` for 32-bit; 64-bit 3-level needs 4 accesses), **Hashed** (`>32-bit` linked collision chains `(p, r, next)`), **Inverted** (one `<pid, p>` entry per physical frame → **decreases RAM, increases search time**, harder sharing).',
-        '**الهياكل الثلاثة لجدول الصفحات:** **Hierarchical** (متعدد المستويات)، **Hashed** (لأكثر من `32-bit`)، و**Inverted** (مدخل لكل إطار فيزيائي ← **يقلّل الذاكرة ويزيد زمن البحث** ويُصعّب المشاركة).',
+        '**الهياكل الثلاثة لجدول الصفحات:** **Hierarchical** (متعدد المستويات)، **Hashed** (لأكثر من `32-bit`)، و **Inverted** (مدخل لكل إطار فيزيائي ← **يقلّل الذاكرة ويزيد زمن البحث** ويُصعّب المشاركة).',
       ),
     ],
   },
@@ -142,7 +142,7 @@ export const chapter8HighYieldTraps: LText[] = [
   ),
   t(
     '**MMU direction:** Maps **logical → physical** (never physical → logical), and user programs deal **only** with logical addresses.',
-    '**اتجاه الـ MMU:** تترجم من **منطقي → فيزيائي** (وليس العكس)، وبرنامج المستخدم يرى المنطقي فقط.',
+    '**اتجاه الـ MMU:** تترجم من **منطقي إلى فيزيائي** (وليس العكس)، وبرنامج المستخدم يرى المنطقي فقط.',
   ),
   t(
     '**Compaction fixes EXTERNAL fragmentation only** (never internal!) and works **only** with execution-time relocation.',

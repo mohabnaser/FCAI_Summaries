@@ -13,6 +13,7 @@ import { chapter3Questions } from '../chapter3/questions'
 import { chapter5Questions } from '../chapter5/questions'
 import { chapter6Questions } from '../chapter6/questions'
 import { chapter8Questions } from '../chapter8/questions'
+import { chapter9Questions } from '../chapter9/questions'
 
 /**
  * Question modules are grouped by the original lecture topic they were audited
@@ -38,7 +39,14 @@ export const chapter1Questions: Question[] = [
   ...section11Questions,
 ].map((question) => ({ ...question, chapterId: 'chapter-1' as const }))
 
-export { chapter2Questions, chapter3Questions, chapter5Questions, chapter6Questions, chapter8Questions }
+export {
+  chapter2Questions,
+  chapter3Questions,
+  chapter5Questions,
+  chapter6Questions,
+  chapter8Questions,
+  chapter9Questions,
+}
 
 /** Every implementation across all chapters. Question IDs are globally unique. */
 export const allQuestions: Question[] = [
@@ -48,6 +56,7 @@ export const allQuestions: Question[] = [
   ...chapter5Questions,
   ...chapter6Questions,
   ...chapter8Questions,
+  ...chapter9Questions,
 ]
 
 export const questionsById = new Map(allQuestions.map((question) => [question.id, question]))

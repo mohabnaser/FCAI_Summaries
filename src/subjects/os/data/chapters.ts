@@ -5,6 +5,7 @@ import { chapter3Meta, chapter3Sections } from './chapter3'
 import { chapter5Meta, chapter5Sections } from './chapter5'
 import { chapter6Meta, chapter6Sections } from './chapter6'
 import { chapter8Meta, chapter8Sections } from './chapter8'
+import { chapter9Meta, chapter9Sections } from './chapter9'
 import {
   chapter1Questions,
   chapter2Questions,
@@ -12,6 +13,7 @@ import {
   chapter5Questions,
   chapter6Questions,
   chapter8Questions,
+  chapter9Questions,
 } from './questions'
 import {
   chapter1SectionQuizzes,
@@ -25,6 +27,8 @@ import {
   chapter6SectionQuizzes,
   chapter8FinalAssessmentQuiz,
   chapter8SectionQuizzes,
+  chapter9FinalAssessmentQuiz,
+  chapter9SectionQuizzes,
   finalAssessmentQuiz,
 } from './quizzes'
 import {
@@ -34,6 +38,7 @@ import {
   chapter5Coverage,
   chapter6Coverage,
   chapter8Coverage,
+  chapter9Coverage,
   type ChapterCoverage,
 } from './coverage'
 import { cheatSheetGroups, highYieldTraps, type CheatSheetGroup } from './cheatsheet'
@@ -42,6 +47,7 @@ import { chapter3CheatSheetGroups, chapter3HighYieldTraps } from './chapter3/che
 import { chapter5CheatSheetGroups, chapter5HighYieldTraps } from './chapter5/cheatsheet'
 import { chapter6CheatSheetGroups, chapter6HighYieldTraps } from './chapter6/cheatsheet'
 import { chapter8CheatSheetGroups, chapter8HighYieldTraps } from './chapter8/cheatsheet'
+import { chapter9CheatSheetGroups, chapter9HighYieldTraps } from './chapter9/cheatsheet'
 import { osPath } from '../paths'
 
 /** Fallback per-chapter final-night checklists used if a chapter's metadata does not define one. */
@@ -197,6 +203,7 @@ const defaultChecklists: Record<ChapterId, LText[]> = {
     },
   ],
   'chapter-8': chapter8Meta.checklist ?? [],
+  'chapter-9': chapter9Meta.checklist ?? [],
 }
 
 /** Everything a chapter needs: one registry entry per chapter, no per-chapter page code. */
@@ -292,6 +299,15 @@ export const chapters: ChapterBundle[] = [
     chapter8FinalAssessmentQuiz,
     { groups: chapter8CheatSheetGroups, traps: chapter8HighYieldTraps },
     chapter8Coverage,
+  ),
+  bundle(
+    chapter9Meta,
+    chapter9Sections,
+    chapter9Questions,
+    chapter9SectionQuizzes,
+    chapter9FinalAssessmentQuiz,
+    { groups: chapter9CheatSheetGroups, traps: chapter9HighYieldTraps },
+    chapter9Coverage,
   ),
 ]
 

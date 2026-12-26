@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bookmark, Cpu, Gem, Home, Hourglass, Menu, Moon, Palette, PanelLeftClose, PanelLeftOpen, SunMoon, Sunset, Trophy } from 'lucide-react'
+import { ArrowRight, Bookmark, Cpu, Gem, Home, Hourglass, Layers, Menu, Moon, Palette, PanelLeftClose, PanelLeftOpen, SunMoon, Sunset, Trophy } from 'lucide-react'
 import { LanguageToggle } from '../ui/LanguageToggle'
 import { useProgress } from '../../context/ProgressContext'
 import { resolveTheme, useThemePreference, type ThemePreference } from '../../context/ThemeContext'
@@ -40,6 +40,7 @@ const themeCopy: Record<ThemePreference, { label: string; icon: typeof Moon }> =
   jade: { label: 'Theme: jade', icon: Gem },
   garnet: { label: 'Theme: garnet', icon: Hourglass },
   cobalt: { label: 'Theme: cobalt', icon: Cpu },
+  iris: { label: 'Theme: iris', icon: Layers },
 }
 
 function ThemeToggle() {

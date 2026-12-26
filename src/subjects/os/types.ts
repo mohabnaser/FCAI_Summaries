@@ -8,16 +8,17 @@ export interface LText {
 
 export type CalloutTone = 'exam' | 'warning' | 'insight' | 'misconception' | 'definition'
 
-export type ChapterId = 'chapter-1' | 'chapter-2' | 'chapter-3' | 'chapter-5' | 'chapter-6' | 'chapter-8'
+export type ChapterId = 'chapter-1' | 'chapter-2' | 'chapter-3' | 'chapter-5' | 'chapter-6' | 'chapter-8' | 'chapter-9'
 
 /**
  * Visual theme. `night` is the original blue-black; `bloom` is the bright pink-led
  * multi-colour theme; `sunset` is the warm apricot-on-deep-sea theme; `jade` is the
  * high-contrast jade-on-graphite theme with solid surfaces; `garnet` is the gold-on-wine
  * theme of Chapter 6 with a faint time-ruler motif; `cobalt` is the sapphire-on-blueprint
- * theme of Chapter 8 (Main Memory).
+ * theme of Chapter 8 (Main Memory); `iris` is the royal-indigo virtual-strata theme of
+ * Chapter 9 (Virtual Memory).
  */
-export type ThemeId = 'night' | 'bloom' | 'sunset' | 'jade' | 'garnet' | 'cobalt'
+export type ThemeId = 'night' | 'bloom' | 'sunset' | 'jade' | 'garnet' | 'cobalt' | 'iris'
 
 export interface ChapterMeta {
   id: ChapterId
@@ -99,6 +100,13 @@ export type VisualId =
   | 'tlb-eat-lab'
   | 'page-table-architect'
   | 'translation-compare-studio'
+  // Chapter 9
+  | 'demand-paging-fault'
+  | 'demand-eat-lab'
+  | 'page-replacement-lab'
+  | 'clock-second-chance'
+  | 'frame-allocation-lab'
+  | 'thrashing-working-set'
 
 /** Semantic accent colours shared by every visual block. */
 export type Tone = 'cyan' | 'teal' | 'violet' | 'amber' | 'rose' | 'lime'

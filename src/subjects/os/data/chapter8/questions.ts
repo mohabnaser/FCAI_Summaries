@@ -230,7 +230,7 @@ export const chapter8Questions: Question[] = [
     },
     takeaway: {
       en: 'CPU → Logical; MMU → Physical.',
-      ar: 'الـ CPU → منطقي؛ الـ MMU → فيزيائي.',
+      ar: 'الـ `CPU` يولّد المنطقي؛ والـ `MMU` تخرج الفيزيائي.',
     },
   },
   {
@@ -283,7 +283,7 @@ export const chapter8Questions: Question[] = [
     },
     takeaway: {
       en: 'MMU maps Logical → Physical.',
-      ar: 'الـ MMU تترجم منطقي → فيزيائي.',
+      ar: 'الـ `MMU` تترجم من منطقي إلى فيزيائي.',
     },
   },
   {
@@ -1144,7 +1144,7 @@ export const chapter8Questions: Question[] = [
     },
     takeaway: {
       en: '2D logical → 1D physical = Segment Table.',
-      ar: 'منطقي ثنائي الأبعاد → فيزيائي أحادي البعد = `Segment Table`.',
+      ar: 'منطقي ثنائي الأبعاد إلى فيزيائي أحادي البعد = `Segment Table`.',
     },
   },
   {
@@ -1519,7 +1519,7 @@ export const chapter8Questions: Question[] = [
     },
     takeaway: {
       en: 'TLB caches logical → physical translations.',
-      ar: 'الـ `TLB` تخزّن ترجمات منطقي → فيزيائي.',
+      ar: 'الـ `TLB` تخزّن ترجمات المنطقي إلى الفيزيائي.',
     },
   },
   {
@@ -1546,7 +1546,7 @@ export const chapter8Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '`Page size = Frame size = Physical RAM / Number of frames = 64 KB / 16 = 4 KB`.',
-      ar: '`حجم الصفحة = حجم الإطار = 64 KB ÷ 16 = 4 KB`.',
+      ar: 'حجم الصفحة = حجم الإطار = `64 KB ÷ 16 = 4 KB`.',
     },
     takeaway: {
       en: 'Page size = Frame size = RAM ÷ Frames.',
@@ -1742,7 +1742,7 @@ export const chapter8Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '`8 pages = 2^3` → `p = 3 bits`. `2 KB = 2048 B = 2^11` → `d = 11 bits`. Total logical address = `3 + 11 = 14 bits`.',
-      ar: '`8 صفحات = 2^3` ← `p = 3`، و`2 KB = 2^11` ← `d = 11`. إذن العنوان المنطقي = `3 + 11 = 14 bits`.',
+      ar: 'عدد الصفحات `8 = 2^3` ← `p = 3`، وحجم الصفحة `2 KB = 2^11` ← `d = 11`. إذن العنوان المنطقي = `3 + 11 = 14 bits`.',
     },
     takeaway: {
       en: 'Logical bits = log2(8) + log2(2048) = 3 + 11 = 14 bits.',
@@ -1770,7 +1770,7 @@ export const chapter8Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '`64 frames = 2^6` → `f = 6 bits`. Offset stays `d = 11 bits` (`2 KB = 2^11`). Total physical address = `6 + 11 = 17 bits`.',
-      ar: '`64 إطارًا = 2^6` ← `f = 6`، والإزاحة كما هي `d = 11`. إذن العنوان الفيزيائي = `6 + 11 = 17 bits`.',
+      ar: 'عدد الإطارات `64 = 2^6` ← `f = 6`، والإزاحة كما هي `d = 11`. إذن العنوان الفيزيائي = `6 + 11 = 17 bits`.',
     },
     takeaway: {
       en: 'Physical bits = log2(64) + log2(2048) = 6 + 11 = 17 bits.',
@@ -1825,7 +1825,7 @@ export const chapter8Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '• Page size `= 1024 words = 2^10` ⇒ offset `d = 10 bits`.\n• **a. Logical:** `8 pages = 2^3` ⇒ `p = 3 bits` ⇒ `3 + 10 = 13 bits`.\n• **b. Physical:** `32 frames = 2^5` ⇒ `f = 5 bits` ⇒ `5 + 10 = 15 bits`.',
-      ar: '• حجم الصفحة `1024 = 2^10` ← الإزاحة `d = 10` بت.\n• **أ. المنطقي:** `8 صفحات = 2^3` ← `3 + 10 = 13` بت.\n• **ب. الفيزيائي:** `32 إطارًا = 2^5` ← `5 + 10 = 15` بت.',
+      ar: '• حجم الصفحة `1024 = 2^10` ← الإزاحة `d = 10` بت.\n• **أ. المنطقي:** `8 = 2^3` صفحات ← `3 + 10 = 13` بت.\n• **ب. الفيزيائي:** `32 = 2^5` إطارًا ← `5 + 10 = 15` بت.',
     },
     takeaway: {
       en: 'Always compute offset d = log2(page size) first, then add p for logical and f for physical.',
@@ -1886,7 +1886,7 @@ export const chapter8Questions: Question[] = [
       {
         id: 'hashed',
         label: { en: '2. Hashed page tables (>32-bit, hash + linked chain)', ar: '2. جداول الصفحات بالـ Hash (قائمة مترابطة)' },
-        anyOf: ['hashed*', 'hash*'],
+        anyOf: ['hashed*', 'chain*', 'linked*', 'bucket*', 'collision*'],
         required: true,
       },
       {
@@ -1936,7 +1936,7 @@ export const chapter8Questions: Question[] = [
       {
         id: 'sharing',
         label: { en: 'Segmentation shares reentrant module as one logical segment (one entry vs multiple pages)', ar: 'مشاركة وحدة `reentrant` كمقطع واحد بمدخل واحد مقابل عدة صفحات في الـ paging' },
-        anyOf: ['segment*', 'single*', 'reentrant*', 'entry*', 'multiple page*'],
+        anyOf: ['reentrant*', 'share*', 'sharing*', 'single*segment*', 'one*segment*', 'segment-table entry*'],
         required: true,
       },
       {
@@ -1986,7 +1986,7 @@ export const chapter8Questions: Question[] = [
       {
         id: 'pow2',
         label: { en: 'Power-of-2 page size makes (p, d) simple bit splitting (no division)', ar: 'قوة للعدد 2 تجعل التقسيم إلى `(p, d)` فصل بتّات فوري بلا قسمة' },
-        anyOf: ['bit*', 'split*', 'extract*', 'division*', 'shift*', 'offset*', 'binary*'],
+        anyOf: ['split*', 'extract*', 'division*', 'modulo*', 'shift*', 'binary*', 'power*2*', '2^n*'],
         required: true,
       },
       {
@@ -2079,7 +2079,7 @@ export const chapter8Questions: Question[] = [
       {
         id: 'ex-contig',
         label: { en: 'Contiguous: check < limit and add relocation (base) + logical with example', ar: 'المتصل: فحص `limit` وجمع `relocation + logical` مع مثال رقمي' },
-        anyOf: ['relocation*', 'limit*', 'contiguous*'],
+        anyOf: ['relocation*', 'contiguous*'],
         required: true,
       },
       {

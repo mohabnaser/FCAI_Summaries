@@ -64,7 +64,7 @@ export const section2Contiguous: Section = {
           title: 'Binding, Pending I/O & Mobile OSs',
           body: t(
             'Returning to a different physical address requires **execution-time binding**. Never swap a process with **pending I/O** (or use kernel **double buffering**). Mobile OSs avoid swapping: **Android** terminates apps; **iOS** asks apps to release memory.',
-            'العودة لعنوان مختلف تتطلب **execution-time binding**. يُمنع إخراج عملية لها **pending I/O** (إلا عبر **double buffering**). والهواتف لا تدعمه: **Android** يُنهي التطبيقات، و**iOS** يطلب منها تحرير الذاكرة.',
+            'العودة لعنوان مختلف تتطلب **execution-time binding**. يُمنع إخراج عملية لها **pending I/O** (إلا عبر **double buffering**). والهواتف لا تدعمه: **Android** يُنهي التطبيقات، و **iOS** يطلب منها تحرير الذاكرة.',
           ),
           chips: ['Double buffering', 'Android / iOS'],
         },

@@ -40,7 +40,7 @@ export const chapter8Meta: ChapterMeta = {
     },
     {
       en: 'Segmentation supports the user view (2D <s, d> → base + d); STBR = table location, STLR = number of segments (s < STLR), limit = segment length. Eliminates internal frag & makes reentrant sharing easy.',
-      ar: 'الـ Segmentation يدعم رؤية المستخدم (<s, d> → base + d)؛ STBR للموقع و STLR لعدد المقاطع (s < STLR). يلغي التجزئة الداخلية ويسهّل مشاركة الكود.',
+      ar: 'الـ Segmentation يدعم رؤية المستخدم (تحويل <s, d> إلى base + d)؛ STBR للموقع و STLR لعدد المقاطع (s < STLR). يلغي التجزئة الداخلية ويسهّل مشاركة الكود.',
     },
     {
       en: 'Paging supports the system view (fixed pages/frames = 2^n): eliminates external frag, has internal frag in last frame. Logical = p + d, Physical = f + d; TLB fixes the 2-memory-access penalty (EAT = (m+ε)α + (2m+ε)(1−α)).',

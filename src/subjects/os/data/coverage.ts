@@ -5,6 +5,7 @@ import { chapter3ExamAudits } from './chapter3/exams'
 import { chapter5ExamAudits } from './chapter5/exams'
 import { chapter6ExamAudits } from './chapter6/exams'
 import { chapter8ExamAudits } from './chapter8/exams'
+import { chapter9ExamAudits } from './chapter9/exams'
 import { allQuestions } from './questions'
 
 export interface SourceMapping {
@@ -155,6 +156,7 @@ export const chapter3Coverage = buildChapterCoverage('chapter-3', chapter3ExamAu
 export const chapter5Coverage = buildChapterCoverage('chapter-5', chapter5ExamAudits)
 export const chapter6Coverage = buildChapterCoverage('chapter-6', chapter6ExamAudits)
 export const chapter8Coverage = buildChapterCoverage('chapter-8', chapter8ExamAudits)
+export const chapter9Coverage = buildChapterCoverage('chapter-9', chapter9ExamAudits)
 
 // Chapter 1 names kept for existing callers and tests.
 export const examCoverage = chapter1Coverage.examCoverage
