@@ -16,40 +16,52 @@ interface Call {
   note?: string
 }
 
-const categoryStyle: Record<Category, { label: string; chip: string }> = {
-  device: { label: 'device / console I/O', chip: 'border-violet-neon/40 bg-violet-neon/[0.08] text-violet-neon' },
-  file: { label: 'file management', chip: 'border-teal-neon/40 bg-teal-neon/[0.08] text-teal-neon' },
-  process: { label: 'process control', chip: 'border-amber-neon/40 bg-amber-neon/[0.08] text-amber-neon' },
+const categoryStyle: Record<Category, { label: string; labelAr: string; chip: string }> = {
+  device: {
+    label: 'device / console I/O',
+    labelAr: 'أجهزة وشاشة',
+    chip: 'border-violet-neon/40 bg-violet-neon/[0.08] text-violet-neon',
+  },
+  file: {
+    label: 'file management',
+    labelAr: 'إدارة ملفات',
+    chip: 'border-teal-neon/40 bg-teal-neon/[0.08] text-teal-neon',
+  },
+  process: {
+    label: 'process control',
+    labelAr: 'تحكم عمليات',
+    chip: 'border-amber-neon/40 bg-amber-neon/[0.08] text-amber-neon',
+  },
 }
 
 const BLOCKS = 3
 
 function buildCalls(scenario: Scenario): Call[] {
   const calls: Call[] = [
-    { label: 'Write prompt to screen', ar: 'اطبع رسالة تطلب اسم الملف المصدر على الشاشة', category: 'device', note: 'acquire input file name' },
-    { label: 'Accept input', ar: 'اقرأ اسم الملف المصدر من المستخدم', category: 'device', note: 'acquire input file name' },
-    { label: 'Write prompt to screen', ar: 'اطبع رسالة تطلب اسم الملف الهدف على الشاشة', category: 'device', note: 'acquire output file name' },
-    { label: 'Accept input', ar: 'اقرأ اسم الملف الهدف من المستخدم', category: 'device', note: 'acquire output file name' },
-    { label: 'Open the input file', ar: 'افتح ملف الإدخال (`open`)', category: 'file' },
+    { label: 'Write prompt to screen', ar: 'طباعة رسالة طلب اسم ملف الإدخال على الشاشة', category: 'device', note: 'acquire input name' },
+    { label: 'Accept input', ar: 'قراءة اسم ملف الإدخال من المستخدم', category: 'device', note: 'acquire input name' },
+    { label: 'Write prompt to screen', ar: 'طباعة رسالة طلب اسم ملف الإخراج على الشاشة', category: 'device', note: 'acquire output name' },
+    { label: 'Accept input', ar: 'قراءة اسم ملف الإخراج من المستخدم', category: 'device', note: 'acquire output name' },
+    { label: 'Open the input file', ar: 'فتح ملف الإدخال (open)', category: 'file' },
   ]
   if (scenario === 'missing-input') {
     return [
       ...calls,
       {
         label: 'File doesn’t exist → abort',
-        ar: 'الملف غير موجود — إنهاء غير طبيعي للبرنامج (`abort`)',
+        ar: 'ملف الإدخال غير موجود — إنهاء غير طبيعي للبرنامج (abort)',
         category: 'process',
         note: 'abnormal termination',
       },
     ]
   }
-  calls.push({ label: 'Create output file', ar: 'أنشئ ملف الإخراج (`create`)', category: 'file' })
+  calls.push({ label: 'Create output file', ar: 'إنشاء ملف الإخراج (create)', category: 'file' })
   if (scenario === 'output-exists') {
     return [
       ...calls,
       {
         label: 'File exists → abort',
-        ar: 'ملف الإخراج موجود بالفعل — إنهاء غير طبيعي (`abort`)',
+        ar: 'ملف الإخراج موجود بالفعل — إنهاء غير طبيعي (abort)',
         category: 'process',
         note: 'abnormal termination',
       },
@@ -58,46 +70,49 @@ function buildCalls(scenario: Scenario): Call[] {
   for (let block = 1; block <= BLOCKS; block += 1) {
     calls.push({
       label: `Read from input file (block ${block})`,
-      ar: `اقرأ \`block ${block}\` من ملف الإدخال`,
+      ar: `قراءة block ${block} من ملف الإدخال`,
       category: 'file',
       note: 'loop',
     })
     calls.push({
       label: `Write to output file (block ${block})`,
-      ar: `اكتب \`block ${block}\` في ملف الإخراج`,
+      ar: `كتابة block ${block} في ملف الإخراج`,
       category: 'file',
       note: 'loop',
     })
   }
   calls.push(
-    { label: 'Read from input file → fails (end of file)', ar: 'القراءة وصلت لنهاية الملف (`EOF`) فاللوب بتقف', category: 'file', note: 'loop ends: until read fails' },
-    { label: 'Close output file', ar: 'اقفل ملف الإخراج (`close`)', category: 'file' },
-    { label: 'Write completion message to screen', ar: 'اطبع رسالة إتمام النسخ على الشاشة', category: 'device' },
-    { label: 'Terminate normally', ar: 'إنهاء طبيعي للبرنامج (`exit`)', category: 'process' },
+    { label: 'Read from input file → fails (EOF)', ar: 'القراءة تصل لنهاية الملف (EOF) فتتوقف الحلقة', category: 'file', note: 'until read fails' },
+    { label: 'Close output file', ar: 'إغلاق ملف الإخراج (close)', category: 'file' },
+    { label: 'Write completion message to screen', ar: 'طباعة رسالة إتمام النسخ على الشاشة', category: 'device' },
+    { label: 'Terminate normally', ar: 'إنهاء طبيعي للبرنامج (exit)', category: 'process' },
   )
   return calls
 }
 
-const scenarioText: Record<Scenario, { label: string; text: LText }> = {
+const scenarioText: Record<Scenario, { label: string; labelAr: string; text: LText }> = {
   normal: {
-    label: 'Everything exists',
+    label: 'Normal copy',
+    labelAr: 'نسخ طبيعي',
     text: {
-      en: 'A trivial program, yet every step asks the OS for something. Even a 3-block file needs well over a dozen system calls.',
-      ar: 'برنامج بسيط جدًا، ومع ذلك كل خطوة بتطلب خدمة من الـ OS. حتى ملف فيه 3 `blocks` بيحتاج أكتر من 12 `system call`.',
+      en: 'Even a trivial 3-block file copy issues well over a dozen individual system calls — which is why programmers normally work through a high-level API.',
+      ar: 'حتى نسخ ملف بسيط من 3 blocks يحتاج أكتر من 12 system call فردية — وده السبب إن المبرمجين يعتمدون عادةً على API عالية المستوى.',
     },
   },
   'missing-input': {
-    label: 'Input file missing',
+    label: 'Input missing',
+    labelAr: 'ملف الإدخال مفقود',
     text: {
-      en: '“If file doesn’t exist, abort” — the program ends abnormally right after open() fails.',
-      ar: 'لو الملف المصدر مش موجود: البرنامج بيعمل إنهاء غير طبيعي (`abort`) فورًا بعد ما `open()` تفشل.',
+      en: 'If the input file does not exist, the program aborts abnormally right after open() fails.',
+      ar: 'لو ملف الإدخال غير موجود، يتوقف البرنامج فورًا بإنهاء غير طبيعي (abort) بعد فشل open().',
     },
   },
   'output-exists': {
-    label: 'Output already exists',
+    label: 'Output exists',
+    labelAr: 'ملف الإخراج موجود',
     text: {
-      en: '“If file exists, abort” — creating the output file fails, so the copy never starts.',
-      ar: 'لو ملف الإخراج موجود أصلًا: إنشاء الملف بيفشل والنسخ مش بيبدأ خالص (`abort`).',
+      en: 'If the output file already exists, creating it fails and the program aborts before copying begins.',
+      ar: 'لو ملف الإخراج موجود بالفعل، يفشل إنشاؤه ويتوقف البرنامج قبل بدء النسخ (abort).',
     },
   },
 }
@@ -129,12 +144,12 @@ export function FileCopySyscallsVisual({ title, hint }: { title: LText; hint?: L
       title={title}
       hint={
         hint ?? {
-          en: 'Pick a scenario and step through every system call.',
-          ar: 'اختار سيناريو وامشي خطوة بخطوة مع كل `system call`.',
+          en: 'Pick a scenario and step through every system call in the copy sequence.',
+          ar: 'اختار سيناريو وتتبّع كل system call في سلسلة النسخ خطوة بخطوة.',
         }
       }
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2" dir="ltr">
         {(Object.keys(scenarioText) as Scenario[]).map((candidate) => (
           <button
             key={candidate}
@@ -145,18 +160,29 @@ export function FileCopySyscallsVisual({ title, hint }: { title: LText; hint?: L
             }}
             aria-pressed={scenario === candidate}
             className={cn(
-              'rounded-lg border px-3 py-1.5 text-[0.8rem] font-semibold transition-colors',
+              'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.8rem] font-semibold transition-colors',
               scenario === candidate
                 ? 'border-cyan-neon/50 bg-cyan-neon/10 text-cyan-neon'
                 : 'border-line-soft bg-ink-900/50 text-mist-400 hover:text-mist-100',
             )}
           >
-            {scenarioText[candidate].label}
+            <span>{scenarioText[candidate].label}</span>
+            {isArabic ? (
+              <>
+                <span aria-hidden="true" className="opacity-45">·</span>
+                <span className="font-arabic text-[0.74rem] font-normal opacity-85" lang="ar" dir="rtl">
+                  {scenarioText[candidate].labelAr}
+                </span>
+              </>
+            ) : null}
           </button>
         ))}
       </div>
 
-      <div className="mt-3 flex items-center justify-center gap-3 rounded-xl border border-line-soft bg-ink-950/50 px-3 py-2.5 text-[0.82rem] text-mist-200">
+      <div
+        className="mt-3 flex items-center justify-center gap-3 rounded-xl border border-line-soft bg-ink-950/50 px-3 py-2.5 text-[0.82rem] text-mist-200"
+        dir="ltr"
+      >
         <span className="inline-flex items-center gap-1.5">
           <FileText className="h-4 w-4 text-teal-neon" aria-hidden="true" /> source file
         </span>
@@ -167,7 +193,10 @@ export function FileCopySyscallsVisual({ title, hint }: { title: LText; hint?: L
       </div>
 
       <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
-        <ol className="max-h-[22rem] space-y-1 overflow-y-auto rounded-xl border border-line-soft bg-ink-950/50 p-2.5" aria-label="System-call sequence">
+        <ol
+          className="max-h-[22rem] space-y-1 overflow-y-auto rounded-xl border border-line-soft bg-ink-950/50 p-2.5"
+          aria-label="System-call sequence"
+        >
           {calls.map((call, index) => (
             <li
               key={`${call.label}-${index}`}
@@ -179,9 +208,11 @@ export function FileCopySyscallsVisual({ title, hint }: { title: LText; hint?: L
                 index > step && 'opacity-45',
               )}
             >
-              <span className="mt-0.5 w-6 flex-none text-right font-mono text-[0.68rem] text-mist-500">{index + 1}</span>
+              <span className="mt-0.5 w-6 flex-none text-right font-mono text-[0.68rem] text-mist-500">
+                {index + 1}
+              </span>
               <span className="min-w-0 flex-1 text-mist-100">
-                <span className="block">
+                <span className="block" dir="ltr">
                   {call.label}
                   {call.note ? <span className="ms-1.5 text-[0.7rem] text-mist-500">· {call.note}</span> : null}
                 </span>
@@ -191,7 +222,12 @@ export function FileCopySyscallsVisual({ title, hint }: { title: LText; hint?: L
                   </span>
                 ) : null}
               </span>
-              <span className={cn('mt-0.5 hidden flex-none rounded-md border px-1.5 py-0.5 font-mono text-[0.6rem] sm:inline', categoryStyle[call.category].chip)}>
+              <span
+                className={cn(
+                  'mt-0.5 hidden flex-none rounded-md border px-1.5 py-0.5 font-mono text-[0.6rem] sm:inline',
+                  categoryStyle[call.category].chip,
+                )}
+              >
                 {call.category}
               </span>
             </li>
@@ -200,12 +236,24 @@ export function FileCopySyscallsVisual({ title, hint }: { title: LText; hint?: L
 
         <div className="space-y-2">
           <div className="rounded-xl border border-line-soft bg-ink-900/55 p-3">
-            <p className="font-mono text-[0.62rem] uppercase tracking-wider text-mist-500">System calls so far</p>
+            <p className="inline-flex items-center gap-1.5 font-mono text-[0.62rem] uppercase tracking-wider text-mist-500" dir="ltr">
+              <span>System calls so far</span>
+              {isArabic ? (
+                <>
+                  <span aria-hidden="true" className="opacity-45">·</span>
+                  <span className="font-arabic normal-case tracking-normal" lang="ar" dir="rtl">
+                    عدد النداءات
+                  </span>
+                </>
+              ) : null}
+            </p>
             <p className="mt-1 font-display text-[2rem] font-bold leading-none text-cyan-neon">{done.length}</p>
             <ul className="mt-2 space-y-1">
               {(Object.keys(categoryStyle) as Category[]).map((category) => (
                 <li key={category} className="flex items-center justify-between gap-2 text-[0.76rem]">
-                  <span className={cn('rounded-md border px-1.5 py-0.5', categoryStyle[category].chip)}>{categoryStyle[category].label}</span>
+                  <span className={cn('rounded-md border px-1.5 py-0.5', categoryStyle[category].chip)}>
+                    {isArabic ? categoryStyle[category].labelAr : categoryStyle[category].label}
+                  </span>
                   <span className="font-mono text-mist-200">{counts[category]}</span>
                 </li>
               ))}

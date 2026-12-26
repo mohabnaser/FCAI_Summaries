@@ -1,53 +1,74 @@
 import { useEffect, useState } from 'react'
 import type { LText } from '../../../types'
 import { BilingualProse } from '../../ui/Text'
+import { useLanguage } from '../../../context/LanguageContext'
 import { cn } from '../../../lib/cn'
 import { StepControls, VisualFrame } from '../VisualFrame'
 
 type Who = 'P' | 'C'
 type Op = { who: Who; text: string; apply: (s: Regs) => Regs }
-type Regs = { counter: number; r1: number | null; r2: number | null }
+type Regs = { counter: number; r1: number | null; r2: number | null; overwrittenFrom: number | null }
 
-const load1: Op = { who: 'P', text: 'register1 = counter', apply: (s) => ({ ...s, r1: s.counter }) }
-const add1: Op = { who: 'P', text: 'register1 = register1 + 1', apply: (s) => ({ ...s, r1: (s.r1 ?? 0) + 1 }) }
-const store1: Op = { who: 'P', text: 'counter = register1', apply: (s) => ({ ...s, counter: s.r1 ?? s.counter }) }
-const load2: Op = { who: 'C', text: 'register2 = counter', apply: (s) => ({ ...s, r2: s.counter }) }
-const sub2: Op = { who: 'C', text: 'register2 = register2 - 1', apply: (s) => ({ ...s, r2: (s.r2 ?? 0) - 1 }) }
-const store2: Op = { who: 'C', text: 'counter = register2', apply: (s) => ({ ...s, counter: s.r2 ?? s.counter }) }
+const load1: Op = { who: 'P', text: 'register1 = counter', apply: (s) => ({ ...s, r1: s.counter, overwrittenFrom: null }) }
+const add1: Op = { who: 'P', text: 'register1 = register1 + 1', apply: (s) => ({ ...s, r1: (s.r1 ?? 0) + 1, overwrittenFrom: null }) }
+const store1: Op = {
+  who: 'P',
+  text: 'counter = register1',
+  apply: (s) => ({
+    ...s,
+    overwrittenFrom: s.counter !== 5 ? s.counter : null,
+    counter: s.r1 ?? s.counter,
+  }),
+}
+const load2: Op = { who: 'C', text: 'register2 = counter', apply: (s) => ({ ...s, r2: s.counter, overwrittenFrom: null }) }
+const sub2: Op = { who: 'C', text: 'register2 = register2 - 1', apply: (s) => ({ ...s, r2: (s.r2 ?? 0) - 1, overwrittenFrom: null }) }
+const store2: Op = {
+  who: 'C',
+  text: 'counter = register2',
+  apply: (s) => ({
+    ...s,
+    overwrittenFrom: s.counter !== 5 ? s.counter : null,
+    counter: s.r2 ?? s.counter,
+  }),
+}
 
-const modes: Array<{ id: string; label: string; ops: Op[]; verdict: LText }> = [
+const modes: Array<{ id: string; label: string; labelAr: string; ops: Op[]; verdict: LText }> = [
   {
     id: 'race',
     label: 'Interleaved (S0–S5)',
+    labelAr: 'تداخل S0–S5',
     ops: [load1, add1, load2, sub2, store1, store2],
     verdict: {
-      en: 'counter = **4**, but one item was produced and one consumed, so it should still be 5. Both processes read 5 before either wrote — the consumer’s write overwrote the producer’s.',
-      ar: 'قيمة `counter = 4`، مع إننا أنتجنا عنصر واستهلكنا عنصر، فالمفروض تفضل `5`. الاتنين قرأوا `5` قبل ما أي واحد يكتب — فكتابة الـ consumer مسحت كتابة الـ producer.',
+      en: 'Final `counter = 4` (should be **5**). Both processes read `5` before either wrote — at `S5` the consumer overwrote the producer’s `6` with `4` (**lost update / race condition**).',
+      ar: 'النتيجة `counter = 4` بدلًا من **5**. العمليتان قرأتا `5` قبل أن تكتب إحداهما، وفي `S5` مسحت كتابة الـ consumer قيمة `6` وكتبت `4` (**race condition**).',
     },
   },
   {
     id: 'race6',
     label: 'Swap S4 and S5',
+    labelAr: 'عكس S4 و S5',
     ops: [load1, add1, load2, sub2, store2, store1],
     verdict: {
-      en: 'counter = **6** — wrong in the other direction. Same six instructions, a different order, a different answer: **a race condition**.',
-      ar: 'قيمة `counter = 6` — غلط في الاتجاه التاني. نفس الست تعليمات بترتيب مختلف ادت نتيجة مختلفة: ده تعريف الـ **`race condition`**.',
+      en: 'Final `counter = 6` — wrong in the opposite direction. The exact same six instructions in a different interleaving yield a different value: a classic **race condition**.',
+      ar: 'النتيجة `counter = 6` — خطأ في الاتجاه المعاكس. نفس الست تعليمات بترتيب مختلف أعطت نتيجة مختلفة: هذا هو تعريف **race condition**.',
     },
   },
   {
     id: 'serial',
-    label: 'One after the other',
+    label: 'Atomic (no interleaving)',
+    labelAr: 'تنفيذ متسلسل آمن',
     ops: [load1, add1, store1, load2, sub2, store2],
     verdict: {
-      en: 'counter = **5** — correct. Running each update as a whole (a critical section) gives the right result.',
-      ar: 'قيمة `counter = 5` — صح! لما كل تعديل يتنفّذ كوحدة كاملة (`critical section`) النتيجة بتطلع سليمة.',
+      en: 'Final `counter = 5` — **consistent**. Executing each update atomically inside a **critical section** prevents data inconsistency.',
+      ar: 'النتيجة `counter = 5` — **سليمة تمامًا**. تنفيذ كل تحديث كوحدة كاملة داخل **critical section** يمنع تضارب البيانات.',
     },
   },
 ]
 
-const start: Regs = { counter: 5, r1: null, r2: null }
+const start: Regs = { counter: 5, r1: null, r2: null, overwrittenFrom: null }
 
 export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LText }) {
+  const { isArabic } = useLanguage()
   const [modeId, setModeId] = useState('race')
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -75,12 +96,12 @@ export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LTex
       title={title}
       hint={
         hint ?? {
-          en: 'Pick an interleaving order, then step or press Play.',
-          ar: 'اختار ترتيب التنفيذ، وبعدين امشي خطوة بخطوة أو اضغط Play.',
+          en: 'Pick an interleaving order, then step through S0–S5 or press Play.',
+          ar: 'اختر ترتيب التداخل، ثم تتبّع التعليمات S0–S5 خطوة بخطوة أو اضغط Play.',
         }
       }
     >
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Execution order">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Execution order" dir="ltr">
         {modes.map((entry) => (
           <button
             key={entry.id}
@@ -93,16 +114,26 @@ export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LTex
               setStep(0)
             }}
             className={cn(
-              'rounded-xl border px-2 py-2 text-[0.8rem] font-semibold transition-all',
-              entry.id === modeId ? 'border-cyan-neon bg-cyan-neon/15 text-mist-50' : 'border-line bg-ink-850 text-mist-300 hover:border-cyan-neon/50',
+              'inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-[0.78rem] font-semibold transition-all',
+              entry.id === modeId
+                ? 'border-cyan-neon bg-cyan-neon/15 text-mist-50'
+                : 'border-line bg-ink-850 text-mist-300 hover:border-cyan-neon/50',
             )}
           >
-            {entry.label}
+            <span>{entry.label}</span>
+            {isArabic ? (
+              <>
+                <span aria-hidden="true" className="opacity-45">·</span>
+                <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">
+                  {entry.labelAr}
+                </span>
+              </>
+            ) : null}
           </button>
         ))}
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" dir="ltr">
         <ol className="space-y-1.5">
           {mode.ops.map((op, index) => {
             const executed = index < step
@@ -112,7 +143,11 @@ export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LTex
                 key={`${modeId}-${index}`}
                 className={cn(
                   'flex items-center gap-3 rounded-lg border px-3 py-2 font-mono text-[0.8rem] transition-all',
-                  next ? 'border-amber-neon bg-amber-neon/12' : executed ? 'border-line bg-ink-850' : 'border-line-soft bg-ink-900 opacity-60',
+                  next
+                    ? 'border-amber-neon bg-amber-neon/12'
+                    : executed
+                      ? 'border-line bg-ink-850'
+                      : 'border-line-soft bg-ink-900 opacity-60',
                 )}
               >
                 <span className="w-7 flex-none text-mist-500">S{index}</span>
@@ -124,15 +159,36 @@ export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LTex
             )
           })}
         </ol>
+
         <div className="grid grid-cols-3 gap-2 md:grid-cols-1">
           {[
-            { label: 'register1', value: regs.r1, tone: 'text-cyan-neon border-cyan-neon/50' },
-            { label: 'register2', value: regs.r2, tone: 'text-rose-neon border-rose-neon/50' },
-            { label: 'counter (shared)', value: regs.counter, tone: 'text-amber-neon border-amber-neon/60' },
+            { label: 'register1 (P)', value: regs.r1, tone: 'text-cyan-neon border-cyan-neon/50', overwrite: null as number | null },
+            { label: 'register2 (C)', value: regs.r2, tone: 'text-rose-neon border-rose-neon/50', overwrite: null as number | null },
+            {
+              label: 'counter (shared)',
+              value: regs.counter,
+              tone:
+                done && modeId !== 'serial'
+                  ? 'text-rose-neon border-rose-neon/75 bg-rose-neon/[0.06]'
+                  : done
+                    ? 'text-teal-neon border-teal-neon/70 bg-teal-neon/[0.06]'
+                    : 'text-amber-neon border-amber-neon/60',
+              overwrite: regs.overwrittenFrom,
+            },
           ].map((box) => (
             <div key={box.label} className={cn('rounded-xl border bg-ink-850 px-3 py-2.5', box.tone)}>
               <p className="font-mono text-[0.64rem] uppercase tracking-[0.12em] text-mist-400">{box.label}</p>
-              <p className="mt-0.5 font-display text-[1.6rem] font-bold leading-none">{box.value ?? '—'}</p>
+              <div className="mt-1 flex items-baseline gap-2">
+                {box.overwrite !== null ? (
+                  <span className="font-mono text-[0.95rem] text-mist-500 line-through">{box.overwrite}</span>
+                ) : null}
+                <p className="font-display text-[1.6rem] font-bold leading-none">{box.value ?? '—'}</p>
+                {box.overwrite !== null ? (
+                  <span className="rounded bg-rose-neon/15 px-1.5 py-0.5 font-mono text-[0.62rem] font-bold text-rose-neon">
+                    OVERWRITTEN
+                  </span>
+                ) : null}
+              </div>
             </div>
           ))}
         </div>
@@ -150,8 +206,8 @@ export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LTex
         ) : (
           <BilingualProse
             text={{
-              en: `Start: \`counter = 5\`. Next instruction (S${step}): \`${mode.ops[step].text}\`.`,
-              ar: `البداية: \`counter = 5\`. التعليمة الجاية (\`S${step}\`): \`${mode.ops[step].text}\`.`,
+              en: `Start: \`counter = 5\`. Next instruction (\`S${step}\`): \`${mode.ops[step].text}\`.`,
+              ar: `البداية: \`counter = 5\`. التعليمة التالية (\`S${step}\`): \`${mode.ops[step].text}\`.`,
             }}
             className="text-[0.9rem] text-mist-300"
           />

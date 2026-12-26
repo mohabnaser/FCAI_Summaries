@@ -3,78 +3,79 @@ import { Activity, Cpu, HardDrive, Zap } from 'lucide-react'
 import type { LText } from '../../types'
 import { BilingualProse } from '../ui/Text'
 import { cn } from '../../lib/cn'
-import { VisualFrame } from './VisualFrame'
+import { StepControls, VisualFrame } from './VisualFrame'
 
 const steps = [
   {
-    title: 'A process is running',
+    title: 'User process executing',
     description: {
-      en: 'The CPU is executing process A. The I/O device is idle.',
-      ar: 'الـ CPU بينفّذ `process A`، وجهاز الـ I/O فاضي (`idle`) ومش بيعمل حاجة دلوقتي.',
+      en: 'The CPU executes the user process normally while the I/O device sits idle.',
+      ar: 'الـ CPU بينفّذ عملية المستخدم (user process) بشكل طبيعي وجهاز الـ I/O فاضي (idle).',
     },
     note: {
-      en: 'Without an event mechanism, the OS would have to keep checking the device.',
-      ar: 'من غير آلية أحداث (`event mechanism`)، الـ OS كان هيضطر يفضل يفحص الجهاز بنفسه.',
+      en: 'No OS code runs while the user process executes uninterrupted.',
+      ar: 'مفيش كود OS بيشتغل طول ما عملية المستخدم شغالة بدون مقاطعة.',
     },
   },
   {
-    title: 'A raises an I/O request',
+    title: 'I/O request starts transfer',
     description: {
-      en: 'Process A requests a disk read. The controller starts the transfer; the CPU can switch to another ready process.',
-      ar: '`Process A` بتطلب قراءة من القرص (`disk read`). الـ controller بيبدأ النقل، والـ CPU يقدر يحوّل لـ process تانية جاهزة.',
+      en: 'An I/O request passes to the controller, which begins transferring data between the device and its local buffer.',
+      ar: 'طلب الـ I/O بيوصل للـ controller اللي بيبدأ نقل البيانات بين الجهاز والـ local buffer بتاعه.',
     },
     note: {
-      en: 'Overlap begins: the CPU does not have to sit idle during the device transfer.',
-      ar: 'التداخل (`overlap`) بيبدأ هنا: الـ CPU مش مضطر يقف `idle` وقت ما الجهاز بينقل.',
+      en: 'The CPU hands off the transfer to the controller instead of polling the device.',
+      ar: 'الـ CPU بيسلّم النقل للـ controller بدل ما يضيع وقته في الـ polling.',
     },
   },
   {
-    title: 'CPU and device overlap',
+    title: 'CPU & device run concurrently',
     description: {
-      en: 'The CPU runs process B while the device continues transferring A’s data. Two kinds of work are happening at once.',
-      ar: 'الـ CPU بيشغّل `process B` والجهاز مكمّل نقل بيانات `A`. كده نوعين شغل بيحصلوا في نفس الوقت.',
+      en: 'While the I/O device transfers data into its local buffer, the CPU continues executing user instructions concurrently.',
+      ar: 'أثناء نقل الجهاز للبيانات جوه الـ local buffer، الـ CPU بيكمل تنفيذ الأوامر بالتوازي (concurrently).',
     },
     note: {
-      en: 'This overlap is the practical benefit of interrupt-driven I/O and multiprogramming.',
-      ar: 'التداخل ده هو الفايدة العملية للـ `interrupt-driven I/O` والـ `multiprogramming`.',
+      en: 'Concurrent CPU + device execution is the core benefit of interrupt-driven I/O.',
+      ar: 'التشغيل المتوازي بين الـ CPU والجهاز هو الفايدة الأساسية لـ interrupt-driven I/O.',
     },
   },
   {
-    title: 'The device raises an interrupt',
+    title: 'Transfer done → Hardware interrupt!',
     description: {
-      en: 'The transfer completes. The controller asserts an interrupt; the CPU stops its current instruction flow and transfers control to the OS.',
-      ar: 'النقل خلص. الـ controller بيبعت `interrupt`؛ والـ CPU بيوقف مسار التعليمات الحالي وينقل التحكم للـ OS.',
+      en: 'The device finishes the transfer and immediately asserts a hardware interrupt. The CPU pauses user code, saves registers and PC, and jumps to the ISR via the interrupt vector.',
+      ar: 'الجهاز بيخلص النقل ويبعت hardware interrupt فورًا. الـ CPU بيوقف التنفيذ ويحفظ الـ registers والـ PC وينط للـ ISR عبر الـ interrupt vector.',
     },
     note: {
-      en: 'The interrupt architecture saves the interrupted instruction’s address so execution can resume.',
-      ar: 'معمارية الـ interrupt بتحفظ عنوان التعليمة اللي اتقطعت عشان التنفيذ يرجع يكمل من مكان ما وقف.',
+      en: 'Notice the ISR slice begins at the exact moment the transfer completes.',
+      ar: 'لاحظ إن معالجة الـ ISR بتبدأ في نفس لحظة انتهاء النقل مباشرة.',
     },
   },
   {
-    title: 'Handle, restore, resume',
+    title: 'ISR finishes & user process resumes',
     description: {
-      en: 'The OS saves CPU state, runs the appropriate interrupt service routine, restores the saved state, and resumes a ready process.',
-      ar: 'الـ OS بيحفظ حالة الـ CPU، ويشغّل الـ `interrupt service routine` المناسبة، وبعدين يرجّع الحالة المحفوظة ويكمل تشغيل process جاهزة.',
+      en: 'The OS restores the saved registers and program counter, and the user process resumes right at the interrupted instruction.',
+      ar: 'نظام التشغيل بيرجّع الـ registers والـ program counter المحفوظين، وعملية المستخدم بتكمل من نفس التعليمة اللي اتقطعت عندها.',
     },
     note: {
-      en: 'An interrupt vector supplies the handler address; polling is an alternative way to identify the source.',
-      ar: 'الـ `interrupt vector` بيدي عنوان الـ handler مباشرة؛ أما الـ `polling` فطريقة بديلة لتحديد مصدر الـ interrupt.',
+      en: 'The device returns to idle until the next I/O operation is requested.',
+      ar: 'والجهاز بيرجع لحالة idle لحد ما يُطلب منه عملية I/O جديدة.',
     },
   },
 ] as const
 
 const cpuSegments = [
-  { id: 'a1', label: 'A', start: 0, end: 2, tone: 'cyan', stages: [0, 1] },
-  { id: 'b', label: 'B', start: 2, end: 4, tone: 'teal', stages: [2, 3] },
-  { id: 'kernel', label: 'OS / ISR', start: 4, end: 5, tone: 'amber', stages: [4] },
-  { id: 'a2', label: 'A resumes', start: 5, end: 6, tone: 'cyan', stages: [4] },
+  { id: 'u1', label: 'User process', start: 0, end: 1, tone: 'cyan', stages: [0] },
+  { id: 'req', label: 'I/O req', start: 1, end: 1.5, tone: 'amber', stages: [1] },
+  { id: 'u2', label: 'User executing', start: 1.5, end: 3.5, tone: 'cyan', stages: [2] },
+  { id: 'isr', label: 'OS / ISR', start: 3.5, end: 4.5, tone: 'amber', stages: [3] },
+  { id: 'u3', label: 'User resumes', start: 4.5, end: 6, tone: 'teal', stages: [4] },
 ] as const
 
 const deviceSegments = [
-  { id: 'idle1', label: 'idle', start: 0, end: 1, tone: 'muted', stages: [0] },
-  { id: 'transfer', label: 'transfer', start: 1, end: 3, tone: 'violet', stages: [1, 2] },
-  { id: 'done', label: 'done', start: 3, end: 4, tone: 'amber', stages: [3] },
-  { id: 'idle2', label: 'idle', start: 4, end: 6, tone: 'muted', stages: [4] },
+  { id: 'idle1', label: 'idle', start: 0, end: 1.5, tone: 'muted', stages: [0, 1] },
+  { id: 'transfer', label: 'I/O transfer', start: 1.5, end: 3.5, tone: 'violet', stages: [1, 2] },
+  { id: 'done', label: 'done (IRQ)', start: 3.5, end: 4.5, tone: 'amber', stages: [3] },
+  { id: 'idle2', label: 'idle', start: 4.5, end: 6, tone: 'muted', stages: [4] },
 ] as const
 
 const toneClasses = {
@@ -93,7 +94,14 @@ function TimelineLane({
 }: {
   icon: typeof Cpu
   label: string
-  segments: readonly { id: string; label: string; start: number; end: number; tone: keyof typeof toneClasses; stages: readonly number[] }[]
+  segments: readonly {
+    id: string
+    label: string
+    start: number
+    end: number
+    tone: keyof typeof toneClasses
+    stages: readonly number[]
+  }[]
   step: number
 }) {
   return (
@@ -109,7 +117,7 @@ function TimelineLane({
             <div
               key={segment.id}
               className={cn(
-                'absolute inset-y-0 flex items-center justify-center border-e px-0.5 text-center font-mono text-[0.62rem] font-semibold leading-tight tracking-tight transition-all duration-300 sm:px-1 sm:text-[0.65rem] sm:tracking-normal',
+                'absolute inset-y-0 flex items-center justify-center border-e px-0.5 text-center font-mono text-[0.62rem] font-semibold leading-tight tracking-tight transition-all duration-300 sm:px-1 sm:text-[0.65rem]',
                 toneClasses[segment.tone],
                 active ? 'z-10 opacity-100' : 'opacity-40',
               )}
@@ -119,7 +127,7 @@ function TimelineLane({
                 boxShadow: active ? '0 0 22px -6px var(--color-cyan-neon)' : undefined,
               }}
             >
-              <span className="break-words">{segment.label}</span>
+              <span className="truncate">{segment.label}</span>
             </div>
           )
         })}
@@ -131,7 +139,7 @@ function TimelineLane({
 export function InterruptTimelineVisual({ title, hint }: { title: LText; hint?: LText }) {
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const current = steps[step]
+  const current = steps[step]!
 
   useEffect(() => {
     if (!playing) return
@@ -174,7 +182,7 @@ export function InterruptTimelineVisual({ title, hint }: { title: LText; hint?: 
             ))}
           </div>
           {step === 3 ? (
-            <span className="inline-flex items-center gap-1 badge badge-amber">
+            <span className="badge badge-amber inline-flex items-center gap-1">
               <Zap className="h-3 w-3" aria-hidden="true" />
               interrupt
             </span>
@@ -186,9 +194,9 @@ export function InterruptTimelineVisual({ title, hint }: { title: LText; hint?: 
           )}
         </div>
 
-        <div className="rounded-xl border border-line-soft bg-ink-950/45 p-3">
-          <div className="mb-1.5 flex items-center justify-between text-[0.7rem] text-mist-600">
-            <span className="font-mono uppercase tracking-wider">Timeline</span>
+        <div className="rounded-xl border border-line-soft bg-ink-950/45 p-3" dir="ltr">
+          <div className="mb-1.5 flex items-center justify-between text-[0.7rem] text-mist-500">
+            <span className="font-mono uppercase tracking-wider">Single-Process Timeline</span>
             <span>time →</span>
           </div>
           <TimelineLane icon={Cpu} label="CPU" segments={cpuSegments} step={step} />
@@ -197,13 +205,13 @@ export function InterruptTimelineVisual({ title, hint }: { title: LText; hint?: 
               <div className="absolute inset-x-10 top-0 flex items-center gap-1 text-[0.7rem] text-amber-neon">
                 <span className="h-px flex-1 bg-amber-neon/40" />
                 <Zap className="h-3 w-3" aria-hidden="true" />
-                <span className="font-mono">device → CPU interrupt</span>
+                <span className="font-mono">device → CPU interrupt (ISR starts immediately)</span>
                 <span className="h-px flex-1 bg-amber-neon/40" />
               </div>
             ) : null}
           </div>
           <TimelineLane icon={HardDrive} label="Device" segments={deviceSegments} step={step} />
-          <div className="ml-0 mt-1.5 grid grid-cols-6 text-center font-mono text-[0.65rem] text-mist-600 sm:ml-[4.5rem]">
+          <div className="ms-0 mt-1.5 grid grid-cols-6 text-center font-mono text-[0.65rem] text-mist-500 sm:ms-[4.5rem]">
             {[0, 1, 2, 3, 4, 5].map((tick) => (
               <span key={tick}>{tick}</span>
             ))}
@@ -214,65 +222,33 @@ export function InterruptTimelineVisual({ title, hint }: { title: LText; hint?: 
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-cyan-neon">
             {current.title}
           </p>
-          <BilingualProse text={current.description} className="mt-1.5 text-[0.92rem]" />
+          <BilingualProse text={current.description} className="mt-1.5 text-[0.9rem]" />
           <div className="mt-2.5 border-t border-line-soft pt-2.5">
             <p className="font-mono text-[0.65rem] uppercase tracking-wider text-mist-400">
-              Why it matters
+              Key point
             </p>
             <BilingualProse text={current.note} className="mt-1 text-[0.84rem] text-mist-300" />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => {
-                setPlaying(false)
-                setStep((value) => Math.max(0, value - 1))
-              }}
-              disabled={step === 0}
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => {
-                setPlaying(false)
-                setStep((value) => Math.min(steps.length - 1, value + 1))
-              }}
-              disabled={step >= steps.length - 1}
-            >
-              Next
-            </button>
-            <button type="button" className="btn btn-primary btn-sm" onClick={togglePlay}>
-              {playing ? 'Pause' : step >= steps.length - 1 ? 'Replay' : 'Play'}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                setPlaying(false)
-                setStep(0)
-              }}
-            >
-              Reset
-            </button>
-          </div>
-          <div className="flex items-center gap-2 text-[0.7rem] text-mist-500">
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-cyan-neon" /> CPU work
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-violet-neon" /> device transfer
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-sm bg-amber-neon" /> OS / interrupt
-            </span>
-          </div>
-        </div>
+        <StepControls
+          step={step}
+          total={steps.length}
+          playing={playing}
+          onTogglePlay={togglePlay}
+          onPrev={() => {
+            setPlaying(false)
+            setStep((value) => Math.max(0, value - 1))
+          }}
+          onNext={() => {
+            setPlaying(false)
+            setStep((value) => Math.min(steps.length - 1, value + 1))
+          }}
+          onReset={() => {
+            setPlaying(false)
+            setStep(0)
+          }}
+        />
       </div>
     </VisualFrame>
   )

@@ -1,4 +1,5 @@
 import type { Question } from '../../types'
+
 export const section5Questions: Question[] = [
   {
     id: 's5-three-modes-tf',
@@ -17,16 +18,16 @@ export const section5Questions: Question[] = [
     ],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'False. The basic dual-mode design has two modes: user mode and kernel mode. “System mode” is commonly used as a synonym for kernel mode, not a third distinct mode. Some CPUs add extra modes (for example, a VMM mode for virtual machines), but that is not the three-mode scheme stated here.',
-      ar: 'غلط. التصميم الأساسي (dual-mode) فيه وضعين اتنين بس: user mode والـ kernel mode. كلمة “system mode” مجرد مرادف لـ kernel mode، مش وضع تالت منفصل. بعض الـ CPUs بتضيف وضع إضافي للـ virtualization (زي الـ VMM mode)، لكن ده مش النظام الثلاثي اللي الجملة بتدّعيه.',
+      en: 'False. Basic dual-mode hardware has two modes: user mode and kernel mode. “System mode” is simply a synonym for kernel mode, not a third distinct mode.',
+      ar: 'غلط. التصميم الأساسي فيه وضعين فقط: user mode وkernel mode؛ وكلمة system mode مجرد مرادف لـ kernel mode مش وضع تالت.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: user and kernel are the two fundamental modes.', ar: 'غلط: الـ user والـ kernel هما الوضعين الأساسيين بس.' },
-      false: { en: 'Correct: system mode is not a separate third mode in the basic scheme.', ar: 'صح: الـ system mode مش وضع تالت منفصل في التصميم الأساسي.' },
+      true: { en: 'Incorrect: user and kernel are the two basic modes.', ar: 'غلط: الوضعان الأساسيان هما user وkernel فقط.' },
+      false: { en: 'Correct: “system mode” is a synonym for kernel mode, not a third mode.', ar: 'صح: system mode مرادف لـ kernel mode.' },
     },
     takeaway: {
-      en: 'Dual-mode = user + kernel. “System mode” is a synonym, not an extra mode.',
-      ar: 'الـ dual-mode = user + kernel، وكلمة “system mode” مرادف مش وضع إضافي.',
+      en: 'Dual mode = 2 modes (user + kernel). “System mode” is a synonym.',
+      ar: 'الـ dual mode = وضعان فقط (user وkernel)، وsystem mode مرادف.',
     },
   },
   {
@@ -42,16 +43,69 @@ export const section5Questions: Question[] = [
     sourceRefs: [{ examId: 'final_2020', question: 'Q1.3' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'False. Privileged instructions execute only in kernel mode. The hardware checks the mode bit and traps an attempt to execute a privileged instruction in user mode. This protects the OS and other processes.',
-      ar: 'غلط. الـ privileged instructions بتتنفّذ في الـ kernel mode فقط. الـ hardware بيفحص الـ mode bit، ولو برنامج في الـ user mode حاول ينفّذ privileged instruction بيعمل trap فورًا لحماية الـ OS وباقي الـ processes.',
+      en: 'False. Hardware allows privileged instructions to be executed only in kernel mode. Any user-mode attempt triggers a trap to the OS.',
+      ar: 'غلط. الـ privileged instructions بتتنفّذ في الـ kernel mode فقط، وأي محاولة في user mode بتعمل trap للـ OS.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: this reverses the protection.', ar: 'غلط: ده بيعكس قاعدة الحماية.' },
-      false: { en: 'Correct: privileged means kernel-mode-only.', ar: 'صح: كلمة privileged معناها تتنفّذ في الـ kernel mode فقط.' },
+      true: { en: 'Incorrect: reverses the protection rule.', ar: 'غلط: بيعكس قاعدة الحماية.' },
+      false: { en: 'Correct: privileged instructions run strictly in kernel mode.', ar: 'صح: تتنفّذ في kernel mode فقط.' },
     },
     takeaway: {
-      en: 'Privileged instruction = can execute only when the mode bit says kernel.',
-      ar: 'الـ privileged instruction بتتنفّذ بس لما الـ mode bit يكون kernel (0).',
+      en: 'Privileged instructions execute strictly in kernel mode (mode bit = 0).',
+      ar: 'الـ privileged instructions في kernel mode فقط (mode bit = 0).',
+    },
+  },
+  {
+    id: 'c1-mode-bit-interrupted-tf',
+    sectionId: 'dual-mode',
+    topic: 'Operating-system operations',
+    concept: 'Purpose of the mode bit',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'A mode bit added to computer hardware to indicate if the current process has been interrupted.',
+    correct: false,
+    sourceRefs: [
+      { examId: 'final_2015', question: 'Q1.6' },
+      { examId: 'final_2019_spring', question: 'Q1.6' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'False. The hardware mode bit indicates the current execution mode — whether the CPU is running user code (1) or kernel code (0) — NOT whether the current process has been interrupted.',
+      ar: 'غلط. الـ mode bit يوضح وضع التنفيذ الحالي (كود مستخدم 1 أم كود kernel 0) — مش هل العملية اتقطعت ولا لأ.',
+    },
+    optionNotes: {
+      true: { en: 'Incorrect: the mode bit distinguishes user mode (1) from kernel mode (0).', ar: 'غلط: وظيفته التمييز بين user mode وkernel mode.' },
+      false: { en: 'Correct: indicates user vs kernel execution, not interruption.', ar: 'صح: يحدد الوضع الحالي مش حالة المقاطعة.' },
+    },
+    takeaway: {
+      en: 'Mode bit = distinguishes user code (1) from kernel code (0).',
+      ar: 'الـ mode bit = يميّز بين كود المستخدم (1) وكود الـ kernel (0).',
+    },
+  },
+  {
+    id: 'c1-privileged-both-modes-tf',
+    sectionId: 'dual-mode',
+    topic: 'Operating-system operations',
+    concept: 'Privileged instructions',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'The hardware allows privileged instructions to be executed in kernel and user modes.',
+    correct: false,
+    sourceRefs: [{ examId: 'final_2019_fall', question: 'Q1.2' }],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'False. Privileged instructions are executable strictly in kernel mode (mode bit = 0), never in user mode.',
+      ar: 'غلط. الـ privileged instructions مسموحة في الـ kernel mode فقط وممنوعة تمامًا في الـ user mode.',
+    },
+    optionNotes: {
+      true: { en: 'Incorrect: user mode is barred from running privileged instructions.', ar: 'غلط: الـ user mode ممنوع من تنفيذها.' },
+      false: { en: 'Correct: kernel mode only.', ar: 'صح: في kernel mode فقط.' },
+    },
+    takeaway: {
+      en: 'Privileged instructions run ONLY in kernel mode — never in both.',
+      ar: 'الـ privileged instructions في kernel mode فقط — مش في الاتنين.',
     },
   },
   {
@@ -64,27 +118,150 @@ export const section5Questions: Question[] = [
     origin: 'historical',
     prompt:
       'Explain the dual mode operation in operating system. Why and how is it used? What are privileged instructions? Give examples.',
-    modelAnswer:
-      'Dual-mode operation provides hardware support that distinguishes user code from kernel code using a mode bit. User mode is for application code; kernel mode is for the operating system. The OS runs in kernel mode so it can execute privileged instructions and access protected resources. A system call or trap changes the mode to kernel, runs the requested service, and a return-from-call resets the mode to user. Privileged instructions are instructions that can execute only in kernel mode, such as setting the timer, enabling/disabling interrupts, performing I/O, and changing certain control registers. The mode bit and privileged instructions protect the OS and other processes from erroneous or malicious user programs. A timer is also used to prevent a user program from hogging the CPU: the OS sets a counter, and when it reaches zero the hardware raises an interrupt that returns control to the kernel.',
-    keywordGroups: [
-      { label: 'user mode', patterns: ['user mode'] },
-      { label: 'kernel mode', patterns: ['kernel mode', 'system mode', 'supervisor'] },
-      { label: 'mode bit', patterns: ['mode bit'] },
-      { label: 'privileged instructions', patterns: ['privileged'] },
-      { label: 'system call / trap', patterns: ['system call', 'trap', 'interrupt'] },
-      { label: 'protection', patterns: ['protect', 'security', 'isolat'] },
-      { label: 'examples', patterns: ['timer', 'i/o', 'interrupt', 'register'] },
+    parts: [
+      {
+        id: 'what',
+        label: { en: 'What is dual-mode operation?', ar: 'ما هو الـ dual-mode operation؟' },
+        placeholder: 'Two hardware modes (user mode = 1, kernel mode = 0) using a mode bit...',
+      },
+      {
+        id: 'why-how',
+        label: { en: 'Why & how is it used?', ar: 'لماذا وكيف يُستخدم؟' },
+        placeholder: 'Why: protect OS & processes. How: system call/trap switches to kernel (0), return resets to user (1)...',
+      },
+      {
+        id: 'privileged',
+        label: { en: 'What are privileged instructions?', ar: 'ما هي الـ privileged instructions؟' },
+        placeholder: 'Harmful instructions executable ONLY in kernel mode (user attempts trap to OS)...',
+      },
+      {
+        id: 'examples',
+        label: { en: 'Give 2–3 examples of privileged instructions', ar: 'أذكر مثالين أو تلاتة عليها' },
+        placeholder: 'e.g., I/O control, setting the timer, disabling interrupts, switching modes, halting CPU...',
+      },
     ],
-    passRatio: 0.6,
+    modelAnswer:
+      '- **Dual mode:** Hardware splits execution into **user mode (`1`)** and **kernel mode (`0`)** using a **mode bit**.\n- **Why:** Protects the OS and other processes from buggy or malicious user programs.\n- **How:** A **system call / trap / interrupt** switches the mode bit to `0` (kernel) to run protected work, then returns to `1` (user).\n- **Privileged instructions:** Potentially harmful instructions executable **only in kernel mode** (user attempts trap to the OS).\n- **Examples:** Direct **I/O control**, **setting the timer**, **enabling/disabling interrupts**, **switching modes**, **clearing memory**, or **halting the CPU**.',
+    rubric: [
+      {
+        id: 'two-modes',
+        partId: 'what',
+        required: true,
+        label: { en: 'Defines both User mode and Kernel/System/Supervisor mode', ar: 'يذكر وضع المستخدم (user) ووضع النواة (kernel)' },
+        allOf: [
+          ['user', 'user mode'],
+          ['kernel', 'system mode', 'supervisor', 'monitor'],
+        ],
+      },
+      {
+        id: 'mode-bit',
+        partId: 'what',
+        label: { en: 'Mentions the hardware mode bit (0/1)', ar: 'يذكر وجود الـ mode bit في الـ hardware' },
+        anyOf: ['mode bit', 'bit', 'hardware'],
+      },
+      {
+        id: 'why-protect',
+        partId: 'why-how',
+        required: true,
+        label: { en: 'Why: protects OS / hardware / other processes from harm', ar: 'السبب: حماية النظام والعمليات من الضرر أو التداخل' },
+        anyOf: ['protect*', 'prevent*', 'harm*', 'misuse', 'interfer*', 'isolat*', 'secur*', 'malicious', 'bug*'],
+      },
+      {
+        id: 'how-transition',
+        partId: 'why-how',
+        required: true,
+        label: { en: 'How: system call / trap / interrupt switches to kernel and returns', ar: 'الكيفية: system call أو trap أو interrupt يدخل الـ kernel ثم يرجع' },
+        anyOf: ['system call*', 'syscall*', 'trap*', 'interrupt*', 'exception*', 'switch*'],
+      },
+      {
+        id: 'priv-kernel-only',
+        partId: 'privileged',
+        required: true,
+        label: { en: 'Privileged instructions run ONLY in kernel mode', ar: 'الـ privileged instructions تتنفّذ في kernel mode فقط' },
+        allOf: [
+          ['kernel', 'supervisor', 'system mode', 'monitor'],
+          ['only', 'cannot', 'not', 'forbidden', 'restrict*', 'harm*', 'trap*', 'privileged'],
+        ],
+        forbid: ['only in user mode', 'both modes'],
+      },
+      {
+        id: 'priv-examples',
+        partId: 'examples',
+        required: true,
+        label: { en: 'Gives valid privileged instruction examples (I/O, timer, interrupts, halt, mode switch, clear memory)', ar: 'يذكر أمثلة صحيحة (I/O، timer، interrupts، halt، تغيير الـ mode، مسح الذاكرة)' },
+        anyOf: ['i o', 'io', 'input output', 'timer', 'interrupt*', 'halt*', 'mode bit', 'switch* mode*', 'clear* memory', 'memory protection', 'base', 'limit', 'disk', 'device'],
+      },
+    ],
+    keywordGroups: [
+      { label: 'user & kernel modes', patterns: ['user', 'kernel'] },
+      { label: 'mode bit', patterns: ['mode bit', 'bit'] },
+      { label: 'protection', patterns: ['protect', 'prevent', 'harm'] },
+      { label: 'system call / trap', patterns: ['system call', 'trap'] },
+      { label: 'privileged in kernel only', patterns: ['privileged', 'kernel'] },
+      { label: 'examples', patterns: ['timer', 'io', 'i o', 'interrupt', 'halt'] },
+    ],
+    passRatio: 0.8,
     sourceRefs: [{ examId: 'final_nodate2', question: 'Q2' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'A complete answer has four moves: (1) define the two modes and the mode bit; (2) explain why — protection and controlled access to hardware; (3) explain how — system calls/traps enter the kernel and return; (4) define privileged instructions and give examples. Mentioning the timer shows you understand how the OS regains control.',
-      ar: 'الإجابة الكاملة فيها 4 نقاط: (1) عرّف الوضعين والـ mode bit؛ (2) اشرح السبب: حماية النظام والتحكم في الوصول للـ hardware؛ (3) اشرح الطريقة: الـ system calls أو الـ traps بتنقل التنفيذ للـ kernel وترجّعه تاني؛ (4) عرّف الـ privileged instructions وادّي أمثلة (زي ضبط الـ timer، الـ I/O، تعطيل الـ interrupts). وذكر الـ timer بيوضح إنك فاهم إزاي الـ OS يستعيد السيطرة.',
+      en: 'Structure your exam answer into 4 crisp bullets matching the 4 sub-questions: (1) two modes + mode bit, (2) why (protection) & how (system call/trap → kernel → return), (3) privileged = kernel-mode-only instructions, (4) 2–3 concrete examples like I/O, setting the timer, or disabling interrupts.',
+      ar: 'قسّم إجابتك في الامتحان على 4 نقط قصيرة ومباشرة حسب أجزاء السؤال: (1) الوضعين والـ mode bit، (2) ليه (الحماية) وإزاي (system call/trap يدخل الـ kernel ويرجع)، (3) تعريف الـ privileged instructions إنها في kernel mode فقط، (4) مثالين أو تلاتة زي الـ I/O وضبط الـ timer وتعطيل الـ interrupts.',
     },
     takeaway: {
-      en: 'Mode bit + privileged instructions + trap/system call + timer = the complete protection story.',
-      ar: 'الـ mode bit + الـ privileged instructions + الـ trap/system call + الـ timer = منظومة الحماية الكاملة.',
+      en: '4 crisp bullets earn full marks: 2 modes + bit · protect via trap/syscall · kernel-only privileged · 2–3 examples.',
+      ar: '4 نقط مركّزة تضمن الدرجة الكاملة: الوضعين والـ bit · الحماية عبر trap/syscall · privileged في kernel فقط · أمثلة.',
+    },
+  },
+  {
+    id: 'c1-dual-mode-protection-essay',
+    sectionId: 'dual-mode',
+    topic: 'Operating-system operations',
+    concept: 'Dual-mode as rudimentary protection',
+    difficulty: 'core',
+    type: 'short',
+    origin: 'historical',
+    prompt:
+      'How does the distinction between kernel mode and user mode function as a rudimentary form of protection system?',
+    modelAnswer:
+      '- **Separation of privileges:** Hardware restricts potentially harmful (**privileged**) instructions (such as I/O, timer, and interrupt control) to **kernel mode (`0`)** only.\n- **User-mode restriction:** User programs run in **user mode (`1`)**; any direct attempt to execute a privileged instruction is blocked by hardware and **traps to the OS**.\n- **Controlled access:** To use protected resources, user code must issue a **system call**, letting the OS verify permissions and perform the operation safely before returning to user mode.',
+    rubric: [
+      {
+        id: 'restrict-priv',
+        required: true,
+        label: { en: 'Privileged/harmful instructions are restricted to kernel mode only', ar: 'الأوامر الحساسة (privileged) مقصورة على kernel mode فقط' },
+        allOf: [
+          ['privileged', 'harmful', 'i o', 'io', 'timer', 'critical', 'protected', 'hardware'],
+          ['kernel', 'supervisor', 'system mode', 'monitor'],
+        ],
+      },
+      {
+        id: 'user-blocked',
+        required: true,
+        label: { en: 'User programs run in user mode and cannot run them directly (hardware blocks/traps)', ar: 'برامج المستخدم في user mode وممنوعة من تنفيذها مباشرة (الـ hardware يعمل trap)' },
+        anyOf: ['user mode', 'user program*', 'user code', 'trap*', 'illegal', 'block*', 'prevent*', 'cannot', 'prohibit*'],
+      },
+      {
+        id: 'controlled-os',
+        required: true,
+        label: { en: 'Access happens safely through the OS / system calls (protecting OS and processes)', ar: 'الوصول للموارد يتم بأمان عبر الـ OS / system calls لحماية النظام' },
+        anyOf: ['system call*', 'syscall*', 'protect*', 'os', 'operating system', 'safe*', 'control*', 'verify', 'check*'],
+      },
+    ],
+    keywordGroups: [
+      { label: 'privileged in kernel', patterns: ['privileged', 'kernel'] },
+      { label: 'user restricted / trap', patterns: ['user', 'trap', 'prevent'] },
+      { label: 'system call / OS protection', patterns: ['system call', 'protect', 'os'] },
+    ],
+    passRatio: 1.0,
+    sourceRefs: [{ examId: 'final_2015', question: 'Q2' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'This classic Silberschatz question (5 marks) needs just 3 clear points: (1) sensitive/privileged operations are allowed only in kernel mode; (2) user code runs in user mode so illegal attempts trap to the OS; (3) protected resources can only be reached via OS system calls.',
+      ar: 'السؤال الكلاسيكي ده (5 درجات) إجابته الكاملة في 3 نقط واضحة: (1) العمليات الحساسة (privileged) مسموحة في kernel mode فقط؛ (2) برامج المستخدم شغّالة في user mode وأي محاولة مخالفة بتعمل trap للـ OS؛ (3) الوصول للموارد المحمية بيتم بأمان عن طريق الـ OS (system calls).',
+    },
+    takeaway: {
+      en: 'Restrict harmful instructions to kernel mode + trap illegal user attempts + mediate via system calls.',
+      ar: 'قصر الأوامر الحساسة على kernel mode + منع محاولات المستخدم بـ trap + الوساطة عبر system calls.',
     },
   },
 ]

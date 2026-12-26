@@ -1,7 +1,7 @@
 import type { Section } from '../../../types'
 import { part, t } from '../../sections/helpers'
 
-/** Race conditions, critical-section structure, kernel preemption, and the three requirements. */
+/** Chapter 5, Lesson 1: Background (Producer–Consumer counter), race condition (S0–S5), critical-section skeleton, and the 3 requirements. */
 export const criticalSection: Section = {
   id: 'c5-critical-section',
   chapterId: 'chapter-5',
@@ -9,38 +9,40 @@ export const criticalSection: Section = {
   kicker: 'Lesson 01',
   title: 'Race Conditions & the Critical-Section Problem',
   shortTitle: 'Critical Section',
-  examWeight: 'high',
   tldr: t(
-    'Concurrent access to shared data causes data inconsistency (a race condition) because operations like counter++ split into multiple CPU instructions. Every critical-section solution wraps shared-data updates in entry/exit sections and must satisfy ALL THREE requirements: Mutual Exclusion, Progress, and Bounded Waiting.',
-    'الوصول المتزامن للبيانات المشتركة بيسبب data inconsistency (حالة race condition) لأن عملية زي `counter++` بتتقسم لعدة تعليمات على الـ CPU. وأي حل لمشكلة الـ critical section لازم يطلب الإذن في الـ entry section ويحقق الشروط التلاتة معًا: الـ Mutual Exclusion، والـ Progress، والـ Bounded Waiting.',
+    'Concurrent access to shared data may cause **data inconsistency** — a **race condition** where the result depends on execution order (illustrated by the producer–consumer shared `counter`). Every critical-section protocol requests permission in its **entry section** and must satisfy **ALL THREE** requirements: **Mutual Exclusion**, **Progress**, and **Bounded Waiting**.',
+    'الوصول المتزامن للبيانات المشتركة قد يسبّب **data inconsistency** (حالة **race condition** تتوقف فيها النتيجة على ترتيب التنفيذ، ويوضّحها مثال `counter` في الـ producer–consumer). وكل بروتوكول للـ critical section يطلب الإذن في الـ **entry section** ويجب أن يحقق **الشروط الثلاثة معًا**: **Mutual Exclusion** و **Progress** و **Bounded Waiting**.',
   ),
   summary: t(
-    'Why concurrent access corrupts shared data, a step-by-step S0–S5 race-condition trace on counter++ vs counter--, the four-section process skeleton, preemptive vs nonpreemptive kernels, and precise definitions of mutual exclusion, progress, and bounded waiting.',
-    'ليه الوصول المتزامن بيفسد البيانات المشتركة، وتتبع خطوة بخطوة `S0–S5` للـ race condition بين `counter++` و`counter--`، والهيكل الرباعي للـ process، والفرق بين الـ preemptive والـ nonpreemptive kernels، والتعريف الدقيق للشروط التلاتة.',
+    'Concurrent execution and data inconsistency, why the producer–consumer problem illustrates the need for synchronization, the S0–S5 race-condition trace on counter++ vs counter--, the four-section process skeleton, and the three mandatory critical-section requirements.',
+    'التنفيذ المتزامن وتضارب البيانات، ولماذا يوضّح مثال producer–consumer الحاجة إلى الـ synchronization، وتتبع `S0–S5` لحالة الـ race condition بين `counter++` و `counter--`، وهيكل العملية الرباعي، والشروط الثلاثة الإلزامية لأي حل.',
   ),
-  estimatedMinutes: 15,
+  estimatedMinutes: 14,
   quizId: 'quiz-c5-critical-section',
   blocks: [
     {
       kind: 'lead',
       text: t(
-        'Processes execute **concurrently** and may be interrupted at any point while partially executed. ==Concurrent access to shared data may result in data inconsistency==, so maintaining consistency requires mechanisms that guarantee the **orderly execution of cooperating processes**.',
-        'الـ processes ممكن تشتغل **في نفس الوقت (concurrently)** وممكن تتقاطع في أي لحظة وهي لسه مخلصتش تنفيذها. وعشان ==الوصول المتزامن للبيانات المشتركة ممكن يسبب data inconsistency==، بنحتاج آليات تضمن **التنفيذ المرتب للـ cooperating processes**.',
+        'Processes can execute **concurrently** and may be interrupted at any time, only partially completing execution. ==Concurrent access to shared data may result in data inconsistency==, so maintaining data consistency requires mechanisms that ensure the **orderly execution of cooperating processes**. The classic **producer–consumer problem** is the primary example that illustrates this need for synchronization.',
+        'تعمل العمليات **بالتزامن (concurrently)** ويمكن مقاطعتها في أي لحظة قبل اكتمال تنفيذها. وبما أن ==الوصول المتزامن للبيانات المشتركة قد يؤدي إلى تضارب البيانات (data inconsistency)==، نحتاج إلى آليات تضمن **التنفيذ المنظم للعمليات المتعاونة (cooperating processes)**؛ وتُعد مسألة **producer–consumer** المثال الأشهر الذي يوضّح الحاجة إلى الـ synchronization.',
       ),
     },
 
-    part(t('Shared counter & race condition', 'الـ Counter المشترك والـ Race Condition'), t('One line of C compiles into three machine instructions on the CPU.', 'سطر C واحد بيتترجم إلى 3 تعليمات منفصلة على مستوى الـ CPU.')),
+    part(
+      t('Shared counter & race condition', 'الـ Counter المشترك وحالة الـ Race Condition'),
+      t('Filling all BUFFER_SIZE slots introduces a shared integer counter — whose updates compile into three separate CPU instructions.', 'استغلال كل خانات BUFFER_SIZE يتطلب عدّادًا مشتركًا `counter` تنقسم تعديلاته إلى ثلاث تعليمات منفصلة على الـ CPU.'),
+    ),
     {
       kind: 'code',
-      title: 'Producer & consumer sharing counter (fills all BUFFER_SIZE slots)',
+      title: 'Producer & consumer sharing counter (fills all BUFFER_SIZE buffers)',
       language: 'c',
-      code: `/* shared: int counter = 0; */
+      code: `/* shared: int counter = 0; (initialized to 0) */
 
 /* Producer */
 while (true) {
-    /* produce an item in next_produced */
+    /* produce an item in next produced */
     while (counter == BUFFER_SIZE)
-        ;   /* do nothing -- buffer full */
+        ;   /* do nothing */
     buffer[in] = next_produced;
     in = (in + 1) % BUFFER_SIZE;
     counter++;
@@ -49,189 +51,180 @@ while (true) {
 /* Consumer */
 while (true) {
     while (counter == 0)
-        ;   /* do nothing -- buffer empty */
+        ;   /* do nothing */
     next_consumed = buffer[out];
     out = (out + 1) % BUFFER_SIZE;
     counter--;
-    /* consume the item in next_consumed */
+    /* consume the item in next consumed */
 }`,
       caption: t(
-        'Adding `counter` lets us use **all** `BUFFER_SIZE` slots: the producer produces a new item and runs `counter++`, while the consumer consumes an item and runs `counter--`. Both work cleanly in isolation — but fail when interleaved.',
-        'إضافة `counter` بتخلّينا نستغل **كل** خانات `BUFFER_SIZE`: الـ producer ينتج عنصر جديد ويزوّد `counter++`، والـ consumer يستهلك عنصر وينقّص `counter--`. كل واحد شغّال صح لوحده، لكن لما يتداخلوا الداتا بتبوظ.',
+        'To fill **all** `BUFFER_SIZE` buffers (rather than leaving one sentinel slot empty), we maintain an integer `counter` initialized to `0`: incremented by the producer and decremented by the consumer. Both loops work alone — but corrupt `counter` when interleaved.',
+        'لاستغلال **جميع** خانات `BUFFER_SIZE` (بدلاً من ترك خانة فارغة)، نستخدم المتغير `counter` بقيمة ابتدائية `0`: يرفعه الـ producer ويخفضه الـ consumer. كل منهما سليم بمفرده، لكنه يُفسد `counter` عند التداخل.',
       ),
     },
     {
       kind: 'versus',
-      title: t('Machine-level breakdown of counter++ and counter--', 'تفكيك `counter++` و`counter--` على مستوى تعليمات الـ CPU'),
-      left: { title: 'counter++ (Producer)', icon: 'plus', tone: 'cyan', tagline: t('Uses CPU register1', 'يستخدم register1 على الـ CPU') },
-      right: { title: 'counter-- (Consumer)', icon: 'x', tone: 'rose', tagline: t('Uses CPU register2', 'يستخدم register2 على الـ CPU') },
+      title: t('Machine-level breakdown of counter++ and counter--', 'تفكيك `counter++` و `counter--` على مستوى تعليمات الـ CPU'),
+      left: { title: 'counter++ (Producer)', icon: 'plus', tone: 'cyan', tagline: t('Uses CPU register1', 'يستخدم السجل register1') },
+      right: { title: 'counter-- (Consumer)', icon: 'x', tone: 'rose', tagline: t('Uses CPU register2', 'يستخدم السجل register2') },
       rows: [
         {
           aspect: t('1. Load', '1. القراءة (Load)'),
-          left: t('`register1 = counter` (read shared value)', 'قراءة القيمة المشتركة في `register1 = counter`'),
-          right: t('`register2 = counter` (read shared value)', 'قراءة القيمة المشتركة في `register2 = counter`'),
+          left: t('`register1 = counter`', 'قراءة القيمة المشتركة: `register1 = counter`'),
+          right: t('`register2 = counter`', 'قراءة القيمة المشتركة: `register2 = counter`'),
         },
         {
           aspect: t('2. Update', '2. التعديل (Update)'),
-          left: t('`register1 = register1 + 1` (increment locally)', 'زيادة القيمة محليًا `register1 = register1 + 1`'),
-          right: t('`register2 = register2 - 1` (decrement locally)', 'إنقاص القيمة محليًا `register2 = register2 - 1`'),
+          left: t('`register1 = register1 + 1`', 'الزيادة محليًا: `register1 = register1 + 1`'),
+          right: t('`register2 = register2 - 1`', 'الإنقاص محليًا: `register2 = register2 - 1`'),
         },
         {
           aspect: t('3. Store', '3. الكتابة (Store)'),
-          left: t('`counter = register1` (write back to memory)', 'كتابة الناتج في الذاكرة `counter = register1`'),
-          right: t('`counter = register2` (write back to memory)', 'كتابة الناتج في الذاكرة `counter = register2`'),
+          left: t('`counter = register1`', 'الكتابة للذاكرة: `counter = register1`'),
+          right: t('`counter = register2`', 'الكتابة للذاكرة: `counter = register2`'),
         },
       ],
       verdict: t(
-        'A ==race condition== occurs when several processes access and manipulate the same shared data concurrently and **the outcome depends on the particular order** in which the accesses take place.',
-        'الـ ==race condition== بتحصل لما أكتر من process يوصلوا ويعدلوا نفس البيانات المشتركة في نفس الوقت، بحيث **النتيجة النهائية تعتمد على ترتيب التنفيذ بالظبط**.',
+        'A ==race condition== is a situation where several processes access and manipulate the same shared data concurrently and **the outcome of the execution depends on the particular order** in which the access takes place.',
+        'الـ ==race condition== هي موقف تتشارك فيه عدة عمليات الوصول إلى البيانات نفسها وتعديلها بالتزامن، فتعتمد **النتيجة النهائية على الترتيب الدقيق** لتنفيذ هذه الوصولات.',
       ),
     },
     {
       kind: 'trace',
-      title: t('Step-by-step interleaving trace: counter = 5 becomes 4', 'تتبّع التداخل خطوة بخطوة: إزاي `counter = 5` بتنتهي `4`'),
+      title: t('Step-by-step interleaving trace: counter = 5 becomes 4', 'تتبّع التداخل خطوة بخطوة: كيف تصبح `counter = 5` تساوي `4`'),
       headers: [
         t('Step', 'الخطوة'),
-        t('Process', 'الـ Process'),
-        t('Machine instruction', 'تعليمة الـ CPU'),
-        t('register1', 'قيمة register1'),
-        t('register2', 'قيمة register2'),
-        t('counter', 'قيمة counter'),
+        t('Process', 'العملية'),
+        t('Machine instruction', 'تعليمة المعالج'),
+        t('register1', 'register1'),
+        t('register2', 'register2'),
+        t('counter', 'counter'),
       ],
       rows: [
         {
           cells: [
-            t('`S0`', 'الخطوة `S0`'),
-            t('Producer', 'الـ Producer'),
-            t('`register1 = counter`', 'يقرأ `register1 = counter`'),
-            t('`5`', 'أصبحت `5`'),
-            t('—', 'غير محددة'),
-            t('`5`', 'لا تزال `5`'),
+            t('`S0`', '`S0`'),
+            t('Producer', 'Producer'),
+            t('`register1 = counter`', '`register1 = counter`'),
+            t('`5`', '`5`'),
+            t('—', '—'),
+            t('`5`', '`5`'),
           ],
         },
         {
           cells: [
-            t('`S1`', 'الخطوة `S1`'),
-            t('Producer', 'الـ Producer'),
-            t('`register1 = register1 + 1`', 'يزوّد `register1 = register1 + 1`'),
-            t('`6`', 'أصبحت `6`'),
-            t('—', 'غير محددة'),
-            t('`5`', 'لا تزال `5`'),
+            t('`S1`', '`S1`'),
+            t('Producer', 'Producer'),
+            t('`register1 = register1 + 1`', '`register1 = register1 + 1`'),
+            t('`6`', '`6`'),
+            t('—', '—'),
+            t('`5`', '`5`'),
           ],
         },
         {
           cells: [
-            t('`S2`', 'الخطوة `S2`'),
-            t('Consumer (context switch)', 'الـ Consumer (بعد context switch)'),
-            t('`register2 = counter`', 'يقرأ القيمة القديمة `register2 = counter`'),
-            t('`6`', 'محفوظة `6`'),
-            t('`5`', 'أصبحت `5`'),
-            t('`5`', 'لا تزال `5`'),
+            t('`S2`', '`S2`'),
+            t('Consumer (context switch)', 'Consumer (بعد تبديل السياق)'),
+            t('`register2 = counter`', '`register2 = counter`'),
+            t('`6`', '`6`'),
+            t('`5`', '`5`'),
+            t('`5`', '`5`'),
           ],
         },
         {
           cells: [
-            t('`S3`', 'الخطوة `S3`'),
-            t('Consumer', 'الـ Consumer'),
-            t('`register2 = register2 - 1`', 'ينقّص `register2 = register2 - 1`'),
-            t('`6`', 'محفوظة `6`'),
-            t('`4`', 'أصبحت `4`'),
-            t('`5`', 'لا تزال `5`'),
-          ],
-        },
-        {
-          highlight: true,
-          cells: [
-            t('`S4`', 'الخطوة `S4`'),
-            t('Producer', 'الـ Producer'),
-            t('`counter = register1`', 'يكتب `counter = register1`'),
-            t('`6`', 'قيمتها `6`'),
-            t('`4`', 'قيمتها `4`'),
-            t('`6`', 'تتغير إلى `6`'),
+            t('`S3`', '`S3`'),
+            t('Consumer', 'Consumer'),
+            t('`register2 = register2 - 1`', '`register2 = register2 - 1`'),
+            t('`6`', '`6`'),
+            t('`4`', '`4`'),
+            t('`5`', '`5`'),
           ],
         },
         {
           highlight: true,
           cells: [
-            t('`S5`', 'الخطوة `S5`'),
-            t('Consumer', 'الـ Consumer'),
-            t('`counter = register2`', 'يكتب `counter = register2` (يمسح تعديل الـ Producer!)'),
-            t('`6`', 'قيمتها `6`'),
-            t('`4`', 'قيمتها `4`'),
-            t('`4` (wrong! should be `5`)', '`4` (نتيجة غلط! المفروض `5`)'),
+            t('`S4`', '`S4`'),
+            t('Producer', 'Producer'),
+            t('`counter = register1`', '`counter = register1`'),
+            t('`6`', '`6`'),
+            t('`4`', '`4`'),
+            t('`6`', '`6`'),
+          ],
+        },
+        {
+          highlight: true,
+          cells: [
+            t('`S5`', '`S5`'),
+            t('Consumer', 'Consumer'),
+            t('`counter = register2`', '`counter = register2`'),
+            t('`6`', '`6`'),
+            t('`4`', '`4`'),
+            t('`4` (wrong — expected `5`)', '`4` (خطأ — المتوقع `5`)'),
           ],
         },
       ],
       caption: t(
-        'One increment + one decrement on `counter = 5` should leave `5`, yet interleaving produces `4` (or `6` if `S4` and `S5` are reversed) because the last writer silently overwrites the first.',
-        'زيادة واحدة ونقصان واحد على `counter = 5` المفروض يرجّعوا `5`، لكن التداخل طلّع `4` (ولو بدّلنا `S4` مع `S5` هيطلع `6`) لأن آخر واحد كتب مسح تعديل الأول.',
+        'One increment plus one decrement on `counter = 5` should leave `5`, yet interleaving produces `4` (or `6` if `S4` and `S5` are swapped) because the second store silently overwrites the first.',
+        'زيادة واحدة وإنقاص واحد على `counter = 5` يجب أن يبقيا القيمة `5`، لكن التداخل أنتج `4` (أو `6` عند عكس `S4` و `S5`) لأن الكتابة الثانية مسحت الأولى.',
       ),
     },
     {
       kind: 'visual',
       id: 'race-condition',
-      title: t('Interactive simulator: watch counter = 5 become 4', 'محاكي تفاعلي: شوف `counter = 5` وهي بتتحوّل إلى `4`'),
+      title: t('Interactive simulator: watch counter = 5 become 4 or 6', 'محاكي تفاعلي: شاهد تحوّل `counter = 5` إلى `4` أو `6`'),
       caption: t(
-        'Compare the interleaved `S0–S5` schedule against clean sequential execution.',
-        'قارن التداخل `S0–S5` بالتنفيذ المتسلسل السليم عشان تشوف ليه الترتيب غيّر النتيجة.',
+        'Compare the interleaved `S0–S5` schedule and swapped `S4/S5` schedule against clean atomic execution.',
+        'قارن التداخل `S0–S5` وعكس `S4` و `S5` بالتنفيذ المتسلسل السليم لتفهم أثر الترتيب.',
       ),
     },
 
-    part(t('The critical-section problem & kernel preemption', 'مشكلة الـ Critical Section والـ Kernel Preemption'), t('n processes {P0, P1, ..., Pn-1}, each with a critical section touching shared data.', 'عندنا `n` processes كل واحدة فيها جزء كود بيتعامل مع بيانات مشتركة.')),
+    part(
+      t('The critical-section problem', 'مشكلة الـ Critical Section'),
+      t('A system of n processes {p0, p1, ..., p(n-1)}, each containing a segment of code that accesses shared resources.', 'نظام من `n` عمليات، لكل منها جزء كود يتعامل مع موارد أو متغيرات مشتركة.'),
+    ),
     {
       kind: 'code',
       title: 'General structure of process Pi',
       language: 'c',
       code: `do {
-    /* 1. entry section     -- ask permission to enter the critical section */
+    /* 1. entry section     -- request permission to enter critical section */
 
-        /* 2. critical section -- change shared variables, tables, files    */
+        /* 2. critical section -- change common variables, update table, write file */
 
-    /* 3. exit section      -- release access / signal leaving              */
+    /* 3. exit section      -- signal exit and release access */
 
-        /* 4. remainder section -- all other non-shared code                */
+        /* 4. remainder section -- all other non-shared code */
 } while (true);`,
       caption: t(
-        'When one process executes in its **critical section**, no other process may execute in its critical section. The critical-section problem is to design a cooperation protocol for the `entry` and `exit` sections.',
-        'لما process تكون شغّالة في الـ **critical section** بتاعها، ممنوع أي process تانية تدخل الـ critical section بتاعها. ومشكلة الـ critical section هي تصميم بروتوكول للتعاون في الـ `entry` والـ `exit` sections.',
+        'When one process is executing in its **critical section**, no other process is allowed to execute in its critical section. The critical-section problem is to design a protocol that processes use to cooperate: ==each process must request permission to enter its critical section in the `entry section`==, followed by the `critical section`, `exit section`, and `remainder section`.',
+        'عندما تنفّذ عملية داخل الـ **critical section** الخاص بها، يُمنع على أي عملية أخرى الدخول إلى الـ critical section الخاص بها. وتهدف المشكلة إلى تصميم بروتوكول تعاون: ==يجب على كل عملية طلب الإذن للدخول في الـ `entry section`==، يليه الـ `critical section` ثم الـ `exit section` ثم الـ `remainder section`.',
       ),
       trap: t(
-        'Exact exam wording: each process ==must ask permission to enter the critical section in the entry section== — NEVER in the exit section (the exit section releases permission so waiting processes can enter).',
-        'صياغة الامتحان بالنص: كل process لازم ==تطلب الإذن للدخول في الـ entry section== — أبدًا مش في الـ exit section (لأن الـ exit section وظيفته تحرير الدخول بعد الخروج).',
+        'Permission to enter the critical section is ALWAYS requested in the ==entry section== — NEVER in the exit section (the exit section releases access after leaving).',
+        'طلب الإذن لدخول الـ critical section يحدث دائمًا في الـ ==entry section== — وليس أبدًا في الـ exit section الذي يحرّر الدخول بعد الخروج.',
       ),
     },
-    {
-      kind: 'versus',
-      title: t('Critical sections inside the OS: Preemptive vs Nonpreemptive kernels', 'الـ Critical Sections داخل الـ OS: مقارنة الـ Preemptive والـ Nonpreemptive Kernels'),
-      left: { title: 'Nonpreemptive kernel', icon: 'shield', tone: 'teal', tagline: t('Runs until exit, block, or yield', 'بيكمّل لحد ما يخرج أو يقف أو يتنازل') },
-      right: { title: 'Preemptive kernel', icon: 'zap', tone: 'amber', tagline: t('Can be preempted in kernel mode', 'ممكن يتقاطع وهو في kernel mode') },
-      rows: [
-        {
-          aspect: t('Kernel race conditions', 'الـ Race conditions في الـ Kernel'),
-          left: t('Essentially **free of race conditions** on kernel data structures (only one process is active in kernel mode at a time).', '**خالي تقريبًا من الـ race conditions** على بيانات الـ kernel (لأن process واحدة بس بتكون نشطة في kernel mode في نفس اللحظة).'),
-          right: t('Must be **carefully synchronized** (especially on SMP multiprocessors) because two kernel-mode processes can race.', 'لازم يتصمّم بـ **synchronization دقيق جدًا** (خصوصًا على الـ multiprocessors) لمنع تداخل البيانات.'),
-        },
-        {
-          aspect: t('Responsiveness', 'الاستجابة'),
-          left: t('Less responsive for real-time tasks.', 'استجابته أبطأ للتطبيقات الحساسة للوقت (real-time).'),
-          right: t('**More responsive** and better suited for **real-time programming**.', '**أسرع في الاستجابة** وأنسب بكتير لبرامج الـ **real-time**.'),
-        },
-      ],
-    },
 
-    part(t('Three requirements for a valid solution', 'الشروط التلاتة لأي حل صحيح')),
+    part(
+      t('Three requirements for a valid solution', 'الشروط الثلاثة الإلزامية لأي حل صحيح'),
+      t('Assumptions: each process executes at a nonzero speed, with no assumption concerning the relative speed of the n processes.', 'الافتراضات: كل عملية تعمل بسرعة غير صفرية، دون أي افتراض حول السرعات النسبية بين العمليات.'),
+    ),
     {
       kind: 'cards',
       columns: 3,
-      intro: t('Every valid solution to the critical-section problem must satisfy **all three** requirements simultaneously (assuming every process executes at **nonzero speed**, with **no assumption about relative speeds**):', 'أي حل صحيح لمشكلة الـ critical section لازم يحقق **الشروط التلاتة معًا** (بافتراض إن كل process بتشتغل بـ **سرعة غير صفرية** **وبدون أي افتراض عن السرعات النسبية**):'),
+      intro: t(
+        'A valid solution to the critical-section problem must satisfy ==ALL THREE== requirements simultaneously — satisfying only one (or "at least one") is NOT sufficient:',
+        'أي حل صحيح لمشكلة الـ critical section يجب أن يحقق ==الشروط الثلاثة جميعها معًا== — ولا يكفي تحقق شرط واحد أو "شرط واحد على الأقل":',
+      ),
       items: [
         {
           icon: 'lock',
-          tag: 'Requirement 1',
-          title: 'Mutual exclusion',
+          tag: 'Requirement 1 · essential',
+          title: 'Mutual Exclusion',
           body: t(
-            'If process `Pi` is executing in its critical section, then ==no other processes can be executing in their critical sections==.',
-            'لو الـ process `Pi` بتنفّذ في الـ critical section بتاعها، ==ممنوع أي process تانية تنفّذ في الـ critical section بتاعها== في نفس الوقت.',
+            'If process `Pi` is executing in its critical section, then ==no other processes can be executing in their critical sections==. Mutual exclusion is essential to solve the critical-section problem.',
+            'إذا كانت العملية `Pi` تعمل داخل الـ critical section الخاص بها، ==فلا يمكن لأي عملية أخرى العمل داخل الـ critical section الخاص بها== في اللحظة نفسها.',
           ),
           tone: 'rose',
         },
@@ -240,74 +233,53 @@ while (true) {
           tag: 'Requirement 2 · no deadlock',
           title: 'Progress',
           body: t(
-            'If no process is in its critical section and some wish to enter, ==only processes NOT executing in their remainder sections can participate== in deciding who enters next, and **this selection cannot be postponed indefinitely**.',
-            'لو مفيش ولا process داخل الـ critical section وفيه processes عايزة تدخل، ==الـ processes اللي مش في الـ remainder section بس هي اللي تشارك في القرار==، **ومينفعش الاختيار يتأجّل للأبد**.',
+            'If no process is executing in its critical section and some processes wish to enter, ==only processes not in their remainder sections can participate== in deciding who enters next, and **the selection of the process that will enter next cannot be postponed indefinitely**.',
+            'إذا لم تكن أي عملية داخل الـ critical section وهناك عمليات راغبة في الدخول، ==فقط العمليات التي ليست في الـ remainder section تشارك في الاختيار==، **ولا يجوز تأجيل الاختيار إلى ما لا نهاية**.',
           ),
           tone: 'teal',
         },
         {
           icon: 'hourglass',
           tag: 'Requirement 3 · no starvation',
-          title: 'Bounded waiting',
+          title: 'Bounded Waiting',
           body: t(
-            'There exists a **bound (limit)** on the number of times other processes are allowed to enter their critical sections after a process has made a request to enter and before that request is granted.',
-            'لازم يكون فيه **حد أقصى (bound)** لعدد المرات اللي غيرك يدخلوا فيها الـ critical section بعد ما تطلب الدخول وقبل ما طلبك يتقبل.',
+            'A **bound (limit)** must exist on the number of times that other processes are allowed to enter their critical sections after a process has made a request to enter its critical section and before that request is granted.',
+            'يجب وجود **حد أقصى (bound)** لعدد المرات التي يُسمح فيها للعمليات الأخرى بدخول الـ critical section بعد تقديم عملية ما لطلب الدخول وقبل الموافقة عليه.',
           ),
           tone: 'amber',
         },
       ],
       trap: t(
-        'Two high-yield exam traps: (1) A solution must satisfy ==ALL THREE== requirements — claiming it needs "only bounded waiting" is FALSE. (2) ==Priority inversion== is **NOT** a critical-section requirement — it is a scheduling **problem** where a low-priority process holds a lock needed by a high-priority process.',
-        'فخّين تقال في الفاينل: (1) الحل لازم يحقق ==التلات شروط معًا== — فجملة "يكفي bounded waiting فقط" غلط. (2) ==Priority inversion== **ليس** شرطًا من شروط الـ critical section؛ دي **مشكلة scheduling** بتحصل لما process أولويتها قليلة تمسك lock محتاجاه process أولويتها أعلى.',
+        'Two key distinctions: (1) Every valid solution must satisfy **all three** requirements together (not "only bounded waiting" and not "at least one of three"). (2) ==Priority inversion== is **NOT** a critical-section requirement — it is a scheduling problem where a lower-priority process holds a lock needed by a higher-priority process.',
+        'تنبيهان أساسيان: (1) الحل الصحيح يجب أن يحقق **الشروط الثلاثة معًا** (وليس شرطًا واحدًا أو "واحدًا على الأقل"). (2) ==Priority inversion== **ليس** من شروط الـ critical section، بل هو مشكلة جدولة تُمسك فيها عملية منخفضة الأولوية بقفل تحتاجه عملية أعلى أولوية.',
       ),
     },
     {
       kind: 'callout',
       tone: 'insight',
-      title: t('Sharpening Progress vs Bounded Waiting', 'الفرق الحاد بين الـ Progress والـ Bounded Waiting'),
+      title: t('Sharpening Progress vs Bounded Waiting', 'الفرق الدقيق بين Progress و Bounded Waiting'),
       body: t(
-        '**Progress = no deadlock / no stalling when the CS is free** (nobody in remainder section can block willing processes from entering). **Bounded Waiting = no starvation** (even when the CS is busy and competitive, one unlucky waiting process cannot be overtaken forever).',
-        '**الـ Progress يعني منع الـ deadlock والجمود لما الـ CS يكون فاضي** (محدش في الـ remainder section يعطّل اللي عايز يدخل). أما **الـ Bounded Waiting فيعني منع الـ starvation** (حتى لو الـ CS زحمة، محدش يفضل مستني للأبد وغيره بيدخلوا قبله).',
+        '**Progress** guarantees the critical section never stalls when it is free (no deadlock — processes sitting in their remainder section cannot block willing entrants). **Bounded Waiting** guarantees fairness under contention (no starvation — a waiting process cannot be bypassed infinitely many times).',
+        'شرط **Progress** يضمن عدم الجمود عندما يكون الـ CS فارغًا (لا يمكن لعملية في الـ remainder تعطيل الراغبين في الدخول). أما **Bounded Waiting** فيضمن عدم الحرمان (starvation) حتى مع وجود تنافس مستمر.',
       ),
     },
 
     {
-      kind: 'exam',
-      title: t('Final exam radar: definitions & requirement traps', 'رادار الفاينل: التعريفات وفخاخ الشروط'),
-      body: t(
-        'Six final-exam items test the exact textbook wording of this lesson: what concurrent access to shared data causes, naming the race-condition scenario, where permission is requested in the four-section structure, defining mutual exclusion, checking whether a single requirement is sufficient, and spotting an imposter among the three critical-section requirements.',
-        'ست أسئلة فاينل بتختبر الصياغات الدقيقة في الدرس ده: نتيجة الوصول المتزامن للبيانات المشتركة، وتسمية حالة الـ race condition، ومكان طلب الإذن في هيكل الـ process، وتعريف الـ mutual exclusion، وهل شرط واحد يكفي للحل، واكتشاف الاختيار الدخيل اللي مش من شروط الـ critical section.',
-      ),
-      refs: [
-        'c5-race-condition',
-        'c5-concurrent-access-tf',
-        'c5-entry-section-tf',
-        'c5-only-bounded-waiting-tf',
-        'c5-mutual-exclusion',
-        'c5-not-a-requirement',
-      ],
-    },
-    {
       kind: 'recap',
       items: [
-        t('Concurrent access to shared data may cause **data inconsistency** — a **race condition** where the result depends on execution order.', 'الوصول المتزامن للبيانات المشتركة قد يسبب **data inconsistency** — وهي حالة **race condition** النتيجة فيها بتعتمد على ترتيب التنفيذ.'),
-        t('`counter++` and `counter--` each take 3 CPU steps (`load → update → store`); interleaving `S0–S5` turns `5` into `4` (or `6`).', 'كل من `counter++` و`counter--` بتتنفّذ في 3 خطوات على الـ CPU؛ وتداخل `S0–S5` بيطلع `4` (أو `6`) بدل `5`.'),
-        t('Process skeleton: `entry section → critical section → exit section → remainder section`; permission is requested in `entry`.', 'هيكل الـ process بالترتيب: `entry → critical → exit → remainder`؛ وطلب الإذن دايمًا في الـ `entry section`.'),
-        t('All 3 requirements required: **Mutual Exclusion** (≤1 inside), **Progress** (only non-remainder participate, no deadlock), **Bounded Waiting** (finite wait, no starvation).', 'لازم التلات شروط معًا: **Mutual Exclusion** (واحدة بالكتير جوه)، و**Progress** (مفيش تأجيل للأبد)، و**Bounded Waiting** (مفيش starvation).'),
-        t('Priority inversion is a scheduling problem, NOT a critical-section requirement.', 'الـ priority inversion مشكلة scheduling وليست شرطًا من شروط الـ critical section.'),
+        t('Concurrent access to shared data may cause **data inconsistency** — a **race condition** where the outcome depends on execution order; illustrated by the **producer–consumer** shared `counter`.', 'الوصول المتزامن للبيانات المشتركة قد يسبب **data inconsistency** (حالة **race condition** تتوقف على ترتيب التنفيذ)، ويوضّحها مثال `counter` في الـ **producer–consumer**.'),
+        t('`counter++` and `counter--` each compile to 3 CPU instructions (`load → add/sub → store`); interleaving `S0–S5` turns `5` into `4` (or `6`).', 'كل من `counter++` و `counter--` تنقسم لثلاث تعليمات على المعالج؛ وتداخل `S0–S5` يحوّل `5` إلى `4` (أو `6`).'),
+        t('Process structure: `entry section → critical section → exit section → remainder section`; each process must **request permission** in the **entry section**.', 'هيكل العملية: `entry` ثم `critical` ثم `exit` ثم `remainder`؛ وطلب الإذن دائمًا في الـ **entry section**.'),
+        t('A valid solution must satisfy **ALL THREE** requirements simultaneously: **Mutual Exclusion** (essential), **Progress**, and **Bounded Waiting** — **Priority Inversion** is NOT a requirement.', 'الحل الصحيح يحقق **الشروط الثلاثة معًا**: **Mutual Exclusion** و **Progress** و **Bounded Waiting** — أما **Priority Inversion** فليس شرطًا.'),
       ],
     },
   ],
-  examFocus: [
-    t('Concurrent access to shared data may cause data inconsistency (race condition); processes ask permission in the entry section.', 'الوصول المتزامن للداتا المشتركة يسبب data inconsistency (race condition)؛ وكل process تطلب الإذن في الـ entry section.'),
-    t('A valid solution must meet ALL THREE requirements: mutual exclusion, progress, and bounded waiting — priority inversion is NOT a requirement.', 'الحل الصحيح لازم يحقق التلات شروط معًا: الـ mutual exclusion والـ progress والـ bounded waiting — والـ priority inversion ليس شرطًا.'),
-  ],
   keyTerms: [
-    { term: 'Race condition', definition: t('Concurrent access to shared data where the final outcome depends on the exact order of execution.', 'وصول متزامن لبيانات مشتركة بتعتمد فيه النتيجة النهائية على ترتيب التنفيذ بالظبط.') },
-    { term: 'Critical section', definition: t('Code segment where a process modifies shared variables, tables, or files.', 'جزء الكود اللي الـ process بتعدّل فيه بيانات أو جداول أو ملفات مشتركة.') },
-    { term: 'Entry section', definition: t('Code segment where a process requests permission to enter its critical section.', 'جزء الكود اللي الـ process بتطلب فيه الإذن للدخول إلى الـ critical section.') },
-    { term: 'Mutual exclusion', definition: t('At most one process executes in its critical section at any given time.', 'وجود process واحدة بالكتير داخل الـ critical section في أي لحظة.') },
-    { term: 'Progress', definition: t('When CS is free, only non-remainder processes decide who enters next, without indefinite postponement.', 'لما الـ CS يكون فاضي، الـ processes اللي مش في الـ remainder بس هي اللي تقرر مين يدخل بدون تأجيل للأبد.') },
-    { term: 'Bounded waiting', definition: t('A finite upper bound on how many times others enter before a waiting process’s request is granted.', 'حد أقصى محدود لعدد مرات دخول الآخرين قبل تلبية طلب الـ process المنتظرة.') },
+    { term: 'Race condition', definition: t('Concurrent access and manipulation of shared data where the final outcome depends on the exact order of execution.', 'وصول وتعديل متزامن لبيانات مشتركة تعتمد فيه النتيجة النهائية على الترتيب الدقيق للتنفيذ.') },
+    { term: 'Critical section', definition: t('Code segment where a process modifies shared variables, updates a table, or writes a file.', 'جزء الكود الذي تعدّل فيه العملية متغيرات مشتركة أو جداول أو ملفات.') },
+    { term: 'Entry section', definition: t('Code segment where a process requests permission to enter its critical section.', 'جزء الكود الذي تطلب فيه العملية الإذن للدخول إلى الـ critical section.') },
+    { term: 'Mutual exclusion', definition: t('Essential requirement: at most one process executes in its critical section at a time.', 'شرط أساسي: وجود عملية واحدة على الأكثر داخل الـ critical section في أي لحظة.') },
+    { term: 'Progress', definition: t('When CS is free, only non-remainder processes participate in selection, which cannot be postponed indefinitely.', 'عند فراغ الـ CS، تشارك العمليات خارج الـ remainder فقط في القرار دون تأجيل إلى الأبد.') },
+    { term: 'Bounded waiting', definition: t('A finite upper bound exists on how many times others enter CS after a request is made and before it is granted.', 'وجود حد أقصى محدود لعدد مرات دخول الآخرين بعد طلب عملية معينة وقبل تلبية طلبها.') },
   ],
 }

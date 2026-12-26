@@ -9,32 +9,31 @@ export const servicesInterfaces: Section = {
   kicker: 'Lesson 01',
   title: 'OS Services & User Interfaces',
   shortTitle: 'Services & Interfaces',
-  examWeight: 'high',
   tldr: t(
-    'OS services split into **6 user-helpful** services (UI, execution, I/O, files, comms, error detection) and **3 system-efficiency** services (resource allocation, accounting, protection & security). The **command interpreter** gets and executes the next user command; the **GUI** stands out for being ==intuitive and user-friendly==.',
-    'خدمات الـ OS بتتقسم لعيلتين: **6 لمساعدة المستخدم** (الواجهة، تنفيذ البرامج، الـ I/O، الملفات، التواصل، اكتشاف الأخطاء) و**3 لكفاءة النظام** (توزيع الموارد، المحاسبة، الحماية والأمان). والـ **command interpreter** مهمته يستقبل الأمر الجاي وينفّذه، أما الـ **GUI** فميزتها إنها ==بديهية وسهلة الاستخدام==.',
+    'OS services split cleanly into **6 user-helpful** services (UI, execution, I/O, files, comms, error detection) and **3 system-efficiency** services (resource allocation, accounting, protection & security). The **command interpreter (CLI)** gets and executes the next user command; the **GUI** stands out for being ==intuitive and user-friendly==.',
+    'خدمات الـ OS تنقسم إلى مجموعتين: **6 لمساعدة المستخدم** (الواجهة، تنفيذ البرامج، الـ I/O، الملفات، التواصل، اكتشاف الأخطاء) و**3 لكفاءة النظام** (توزيع الموارد، المحاسبة، الحماية والأمان). والـ **command interpreter** يستقبل الأمر التالي وينفّذه، بينما تتميّز الـ **GUI** بأنها ==بديهية وسهلة الاستخدام==.',
   ),
   summary: t(
-    'Nine operating-system services organized into two families, plus how users talk to the OS through command lines, batch interfaces, GUIs, and touchscreens.',
-    'تسع خدمات للـ operating system متقسمين في عيلتين، مع طرق تفاعل المستخدم مع النظام عن طريق الـ CLI، والـ batch، والـ GUI، وشاشات اللمس.',
+    'Nine operating-system services organized into two families, plus how users interact with the OS through command lines, batch files, GUIs, and touchscreens.',
+    'تسع خدمات لنظام التشغيل في مجموعتين، مع طرق تفاعل المستخدم عبر سطر الأوامر (CLI) والـ batch والواجهة الرسومية (GUI) وشاشات اللمس.',
   ),
   estimatedMinutes: 14,
   quizId: 'quiz-c2-services-interfaces',
   blocks: [
     part(
-      t('Operating-system services', 'خدمات الـ operating system'),
+      t('Operating-system services', 'خدمات نظام التشغيل'),
       t(
         'An operating system provides **an environment for execution of programs and services to programs and users**.',
-        'الـ operating system بيوفّر **بيئة لتنفيذ البرامج، وخدمات للبرامج والمستخدمين**.',
+        'نظام التشغيل يوفّر **بيئة لتنفيذ البرامج، وخدمات للبرامج والمستخدمين**.',
       ),
     ),
     {
       kind: 'visual',
       id: 'os-services-map',
-      title: t('A view of operating-system services', 'نظرة شاملة على خدمات الـ operating system'),
+      title: t('A view of operating-system services', 'نظرة شاملة على خدمات نظام التشغيل'),
       caption: t(
-        'Every request from a GUI, a batch job, or the command line crosses the system-call layer before it reaches an OS service.',
-        'أي طلب جاي من واجهة GUI أو ملف batch أو الـ command line لازم يعدّي على طبقة الـ system calls قبل ما يوصل لأي خدمة.',
+        'User programs enter the operating system through a user interface (GUI, batch, or command line), cross the system-call layer into OS services, and rely on the OS to drive the hardware.',
+        'برامج المستخدم تدخل إلى نظام التشغيل عبر واجهة المستخدم (GUI أو batch أو command line)، وتعبر طبقة الـ system calls للوصول إلى خدمات النظام التي تدير العتاد.',
       ),
     },
     {
@@ -45,10 +44,10 @@ export const servicesInterfaces: Section = {
         {
           icon: 'monitor',
           tag: 'U',
-          title: 'User interface',
+          title: 'User interface (UI)',
           body: t(
-            'Almost every OS has one. It varies between **CLI**, **batch**, and **GUI**.',
-            'تقريبًا كل OS عنده واجهة مستخدم، وبتتنوع بين **الـ CLI**، **والـ batch**، **والـ GUI**.',
+            'Almost every OS provides one, varying between **Command-Line Interface (CLI)**, **Batch**, and **Graphics User Interface (GUI)**.',
+            'تقريبًا كل نظام تشغيل يقدّم واجهة مستخدم تتنوع بين **سطر الأوامر (CLI)** و**الـ Batch** و**الواجهة الرسومية (GUI)**.',
           ),
           chips: ['CLI', 'Batch', 'GUI'],
           tone: 'cyan',
@@ -59,7 +58,7 @@ export const servicesInterfaces: Section = {
           title: 'Program execution',
           body: t(
             'Load a program into memory, run it, and end execution — **normally or abnormally** (indicating error).',
-            'تحميل البرنامج في الـ memory، وتشغيله، وإنهاء تنفيذه سواء **بشكل طبيعي (normally)** أو **غير طبيعي (abnormally)** في حالة وجود خطأ.',
+            'تحميل البرنامج في الذاكرة وتشغيله وإنهاء تنفيذه **بشكل طبيعي (normally)** أو **غير طبيعي (abnormally)** عند وجود خطأ.',
           ),
           tone: 'teal',
         },
@@ -69,7 +68,7 @@ export const servicesInterfaces: Section = {
           title: 'I/O operations',
           body: t(
             'A running program may require I/O, which may involve **a file or an I/O device**.',
-            'البرنامج الشغال ممكن يحتاج عمليات I/O، وده بيشمل التعامل مع **ملف (file)** أو **جهاز I/O**.',
+            'البرنامج الشغّال قد يحتاج عمليات I/O تشمل التعامل مع **ملف** أو **جهاز I/O**.',
           ),
           tone: 'violet',
         },
@@ -79,7 +78,7 @@ export const servicesInterfaces: Section = {
           title: 'File-system manipulation',
           body: t(
             'Read/write, create/delete, and search files and directories; list file information; **manage permissions**.',
-            'قراءة وكتابة وإنشاء وحذف والبحث في الملفات والمجلدات، وعرض بياناتها، مع **إدارة الصلاحيات (permissions)**.',
+            'قراءة وكتابة وإنشاء وحذف والبحث في الملفات والمجلدات، وعرض بياناتها، مع **إدارة الصلاحيات**.',
           ),
           tone: 'amber',
         },
@@ -89,7 +88,7 @@ export const servicesInterfaces: Section = {
           title: 'Communications',
           body: t(
             'Processes exchange information on the same computer or over a network — via **shared memory** or **message passing** (packets moved by the OS).',
-            'الـ processes بتتبادل البيانات على نفس الجهاز أو عبر الشبكة، عن طريق **shared memory** أو **message passing** (حزم بيانات بينقلها الـ OS).',
+            'الـ processes تتبادل البيانات على نفس الجهاز أو عبر الشبكة عن طريق **shared memory** أو **message passing** (حزم ينقلها الـ OS).',
           ),
           tone: 'rose',
         },
@@ -99,7 +98,7 @@ export const servicesInterfaces: Section = {
           title: 'Error detection',
           body: t(
             'Constant awareness of errors in **CPU/memory hardware, I/O devices, or user programs**, taking appropriate action for correct, consistent computing. **Debugging facilities** enhance user and programmer efficiency.',
-            'مراقبة مستمرة لأي أخطاء في **الـ CPU والـ memory، أو أجهزة الـ I/O، أو برامج المستخدم** مع اتخاذ الإجراء المناسب. كمان **أدوات الـ debugging** بترفع كفاءة المستخدم والمبرمج.',
+            'مراقبة مستمرة لأخطاء **الـ CPU والـ memory وأجهزة الـ I/O وبرامج المستخدم** واتخاذ الإجراء المناسب؛ كما ترفع **أدوات الـ debugging** كفاءة المستخدم والمبرمج.',
           ),
           tone: 'lime',
         },
@@ -110,7 +109,7 @@ export const servicesInterfaces: Section = {
       title: t('Three services that keep the system efficient', 'ثلاث خدمات لضمان كفاءة النظام نفسه'),
       intro: t(
         'A second set of functions ensures **the efficient operation of the system itself via resource sharing**.',
-        'مجموعة تانية من الوظايف هدفها ضمان **كفاءة تشغيل النظام نفسه عن طريق مشاركة الموارد (resource sharing)**.',
+        'مجموعة ثانية تضمن **كفاءة تشغيل النظام نفسه عن طريق مشاركة الموارد (resource sharing)**.',
       ),
       columns: 3,
       items: [
@@ -120,7 +119,7 @@ export const servicesInterfaces: Section = {
           title: 'Resource allocation',
           body: t(
             'When multiple users or jobs run concurrently, resources must be allocated to each. CPU cycles, main memory, and file storage may have **special allocation code**; I/O devices may have **general request and release code**.',
-            'لما أكتر من مستخدم أو job يشتغلوا مع بعض، لازم الموارد تتوزع عليهم. الـ CPU cycles والـ main memory والـ file storage ممكن يكون ليهم **كود توزيع خاص**، أما أجهزة الـ I/O فممكن يكون ليها **كود request و release عام**.',
+            'عندما يعمل عدة مستخدمين أو jobs معًا، تُوزَّع الموارد بينهم: الـ CPU والـ main memory وتخزين الملفات قد يكون لها **كود توزيع خاص**، أما أجهزة الـ I/O فغالبًا لها **كود request/release عام**.',
           ),
           tone: 'cyan',
         },
@@ -130,7 +129,7 @@ export const servicesInterfaces: Section = {
           title: 'Accounting',
           body: t(
             'Keep track of **which users use how much and what kinds** of computer resources.',
-            'متابعة وتسجيل **مين من المستخدمين بيستخدم قد إيه ونوع إيه** من موارد الكمبيوتر.',
+            'متابعة وتسجيل **أي مستخدم يستخدم كمًا ونوعًا** من موارد الكمبيوتر.',
           ),
           tone: 'amber',
         },
@@ -139,20 +138,20 @@ export const servicesInterfaces: Section = {
           tag: 'P',
           title: 'Protection & security',
           body: t(
-            'Owners control use of their information; concurrent processes must not interfere. **Protection** = all access to system resources is controlled. **Security** from outsiders requires **user authentication** and defends external I/O devices from invalid access.',
-            'أصحاب البيانات بيتحكموا في استخدامها، والـ processes المتزامنة ممنوع تتداخل مع بعض. **الحماية (Protection)** معناها التحكم في كل وصول لموارد النظام، أما **الأمان (Security)** ضد الغرباء فيتطلب **التحقق من الهوية (user authentication)** وحماية أجهزة الـ I/O الخارجية من أي وصول غير مصرح به.',
+            'Owners control use of their information; concurrent processes must not interfere. **Protection** controls all access to system resources. **Security** from outsiders requires **user authentication** and defends external I/O devices from invalid access — precautions must be instituted **throughout the entire system**.',
+            'أصحاب البيانات يتحكمون فيها ومنع تداخل الـ processes المتزامنة: **Protection** تتحكم في كل وصول للموارد، و**Security** تتطلب **user authentication** وحماية أجهزة الـ I/O من الوصول غير المصرح به — ويجب تطبيق الاحتياطات **على مستوى النظام كله**.',
           ),
           tone: 'rose',
         },
       ],
       trap: t(
-        '==Resource allocation==, ==Accounting==, and ==Protection & security== are **system-efficiency** services — NOT user-helpful. Final T/F items mix one user service (e.g. program execution) with resource allocation and call both user-helpful: always check EVERY service in the sentence!',
-        'خدمات ==Resource allocation== و ==Accounting== و ==Protection & security== تابعة لمجموعة **كفاءة النظام**، ومش ضمن الخدمات اللي بتساعد المستخدم. أسئلة الـ T/F في الفاينل بتجمع خدمة مستخدم (زي program execution) مع resource allocation وتقول الاتنين لمساعدة المستخدم — راجع كل خدمة في الجملة قبل ما تجاوب!',
+        '==Resource allocation==, ==Accounting==, and ==Protection & security== belong strictly to **system efficiency** — never to user-helpful services. Always classify every service in a combined list individually.',
+        'خدمات ==Resource allocation== و==Accounting== و==Protection & security== تتبع **كفاءة النظام** وليست من خدمات مساعدة المستخدم — تحقق من تصنيف كل خدمة في أي جملة مدمجة.',
       ),
     },
     {
       kind: 'hook',
-      title: t('Nine services, two families', 'تسع خدمات في عيلتين'),
+      title: t('Nine services, two families', 'تسع خدمات في مجموعتين'),
       phrase: 'U-P-I-F-C-E helps you; R-A-P runs the house.',
       letters: [
         { letter: 'U', word: 'User interface' },
@@ -166,16 +165,16 @@ export const servicesInterfaces: Section = {
         { letter: 'P', word: 'Protection & security' },
       ],
       body: t(
-        'Sort every service into its family before judging any combined exam statement.',
-        'صنّف كل خدمة لعيلتها الأول قبل ما تحكم على أي جملة مدمجة في الامتحان.',
+        'Keep the 6 user-helpful services strictly separated from the 3 system-efficiency services.',
+        'افصل دائمًا بين الخدمات الست لمساعدة المستخدم والخدمات الثلاث لكفاءة النظام.',
       ),
     },
 
     part(
       t('The command-line interface (CLI)', 'واجهة سطر الأوامر (CLI)'),
       t(
-        'The **CLI (command interpreter)** lets users enter text commands directly for the OS to perform.',
-        'واجهة **الـ CLI (أو الـ command interpreter)** بتسمح للمستخدم يكتب أوامر نصية والـ OS ينفّذها مباشرة.',
+        'The **CLI (command interpreter)** is a user-facing OS service that lets users enter text commands directly for the OS to perform.',
+        'واجهة **الـ CLI (أو الـ command interpreter)** هي إحدى خدمات الـ OS للمستخدمين لإدخال أوامر نصية ينفّذها النظام مباشرة.',
       ),
     ),
     {
@@ -185,35 +184,35 @@ export const servicesInterfaces: Section = {
         {
           icon: 'terminal',
           label: 'Show prompt',
-          detail: t('Displays a prompt such as `PBG-Mac-Pro:~ pbg$`.', 'يعرض مؤشر إدخال زي `PBG-Mac-Pro:~ pbg$`.'),
+          detail: t('Displays a prompt such as `PBG-Mac-Pro:~ pbg$`.', 'يعرض مؤشر إدخال مثل `PBG-Mac-Pro:~ pbg$`.'),
           tone: 'cyan',
         },
         {
           icon: 'keyboard',
           label: 'Get command',
-          detail: t('==Obtains the next user-specified command==.', '==يستقبل الأمر الجاي (command)== اللي المستخدم كتبه.'),
+          detail: t('==Obtains the next user-specified command==.', '==يستقبل الأمر التالي== الذي يحدده المستخدم.'),
           tone: 'violet',
         },
         {
           icon: 'search',
           label: 'Resolve it',
-          detail: t('Either built-in shell code or an external program name.', 'إما كود مدمج جوه الـ shell، أو اسم برنامج خارجي.'),
+          detail: t('Matches either built-in shell code or an external program name.', 'يطابق كودًا مدمجًا داخل الـ shell أو اسم برنامج خارجي.'),
           tone: 'amber',
         },
         {
           icon: 'play',
           label: 'Execute it',
-          detail: t('==Executes the command== and displays its output.', '==ينفّذ الأمر== ويعرض النتيجة على الشاشة.'),
+          detail: t('==Executes the command== and displays its output.', '==ينفّذ الأمر== ويعرض نتيجته على الشاشة.'),
           tone: 'teal',
         },
       ],
       caption: t(
-        'Sometimes implemented in the **kernel**, sometimes as a **systems program**. Multiple flavors are called **shells** (e.g. Bourne shell).',
-        'الـ command interpreter ممكن يكون مدمج في الـ **kernel** أو معمول كـ **systems program**، وتعدد أنواعه بيتسمى **shells** (زي الـ Bourne shell).',
+        'Some operating systems include the command interpreter in the **kernel**; others treat it as a **special systems program** running when a job is initiated or a user logs on. Multiple flavors are known as **shells** (e.g., Bourne shell).',
+        'بعض أنظمة التشغيل تدمج الـ command interpreter داخل الـ **kernel**، بينما تعامله أخرى كـ **برنامج نظام خاص** يعمل عند بدء المهمة أو تسجيل دخول المستخدم؛ وتُسمّى أنواعه المتعددة **shells** (مثل Bourne shell).',
       ),
       trap: t(
-        'The command interpreter’s main function is to ==get and execute the next user-specified command== — NOT to provide an interface between the API and application programs (that is the API layer) and NOT to manage OS files.',
-        'الوظيفة الأساسية للـ command interpreter هي ==استقبال وتنفيذ الأمر الجاي من المستخدم== — وليست توفير واجهة بين الـ API والبرامج (ده دور الـ API)، ولا التعامل مع ملفات النظام.',
+        'The command interpreter’s primary job is to ==get and execute the next user-specified command== — it is NOT the interface between an API and application programs (that is the API layer) and NOT a file manager.',
+        'الوظيفة الأساسية للـ command interpreter هي ==استقبال وتنفيذ الأمر التالي من المستخدم== — وليس واجهة بين الـ API والتطبيقات ولا مدير ملفات.',
       ),
     },
     {
@@ -223,24 +222,24 @@ export const servicesInterfaces: Section = {
         title: 'Built-in shell code',
         icon: 'code',
         tone: 'amber',
-        tagline: t('Interpreter contains command code', 'الـ shell جواه كود كل أمر'),
+        tagline: t('Interpreter contains command code', 'الـ shell يحتوي كود كل أمر'),
       },
       right: {
         title: 'External program names',
         icon: 'package',
         tone: 'teal',
-        tagline: t('Commands are just program names', 'الأوامر مجرد أسامي برامج'),
+        tagline: t('Commands are names of programs', 'الأوامر مجرد أسماء برامج'),
       },
       rows: [
         {
           aspect: t('How it runs', 'طريقة التنفيذ'),
-          left: t('The shell jumps directly to its own internal code for that command', 'الـ shell بينفّذ الكود المكتوب جواه مباشرة للأمر ده'),
-          right: t('The shell treats the command as the **name of a program** to load and execute', 'الـ shell بيتعامل مع الأمر على إنه **اسم برنامج** يبحث عنه ويشغّله'),
+          left: t('The shell jumps directly to its own internal code for that command', 'الـ shell ينفّذ الكود المدمج بداخله مباشرة'),
+          right: t('The shell treats the command as the **name of a program** to load and execute', 'الـ shell يتعامل مع الأمر كـ **اسم برنامج** يبحث عنه ويشغّله'),
         },
         {
           aspect: t('Adding new features', 'إضافة ميزات جديدة'),
-          left: t('Requires **modifying and rebuilding the shell** itself', 'يحتاج **تعديل وإعادة بناء الـ shell** نفسه'),
-          right: t('==Does NOT require shell modification== — just add a new program', '==لا يحتاج أي تعديل في الـ shell== — فقط أضف برنامجًا جديدًا'),
+          left: t('Requires **modifying and rebuilding the shell** itself', 'يتطلب **تعديل وإعادة بناء الـ shell** نفسه'),
+          right: t('==Does NOT require shell modification== — just install a new program', '==لا يتطلب تعديل الـ shell== — يكفي إضافة برنامج جديد'),
         },
       ],
     },
@@ -249,8 +248,8 @@ export const servicesInterfaces: Section = {
       id: 'shell-demo',
       title: t('Bourne shell command interpreter', 'تطبيق عملي: Bourne shell command interpreter'),
       caption: t(
-        'Click each command (`w`, `iostat 5`, `ls`, `pwd`, `ping`): every one is just the name of a program the shell finds and runs.',
-        'اضغط على كل أمر (`w`، `iostat 5`، `ls`، `pwd`، `ping`): كل أمر فيهم مجرد اسم برنامج الـ shell بيلاقيه ويشغّله.',
+        'Try external programs (`w`, `iostat 5`, `ls`, `ping`), the built-in `pwd`, and installing a brand-new `hello` program without modifying the shell.',
+        'جرّب البرامج الخارجية (`w` و`iostat 5` و`ls` و`ping`) والأمر المدمج `pwd`، ثم ثبّت برنامج `hello` جديدًا لتشاهد تشغيله دون تعديل الـ shell.',
       ),
     },
 
@@ -258,7 +257,7 @@ export const servicesInterfaces: Section = {
       t('Batch, GUI & touchscreen interfaces', 'واجهات الـ Batch والـ GUI واللمس'),
       t(
         'Comparing all four user interfaces and how real operating systems combine CLI and GUI.',
-        'مقارنة سريعة بين الأربع واجهات للمستخدم، وإزاي أنظمة التشغيل الحقيقية بتجمع بين الـ CLI والـ GUI.',
+        'مقارنة بين الواجهات الأربع وكيفية دمج الأنظمة الحقيقية بين الـ CLI والـ GUI.',
       ),
     ),
     {
@@ -267,117 +266,97 @@ export const servicesInterfaces: Section = {
       headers: [
         t('Interface', 'الواجهة'),
         t('Interaction & devices', 'التفاعل والأجهزة'),
-        t('Key lecture facts', 'أهم تفاصيل المحاضرة'),
+        t('Key characteristics', 'أهم الخصائص'),
         t('Main strength', 'الميزة الأساسية'),
       ],
       rows: [
         [
           t('CLI', 'سطر الأوامر (CLI)'),
-          t('Text commands typed via **keyboard**', 'أوامر نصية مكتوبة عبر **الكيبورد**'),
-          t('Run by a command interpreter (**shell**); user must know command names', 'يديرها الـ command interpreter (**shell**)؛ تحتاج معرفة أسامي الأوامر'),
+          t('Text commands typed via **keyboard**', 'أوامر نصية عبر **الكيبورد**'),
+          t('Run by a command interpreter (**shell**); user enters exact command names', 'يديرها الـ command interpreter (**shell**) وتتطلب معرفة الأوامر'),
           t('Precise, scriptable, fast for experts', 'دقيق وقابل للأتمتة (scripting) وسريع للخبير'),
         ],
         [
           t('Batch', 'واجهة الدُفعات (Batch)'),
-          t('Commands and directives entered into **files** and executed together', 'كتابة الأوامر وتعليمات التحكم داخل **ملفات** وتنفيذها دُفعة واحدة'),
-          t('No live prompt-by-prompt interaction; the OS runs the command file as a job', 'بدون تفاعل لحظي لكل أمر؛ الـ OS بينفّذ ملف الأوامر كـ job متكاملة'),
-          t('Automates repetitive unattended jobs', 'مناسبة لتشغيل المهام المتكررة تلقائيًا'),
+          t('Commands and control directives placed in **files** and executed together', 'كتابة الأوامر وتعليمات التحكم في **ملفات** وتنفيذها دُفعة واحدة'),
+          t('No prompt-by-prompt interaction; the OS executes the file as a job', 'بدون تفاعل لحظي؛ ينفّذ النظام ملف الأوامر كمهمة متكاملة'),
+          t('Automates repetitive unattended jobs', 'مناسبة للمهام المتكررة دون تدخل مباشر'),
         ],
         [
           t('GUI', 'الواجهة الرسومية (GUI)'),
-          t('**Mouse, keyboard, monitor** — point and click', '**ماوس، كيبورد، وشاشة** — الإشارة والضغط'),
-          t('**Desktop metaphor** invented at **Xerox PARC (1970s)**; **icons** represent files, programs, and actions; mouse buttons give info/options, execute functions, or open directories (**folders**)', '**تشبيه سطح المكتب (desktop metaphor)** اخترعته **Xerox PARC في السبعينات**؛ **الأيقونات** بتمثل الملفات والبرامج والأوامر؛ وأزرار الماوس تعرض معلومات/خيارات أو تنفّذ وظيفة أو تفتح **مجلد (folder)**'),
+          t('**Mouse, keyboard, monitor** — point and click', '**ماوس وكيبورد وشاشة** — الإشارة والنقر'),
+          t('**Desktop metaphor** invented at **Xerox PARC (1970s)**; **icons** represent files, programs, and actions; mouse buttons show info/options, execute functions, or open **folders**', '**تشبيه سطح المكتب** (اخترعته **Xerox PARC** في السبعينات)؛ **الأيقونات** تمثّل الملفات والبرامج والأوامر؛ وأزرار الماوس تعرض معلومات/خيارات أو تنفّذ وظائف أو تفتح **المجلدات**'),
           t('==Intuitive and user-friendly==', '==بديهية وسهلة الاستخدام (user-friendly)=='),
         ],
         [
           t('Touchscreen', 'شاشات اللمس (Touchscreen)'),
-          t('**No mouse** (not possible or not desired); **virtual keyboard** for text', '**بدون ماوس** (غير ممكن أو غير مرغوب)؛ **كيبورد افتراضي** للكتابة'),
-          t('Actions and selection are based on **motions (gestures)** directly on icons', 'تنفيذ الأوامر والاختيار يعتمدان على **حركات وإيماءات (motions/gestures)** مباشرة على الأيقونات'),
-          t('Built for mobile phones & tablets', 'مصممة للموبايلات والتابلت'),
+          t('**No mouse** (not possible or not desired); **virtual keyboard** for text', '**بدون ماوس**؛ مع **كيبورد افتراضي** لإدخال النصوص'),
+          t('Actions and selection are based on **motions (gestures)** directly on icons', 'الاختيار وتنفيذ الأوامر يعتمدان على **الحركات والإيماءات (motions)**'),
+          t('Built for phones & tablets', 'مصممة للموبايلات والأجهزة اللوحية'),
         ],
       ],
       trap: t(
-        'In MCQs asking for the advantage of a GUI over a CLI, pick ==more intuitive and user-friendly== — NOT faster, more portable, or more powerful than a CLI.',
-        'في أسئلة الـ MCQ اللي بتسأل عن ميزة الـ GUI على الـ CLI، اختار إنها ==أكثر بديهية وسهولة للمستخدم (intuitive & user-friendly)== — ومش أسرع ولا أكثر مرونة أو قابلية للنقل.',
+        'The defining advantage of a GUI over a CLI is being ==more intuitive and user-friendly== — not raw execution speed, portability, or scripting power.',
+        'الميزة الجوهرية للـ GUI مقارنة بالـ CLI هي أنها ==أكثر بديهية وسهولة للمستخدم== — وليست السرعة الخام أو قابلية النقل أو قوة الـ scripting.',
       ),
     },
     {
       kind: 'table',
-      caption: t('How real systems combine CLI and GUI', 'إزاي الأنظمة الحقيقية بتجمع بين الـ CLI والـ GUI'),
+      caption: t('How real systems combine CLI and GUI', 'كيف تجمع الأنظمة الحقيقية بين الـ CLI والـ GUI'),
       headers: [
         t('Operating system', 'نظام التشغيل'),
-        t('Primary interface & CLI/GUI mix', 'الواجهة الأساسية والدمج بين CLI و GUI'),
+        t('Primary interface & CLI/GUI mix', 'الواجهة الأساسية والدمج بين CLI وGUI'),
       ],
       rows: [
         [
           t('Microsoft Windows'),
-          t('Primary **GUI** paired with a CLI `"command"` shell', '**واجهة GUI أساسية** ومعاها CLI shell باسم `"command"`'),
+          t('Primary **GUI** paired with a CLI `"command"` shell', '**واجهة GUI أساسية** مع CLI shell باسم `"command"`'),
         ],
         [
           t('Apple Mac OS X'),
-          t('**“Aqua” GUI** over a **UNIX kernel** underneath, with UNIX shells available', '**واجهة "Aqua" الرسومية** فوق **UNIX kernel** تحتي، مع توافر الـ shells'),
+          t('**“Aqua” GUI** over a **UNIX kernel** underneath, with UNIX shells available', '**واجهة Aqua الرسومية** فوق **UNIX kernel** مع توافر الـ shells'),
         ],
         [
           t('UNIX & Linux'),
-          t('Primary **CLI** with optional GUI interfaces: **CDE, KDE, GNOME**', '**واجهة CLI أساسية** مع واجهات GUI اختيارية: **CDE و KDE و GNOME**'),
+          t('Primary **CLI** with optional GUI interfaces: **CDE, KDE, GNOME**', '**واجهة CLI أساسية** مع واجهات GUI اختيارية: **CDE وKDE وGNOME**'),
         ],
-      ],
-    },
-    {
-      kind: 'exam',
-      title: t('Final exam radar', 'رادار الفاينل'),
-      body: t(
-        'Five final questions target this lesson: two T/F items mixing user-helpful and system-efficiency services, two MCQs on the **main function of the command interpreter** (watch reordered option letters!), and one MCQ on the **advantage of a GUI over a CLI**.',
-        'خمس أسئلة فاينل بتركّز على الدرس ده: جملتين T/F بيخلطوا بين خدمات المستخدم وخدمات كفاءة النظام، وسؤالين MCQ عن **الوظيفة الأساسية للـ command interpreter** (خلي بالك من تغيّر ترتيب الحروف!)، وسؤال MCQ عن **ميزة الـ GUI مقارنة بالـ CLI**.',
-      ),
-      refs: [
-        'c2-services-user-tf',
-        'c2-services-user-2020-tf',
-        'c2-command-interpreter-2024',
-        'c2-command-interpreter-2020',
-        'c2-gui-vs-cli',
       ],
     },
     {
       kind: 'recap',
       items: [
-        t('OS = execution environment for programs + services to programs and users.', 'الـ OS = بيئة لتنفيذ البرامج + خدمات للبرامج والمستخدمين.'),
-        t('**6 user-helpful**: UI, program execution, I/O, file systems, communications, error detection.', '**6 خدمات للمستخدم**: الواجهة (UI)، تنفيذ البرامج، الـ I/O، الملفات، التواصل، اكتشاف الأخطاء.'),
-        t('**3 system-efficiency**: resource allocation, accounting, protection & security.', '**3 خدمات لكفاءة النظام**: توزيع الموارد، المحاسبة، الحماية والأمان.'),
-        t('**Command interpreter**: gets and executes the next user command; external program names avoid modifying the shell.', '**الـ command interpreter**: يستقبل الأمر الجاي وينفّذه؛ واعتبار الأوامر أسامي برامج بيمنع تعديل الـ shell.'),
-        t('**Batch** runs command files without live prompts; **GUI** (Xerox PARC, 1970s) is user-friendly; **Touchscreen** uses gestures and a virtual keyboard.', '**الـ Batch** بتشغّل ملفات أوامر بدون تفاعل لحظي؛ والـ **GUI** (Xerox PARC، السبعينات) سهلة وبديهية؛ والـ **Touchscreen** بتعتمد على الإيماءات والكيبورد الافتراضي.'),
+        t('OS = execution environment for programs + services to programs and users.', 'الـ OS = بيئة تنفيذ البرامج + خدمات للبرامج والمستخدمين.'),
+        t('**6 user-helpful**: UI (CLI/Batch/GUI), program execution, I/O, file systems, communications, error detection.', '**6 خدمات للمستخدم**: الواجهة، تنفيذ البرامج، الـ I/O، الملفات، التواصل، اكتشاف الأخطاء.'),
+        t('**3 system-efficiency**: resource allocation, accounting, protection & security (precautions instituted throughout the system).', '**3 خدمات لكفاءة النظام**: توزيع الموارد، المحاسبة، الحماية والأمان (احتياطات على مستوى النظام كله).'),
+        t('**Command interpreter**: gets and executes the next user command; lives in the kernel or as a special program; external program names avoid modifying the shell.', '**الـ command interpreter**: يستقبل الأمر التالي وينفّذه، ويعمل في الـ kernel أو كبرنامج نظام خاص، واعتبار الأوامر أسماء برامج يغني عن تعديل الـ shell.'),
+        t('**GUI** (Xerox PARC, 1970s) wins on being **intuitive and user-friendly**; **Touchscreen** replaces the mouse with gestures and a virtual keyboard.', '**الـ GUI** (Xerox PARC) تتميز بالسهولة والبديهية، و**Touchscreen** تعتمد على الإيماءات والكيبورد الافتراضي.'),
       ],
     },
-  ],
-  examFocus: [
-    t('Verify every item in a T/F list: Resource allocation, Accounting, and Protection & security are system-efficiency, never user-helpful.', 'راجع كل خدمة في أسئلة الـ T/F: الـ Resource allocation والـ Accounting والـ Protection & security لكفاءة النظام مش لمساعدة المستخدم.'),
-    t('Command interpreter = get and execute the next user-specified command; it can live in the kernel or a systems program.', 'الـ command interpreter مهمته استقبال وتنفيذ الأمر الجاي من المستخدم، وممكن يعيش جوه الـ kernel أو كـ systems program.'),
-    t('GUI wins on being intuitive and user-friendly; Windows, Mac OS X (Aqua), and Linux (CDE/KDE/GNOME) all offer CLI + GUI.', 'ميزة الـ GUI هي السهولة والبديهية؛ وأنظمة Windows و Mac OS X (Aqua) و Linux (CDE/KDE/GNOME) كلها بتدعم الـ CLI مع الـ GUI.'),
   ],
   keyTerms: [
     {
       term: 'Command interpreter',
-      definition: t('CLI program (shell) that obtains the next user-specified command and executes it.', 'برنامج الـ CLI (أو الـ shell) اللي بيستقبل الأمر الجاي من المستخدم وينفّذه.'),
+      definition: t('CLI service (shell) included in the kernel or run as a special program that obtains and executes the next user command.', 'خدمة CLI (shell) داخل الـ kernel أو كبرنامج خاص تستقبل الأمر التالي من المستخدم وتنفّذه.'),
     },
     {
       term: 'Batch interface',
-      definition: t('UI where commands and control directives are entered into files and executed together.', 'واجهة بتتكتب فيها الأوامر وتعليمات التحكم جوه ملفات وتتنفّذ دُفعة واحدة.'),
+      definition: t('UI where commands and control directives are entered into files and executed together.', 'واجهة تُكتب فيها الأوامر وتعليمات التحكم داخل ملفات وتُنفَّذ دُفعة واحدة.'),
     },
     {
       term: 'Shell',
-      definition: t('One of multiple flavors of command interpreter (e.g. Bourne shell).', 'نوع من أنواع الـ command interpreter المتعددة (زي الـ Bourne shell).'),
+      definition: t('One of multiple flavors of command interpreter (e.g., Bourne shell).', 'أحد أنواع الـ command interpreter المتعددة (مثل Bourne shell).'),
     },
     {
       term: 'GUI',
-      definition: t('User-friendly desktop-metaphor interface using icons, folders, and a mouse (Xerox PARC, 1970s).', 'واجهة desktop metaphor سهلة بتعتمد على الأيقونات والمجلدات والماوس (اخترعتها Xerox PARC في السبعينات).'),
+      definition: t('User-friendly desktop-metaphor interface using icons, folders, and a mouse (Xerox PARC, 1970s).', 'واجهة desktop metaphor سهلة تعتمد على الأيقونات والمجلدات والماوس (Xerox PARC، السبعينات).'),
     },
     {
       term: 'Resource allocation',
-      definition: t('System-efficiency service that allocates CPU, memory, files, and I/O devices to concurrent users/jobs.', 'خدمة لكفاءة النظام بتوزّع الـ CPU والـ memory والملفات والأجهزة على المستخدمين والـ jobs المتزامنة.'),
+      definition: t('System-efficiency service allocating CPU, memory, files, and I/O devices among concurrent users/jobs.', 'خدمة لكفاءة النظام توزّع الـ CPU والـ memory والملفات وأجهزة الـ I/O بين المستخدمين والـ jobs المتزامنة.'),
     },
     {
       term: 'Protection vs Security',
-      definition: t('Protection controls internal access to resources; security defends against outsiders via user authentication.', 'الـ Protection بتتحكم في الوصول الداخلي للموارد، أما الـ Security فبتحمي من الغرباء عن طريق user authentication.'),
+      definition: t('Protection controls internal access to resources; security defends against outsiders via user authentication and I/O defense.', 'الـ Protection تتحكم في الوصول الداخلي للموارد، والـ Security تحمي من الخارج عبر user authentication وحماية أجهزة الـ I/O.'),
     },
   ],
 }

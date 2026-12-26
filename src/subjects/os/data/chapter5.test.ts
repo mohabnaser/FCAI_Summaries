@@ -9,8 +9,8 @@ import type { Block, LText } from '../types'
 const arabicPattern = /[؀-ۿݐ-ݿ]/
 
 describe('Chapter 5 question bank', () => {
-  it('has 17 final-exam implementations, all owned by Chapter 5', () => {
-    expect(chapter5Questions).toHaveLength(17)
+  it('has 28 final-exam implementations (2015–2024), all owned by Chapter 5', () => {
+    expect(chapter5Questions).toHaveLength(28)
     for (const question of chapter5Questions) {
       expect(question.origin).toBe('historical')
       expect(question.chapterId).toBe('chapter-5')
@@ -23,35 +23,58 @@ describe('Chapter 5 question bank', () => {
   it('has no review items', () => {
     expect(chapter5Questions.filter((question) => question.answerStatus === 'needs-review')).toEqual([])
   })
+
+  it('merges 2015–2019 verbatim duplicates and marks official typed professor keys', () => {
+    const petersonBusy = getQuestion('c5-peterson-busy-waiting-tf')
+    expect(petersonBusy.answerStatus).toBe('official-key')
+    expect(petersonBusy.sourceRefs.map((ref) => `${ref.examId}:${ref.question}`)).toEqual([
+      'final_2015:Q1.16',
+      'final_2016:Q1.20',
+      'final_2019_spring:Q1.16',
+    ])
+
+    const semEssay = getQuestion('c5-semaphores-essay')
+    expect(semEssay.answerStatus).toBe('official-key')
+    expect(semEssay.sourceRefs.map((ref) => `${ref.examId}:${ref.question}`)).toEqual(['final_2019_fall:Q5'])
+
+    const diningSemEssay = getQuestion('c5-dining-philosophers-sem-essay')
+    expect(diningSemEssay.answerStatus).toBe('official-key')
+    expect(diningSemEssay.sourceRefs.map((ref) => `${ref.examId}:${ref.question}`)).toEqual(['final_2019_spring:Q5'])
+  })
 })
 
 describe('Chapter 5 coverage ledger', () => {
-  it('reconciles every final paper and the totals', () => {
+  it('reconciles all 10 final papers (458 items) matching Chapter 1 totals', () => {
     expect(chapter5Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
+    expect(chapter5Coverage.summary.total).toBe(chapter1Coverage.summary.total)
     expect(chapter5Coverage.summary).toMatchObject({
-      total: 318,
-      relevant: 25,
-      implemented: 25,
-      excluded: 293,
-      unique: 17,
-      owned: 17,
+      total: 458,
+      relevant: 41,
+      implemented: 41,
+      excluded: 417,
+      unique: 28,
+      owned: 28,
       crossRef: 0,
-      duplicatePairs: 8,
-      duplicateOccurrences: 8,
+      duplicatePairs: 12,
+      duplicateOccurrences: 13,
       review: 0,
     })
-    expect(chapter1Coverage.summary.total).toBe(chapter5Coverage.summary.total)
   })
 
-  it('records the expected relevant items per final paper', () => {
+  it('records the expected relevant items across all 10 final papers', () => {
     const relevant = Object.fromEntries(chapter5Coverage.examCoverage.map((entry) => [entry.audit.examId, entry.relevant]))
     expect(relevant).toEqual({
       final_2024: 6,
       final_2023: 6,
       final_nodate: 6,
-      final_nodate2: 1,
       final_2020: 6,
+      final_2019_spring: 4,
+      final_2019_fall: 2,
+      final_nodate2: 1,
+      final_2017: 4,
+      final_2016: 2,
+      final_2015: 4,
     })
   })
 })
@@ -59,10 +82,10 @@ describe('Chapter 5 coverage ledger', () => {
 describe('Chapter 5 quizzes', () => {
   it('has four lessons, each with its own past-final questions', () => {
     expect(chapter5Sections.map((section) => [section.id, questionsForSection(section.id).length])).toEqual([
-      ['c5-critical-section', 6],
-      ['c5-hardware', 4],
-      ['c5-semaphores', 5],
-      ['c5-classic', 2],
+      ['c5-critical-section', 10],
+      ['c5-hardware', 6],
+      ['c5-semaphores', 7],
+      ['c5-classic', 5],
     ])
   })
 
@@ -71,11 +94,11 @@ describe('Chapter 5 quizzes', () => {
     for (const question of chapter5Questions) expect(quizIds.filter((id) => id === question.id), question.id).toHaveLength(1)
   })
 
-  it('has a final assessment sampling every lesson', () => {
+  it('has a 22-question final assessment sampling every lesson', () => {
     const chapter = getChapter('chapter-5')
     const questions = chapter5FinalAssessmentQuiz.questionIds.map((id) => getQuestion(id))
-    expect(questions).toHaveLength(15)
-    expect(new Set(chapter5FinalAssessmentQuiz.questionIds).size).toBe(15)
+    expect(questions).toHaveLength(22)
+    expect(new Set(chapter5FinalAssessmentQuiz.questionIds).size).toBe(22)
     expect(new Set(questions.map((question) => sectionInChapter(chapter, question)?.id)).size).toBe(chapter5Sections.length)
     expect(chapter.meta.theme).toBe('jade')
   })

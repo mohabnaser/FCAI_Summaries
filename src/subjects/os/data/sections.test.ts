@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Block, LText } from '../types'
 import { legacySectionAliases, resolveSectionId, sections, sectionsById } from './sections'
+import { cheatSheetGroups, highYieldTraps } from './cheatsheet'
+import { chapter2Sections } from './chapter2'
+import { chapter2CheatSheetGroups, chapter2HighYieldTraps } from './chapter2/cheatsheet'
+import { chapter3Sections } from './chapter3'
+import { chapter3CheatSheetGroups, chapter3HighYieldTraps } from './chapter3/cheatsheet'
+import { chapter5Sections } from './chapter5'
+import { chapter5CheatSheetGroups, chapter5HighYieldTraps } from './chapter5/cheatsheet'
 import { chapters } from './chapters'
 import { questionsById } from './questions'
 import { hasVisual } from '../components/visuals/VisualRenderer'
@@ -8,6 +15,8 @@ import { accessCache } from '../components/visuals/CacheLookup'
 
 const arabicPattern = /[؀-ۿݐ-ݿ]/
 const slideLeakPattern = /\bslides?\s+\d+\b|السلايدز|السلايد\b/i
+const examMentionPattern =
+  /\b(final\s+exam|past\s+final|exam\s+radar|exam\s+trap|high[- ]yield|mcq\b|t\/f\b|true\/false\s+question|fill[- ]in\s+question|final\s+20\d{2})\b|امتحان|الامتحان|فاينل|الفاينل|سؤال\s+متكرر/i
 
 function isLText(value: unknown): value is LText {
   return typeof value === 'object' && value !== null && 'en' in value && typeof (value as LText).en === 'string'
@@ -74,6 +83,51 @@ describe('Chapter 1 structure', () => {
     }
     expect(resolveSectionId('multiprogramming')).toBe('multiprogramming')
   })
+
+  it('keeps upgraded chapters (Chapters 1, 2, 3 & 5) lessons and cheat sheets professional and free of inline exam clutter', () => {
+    for (const section of [...sections, ...chapter2Sections, ...chapter3Sections, ...chapter5Sections]) {
+      expect(section.examWeight, `${section.id} examWeight`).toBeUndefined()
+      expect(section.examFocus, `${section.id} examFocus`).toBeUndefined()
+      for (const block of flattenBlocks(section.blocks)) {
+        expect(block.kind, `${section.id} has kind: exam block`).not.toBe('exam')
+        if (block.kind === 'callout') {
+          expect(block.tone, `${section.id} has callout tone: exam`).not.toBe('exam')
+        }
+      }
+      const texts = collectLTexts({
+        summary: section.summary,
+        tldr: section.tldr,
+        keyTerms: section.keyTerms,
+        blocks: section.blocks,
+      })
+      for (const text of texts) {
+        expect(text.en, `${section.id} en exam leak: ${text.en}`).not.toMatch(examMentionPattern)
+        if (text.ar) {
+          expect(text.ar, `${section.id} ar exam leak: ${text.ar}`).not.toMatch(examMentionPattern)
+        }
+      }
+    }
+
+    for (const group of [...cheatSheetGroups, ...chapter2CheatSheetGroups, ...chapter3CheatSheetGroups, ...chapter5CheatSheetGroups]) {
+      expect(group.examBadge, `cheatsheet ${group.id} examBadge`).toBeUndefined()
+    }
+    const cheatTexts = collectLTexts({
+      cheatSheetGroups,
+      highYieldTraps,
+      chapter2CheatSheetGroups,
+      chapter2HighYieldTraps,
+      chapter3CheatSheetGroups,
+      chapter3HighYieldTraps,
+      chapter5CheatSheetGroups,
+      chapter5HighYieldTraps,
+    })
+    for (const text of cheatTexts) {
+      expect(text.en, `cheatsheet en exam leak: ${text.en}`).not.toMatch(examMentionPattern)
+      if (text.ar) {
+        expect(text.ar, `cheatsheet ar exam leak: ${text.ar}`).not.toMatch(examMentionPattern)
+      }
+    }
+  })
 })
 
 describe.each(chapters.map((chapter) => [chapter.meta.id, chapter] as const))('%s content', (_id, chapter) => {
@@ -133,7 +187,16 @@ describe.each(chapters.map((chapter) => [chapter.meta.id, chapter] as const))('%
     }
   })
 
-  it('cites every one of its quiz questions in an exam note', () => {
+  it('cites every one of its quiz questions in an exam note (legacy chapters)', () => {
+    // Upgraded chapters keep teaching prose free of inline exam radar blocks;
+    // past-exam provenance lives exclusively in the section quiz & coverage ledger.
+    if (
+      chapter.meta.id === 'chapter-1' ||
+      chapter.meta.id === 'chapter-2' ||
+      chapter.meta.id === 'chapter-3' ||
+      chapter.meta.id === 'chapter-5'
+    )
+      return
     for (const section of chapter.sections) {
       const cited = new Set(
         flattenBlocks(section.blocks).flatMap((block: Block) => (block.kind === 'exam' ? (block.refs ?? []) : [])),

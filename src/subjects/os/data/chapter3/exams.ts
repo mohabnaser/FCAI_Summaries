@@ -1,14 +1,15 @@
 import type { ExamAudit } from '../../types'
 
 /**
- * Chapter 3 audit of the same five past final papers (318 total items), with the
- * counting convention of Chapters 1 and 2 (one item per MCQ/TF prompt, per fill-in
- * sentence, per definition or essay part), so each paper's total matches exactly.
+ * Chapter 3 full final-exam audit across all 10 audited papers (covering all 11 PDFs
+ * in `exams/`, representing 9 unique final examinations, 458 total items).
  *
- * “Relevant” = tests a concept taught in the Chapter 3 lecture. Items that
- * Chapter 1 or 2 already implements (process definition, fork, IPC models and operations,
- * degree of multiprogramming) are relevant here too and map to those implementations
- * as cross-references — never re-implemented.
+ * Uses the exact same counting convention as Chapters 1 and 2 (`exams.ts`, `chapter2/exams.ts`),
+ * so every paper's `totalItems` matches 1-to-1 and sums to 458.
+ *
+ * “Relevant” = tests a concept taught in the Chapter 3 lecture. Items that Chapter 1 or 2
+ * already implements (process definition, fork, IPC models and operations) are relevant here
+ * too and map to those implementations as cross-references — never re-implemented.
  */
 export const chapter3ExamAudits: ExamAudit[] = [
   {
@@ -31,7 +32,7 @@ export const chapter3ExamAudits: ExamAudit[] = [
       { ids: 'Q2.3b', count: 1, reason: 'Page-replacement calculation (Chapter 9).' },
     ],
     notes: [
-      'Q1.39 (fork) and Q1.49 (send & receive) are implemented in Chapter 2; Q1.47 (degree of multiprogramming) in Chapter 1. All three are taught again in Chapter 3 and are cross-referenced.',
+      'Q1.39 (fork) and Q1.49 (send & receive) are implemented in Chapter 2 and cross-referenced here; Q1.47 (degree of multiprogramming) is owned by Chapter 3 (`s4-degree-mcq`).',
       'Q1.51 is the same item as Final 2023 Q2.59 (and Undated A Q2.59) and shares its implementation.',
     ],
   },
@@ -43,7 +44,7 @@ export const chapter3ExamAudits: ExamAudit[] = [
     excludedGroups: [
       { ids: 'Q1.1–Q1.27', count: 27, reason: 'Virtual memory, main memory, CPU scheduling and synchronization.' },
       { ids: 'Q1.29–Q1.30', count: 2, reason: 'OS services (Chapter 2) and dual-mode operation (Chapter 1).' },
-      { ids: 'Q2.31', count: 1, reason: 'Kernel modules (Chapter 1).' },
+      { ids: 'Q2.31', count: 1, reason: 'Loadable kernel modules (Chapter 2).' },
       { ids: 'Q2.34', count: 1, reason: 'Multiprogramming environment (Chapter 1).' },
       { ids: 'Q2.36', count: 1, reason: 'Multiprogramming vs time-sharing (Chapter 1).' },
       { ids: 'Q2.39–Q2.58', count: 20, reason: 'Semaphores, GUI vs CLI, system boot, CPU scheduling, main memory and virtual memory.' },
@@ -64,7 +65,7 @@ export const chapter3ExamAudits: ExamAudit[] = [
     excludedGroups: [
       { ids: 'Q1.1–Q1.27', count: 27, reason: 'Virtual memory, main memory, CPU scheduling and synchronization.' },
       { ids: 'Q1.29–Q1.30', count: 2, reason: 'OS services (Chapter 2) and dual-mode operation (Chapter 1).' },
-      { ids: 'Q2.31', count: 1, reason: 'Kernel modules (Chapter 1).' },
+      { ids: 'Q2.31', count: 1, reason: 'Loadable kernel modules (Chapter 2).' },
       { ids: 'Q2.34', count: 1, reason: 'Multiprogramming environment (Chapter 1).' },
       { ids: 'Q2.36', count: 1, reason: 'Multiprogramming vs time-sharing (Chapter 1).' },
       { ids: 'Q2.39–Q2.58', count: 20, reason: 'Semaphores, GUI vs CLI, system boot, CPU scheduling, main memory and virtual memory.' },
@@ -75,28 +76,6 @@ export const chapter3ExamAudits: ExamAudit[] = [
     notes: [
       'Undated A is a scanned student-annotated copy of Final 2023; all eight Chapter 3 items share Final 2023 implementations.',
       'The handwritten marks on this copy agree with the implemented answers: Q1.28 F, Q2.32 d, Q2.33 c, Q2.35 c, Q2.59 b, Q2.60 c.',
-    ],
-  },
-  {
-    chapterId: 'chapter-3',
-    examId: 'final_nodate2',
-    totalItems: 27,
-    relevantIds: ['Q1.5', 'Q1.7', 'Q1.8', 'Q1.12', 'Q3', 'Q4'],
-    excludedGroups: [
-      { ids: 'Q1.1–Q1.4', count: 4, reason: 'Kernel, trap, caching, DMA (Chapter 1).' },
-      { ids: 'Q1.6', count: 1, reason: 'API (Chapter 2).' },
-      { ids: 'Q1.9–Q1.11', count: 3, reason: 'Response time (Chapter 1), bootstrap program (Chapter 1), FCFS problem (Chapter 6).' },
-      { ids: 'Q1.13–Q1.16', count: 4, reason: 'Multilevel feedback queue, fragmentation, segmentation, local replacement.' },
-      { ids: 'Q2', count: 1, reason: 'Dual-mode operation (Chapter 1).' },
-      { ids: 'Q5', count: 1, reason: 'Atomic hardware instructions and critical sections (Chapter 5).' },
-      { ids: 'Q6a–Q6d', count: 4, reason: 'CPU-scheduling Gantt charts and metrics (Chapter 6).' },
-      { ids: 'Q7', count: 1, reason: 'CPU-scheduling evaluation methods (Chapter 6).' },
-      { ids: 'Q8', count: 1, reason: 'Paging and segmentation properties (Chapter 8).' },
-      { ids: 'Q9', count: 1, reason: 'Page-replacement ranking (Chapter 9).' },
-    ],
-    notes: [
-      'Q1.5 (“a ___ is a program in execution”) is implemented in Chapter 1 and Q1.8 (shared memory and message passing) in Chapter 2; both are cross-referenced.',
-      'Q3 (direct vs indirect) and Q4 (sockets, RPC, pipes, RMI) were excluded from Chapters 1 and 2 as Chapter 3 material and are implemented here.',
     ],
   },
   {
@@ -136,9 +115,116 @@ export const chapter3ExamAudits: ExamAudit[] = [
       { ids: 'Q5', count: 1, reason: 'Alternative page-table structures (Chapter 8).' },
     ],
     notes: [
-      'Q2.23 (fork) and Q2.33 (receive & send) are implemented in Chapter 2; Q2.27 (degree of multiprogramming) in Chapter 1. All three are cross-referenced.',
+      'Q2.23 (fork) and Q2.33 (receive & send) are implemented in Chapter 2 and cross-referenced; Q2.27 (degree of multiprogramming) is owned by Chapter 3 (`s4-degree-mcq`).',
       'Q2.29 reverses the textbook item “if all processes are I/O bound …” to CPU-bound. The first blank (full) is certain; the second is not stated in the source, so the item is shown for review and excluded from scoring.',
-      'Q2.25 and Q2.37 restate Final 2024 items with a different option set or order and keep their own implementations.',
+      'Q1.12 merges with Final 2019 Fall Q1.7 (official key: F); Q1.13 merges with Final 2017 Q1.7. Q2.25 and Q2.37 restate Final 2024 items with a different option set or order and keep their own implementations.',
+    ],
+  },
+  {
+    chapterId: 'chapter-3',
+    examId: 'final_2019_spring',
+    totalItems: 31,
+    relevantIds: ['Q1.8', 'Q1.9', 'Q1.10', 'Q4'],
+    excludedGroups: [
+      { ids: 'Q1.1–Q1.3, Q1.5–Q1.6, Q1.17, Q2a', count: 7, reason: 'OS interface, bootstrap, secondary storage, interrupts, mode bit, caching, interrupts vs traps (Chapter 1).' },
+      { ids: 'Q1.4, Q1.7, Q2b–Q2c, Q3', count: 5, reason: 'CLI, layered structure, syscalls vs system programs, policy vs mechanism, OS structures (Chapter 2).' },
+      { ids: 'Q1.11–Q1.13, Q6', count: 4, reason: 'Throughput, preemptive scheduling, RR quantum, CPU scheduling Gantt problem (Chapter 6).' },
+      { ids: 'Q1.14–Q1.16, Q5', count: 4, reason: 'Producer–consumer synchronization, mutual exclusion, Peterson’s solution, semaphores & Dining Philosophers (Chapter 5).' },
+      { ids: 'Q1.18–Q1.20, Q2d–Q2e, Q7', count: 6, reason: 'Logical/physical addresses, compaction, contiguous allocation, fragmentation, memory allocation (Chapter 8).' },
+      { ids: 'Q8', count: 1, reason: 'Page replacement calculation (Chapter 9).' },
+    ],
+    notes: [
+      'Official typed professor answer key included for all four Chapter 3 items: Q1.8 (T), Q1.9 (F), Q1.10 (F), and Q4 (context-switch actions). All four match Final 2015 verbatim.',
+    ],
+  },
+  {
+    chapterId: 'chapter-3',
+    examId: 'final_2019_fall',
+    totalItems: 23,
+    relevantIds: ['Q1.7', 'Q1.8', 'Q4'],
+    excludedGroups: [
+      { ids: 'Q1.1–Q1.4, Q1.6, Q2', count: 6, reason: 'Time-sharing response time, privileged instructions, storage hierarchy, bootstrap, VMs, multiprocessor/multicore essay (Chapter 1).' },
+      { ids: 'Q1.5, Q3', count: 2, reason: 'System-call parameter passing and OS structures (Chapter 2).' },
+      { ids: 'Q1.9–Q1.10, Q6', count: 3, reason: 'SRTF convoy effect, MLFQ, CPU scheduling Gantt/table problem (Chapter 6).' },
+      { ids: 'Q1.11, Q5', count: 2, reason: 'Critical-section permission and semaphores (Chapter 5).' },
+      { ids: 'Q1.12–Q1.13, Q7', count: 3, reason: 'Fragmentation, segmentation, logical-to-physical address conversion (Chapter 8).' },
+      { ids: 'Q1.14–Q1.16, Q8', count: 4, reason: 'Virtual memory, local replacement, thrashing, 4-frame page replacement (Chapter 9).' },
+    ],
+    notes: [
+      'Official typed professor answer key included: Q1.7 (F, merged with Final 2020 Q1.12), Q1.8 (F, merged with Final 2017 Q1.6), and Q4 (8-mark 4-part process creation & termination essay).',
+    ],
+  },
+  {
+    chapterId: 'chapter-3',
+    examId: 'final_nodate2',
+    totalItems: 27,
+    relevantIds: ['Q1.5', 'Q1.7', 'Q1.8', 'Q1.12', 'Q3', 'Q4'],
+    excludedGroups: [
+      { ids: 'Q1.1–Q1.4', count: 4, reason: 'Kernel, trap, caching, DMA (Chapter 1).' },
+      { ids: 'Q1.6', count: 1, reason: 'API (Chapter 2).' },
+      { ids: 'Q1.9–Q1.11', count: 3, reason: 'Response time (Chapter 1), bootstrap program (Chapter 1), FCFS problem (Chapter 6).' },
+      { ids: 'Q1.13–Q1.16', count: 4, reason: 'Multilevel feedback queue, fragmentation, segmentation, local replacement.' },
+      { ids: 'Q2', count: 1, reason: 'Dual-mode operation (Chapter 1).' },
+      { ids: 'Q5', count: 1, reason: 'Atomic hardware instructions and critical sections (Chapter 5).' },
+      { ids: 'Q6a–Q6d', count: 4, reason: 'CPU-scheduling Gantt charts and metrics (Chapter 6).' },
+      { ids: 'Q7', count: 1, reason: 'CPU-scheduling evaluation methods (Chapter 6).' },
+      { ids: 'Q8', count: 1, reason: 'Paging and segmentation properties (Chapter 8).' },
+      { ids: 'Q9', count: 1, reason: 'Page-replacement ranking (Chapter 9).' },
+    ],
+    notes: [
+      'Q1.5 (“a ___ is a program in execution”) is implemented in Chapter 1 and Q1.8 (shared memory and message passing) in Chapter 2; both are cross-referenced.',
+      'Q3 (direct vs indirect communication) and Q4 (sockets, RPC, pipes, RMI) are structured multi-part essays owned by Chapter 3.',
+    ],
+  },
+  {
+    chapterId: 'chapter-3',
+    examId: 'final_2017',
+    totalItems: 27,
+    relevantIds: ['Q1.5', 'Q1.6', 'Q1.7', 'Q3'],
+    excludedGroups: [
+      { ids: 'Q1.1, Q1.4', count: 2, reason: 'Virtual machine abstraction and multiprogramming objective (Chapter 1).' },
+      { ids: 'Q1.2–Q1.3, Q2', count: 3, reason: 'CLI placement, system programs, system calls & parameter passing (Chapter 2).' },
+      { ids: 'Q1.8–Q1.10, Q5', count: 4, reason: 'CPU/I/O burst cycle, MLFQ, CPU-scheduling decision points, Gantt problem (Chapter 6).' },
+      { ids: 'Q1.11–Q1.13, Q4', count: 4, reason: 'Critical-section requirements, hardware support, semaphores, Readers–Writers (Chapter 5).' },
+      { ids: 'Q1.14–Q1.17, Q6', count: 5, reason: 'Swapping (backing store), logical/physical addresses, fragmentation, segmentation, dynamic allocation (Chapter 8).' },
+      { ids: 'Q1.18–Q1.20, Q7–Q8', count: 5, reason: 'Virtual memory, lazy swapper, thrashing, page replacement (Chapter 9).' },
+    ],
+    notes: [
+      'Q1.5 (short-term scheduler invoked only when a process leaves: F) is distinct from Final 2020 Q1.11 (long-term: T). Q1.6 merges with Final 2019 Fall Q1.8; Q1.7 merges with Final 2020 Q1.13; Q3 compares short-, medium-, and long-term scheduling.',
+    ],
+  },
+  {
+    chapterId: 'chapter-3',
+    examId: 'final_2016',
+    totalItems: 29,
+    relevantIds: ['Q1.14', 'Q1.15', 'Q1.16', 'Q1.17', 'Q1.18', 'Q4'],
+    excludedGroups: [
+      { ids: 'Q1.1–Q1.10, Q2, Q3b', count: 12, reason: 'OS definition, AMP/SMP, handhelds, I/O concurrency, storage hierarchy & ranking, multithreading PC, OS process management activities, protection vs security, virtualization, interrupts & traps (Chapter 1).' },
+      { ids: 'Q1.11–Q1.13, Q3a', count: 4, reason: 'System programs user view, system call implementation, policy/mechanism, SYSGEN (Chapter 2).' },
+      { ids: 'Q1.19, Q5, Q7', count: 3, reason: 'RR time quantum, MLQ quantum sizes, CPU-scheduling Gantt problem with CS overhead (Chapter 6).' },
+      { ids: 'Q1.20, Q6', count: 2, reason: 'Peterson’s solution busy waiting and 3-requirement proof (Chapter 5).' },
+      { ids: 'Q8', count: 1, reason: 'Contiguous vs pure segmentation vs pure paging comparison (Chapter 8).' },
+      { ids: 'Q9', count: 1, reason: '5-frame page replacement calculation (Chapter 9).' },
+    ],
+    notes: [
+      'Q1.16 first line matches Final 2023 Q1.28 verbatim (“With direct interprocess communication, the messages are sent to and…”, second line clipped on scan) and shares `c3-direct-mailbox-tf`. Q1.18 shares `c3-process-passive-tf` with Final 2015 & Final 2019 Spring.',
+    ],
+  },
+  {
+    chapterId: 'chapter-3',
+    examId: 'final_2015',
+    totalItems: 30,
+    relevantIds: ['Q1.8', 'Q1.9', 'Q1.10', 'Q5'],
+    excludedGroups: [
+      { ids: 'Q1.1–Q1.3, Q1.5–Q1.6, Q1.17, Q2, Q3a', count: 8, reason: 'OS interface, bootstrap, secondary storage, interrupts, mode bit, caching, dual-mode protection, interrupts vs traps (Chapter 1).' },
+      { ids: 'Q1.4, Q1.7, Q3b–Q3c', count: 4, reason: 'CLI, layered structure, syscalls vs system programs, policy vs mechanism (Chapter 2).' },
+      { ids: 'Q1.11–Q1.13, Q4', count: 4, reason: 'Throughput, preemptive scheduling, RR quantum, Gantt problem (Chapter 6).' },
+      { ids: 'Q1.14–Q1.16, Q6', count: 4, reason: 'Producer–consumer synchronization, mutual exclusion, Peterson’s solution, Dining Philosophers (Chapter 5).' },
+      { ids: 'Q1.18–Q1.20, Q3d, Q7', count: 5, reason: 'Logical/physical addresses, compaction, contiguous allocation, fragmentation, paging address bits (Chapter 8).' },
+      { ids: 'Q8', count: 1, reason: 'Page replacement calculation (Chapter 9).' },
+    ],
+    notes: [
+      'All four Chapter 3 items (Q1.8, Q1.9, Q1.10, Q5) share implementations and official typed professor keys with Final 2019 Spring (Q1.8, Q1.9, Q1.10, Q4).',
     ],
   },
 ]

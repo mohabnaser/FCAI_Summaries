@@ -34,7 +34,7 @@ const steps: Step[] = [
     buffer: 'empty',
     text: {
       en: 'Each device controller is **in charge of one device type**. To read from disk, the CPU (through the driver) tells the **disk controller** what to do.',
-      ar: 'كل `device controller` **مسؤول عن نوع جهاز واحد**. عشان يقرأ من القرص، الـ CPU (عن طريق الـ `driver`) بيبلّغ الـ `disk controller` يعمل إيه.',
+      ar: 'كل device controller **مسؤول عن نوع جهاز واحد**. عشان يقرأ من القرص، الـ CPU (عن طريق الـ driver) بيبلّغ الـ disk controller يعمل إيه.',
     },
   },
   {
@@ -44,7 +44,7 @@ const steps: Step[] = [
     buffer: 'filling',
     text: {
       en: 'I/O is **from the device to the controller’s local buffer**. Meanwhile the CPU is free — **I/O devices and the CPU execute concurrently**.',
-      ar: 'عملية الـ I/O بتكون **من الجهاز إلى الـ `local buffer` بتاع الـ controller**. وفي نفس الوقت الـ CPU فاضي — **أجهزة الـ I/O والـ CPU بيشتغلوا في نفس الوقت (`concurrently`)**.',
+      ar: 'عملية الـ I/O بتكون **من الجهاز إلى الـ local buffer بتاع الـ controller**. وفي نفس الوقت الـ CPU فاضي — **أجهزة الـ I/O والـ CPU بيشتغلوا في نفس الوقت (concurrently)**.',
     },
   },
   {
@@ -55,7 +55,7 @@ const steps: Step[] = [
     interrupt: true,
     text: {
       en: 'The device controller **informs the CPU that it has finished** its operation **by causing an interrupt**.',
-      ar: 'الـ `device controller` **بيبلّغ الـ CPU إنه خلّص** العملية **عن طريق `interrupt`**.',
+      ar: 'الـ device controller **بيبلّغ الـ CPU إنه خلّص** العملية **عن طريق interrupt**.',
     },
   },
   {
@@ -65,7 +65,7 @@ const steps: Step[] = [
     buffer: 'empty',
     text: {
       en: 'The **CPU moves data** between main memory and the controller’s local buffer. (For fast devices, **DMA** lets the controller do this copy itself — Section 4.)',
-      ar: '**الـ CPU بينقل البيانات** بين الـ `main memory` والـ `local buffer`. (للأجهزة السريعة، الـ `DMA` بيخلي الـ controller ينقلها بنفسه — Section 4).',
+      ar: '**الـ CPU بينقل البيانات** بين الـ main memory والـ local buffer (في الاتجاهين). وللأجهزة السريعة، الـ DMA بيخلي الـ controller ينقلها بنفسه.',
     },
   },
   {
@@ -75,7 +75,7 @@ const steps: Step[] = [
     buffer: 'empty',
     text: {
       en: 'The CPU returns to the interrupted computation. Everything the OS did here was triggered by an event — this is why the OS is called **interrupt driven**.',
-      ar: 'الـ CPU بيرجع للشغل اللي اتقطع. كل اللي الـ OS عمله هنا اشتغل بسبب حدث (`event`) — وعشان كده بنقول إن الـ OS **`interrupt driven`**.',
+      ar: 'الـ CPU بيرجع للشغل اللي اتقطع. كل اللي الـ OS عمله هنا اشتغل بسبب حدث (event) — وعشان كده بنقول إن الـ OS **interrupt driven**.',
     },
   },
 ]

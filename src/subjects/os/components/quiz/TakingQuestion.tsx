@@ -1,8 +1,8 @@
-import { useId } from 'react'
-import { CircleHelp, PenLine } from 'lucide-react'
-import type { Question } from '../../types'
-import type { AnswerValue } from '../../lib/grading'
-import { FeedbackText } from '../ui/Text'
+import { useId, useState } from 'react'
+import { ArrowDown, ArrowUp, CircleHelp, ListOrdered, PenLine, Plus, RotateCcw, Table2, Trash2, X } from 'lucide-react'
+import type { GanttBuildQuestion, MatrixQuestion, OrderQuestion, Question } from '../../types'
+import type { AnswerValue, GanttUserSlice } from '../../lib/grading'
+import { BilingualInline, FeedbackText } from '../ui/Text'
 import { QuestionBadges, QuestionBookmarkButton, QuestionSources } from './QuestionMeta'
 import { QuestionPrompt } from './QuestionPrompt'
 import { blankLabel } from '../../lib/quiz'
@@ -21,6 +21,378 @@ function OptionKey({ children }: { children: React.ReactNode }) {
     <span className="option-key" aria-hidden="true">
       {children}
     </span>
+  )
+}
+
+function OrderInput({
+  question,
+  answer,
+  onAnswer,
+}: {
+  question: OrderQuestion
+  answer: AnswerValue | undefined
+  onAnswer: (value: AnswerValue) => void
+}) {
+  const ranked: string[] = Array.isArray(answer) ? answer : []
+  const byId = new Map(question.items.map((item) => [item.id, item]))
+  const remaining = question.items.filter((item) => !ranked.includes(item.id))
+
+  const add = (id: string) => onAnswer([...ranked, id])
+  const remove = (id: string) => onAnswer(ranked.filter((entry) => entry !== id))
+  const move = (idx: number, delta: -1 | 1) => {
+    const target = idx + delta
+    if (target < 0 || target >= ranked.length) return
+    const next = [...ranked]
+    const [picked] = next.splice(idx, 1)
+    next.splice(target, 0, picked!)
+    onAnswer(next)
+  }
+
+  return (
+    <fieldset className="space-y-4">
+      <legend className="flex flex-wrap items-center justify-between gap-2 text-[0.82rem] font-medium text-mist-300">
+        <span className="flex items-center gap-1.5">
+          <ListOrdered className="h-4 w-4 text-cyan-neon" aria-hidden="true" />
+          Click items in order
+          {question.directionLabel ? (
+            <span className="badge badge-cyan ms-1">{question.directionLabel.en}</span>
+          ) : null}
+        </span>
+        {ranked.length > 0 ? (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => onAnswer([])}
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear order
+          </button>
+        ) : null}
+      </legend>
+
+      {/* Placed sequence */}
+      <div className="rounded-xl border border-line bg-ink-950/45 p-3.5">
+        <p className="mb-2 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-mist-400">
+          Your ranked order ({ranked.length}/{question.items.length})
+        </p>
+        {ranked.length === 0 ? (
+          <p className="py-3 text-center text-[0.88rem] italic text-mist-500">
+            Click an item below to place it in slot #1.
+          </p>
+        ) : (
+          <ol className="space-y-2">
+            {ranked.map((id, idx) => {
+              const item = byId.get(id)
+              if (!item) return null
+              return (
+                <li
+                  key={id}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-cyan-neon/35 bg-cyan-neon/[0.06] px-3 py-2"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-6 w-6 flex-none items-center justify-center rounded-md bg-cyan-neon font-mono text-[0.75rem] font-bold text-ink-950">
+                      {idx + 1}
+                    </span>
+                    <span className="text-[0.94rem] font-medium text-mist-50">{item.label}</span>
+                  </div>
+                  <div className="flex flex-none items-center gap-1">
+                    <button
+                      type="button"
+                      className="icon-btn h-7 w-7"
+                      onClick={() => move(idx, -1)}
+                      disabled={idx === 0}
+                      aria-label={`Move ${item.label} up`}
+                      title="Move up"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn h-7 w-7"
+                      onClick={() => move(idx, 1)}
+                      disabled={idx === ranked.length - 1}
+                      aria-label={`Move ${item.label} down`}
+                      title="Move down"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn h-7 w-7 text-rose-neon/80 hover:text-rose-neon"
+                      onClick={() => remove(id)}
+                      aria-label={`Remove ${item.label}`}
+                      title="Remove"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        )}
+      </div>
+
+      {/* Remaining pool */}
+      {remaining.length > 0 ? (
+        <div>
+          <p className="mb-2 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-mist-400">
+            Click to place next (#{ranked.length + 1})
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {remaining.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => add(item.id)}
+                className="btn btn-secondary btn-sm border-line hover:border-cyan-neon/50"
+              >
+                <Plus className="h-3.5 w-3.5 text-cyan-neon" aria-hidden="true" />
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </fieldset>
+  )
+}
+
+function MatrixInput({
+  question,
+  groupId,
+  answer,
+  onAnswer,
+}: {
+  question: MatrixQuestion
+  groupId: string
+  answer: AnswerValue | undefined
+  onAnswer: (value: AnswerValue) => void
+}) {
+  const values: Record<string, string> =
+    typeof answer === 'object' && answer !== null && !Array.isArray(answer)
+      ? (answer as Record<string, string>)
+      : {}
+
+  const updateCell = (cellId: string, nextValue: string) => {
+    onAnswer({ ...values, [cellId]: nextValue })
+  }
+
+  return (
+    <fieldset className="space-y-2.5">
+      <legend className="flex items-center gap-1.5 text-[0.82rem] font-medium text-mist-400">
+        <Table2 className="h-4 w-4 text-cyan-neon" aria-hidden="true" />
+        Fill each cell in the table (each cell is checked individually)
+      </legend>
+      <div className="overflow-x-auto rounded-xl border border-line bg-ink-950/40">
+        <table className="w-full min-w-[26rem] border-collapse text-left text-[0.88rem]">
+          <thead>
+            <tr className="border-b border-line bg-ink-800/90">
+              {question.columns.map((col, idx) => (
+                <th
+                  key={idx}
+                  scope="col"
+                  className="px-3 py-2.5 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.09em] text-mist-200"
+                >
+                  {typeof col === 'string' ? col : col.en}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {question.rows.map((row, rowIdx) => (
+              <tr key={rowIdx} className="border-b border-line-soft/60 last:border-b-0">
+                <th scope="row" className="px-3 py-2.5 font-mono text-[0.84rem] font-semibold text-mist-100">
+                  {row.label}
+                </th>
+                {row.cells.map((cell) => (
+                  <td key={cell.id} className="px-2.5 py-2">
+                    {cell.kind === 'toggle' && cell.toggleOptions?.length ? (
+                      <div className="flex flex-wrap gap-1">
+                        {cell.toggleOptions.map((opt) => {
+                          const selected = (values[cell.id] ?? '').toLowerCase() === opt.toLowerCase()
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => updateCell(cell.id, opt)}
+                              className={cn(
+                                'rounded-md border px-2 py-1 text-[0.76rem] font-medium transition-colors',
+                                selected
+                                  ? 'border-cyan-neon bg-cyan-neon/15 text-cyan-neon'
+                                  : 'border-line bg-ink-900/60 text-mist-400 hover:text-mist-100',
+                              )}
+                            >
+                              {opt}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    ) : (
+                      <input
+                        id={`${groupId}-${cell.id}`}
+                        type="text"
+                        inputMode={cell.kind === 'number' ? 'decimal' : 'text'}
+                        className="field !py-1.5 !text-[0.86rem] font-mono"
+                        value={values[cell.id] ?? ''}
+                        onChange={(e) => updateCell(cell.id, e.target.value)}
+                        placeholder={cell.kind === 'number' ? '0' : '…'}
+                        autoComplete="off"
+                        spellCheck={false}
+                      />
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </fieldset>
+  )
+}
+
+function GanttBuildInput({
+  question,
+  answer,
+  onAnswer,
+}: {
+  question: GanttBuildQuestion
+  answer: AnswerValue | undefined
+  onAnswer: (value: AnswerValue) => void
+}) {
+  const map: Record<string, GanttUserSlice[]> =
+    typeof answer === 'object' && answer !== null && !Array.isArray(answer)
+      ? (answer as Record<string, GanttUserSlice[]>)
+      : {}
+
+  const [selectedPid, setSelectedPid] = useState<Record<string, string>>({})
+  const [endInput, setEndInput] = useState<Record<string, string>>({})
+
+  const addSlice = (chartId: string, defaultPid: string) => {
+    const existing = map[chartId] ?? []
+    const lastEnd = existing.length > 0 ? existing[existing.length - 1]!.end : 0
+    const endVal = Number(endInput[chartId] ?? '')
+    if (!Number.isFinite(endVal) || endVal <= lastEnd) return
+    const pid = selectedPid[chartId] ?? defaultPid
+    onAnswer({ ...map, [chartId]: [...existing, { id: pid, start: lastEnd, end: endVal }] })
+    setEndInput((prev) => ({ ...prev, [chartId]: '' }))
+  }
+
+  const undoSlice = (chartId: string) => {
+    const existing = map[chartId] ?? []
+    onAnswer({ ...map, [chartId]: existing.slice(0, -1) })
+  }
+
+  const clearSlices = (chartId: string) => {
+    onAnswer({ ...map, [chartId]: [] })
+  }
+
+  return (
+    <div className="space-y-4">
+      {question.charts.map((chart) => {
+        const slices = map[chart.id] ?? []
+        const currentTime = slices.length > 0 ? slices[slices.length - 1]!.end : 0
+        const pidOptions = [...chart.processes.map((p) => p.id), 'IDLE']
+        const activePid = selectedPid[chart.id] ?? pidOptions[0]!
+        return (
+          <div key={chart.id} className="rounded-xl border border-line bg-ink-950/45 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-display text-[0.98rem] font-semibold text-mist-100">{chart.label}</p>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => undoSlice(chart.id)}
+                  disabled={slices.length === 0}
+                >
+                  Undo
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm text-rose-neon/80"
+                  onClick={() => clearSlices(chart.id)}
+                  disabled={slices.length === 0}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            {/* Live Gantt strip */}
+            <div dir="ltr" className="mt-3 overflow-x-auto pb-1">
+              {slices.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-line-soft py-3 text-center text-[0.82rem] text-mist-500">
+                  No slices added yet (starting at t = 0).
+                </p>
+              ) : (
+                <div className="flex min-w-max items-stretch">
+                  {slices.map((slice, idx) => (
+                    <div
+                      key={idx}
+                      className="flex flex-col items-center border border-cyan-neon/40 bg-cyan-neon/10 px-3 py-1.5 first:rounded-s-lg last:rounded-e-lg"
+                    >
+                      <span className="font-mono text-[0.82rem] font-bold text-mist-50">{slice.id}</span>
+                      <span className="font-mono text-[0.68rem] text-mist-400">
+                        {slice.start}–{slice.end}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Add slice row */}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap gap-1">
+                {pidOptions.map((pid) => (
+                  <button
+                    key={pid}
+                    type="button"
+                    onClick={() => setSelectedPid((prev) => ({ ...prev, [chart.id]: pid }))}
+                    className={cn(
+                      'rounded-md border px-2.5 py-1 font-mono text-[0.76rem] font-semibold transition-colors',
+                      activePid === pid
+                        ? 'border-cyan-neon bg-cyan-neon/15 text-cyan-neon'
+                        : 'border-line bg-ink-900/60 text-mist-400 hover:text-mist-100',
+                    )}
+                  >
+                    {pid}
+                  </button>
+                ))}
+              </div>
+              <span className="font-mono text-[0.76rem] text-mist-400" dir="ltr">
+                from t={currentTime} to
+              </span>
+              <input
+                type="number"
+                min={currentTime + 1}
+                className="field !w-20 !py-1.5 font-mono text-[0.84rem]"
+                value={endInput[chart.id] ?? ''}
+                onChange={(e) => setEndInput((prev) => ({ ...prev, [chart.id]: e.target.value }))}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    addSlice(chart.id, activePid)
+                  }
+                }}
+                placeholder="end"
+              />
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => addSlice(chart.id, activePid)}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add slice
+              </button>
+            </div>
+          </div>
+        )
+      })}
+    </div>
   )
 }
 
@@ -140,7 +512,7 @@ export function TakingQuestion({
                 {question.blanks.map((blank, blankIndex) => {
                   const values =
                     typeof answer === 'object' && answer !== null && !Array.isArray(answer)
-                      ? answer
+                      ? (answer as Record<string, string>)
                       : {}
                   return (
                     <div key={blank.id}>
@@ -175,26 +547,92 @@ export function TakingQuestion({
           ) : null}
 
           {question.type === 'short' ? (
-            <div>
-              <label
-                htmlFor={`${groupId}-short`}
-                className="mb-1.5 flex items-center gap-1.5 text-[0.8rem] font-medium text-mist-400"
-              >
-                <PenLine className="h-4 w-4 text-cyan-neon" aria-hidden="true" />
-                Write a concise answer
-              </label>
-              <textarea
-                id={`${groupId}-short`}
-                className="field min-h-[10rem] resize-y text-[1rem] leading-relaxed"
-                value={typeof answer === 'string' ? answer : ''}
-                onChange={(event) => onAnswer(event.target.value)}
-                placeholder="Use the technical terms from the chapter. A few precise sentences are usually enough."
-                spellCheck
-              />
-              <p className="mt-2 text-[0.76rem] text-mist-500">
-                Short answers are graded against the essential concept groups, not exact wording.
-              </p>
-            </div>
+            question.parts && question.parts.length > 0 ? (
+              <fieldset className="space-y-3.5">
+                <legend className="flex items-center gap-1.5 text-[0.82rem] font-medium text-mist-400">
+                  <PenLine className="h-4 w-4 text-cyan-neon" aria-hidden="true" />
+                  Answer each part concisely — every required part is checked separately
+                </legend>
+                {question.parts.map((part, partIdx) => {
+                  const values =
+                    typeof answer === 'object' && answer !== null && !Array.isArray(answer)
+                      ? (answer as Record<string, string>)
+                      : {}
+                  return (
+                    <div
+                      key={part.id}
+                      className="rounded-xl border border-line-soft bg-ink-950/35 p-3.5"
+                    >
+                      <label
+                        htmlFor={`${groupId}-part-${part.id}`}
+                        className="mb-2 flex items-start gap-2 text-[0.88rem] font-medium text-mist-200"
+                      >
+                        <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded bg-cyan-neon/15 font-mono text-[0.7rem] font-bold text-cyan-neon">
+                          {partIdx + 1}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <BilingualInline text={part.label} />
+                        </span>
+                      </label>
+                      <textarea
+                        id={`${groupId}-part-${part.id}`}
+                        dir={part.code ? 'ltr' : undefined}
+                        className={cn(
+                          'field min-h-[4.5rem] resize-y text-[0.95rem] leading-relaxed',
+                          part.code && 'min-h-[8rem] font-mono text-[0.85rem]',
+                        )}
+                        value={values[part.id] ?? ''}
+                        onChange={(event) =>
+                          onAnswer({ ...values, [part.id]: event.target.value })
+                        }
+                        placeholder={
+                          part.placeholder ?? '1–2 crisp sentences with the key technical terms…'
+                        }
+                        spellCheck={!part.code}
+                      />
+                    </div>
+                  )
+                })}
+              </fieldset>
+            ) : (
+              <div>
+                <label
+                  htmlFor={`${groupId}-short`}
+                  className="mb-1.5 flex items-center gap-1.5 text-[0.8rem] font-medium text-mist-400"
+                >
+                  <PenLine className="h-4 w-4 text-cyan-neon" aria-hidden="true" />
+                  Write a concise answer
+                </label>
+                <textarea
+                  id={`${groupId}-short`}
+                  className="field min-h-[8.5rem] resize-y text-[1rem] leading-relaxed"
+                  value={typeof answer === 'string' ? answer : ''}
+                  onChange={(event) => onAnswer(event.target.value)}
+                  placeholder="Write crisp bullet points or 2–4 direct sentences using the key technical terms."
+                  spellCheck
+                />
+                <p className="mt-2 text-[0.76rem] text-mist-500">
+                  Graded against the marking rubric criteria (concise, accurate answers score full marks).
+                </p>
+              </div>
+            )
+          ) : null}
+
+          {question.type === 'order' ? (
+            <OrderInput question={question} answer={answer} onAnswer={onAnswer} />
+          ) : null}
+
+          {question.type === 'matrix' ? (
+            <MatrixInput
+              question={question}
+              groupId={groupId}
+              answer={answer}
+              onAnswer={onAnswer}
+            />
+          ) : null}
+
+          {question.type === 'gantt-build' ? (
+            <GanttBuildInput question={question} answer={answer} onAnswer={onAnswer} />
           ) : null}
         </div>
 

@@ -2,8 +2,10 @@ import type { Question } from '../types'
 import {
   gradeQuestion,
   type AnswerValue,
+  type GanttUserSlice,
   type GradeDetail,
 } from './grading'
+import { schedule } from './scheduling'
 
 export interface GradedQuestion {
   question: Question
@@ -40,13 +42,42 @@ export function correctAnswerText(question: Question): string {
       return question.correct ? 'True' : 'False'
     case 'fill': {
       const count = question.blanks.length
-      const labelled = question.blanks.some((blank, index) => blankLabel(blank, index, count) !== `Blank ${index + 1}`)
+      const labelled = question.blanks.some(
+        (blank, index) => blankLabel(blank, index, count) !== `Blank ${index + 1}`,
+      )
       return question.blanks
-        .map((blank, index) => (count > 1 ? `${blankLabel(blank, index, count)}: ${blank.accepted[0]}` : blank.accepted[0]))
+        .map((blank, index) =>
+          count > 1 ? `${blankLabel(blank, index, count)}: ${blank.accepted[0]}` : blank.accepted[0],
+        )
         .join(labelled && count > 2 ? '\n' : ' · ')
     }
     case 'short':
       return question.modelAnswer
+    case 'order': {
+      const byId = new Map(question.items.map((item) => [item.id, item.label]))
+      return question.correctOrder
+        .map((id, index) => `${index + 1}. ${byId.get(id) ?? id}`)
+        .join(' → ')
+    }
+    case 'matrix': {
+      return question.rows
+        .map(
+          (row) =>
+            `${row.label}: ${row.cells.map((cell) => cell.display).join(' | ')}`,
+        )
+        .join('\n')
+    }
+    case 'gantt-build': {
+      return question.charts
+        .map((chart) => {
+          const result = schedule(chart.processes, chart.algorithm, { quantum: chart.quantum })
+          const seq = result.slices
+            .map((slice) => `${slice.pid ?? 'IDLE'}[${slice.start}–${slice.end}]`)
+            .join(' · ')
+          return `${chart.label}: ${seq}`
+        })
+        .join('\n')
+    }
   }
 }
 
@@ -81,8 +112,16 @@ export function buildQuizResult(
 export function answerIsEmpty(answer: AnswerValue | undefined): boolean {
   if (answer === undefined) return true
   if (typeof answer === 'string') return answer.trim().length === 0
+  if (typeof answer === 'boolean') return false
+  if (Array.isArray(answer)) return answer.length === 0
   if (typeof answer === 'object' && answer !== null) {
-    return Object.values(answer).every((value) => value.trim().length === 0)
+    const values = Object.values(answer)
+    if (values.length === 0) return true
+    return values.every((value) => {
+      if (typeof value === 'string') return value.trim().length === 0
+      if (Array.isArray(value)) return (value as GanttUserSlice[]).length === 0
+      return true
+    })
   }
   return false
 }

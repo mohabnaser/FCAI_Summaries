@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Cpu, Database, Layers } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, Cpu, Database, Layers } from 'lucide-react'
 import type { LText } from '../../../types'
+import { useLanguage } from '../../../context/LanguageContext'
 import { BilingualProse } from '../../ui/Text'
 import { cn } from '../../../lib/cn'
 import { VisualFrame } from '../VisualFrame'
@@ -9,10 +10,10 @@ type Method = 'registers' | 'table' | 'stack'
 /** Illustrative only — real register counts depend on the CPU and the OS calling convention. */
 const REGISTERS = 6
 
-const methods: Array<{ id: Method; label: string; icon: typeof Cpu }> = [
-  { id: 'registers', label: '1 · Registers', icon: Cpu },
-  { id: 'table', label: '2 · Block / table', icon: Database },
-  { id: 'stack', label: '3 · Stack', icon: Layers },
+const methods: Array<{ id: Method; label: string; labelAr: string; icon: typeof Cpu }> = [
+  { id: 'registers', label: '1 · Registers', labelAr: 'المسجّلات', icon: Cpu },
+  { id: 'table', label: '2 · Block / table', labelAr: 'جدول بالذاكرة', icon: Database },
+  { id: 'stack', label: '3 · Stack', labelAr: 'المكدّس', icon: Layers },
 ]
 
 function Param({ n, bad }: { n: number; bad?: boolean }) {
@@ -29,6 +30,7 @@ function Param({ n, bad }: { n: number; bad?: boolean }) {
 }
 
 export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: LText }) {
+  const { isArabic } = useLanguage()
   const [method, setMethod] = useState<Method>('registers')
   const [count, setCount] = useState(3)
   const params = Array.from({ length: count }, (_, index) => index + 1)
@@ -39,20 +41,20 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
       ? overflow
         ? {
             en: `**${count} parameters but only ${REGISTERS} registers** (illustrative count): the simplest method has run out of room — there can be more parameters than available registers.`,
-            ar: `فيه **${count} parameters لكن ${REGISTERS} registers بس** (عدد توضيحي): أبسط طريقة ما بقاش فيها مكان — أحيانًا عدد الـ parameters بيكون أكبر من عدد الـ registers المتاحة.`,
+            ar: `لدينا **${count} parameters مقابل ${REGISTERS} registers فقط** (عدد توضيحي): أبسط طريقة امتلأت تمامًا لأن عدد الـ parameters قد يتجاوز عدد الـ registers المتاحة.`,
           }
         : {
-            en: 'The **simplest** method: each parameter goes straight into a CPU register before the system call.',
-            ar: '**أبسط** طريقة: كل parameter بيتحط في `register` مباشرة قبل استدعاء الـ `system call`.',
+            en: 'The **simplest** method: each parameter is placed directly into a CPU register before invoking the system call.',
+            ar: '**أبسط** طريقة: كل parameter يوضع مباشرة في CPU register قبل استدعاء الـ system call.',
           }
       : method === 'table'
         ? {
-            en: 'The parameters sit in a block at address **X**; the program does **load address X**, then **system call 13**. Only X travels in a register; the OS reads parameters from table X. Linux and Solaris work this way.',
-            ar: 'الـ parameters بتتحط في `block` أو جدول عند العنوان **`X`**؛ والبرنامج بيبعت العنوان **`X`** بس في `register` وبعدها يعمل `system call 13`، والـ OS يقرأ البيانات من الجدول. ودي الطريقة المستخدمة في `Linux` و `Solaris`.',
+            en: 'Parameters live in a memory block/table at address **X**. The program runs `load address X` (placing **only X** in a register) and invokes `system call 13`; the OS reads the parameters from table **X**. Used by **Linux and Solaris** — **no limit** on parameter count or length.',
+            ar: 'تُخزَّن الـ parameters في block/table عند العنوان **X**؛ والبرنامج يضع العنوان **X فقط** في register ثم ينادي `system call 13` فيقرأها الـ OS من جدول X. تُستخدم في **Linux وSolaris** وبلا حد للعدد أو الطول.',
           }
         : {
-            en: 'The **program pushes** the parameters onto the stack, and the **operating system pops** them off. Like the block method, there is no limit on number or length.',
-            ar: '**البرنامج بيعمل `push`** للـ parameters على الـ `stack`، **ونظام التشغيل بيعمل `pop`** عشان يقراها. وزي طريقة الـ block، مفيش حد لعددهم أو طولهم.',
+            en: 'Parameters are **pushed onto the stack by the program** and **popped off by the operating system**. Like the block/table method, it does **not limit** the number or length of parameters.',
+            ar: '**البرنامج يعمل push** للـ parameters على الـ stack، **والـ OS يعمل لها pop** — ومثل طريقة الجدول، لا يوجد حد لعدد أو طول الـ parameters.',
           }
 
   return (
@@ -61,7 +63,7 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
       hint={
         hint ?? {
           en: 'Pick a parameter-passing method and slide the parameter count.',
-          ar: 'اختار طريقة تمرير الـ parameters وحرّك شريط العدد عشان تشوف امتى الـ registers بتخلص.',
+          ar: 'اختار طريقة تمرير الـ parameters وحرّك شريط العدد لتشاهد متى تمتلئ الـ registers.',
         }
       }
     >
@@ -82,12 +84,28 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
               )}
             >
               <entry.icon className="h-3.5 w-3.5" aria-hidden="true" />
-              {entry.label}
+              <span>{entry.label}</span>
+              {isArabic ? (
+                <>
+                  <span aria-hidden="true" className="opacity-45">·</span>
+                  <span className="font-arabic text-[0.74rem] font-normal opacity-85" lang="ar" dir="rtl">
+                    {entry.labelAr}
+                  </span>
+                </>
+              ) : null}
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-2 text-[0.8rem] text-mist-300">
-          parameters
+        <label className="flex items-center gap-2 text-[0.8rem] text-mist-300" dir="ltr">
+          <span className="inline-flex items-center gap-1.5">
+            <span>{isArabic ? 'Parameters' : 'parameters'}</span>
+            {isArabic ? (
+              <>
+                <span aria-hidden="true" className="opacity-45">·</span>
+                <span className="font-arabic" lang="ar" dir="rtl">العدد</span>
+              </>
+            ) : null}
+          </span>
           <input
             type="range"
             min={1}
@@ -100,15 +118,20 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
         </label>
       </div>
 
-      <div className="mt-4 rounded-xl border border-line-soft bg-ink-950/50 p-4">
+      {/* Explicit dir="ltr" preserves user program -> register X -> OS table layout in Arabic mode */}
+      <div className="mt-4 rounded-xl border border-line-soft bg-ink-950/50 p-4" dir="ltr">
         {method === 'registers' ? (
           <div className="space-y-3">
-            <p className="font-mono text-[0.64rem] uppercase tracking-wider text-mist-500">CPU registers (illustrative: {REGISTERS})</p>
+            <p className="font-mono text-[0.64rem] uppercase tracking-wider text-mist-500">
+              CPU registers (illustrative: {REGISTERS})
+            </p>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {Array.from({ length: REGISTERS }, (_, slot) => (
                 <div key={slot} className="rounded-lg border border-line bg-ink-900/60 p-1.5 text-center">
                   <p className="font-mono text-[0.6rem] text-mist-500">R{slot + 1}</p>
-                  <div className="mt-1 flex justify-center">{slot < count ? <Param n={slot + 1} /> : <span className="h-8" />}</div>
+                  <div className="mt-1 flex justify-center">
+                    {slot < count ? <Param n={slot + 1} /> : <span className="h-8" />}
+                  </div>
                 </div>
               ))}
             </div>
@@ -129,21 +152,48 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
               <p className="font-display text-[0.9rem] font-semibold text-mist-50">user program</p>
               <div className="mt-2 rounded-lg border border-line bg-ink-900/60 p-2">
                 <p className="font-mono text-[0.64rem] text-mist-400">X: parameters for call</p>
-                <div className="mt-1.5 flex flex-wrap gap-1">{params.map((n) => <Param key={n} n={n} />)}</div>
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  {params.map((n) => (
+                    <Param key={n} n={n} />
+                  ))}
+                </div>
               </div>
-              <p className="mt-2 font-mono text-[0.72rem] text-mist-200">load address X</p>
-              <p className="font-mono text-[0.72rem] text-mist-200">system call 13</p>
+              <div className="mt-2 space-y-1 font-mono text-[0.72rem]">
+                <p className="flex items-center justify-between rounded bg-amber-neon/10 px-2 py-0.5 text-amber-100">
+                  <span>load address X</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-amber-neon" aria-hidden="true" />
+                </p>
+                <p className="flex items-center justify-between rounded bg-violet-neon/10 px-2 py-0.5 text-violet-100">
+                  <span>system call 13</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-violet-neon" aria-hidden="true" />
+                </p>
+              </div>
             </div>
-            <div className="flex flex-col items-center gap-1">
-              <span className="rounded-md border border-amber-neon/50 bg-amber-neon/10 px-3 py-1.5 font-mono text-[0.9rem] font-bold text-amber-neon">X</span>
-              <span className="font-mono text-[0.6rem] uppercase text-mist-500">register</span>
+
+            <div className="flex flex-row items-center justify-center gap-2 md:flex-col">
+              <div className="flex flex-col items-center gap-1">
+                <div className="flex items-center gap-1.5">
+                  <ArrowRight className="hidden h-3.5 w-3.5 text-amber-neon md:inline" aria-hidden="true" />
+                  <span className="rounded-md border border-amber-neon/50 bg-amber-neon/12 px-3 py-1.5 font-mono text-[0.9rem] font-bold text-amber-neon">
+                    X
+                  </span>
+                  <ArrowRight className="hidden h-3.5 w-3.5 text-amber-neon md:inline" aria-hidden="true" />
+                </div>
+                <span className="font-mono text-[0.6rem] uppercase text-mist-500">register (address only)</span>
+              </div>
+              <span className="rounded-full border border-violet-neon/40 bg-violet-neon/10 px-2 py-0.5 font-mono text-[0.62rem] text-violet-200">
+                trap #13 →
+              </span>
             </div>
+
             <div className="rounded-xl border border-violet-neon/35 bg-violet-neon/[0.06] p-3">
               <p className="font-display text-[0.9rem] font-semibold text-mist-50">operating system</p>
-              <div className="mt-2 rounded-lg border border-line bg-ink-900/60 p-2 text-center font-mono text-[0.72rem] text-mist-200">
+              <div className="mt-2 rounded-lg border border-amber-neon/35 bg-ink-900/70 p-2 text-center font-mono text-[0.72rem] text-mist-100">
                 use parameters from table X
               </div>
-              <p className="mt-2 text-right font-mono text-[0.64rem] text-mist-400">{'}'} code for system call 13</p>
+              <p className="mt-2 rounded border border-violet-neon/30 bg-violet-neon/10 px-2 py-1 text-center font-mono text-[0.68rem] text-violet-100">
+                code for system call 13
+              </p>
             </div>
           </div>
         ) : null}

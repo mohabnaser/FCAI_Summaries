@@ -11,16 +11,13 @@ import {
   Circle,
   ClipboardCheck,
   Clock3,
-  Flame,
   GraduationCap,
   ListTree,
-  Pin,
   RotateCcw,
   Sparkles,
   Target,
-  Zap,
 } from 'lucide-react'
-import type { Block, ExamWeight } from '../types'
+import type { Block } from '../types'
 import { useScrollReveal } from '../lib/useScrollReveal'
 import { chapterOfSection, resolveSectionId } from '../data/chapters'
 import {
@@ -85,24 +82,6 @@ function outlineLabel(block: Block): string | null {
     case 'gantt':
       return block.title?.en ?? 'Worked example'
   }
-}
-
-const examWeightMeta: Record<ExamWeight, { label: string; badgeClass: string; icon: typeof Flame }> = {
-  high: {
-    label: 'High-Yield Final',
-    badgeClass: 'badge-amber',
-    icon: Flame,
-  },
-  core: {
-    label: 'Core Concept',
-    badgeClass: 'badge-cyan',
-    icon: Zap,
-  },
-  light: {
-    label: 'Reference',
-    badgeClass: 'badge',
-    icon: Pin,
-  },
 }
 
 function normalizeText(value: string): string {
@@ -226,11 +205,6 @@ export function SectionPage() {
   const bookmarked = isSectionBookmarked(section.id)
   const completed = sectionProgress?.completed ?? false
   const studiedSeconds = sectionProgress?.elapsedSeconds ?? 0
-
-  const weight: ExamWeight =
-    section.examWeight ?? (historical.length >= 4 ? 'high' : historical.length >= 2 ? 'core' : 'light')
-  const weightBadge = examWeightMeta[weight]
-  const WeightIcon = weightBadge.icon
   const heroTldr = section.tldr ?? section.summary
 
   return (
@@ -247,16 +221,12 @@ export function SectionPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="eyebrow">{section.kicker}</p>
             <div className="lesson-meta">
-              <span className={cn('badge', weightBadge.badgeClass)}>
-                <WeightIcon className="h-3 w-3" aria-hidden="true" />
-                {weightBadge.label}
-              </span>
               <span className="badge">
                 <Clock3 className="h-3 w-3" aria-hidden="true" />~{section.estimatedMinutes} min
               </span>
-              <span className="badge badge-amber">
-                <GraduationCap className="h-3 w-3" aria-hidden="true" />
-                {questions.length} past-exam {questions.length === 1 ? 'question' : 'questions'}
+              <span className="badge badge-cyan">
+                <ClipboardCheck className="h-3 w-3" aria-hidden="true" />
+                {questions.length} {questions.length === 1 ? 'question' : 'questions'}
               </span>
               {completed ? (
                 <span className="badge badge-teal">

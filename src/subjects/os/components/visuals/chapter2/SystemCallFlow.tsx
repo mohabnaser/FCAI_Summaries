@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react'
 import type { LText } from '../../../types'
+import { useLanguage } from '../../../context/LanguageContext'
 import { BilingualProse } from '../../ui/Text'
 import { cn } from '../../../lib/cn'
 import { StepControls, VisualFrame } from '../VisualFrame'
@@ -10,6 +12,7 @@ type Node = 'app' | 'lib' | 'interface' | 'table' | 'impl'
 interface Step {
   active: Node[]
   mode: 'user' | 'kernel'
+  direction: 'down' | 'right' | 'up' | 'none'
   arrow: string
   text: LText
 }
@@ -20,12 +23,66 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
     tableIndex: 5,
     impl: 'Implementation of open() system call',
     steps: [
-      { active: ['app'], mode: 'user', arrow: 'open()', text: { en: 'The user application calls `open()` through the API.', ar: 'تطبيق المستخدم بينادي `open()` عن طريق الـ `API`.' } },
-      { active: ['app', 'interface'], mode: 'kernel', arrow: 'trap ↓', text: { en: 'The call enters the **system-call interface** — the boundary into kernel mode.', ar: 'الاستدعاء بيدخل على **الـ `system-call interface`** — الحد الفاصل للدخول لـ `kernel mode`.' } },
-      { active: ['interface', 'table'], mode: 'kernel', arrow: 'index i', text: { en: 'The interface uses the call’s **number i** to index the **system-call table**.', ar: 'الـ `interface` بيستخدم **الرقم `i`** عشان يدخل على **جدول الـ `system calls`**.' } },
-      { active: ['table', 'impl'], mode: 'kernel', arrow: '→ kernel code', text: { en: 'The table entry points to the **implementation of open()**, which runs in the kernel.', ar: 'الخانة في الجدول بتشاور على **تنفيذ `open()`**، واللي بيشتغل جوه الـ `kernel`.' } },
-      { active: ['impl', 'interface'], mode: 'kernel', arrow: 'return', text: { en: 'The implementation returns its **status and any return values** to the interface.', ar: 'التنفيذ بيرجّع **الحالة وأي `return values`** للـ `interface`.' } },
-      { active: ['app'], mode: 'user', arrow: 'return ↑', text: { en: 'Control returns to the application in user mode. It never needed to know how `open()` is implemented.', ar: 'التحكم بيرجع للتطبيق في `user mode`، من غير ما يحتاج يعرف `open()` متنفّذة إزاي جوه الـ `kernel`.' } },
+      {
+        active: ['app'],
+        mode: 'user',
+        direction: 'none',
+        arrow: 'open()',
+        text: {
+          en: 'The user application invokes `open()` through the high-level API in user mode (`mode bit = 1`).',
+          ar: 'تطبيق المستخدم ينادي `open()` عبر الـ API في user mode (`mode bit = 1`).',
+        },
+      },
+      {
+        active: ['app', 'interface'],
+        mode: 'kernel',
+        direction: 'down',
+        arrow: 'trap ↓ (mode 1 → 0)',
+        text: {
+          en: 'A software trap enters the **system-call interface**, flipping the hardware mode bit from `1` to `0` (kernel mode).',
+          ar: 'الـ trap ينقل التحكم إلى الـ system-call interface ويحوّل الـ mode bit من `1` إلى `0` (kernel mode).',
+        },
+      },
+      {
+        active: ['interface', 'table'],
+        mode: 'kernel',
+        direction: 'down',
+        arrow: 'index i',
+        text: {
+          en: 'The interface looks up the call’s **unique number i** in its indexed **system-call table**.',
+          ar: 'الـ interface يستخدم الرقم المميز `i` للوصول إلى الخانة المقابلة في جدول الـ system calls.',
+        },
+      },
+      {
+        active: ['table', 'impl'],
+        mode: 'kernel',
+        direction: 'right',
+        arrow: '→ kernel code',
+        text: {
+          en: 'Table entry `i` points directly to the **implementation of `open()`**, which executes inside the OS kernel.',
+          ar: 'خانة الجدول `i` تشاور مباشرة على كود تنفيذ `open()` الذي يعمل داخل الـ kernel.',
+        },
+      },
+      {
+        active: ['impl', 'interface'],
+        mode: 'kernel',
+        direction: 'up',
+        arrow: 'status + value',
+        text: {
+          en: 'The kernel handler completes and returns **status and any return values** back to the system-call interface.',
+          ar: 'كود الـ kernel ينتهي ويرجّع حالة التنفيذ وأي قيم راجعة إلى الـ system-call interface.',
+        },
+      },
+      {
+        active: ['app'],
+        mode: 'user',
+        direction: 'up',
+        arrow: 'return ↑ (mode 0 → 1)',
+        text: {
+          en: 'Control returns to user mode (`mode bit = 1`). The caller never needed to know how `open()` is implemented internally.',
+          ar: 'يرجع التحكم لـ user mode (`mode bit = 1`) — والمبرمج لم يحتج أبدًا معرفة تفاصيل تنفيذ `open()` الداخلية.',
+        },
+      },
     ],
   },
   printf: {
@@ -33,12 +90,66 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
     tableIndex: 2,
     impl: 'write() system call',
     steps: [
-      { active: ['app'], mode: 'user', arrow: 'printf("Greetings")', text: { en: 'The C program calls `printf()` — a **library** function, not a system call.', ar: 'برنامج الـ C بينادي `printf()` — دالة في **مكتبة (`library`)** مش `system call`.' } },
-      { active: ['app', 'lib'], mode: 'user', arrow: '→ library', text: { en: 'The **standard C library** formats the text — still in user mode.', ar: '**مكتبة C القياسية (`standard C library`)** بتنسّق النص — وكل ده لسه في `user mode`.' } },
-      { active: ['lib', 'interface'], mode: 'kernel', arrow: 'write()', text: { en: 'The library invokes the **write()** system call, crossing into kernel mode.', ar: 'المكتبة بتنادي الـ `system call` المسؤولة عن الكتابة **`write()`**، وبكده بتعبر إلى `kernel mode`.' } },
-      { active: ['interface', 'table', 'impl'], mode: 'kernel', arrow: '→ kernel code', text: { en: 'The kernel performs the write to the terminal.', ar: 'الـ `kernel` بينفّذ الكتابة الفعلية على الـ `terminal`.' } },
-      { active: ['lib'], mode: 'user', arrow: 'return ↑', text: { en: 'write() returns to the library…', ar: 'دالة `write()` بترجع للمكتبة…' } },
-      { active: ['app'], mode: 'user', arrow: 'return ↑', text: { en: '…and printf() returns to the program.', ar: '…وبعدها `printf()` بترجع للبرنامج.' } },
+      {
+        active: ['app'],
+        mode: 'user',
+        direction: 'none',
+        arrow: 'printf("Greetings")',
+        text: {
+          en: 'The C program calls `printf("Greetings")` — a **standard C library function**, NOT a system call.',
+          ar: 'برنامج الـ C ينادي `printf("Greetings")` — وهي دالة في مكتبة C القياسية، وليست system call.',
+        },
+      },
+      {
+        active: ['app', 'lib'],
+        mode: 'user',
+        direction: 'right',
+        arrow: '→ C library',
+        text: {
+          en: 'The **standard C library** formats the output string — still running completely in **user mode** (`mode bit = 1`).',
+          ar: 'مكتبة C القياسية تنسّق النص المطلوب طباعته — وكل ذلك ما زال في user mode (`mode bit = 1`).',
+        },
+      },
+      {
+        active: ['lib', 'interface'],
+        mode: 'kernel',
+        direction: 'down',
+        arrow: 'write() ↓ (mode 1 → 0)',
+        text: {
+          en: 'The library invokes the **`write()` system call**, trapping across the boundary into kernel mode (`mode bit = 0`).',
+          ar: 'المكتبة تنادي الـ system call المسؤولة عن الكتابة `write()` فينتقل التنفيذ إلى kernel mode (`mode bit = 0`).',
+        },
+      },
+      {
+        active: ['interface', 'table', 'impl'],
+        mode: 'kernel',
+        direction: 'right',
+        arrow: '→ kernel write()',
+        text: {
+          en: 'The system-call table dispatches to the kernel’s `write()` implementation to send the characters to the output device.',
+          ar: 'جدول الـ system calls يوجّه التنفيذ إلى دالة `write()` داخل الـ kernel لإخراج النص على الشاشة.',
+        },
+      },
+      {
+        active: ['lib'],
+        mode: 'user',
+        direction: 'up',
+        arrow: 'return ↑ (mode 0 → 1)',
+        text: {
+          en: '`write()` returns status back to the standard C library in user mode.',
+          ar: 'ترجع دالة `write()` بالنتيجة إلى مكتبة C في user mode.',
+        },
+      },
+      {
+        active: ['app'],
+        mode: 'user',
+        direction: 'up',
+        arrow: 'return to main()',
+        text: {
+          en: '`printf()` returns to `main()`, hiding all low-level system-call details from the programmer.',
+          ar: 'وترجع `printf()` إلى `main()` بعد أن أخفت كل تفاصيل الـ system call عن المبرمج.',
+        },
+      },
     ],
   },
 }
@@ -53,23 +164,24 @@ function Box({ id, step, children, className }: { id: Node; step: Step; children
 }
 
 export function SystemCallFlowVisual({ title, hint }: { title: LText; hint?: LText }) {
+  const { isArabic } = useLanguage()
   const [path, setPath] = useState<Path>('open')
   const [index, setIndex] = useState(0)
   const current = paths[path]
-  const step = current.steps[index]
+  const step = current.steps[index]!
 
   return (
     <VisualFrame
       title={title}
       hint={
         hint ?? {
-          en: 'Choose open() or printf() and step across the user/kernel boundary.',
-          ar: 'اختار `open()` أو `printf()` وامشي خطوة بخطوة عبر حد الـ `user/kernel mode`.',
+          en: 'Compare open() and printf() crossing the user/kernel boundary.',
+          ar: 'قارن بين مسار open() ومسار printf() عند عبور الحد بين user mode وkernel mode.',
         }
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5" dir="ltr">
           {(Object.keys(paths) as Path[]).map((candidate) => (
             <button
               key={candidate}
@@ -90,44 +202,62 @@ export function SystemCallFlowVisual({ title, hint }: { title: LText; hint?: LTe
             </button>
           ))}
         </div>
-        <span className={cn('badge', step.mode === 'user' ? 'badge-amber' : 'badge-cyan')}>
-          CPU in {step.mode} mode
+        <span className={cn('badge', step.mode === 'user' ? 'badge-amber' : 'badge-cyan')} dir="ltr">
+          {step.mode === 'user' ? 'User mode · bit = 1' : 'Kernel mode · bit = 0'}
         </span>
       </div>
 
-      <div className="mt-4 rounded-xl border border-line-soft bg-ink-950/50 p-3 sm:p-4">
+      {/* Explicit dir="ltr" keeps syscall table on left pointing right into kernel implementation */}
+      <div className="mt-4 rounded-xl border border-line-soft bg-ink-950/50 p-3 sm:p-4" dir="ltr">
         <div className="grid gap-2 sm:grid-cols-2">
           <Box id="app" step={step} className="sm:col-span-1">
             <p className="font-display text-[0.92rem] font-semibold text-mist-50">
               {path === 'open' ? 'user application' : 'C program — main()'}
             </p>
-            <p className="font-mono text-[0.7rem] text-mist-400">{path === 'open' ? 'open()' : 'printf("Greetings");'}</p>
+            <p className="font-mono text-[0.7rem] text-mist-400">
+              {path === 'open' ? 'open()' : '#include <stdio.h> · printf("Greetings");'}
+            </p>
           </Box>
           {path === 'printf' ? (
             <Box id="lib" step={step}>
               <p className="font-display text-[0.92rem] font-semibold text-mist-50">standard C library</p>
-              <p className="font-mono text-[0.7rem] text-mist-400">printf → write()</p>
+              <p className="font-mono text-[0.7rem] text-mist-400">printf() → invokes write()</p>
             </Box>
           ) : (
-            <div className="hidden items-center justify-center font-mono text-[0.7rem] text-mist-500 sm:flex">
-              follows the API only
+            <div className="hidden items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-soft px-3 font-mono text-[0.7rem] text-mist-500 sm:flex">
+              <span>{isArabic ? 'obeys API only' : 'obeys API only · hides kernel details'}</span>
+              {isArabic ? (
+                <>
+                  <span aria-hidden="true" className="opacity-45">·</span>
+                  <span className="font-arabic" lang="ar" dir="rtl">
+                    يلتزم بالـ <bdi dir="ltr">API</bdi> فقط
+                  </span>
+                </>
+              ) : null}
             </div>
           )}
         </div>
 
         <div className="my-3 flex items-center gap-2" aria-hidden="true">
-          <span className="font-mono text-[0.6rem] uppercase tracking-wider text-amber-neon">user mode</span>
+          <span className="font-mono text-[0.6rem] uppercase tracking-wider text-amber-neon">user mode (1)</span>
           <span className="h-px flex-1 border-t border-dashed border-amber-neon/60" />
-          <span className="rounded-md bg-ink-800 px-2 py-0.5 font-mono text-[0.68rem] text-mist-200">{step.arrow}</span>
+          <span className="inline-flex items-center gap-1 rounded-md border border-line bg-ink-800 px-2.5 py-0.5 font-mono text-[0.68rem] text-mist-100">
+            {step.direction === 'down' ? <ArrowDown className="h-3 w-3 text-cyan-neon" /> : null}
+            {step.direction === 'up' ? <ArrowUp className="h-3 w-3 text-teal-neon" /> : null}
+            {step.direction === 'right' ? <ArrowRight className="h-3 w-3 text-violet-neon" /> : null}
+            {step.arrow}
+          </span>
           <span className="h-px flex-1 border-t border-dashed border-cyan-neon/60" />
-          <span className="font-mono text-[0.6rem] uppercase tracking-wider text-cyan-neon">kernel mode</span>
+          <span className="font-mono text-[0.6rem] uppercase tracking-wider text-cyan-neon">kernel mode (0)</span>
         </div>
 
         <Box id="interface" step={step} className="mb-3">
-          <p className="font-mono text-[0.72rem] uppercase tracking-[0.16em] text-mist-200">system call interface</p>
+          <p className="font-mono text-[0.72rem] uppercase tracking-[0.16em] text-mist-200">
+            system call interface
+          </p>
         </Box>
 
-        <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3">
+        <div className="grid grid-cols-[4.8rem_auto_minmax(0,1fr)] items-center gap-2.5">
           <Box id="table" step={step} className="!px-1 !py-1.5">
             <ol className="space-y-0.5 font-mono text-[0.62rem]" aria-label="System-call table">
               {Array.from({ length: 7 }, (_, slot) => (
@@ -143,6 +273,13 @@ export function SystemCallFlowVisual({ title, hint }: { title: LText; hint?: LTe
               ))}
             </ol>
           </Box>
+          <ArrowRight
+            className={cn(
+              'h-4 w-4 transition-colors',
+              step.active.includes('table') && step.active.includes('impl') ? 'text-cyan-neon' : 'text-mist-600',
+            )}
+            aria-hidden="true"
+          />
           <Box id="impl" step={step}>
             <p className="font-display text-[0.9rem] font-semibold text-mist-50">{current.impl}</p>
             <p className="font-mono text-[0.66rem] text-mist-400">kernel code · returns status + values</p>

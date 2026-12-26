@@ -13,7 +13,7 @@ const modes: Array<{ id: Mode; label: string; text: LText }> = [
     label: '(a) Non-virtual machine',
     text: {
       en: 'The usual stack: processes use the **programming interface** (system calls) of **one kernel**, which runs directly on the **hardware**.',
-      ar: 'التصميم التقليدي: الـ processes بتستخدم واجهة البرمجة (`system calls`) بتاعة **kernel واحد** شغّال مباشرة على الـ `hardware`.',
+      ar: 'التصميم التقليدي: الـ processes بتستخدم واجهة البرمجة (system calls) بتاعة **kernel واحد** شغّال مباشرة على الـ hardware.',
     },
   },
   {
@@ -21,7 +21,7 @@ const modes: Array<{ id: Mode; label: string; text: LText }> = [
     label: '(b) Virtual machines',
     text: {
       en: 'The **virtual machine manager (VMM)** provides virtualization services: it lets **several guest OSs, each with its own kernel and processes, share one physical machine**. Guest and host are natively compiled for the **same CPU**, so guest code runs at near-native speed. A VMM can run natively, in which case it is also the host.',
-      ar: 'الـ **`VMM`** بيوفر خدمات الـ virtualization: بيخلي **كذا guest OS — كل واحد بالـ kernel والـ processes بتوعه — يتشاركوا جهاز فعلي واحد**. الـ guest والـ host معمول ليهم compile لـ **نفس نوع الـ CPU**، فالكود بيشتغل بسرعة قريبة جدًا من الطبيعي. والـ `VMM` ممكن يشتغل مباشرة على الـ hardware وساعتها بيكون هو نفسه الـ `host`.',
+      ar: 'الـ **VMM** بيوفر خدمات الـ virtualization: بيخلي **كذا guest OS — كل واحد بالـ kernel والـ processes بتوعه — يتشاركوا جهاز فعلي واحد**. الـ guest والـ host معمول ليهم compile لـ **نفس نوع الـ CPU**، فالكود بيشتغل بسرعة قريبة جدًا من الطبيعي. والـ VMM ممكن يشتغل مباشرة على الـ hardware وساعتها بيكون هو نفسه الـ host.',
     },
   },
   {
@@ -29,7 +29,7 @@ const modes: Array<{ id: Mode; label: string; text: LText }> = [
     label: 'Emulation',
     text: {
       en: '**Emulation** is used when the **source CPU type differs from the target CPU type** (e.g. PowerPC → Intel x86). Every guest instruction must be translated, so it is **generally the slowest method**. Interpretation is the related case for a language that is not compiled to native code.',
-      ar: 'الـ **`Emulation`** بتُستخدم لما **نوع الـ CPU الأصلي يختلف عن الـ CPU المستهدف** (زي `PowerPC → Intel x86`). كل تعليمة لازم تترجم وقت التشغيل، فبتكون **عمومًا أبطأ طريقة**. والـ `interpretation` حالة مشابهة للغات اللي مش بتتحول لكود آلة مباشر (`native code`).',
+      ar: 'الـ **Emulation** بتُستخدم لما **نوع الـ CPU الأصلي يختلف عن الـ CPU المستهدف** (زي PowerPC → Intel x86). كل تعليمة لازم تترجم وقت التشغيل، فبتكون **عمومًا أبطأ طريقة**. والـ interpretation حالة مشابهة للغات اللي مش بتتحول لكود آلة مباشر (native code).',
     },
   },
 ]
@@ -58,7 +58,7 @@ export function VirtualizationStackVisual({ title, hint }: { title: LText; hint?
       hint={
         hint ?? {
           en: 'Compare native execution, virtual machines, and emulation.',
-          ar: 'قارن بين التشغيل المباشر والـ `virtual machines` والـ `emulation`.',
+          ar: 'قارن بين التشغيل المباشر والـ virtual machines والـ emulation.',
         }
       }
     >
@@ -136,7 +136,7 @@ export function VirtualizationStackVisual({ title, hint }: { title: LText; hint?
         <BilingualProse
           text={{
             en: '**Count the boxes:** in view (b) there is **one** hardware layer under **three** virtual machines — abstracting the hardware of a single computer into several execution environments.',
-            ar: '**عدّ المربعات:** في الشكل `(b)` فيه طبقة **hardware واحدة** تحت **3 virtual machines** — ودي الفكرة الجوهرية للـ VM: تجريد هاردوير جهاز واحد لعدة بيئات تشغيل مستقلة.',
+            ar: '**عدّ المربعات:** في الشكل (b) فيه طبقة **hardware واحدة** تحت **3 virtual machines** — ودي الفكرة الجوهرية للـ VM: تجريد هاردوير جهاز واحد لعدة بيئات تشغيل مستقلة.',
           }}
           className="text-[0.84rem] text-mist-300"
         />

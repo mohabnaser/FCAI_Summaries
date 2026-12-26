@@ -1,7 +1,8 @@
 import { AlertTriangle, Check, CheckCircle2, Flag, X, XCircle } from 'lucide-react'
 import type { GradedQuestion } from '../../lib/quiz'
-import type { AnswerValue } from '../../lib/grading'
-import { FeedbackText } from '../ui/Text'
+import type { AnswerValue, GanttUserSlice } from '../../lib/grading'
+import { FeedbackText, ModelAnswerView, RichText, hasDistinctArabic } from '../ui/Text'
+import { useLanguage } from '../../context/LanguageContext'
 import { QuestionBadges, QuestionBookmarkButton, QuestionSources } from './QuestionMeta'
 import { QuestionPrompt } from './QuestionPrompt'
 import { blankLabel } from '../../lib/quiz'
@@ -15,7 +16,7 @@ function filledAnswer(answer: AnswerValue | undefined): string | null {
 }
 
 function YourAnswer({ entry }: { entry: GradedQuestion }) {
-  const { question, answer } = entry
+  const { question, answer, detail } = entry
 
   if (question.type === 'mcq') {
     const chosen = question.options.find((option) => option.id === answer)
@@ -38,13 +39,18 @@ function YourAnswer({ entry }: { entry: GradedQuestion }) {
   }
 
   if (question.type === 'fill') {
-    const values = typeof answer === 'object' && answer !== null && !Array.isArray(answer) ? answer : {}
+    const values =
+      typeof answer === 'object' && answer !== null && !Array.isArray(answer)
+        ? (answer as Record<string, string>)
+        : {}
     return (
       <div className="space-y-1">
         {question.blanks.map((blank, index) => (
           <p key={blank.id} className="text-[0.95rem] text-mist-200">
             <span className="text-mist-500">
-              {question.blanks.length > 1 ? `${blankLabel(blank, index, question.blanks.length)}: ` : 'Answer: '}
+              {question.blanks.length > 1
+                ? `${blankLabel(blank, index, question.blanks.length)}: `
+                : 'Answer: '}
             </span>
             {values[blank.id]?.trim() ? (
               values[blank.id]
@@ -52,6 +58,131 @@ function YourAnswer({ entry }: { entry: GradedQuestion }) {
               <span className="italic text-mist-500">Not answered</span>
             )}
           </p>
+        ))}
+      </div>
+    )
+  }
+
+  if (question.type === 'order') {
+    const ranked = Array.isArray(answer) ? answer : []
+    if (ranked.length === 0) {
+      return <p className="text-[0.95rem] italic text-mist-500">Not answered</p>
+    }
+    const byId = new Map(question.items.map((item) => [item.id, item.label]))
+    return (
+      <ol className="space-y-1">
+        {ranked.map((id, idx) => {
+          const ok = detail.positionResults?.[idx]
+          return (
+            <li key={`${id}-${idx}`} className="flex items-center gap-2 text-[0.9rem]">
+              <span
+                className={cn(
+                  'flex h-5 w-5 flex-none items-center justify-center rounded font-mono text-[0.7rem] font-bold',
+                  ok
+                    ? 'bg-teal-neon/20 text-teal-neon'
+                    : 'bg-rose-neon/20 text-rose-neon',
+                )}
+              >
+                {idx + 1}
+              </span>
+              <span className="text-mist-200">{byId.get(id) ?? id}</span>
+            </li>
+          )
+        })}
+      </ol>
+    )
+  }
+
+  if (question.type === 'matrix') {
+    const values =
+      typeof answer === 'object' && answer !== null && !Array.isArray(answer)
+        ? (answer as Record<string, string>)
+        : {}
+    const anyFilled = Object.values(values).some((v) => v.trim().length > 0)
+    if (!anyFilled) return <p className="text-[0.95rem] italic text-mist-500">Not answered</p>
+    return (
+      <div className="space-y-1.5 text-[0.86rem]">
+        {question.rows.map((row, rowIdx) => (
+          <div key={rowIdx} className="flex flex-wrap items-center gap-1.5">
+            <span className="font-mono font-semibold text-mist-300">{row.label}:</span>
+            {row.cells.map((cell) => {
+              const ok = detail.cellResults?.[cell.id]
+              const val = values[cell.id]?.trim() || '—'
+              return (
+                <span
+                  key={cell.id}
+                  className={cn(
+                    'rounded border px-1.5 py-0.5 font-mono text-[0.78rem]',
+                    ok
+                      ? 'border-teal-neon/40 bg-teal-neon/10 text-teal-200'
+                      : 'border-rose-neon/40 bg-rose-neon/10 text-rose-200',
+                  )}
+                >
+                  {val}
+                </span>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  if (question.type === 'gantt-build') {
+    const map =
+      typeof answer === 'object' && answer !== null && !Array.isArray(answer)
+        ? (answer as Record<string, GanttUserSlice[]>)
+        : {}
+    const anySlices = Object.values(map).some((s) => Array.isArray(s) && s.length > 0)
+    if (!anySlices) return <p className="text-[0.95rem] italic text-mist-500">Not answered</p>
+    return (
+      <div className="space-y-2 text-[0.85rem]">
+        {question.charts.map((chart) => {
+          const slices = map[chart.id] ?? []
+          const ok = detail.chartResults?.[chart.id]
+          return (
+            <div key={chart.id}>
+              <span
+                className={cn(
+                  'font-mono text-[0.74rem] font-semibold',
+                  ok ? 'text-teal-neon' : 'text-rose-neon',
+                )}
+              >
+                {chart.label}:{' '}
+              </span>
+              <span className="font-mono text-mist-200" dir="ltr">
+                {slices.length > 0
+                  ? slices.map((s) => `${s.id}[${s.start}–${s.end}]`).join(' · ')
+                  : 'Empty'}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
+  if (
+    question.type === 'short' &&
+    question.parts &&
+    typeof answer === 'object' &&
+    answer !== null &&
+    !Array.isArray(answer)
+  ) {
+    const map = answer as Record<string, string>
+    const anyFilled = Object.values(map).some((v) => v.trim().length > 0)
+    if (!anyFilled) return <p className="text-[0.95rem] italic text-mist-500">Not answered</p>
+    return (
+      <div className="space-y-2">
+        {question.parts.map((part, idx) => (
+          <div key={part.id} className="text-[0.9rem]">
+            <p className="font-mono text-[0.72rem] text-mist-400">
+              {idx + 1}. {part.label.en}
+            </p>
+            <p className="mt-0.5 whitespace-pre-wrap text-mist-200">
+              {map[part.id]?.trim() || <span className="italic text-mist-500">Not answered</span>}
+            </p>
+          </div>
         ))}
       </div>
     )
@@ -147,7 +278,61 @@ function OptionBreakdown({ entry }: { entry: GradedQuestion }) {
 }
 
 function ShortAnswerBreakdown({ entry }: { entry: GradedQuestion }) {
+  const { isArabic } = useLanguage()
   if (entry.question.type !== 'short') return null
+
+  if (entry.detail.criteria && entry.detail.criteria.length > 0) {
+    const criteria = entry.detail.criteria
+    const metCount = criteria.filter((c) => c.matched).length
+    return (
+      <div className="mt-3 rounded-lg border border-line-soft bg-ink-950/35 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-mist-400">
+            Marking rubric ({metCount}/{criteria.length} criteria met)
+          </p>
+          <span className="font-mono text-[0.72rem] text-mist-400">
+            Pass threshold: {Math.round(entry.question.passRatio * 100)}%
+            {criteria.some((c) => c.required) ? ' + all required points' : ''}
+          </span>
+        </div>
+        <ul className="mt-2.5 space-y-1.5">
+          {criteria.map((item) => (
+            <li
+              key={item.id}
+              className={cn(
+                'flex items-start gap-2 rounded-lg border px-2.5 py-2 text-[0.86rem]',
+                item.matched
+                  ? 'border-teal-neon/30 bg-teal-neon/[0.05] text-mist-100'
+                  : 'border-rose-neon/30 bg-rose-neon/[0.04] text-mist-200',
+              )}
+            >
+              {item.matched ? (
+                <Check className="mt-0.5 h-4 w-4 flex-none text-teal-neon" aria-hidden="true" />
+              ) : (
+                <X className="mt-0.5 h-4 w-4 flex-none text-rose-neon" aria-hidden="true" />
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span>
+                    <RichText text={item.label.en} />
+                  </span>
+                  {item.required && !item.matched ? (
+                    <span className="badge badge-rose !py-0 !text-[0.64rem]">Required</span>
+                  ) : null}
+                </div>
+                {isArabic && hasDistinctArabic(item.label) ? (
+                  <span className="ar-inline !mt-0.5 !text-[0.82rem]" lang="ar" dir="rtl">
+                    <RichText text={item.label.ar!} rtl />
+                  </span>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
   const matched = entry.detail.matchedGroups ?? []
   const missed = entry.detail.missedGroups ?? []
   return (
@@ -231,6 +416,14 @@ export function ReviewQuestion({
                   ? 'Incorrect'
                   : 'Review only'}
             </span>
+            {detail.earnedRatio !== undefined &&
+            !detail.correct &&
+            detail.earnedRatio > 0 &&
+            scored ? (
+              <span className="badge badge-amber">
+                {Math.round(detail.earnedRatio * 100)}% criteria matched
+              </span>
+            ) : null}
           </div>
           <div className="flex items-center gap-1">
             <QuestionBookmarkButton questionId={question.id} />
@@ -274,12 +467,16 @@ export function ReviewQuestion({
             )}
           >
             <p className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-teal-200">
-              Correct answer
+              {question.type === 'short' ? 'Model answer (full marks)' : 'Correct answer'}
             </p>
             <div className="mt-1.5">
-              <p className="whitespace-pre-wrap text-[0.95rem] leading-relaxed text-mist-100">
-                {correctAnswer}
-              </p>
+              {question.type === 'short' ? (
+                <ModelAnswerView text={correctAnswer} />
+              ) : (
+                <p className="whitespace-pre-wrap text-[0.95rem] leading-relaxed text-mist-100">
+                  {correctAnswer}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -298,7 +495,7 @@ export function ReviewQuestion({
 
         <div className="mt-2.5 rounded-lg border border-amber-neon/20 bg-amber-neon/[0.045] p-3">
           <p className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-amber-neon">
-            Exam takeaway
+            Key takeaway
           </p>
           <div className="mt-1">
             <FeedbackText text={question.takeaway} />

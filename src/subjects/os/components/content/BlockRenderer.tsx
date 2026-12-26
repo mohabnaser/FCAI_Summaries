@@ -16,7 +16,7 @@ import {
   Target,
 } from 'lucide-react'
 import type { Block, CalloutTone, LText } from '../../types'
-import { ArabicNote, BilingualInline, BilingualProse, RichText, hasDistinctArabic } from '../ui/Text'
+import { ArabicNote, BilingualCell, BilingualInline, BilingualProse, RichText, hasDistinctArabic } from '../ui/Text'
 import { VisualRenderer } from '../visuals/VisualRenderer'
 import { exams } from '../../data/exams'
 import { questionsById } from '../../data/questions'
@@ -260,6 +260,7 @@ export function BlockRenderer({
   accentIndex?: number
   partNumber?: number
 }) {
+  const { isArabic } = useLanguage()
   switch (block.kind) {
     case 'lead':
       return <LeadBlock block={block} />
@@ -475,7 +476,7 @@ export function BlockRenderer({
           {block.caption ? (
             <figcaption className="border-b border-line-soft bg-ink-950/40 px-5 py-4">
               <span className="content-card-tag !border-cyan-neon/30 !bg-cyan-neon/10 !text-cyan-neon">
-                Comparison Table
+                {isArabic ? 'Comparison Table · جدول مقارنة' : 'Comparison Table'}
               </span>
               <div className="mt-2">
                 <BilingualProse text={block.caption} className="text-[0.92rem]" />
@@ -483,16 +484,27 @@ export function BlockRenderer({
             </figcaption>
           ) : null}
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[38rem] border-collapse text-left text-[0.94rem]">
+            <table className="atlas-table w-full min-w-[34rem] border-collapse text-left text-[0.92rem]">
               <thead>
                 <tr className="border-b border-line bg-ink-800/90">
                   {block.headers.map((header, headerIndex) => (
                     <th
                       key={`${typeof header === 'string' ? header : header.en}-${headerIndex}`}
                       scope="col"
-                      className="px-4 py-3.5 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-mist-200"
+                      className="px-4 py-3.5 align-top font-mono text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-mist-200"
                     >
-                      {typeof header === 'string' ? header : <BilingualInline text={header} />}
+                      {typeof header === 'string' ? (
+                        header
+                      ) : (
+                        <span className="block">
+                          <span>{header.en}</span>
+                          {isArabic && hasDistinctArabic(header) ? (
+                            <span className="table-header-ar" lang="ar" dir="rtl">
+                              {header.ar}
+                            </span>
+                          ) : null}
+                        </span>
+                      )}
                     </th>
                   ))}
                 </tr>
@@ -511,7 +523,7 @@ export function BlockRenderer({
                           cellIndex === 0 && 'font-medium text-mist-100',
                         )}
                       >
-                        <BilingualInline text={cell} />
+                        <BilingualCell text={cell} />
                       </td>
                     ))}
                   </tr>
@@ -618,7 +630,7 @@ export function BlockRenderer({
                         aria-hidden="true"
                       />
                       <div className="min-w-0 flex-1">
-                        <BilingualInline text={point} />
+                        <BilingualCell text={point} />
                       </div>
                     </li>
                   ))}

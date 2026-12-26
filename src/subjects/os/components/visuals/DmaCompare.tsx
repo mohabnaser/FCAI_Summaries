@@ -13,14 +13,14 @@ const copy: Record<Mode, { label: string; summary: LText }> = {
     label: 'Interrupt per byte',
     summary: {
       en: 'Without DMA, the controller interrupts the CPU **for every byte** and the CPU itself moves each one into memory. Fine for slow devices; hopeless at disk speed.',
-      ar: 'من غير `DMA`، الـ controller بيعمل `interrupt` للـ CPU **مع كل `byte`** والـ CPU نفسه بينقل كل `byte` للـ memory. ده ينفع مع الأجهزة البطيئة، لكنه مستحيل بسرعة الـ `disk`.',
+      ar: 'من غير DMA، الـ controller بيعمل interrupt للـ CPU **مع كل byte** والـ CPU نفسه بينقل كل byte للـ memory. ده ينفع مع الأجهزة البطيئة، لكنه مستحيل بسرعة الـ disk.',
     },
   },
   dma: {
     label: 'DMA block transfer',
     summary: {
       en: 'With **DMA**, the device controller transfers the **whole block from its buffer directly to main memory without CPU intervention**, and raises **only one interrupt per block**. The CPU keeps running other work.',
-      ar: 'مع **`DMA`**، الـ `device controller` بينقل **الـ `block` كله من الـ `buffer` بتاعه للـ `main memory` مباشرة من غير تدخل الـ CPU**، وبيبعت **`interrupt` واحد بس لكل `block`**؛ والـ CPU بيفضل شغّال في مهام تانية.',
+      ar: 'مع **DMA**، الـ device controller بينقل **الـ block كله من الـ buffer بتاعه للـ main memory مباشرة من غير تدخل الـ CPU**، وبيبعت **interrupt واحد بس لكل block**؛ والـ CPU بيفضل شغّال في مهام تانية.',
     },
   },
 }
@@ -63,7 +63,7 @@ export function DmaCompareVisual({ title, hint }: { title: LText; hint?: LText }
       hint={
         hint ?? {
           en: 'Switch between per-byte interrupts and DMA, then press Transfer.',
-          ar: 'بدّل بين `interrupt` لكل `byte` وبين `DMA`، واضغط Transfer وشوف الفرق.',
+          ar: 'بدّل بين interrupt لكل byte وبين DMA، واضغط Transfer وشوف الفرق.',
         }
       }
     >

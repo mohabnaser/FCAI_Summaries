@@ -1,48 +1,6 @@
 import type { Question } from '../../types'
+
 export const section1Questions: Question[] = [
-  {
-    id: 's1-kernel-not-true',
-    sectionId: 'os-intro',
-    topic: 'Operating system definition',
-    concept: 'Kernel vs. full operating system',
-    difficulty: 'core',
-    type: 'mcq',
-    origin: 'historical',
-    prompt: 'Which one of the following is not true?',
-    options: [
-      { id: 'a', text: 'The kernel is the program that constitutes the central core of the operating system.' },
-      { id: 'b', text: 'The kernel is the first part of the operating system to load into memory during booting.' },
-      {
-        id: 'c',
-        text: 'The kernel is made of various modules which cannot be loaded into the running operating system.',
-      },
-      { id: 'd', text: 'The kernel remains in the memory during the entire computer session.' },
-    ],
-    correct: 'c',
-    sourceRefs: [
-      { examId: 'final_2023', question: 'Q2.31' },
-      { examId: 'final_nodate', question: 'Q2.31' },
-    ],
-    answerStatus: 'independently-verified',
-    explanation: {
-      en: 'Option (c) is false. Modern kernels are commonly modular: loadable kernel modules can be inserted and removed while the system is running (for example, Linux `.ko` modules and Windows drivers). The other three statements describe the kernel correctly: it is the central core, it is loaded during boot, and it stays resident.',
-      ar: 'الجملة الغلط هي (c). أنظمة التشغيل الحديثة غالبًا بتستخدم modular kernel، يعني نقدر نحمّل modules جديدة ونشيلها والنظام شغّال، زي الـ drivers في Linux و Windows. أما باقي الجمل فصح: الـ kernel فعلًا هو النواة الأساسية (central core)، بيتحمّل أثناء الـ boot، وبيفضل مقيم (resident) في الـ memory طول الجلسة.',
-    },
-    optionNotes: {
-      a: { en: 'True. The kernel is the core program that manages the system.', ar: 'صح: الـ kernel هو البرنامج الأساسي اللي بيدير النظام.' },
-      b: { en: 'True. The bootstrap loads the kernel early in the boot sequence.', ar: 'صح: الـ bootstrap بيحمّل الـ kernel في بداية عملية الـ boot.' },
-      c: {
-        en: 'False — this is the exception. Loadable kernel modules can be added to a running kernel.',
-        ar: 'غلط: الـ loadable kernel modules بتقدر تتحمّل والـ kernel شغّال عادي.',
-      },
-      d: { en: 'True. The kernel remains memory-resident while the computer is running.', ar: 'صح: الـ kernel بيفضل موجود في الـ memory طول ما الجهاز شغّال.' },
-    },
-    takeaway: {
-      en: 'Do not confuse “the operating system” with “everything shipped on the installation media.” The kernel is the always-resident core; modules, system programs, and applications are separate layers.',
-      ar: 'متخلطش بين الـ OS وكل البرامج اللي بتيجي معاه. الـ kernel هو النواة اللي دايمًا موجودة في الـ memory؛ والـ modules والـ system programs والـ applications طبقات منفصلة.',
-    },
-    hint: { en: 'Think about Linux device drivers and loadable modules.', ar: 'افتكر الـ device drivers والـ loadable modules في Linux.' },
-  },
   {
     id: 's1-kernel-fill',
     sectionId: 'os-intro',
@@ -62,12 +20,92 @@ export const section1Questions: Question[] = [
     sourceRefs: [{ examId: 'final_nodate2', question: 'Q1.1' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'The kernel is the one program that runs at all times. Everything else is either a system program shipped with the operating system or an application program. This is the textbook’s working definition, not a universal legal definition.',
-      ar: 'الـ kernel هو البرنامج الوحيد اللي بيشتغل طول الوقت. أي حاجة تانية بتكون إما system program جاي مع الـ OS أو application program. ده تعريف عملي من الكتاب، مش تعريف رسمي واحد متفق عليه عالميًا.',
+      en: 'The kernel is the one program running at all times on the computer. Everything else is either a system program shipped with the OS or an application program.',
+      ar: 'الـ kernel هو البرنامج الوحيد الشغّال طول الوقت على الكمبيوتر، وأي برنامج تاني بيكون إما system program جاي مع الـ OS أو application program.',
     },
     takeaway: {
-      en: 'Kernel = always-running core. System programs and applications are not the kernel.',
-      ar: 'الـ kernel هو النواة اللي دايمًا شغّالة، مش كل البرامج اللي بتتثبت مع الـ OS.',
+      en: 'Kernel = the always-running core of the operating system.',
+      ar: 'الـ kernel هو النواة الشغّالة طول الوقت.',
+    },
+  },
+  {
+    id: 'c1-os-interface-tf',
+    sectionId: 'os-intro',
+    topic: 'Operating system definition',
+    concept: 'OS as intermediary',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt:
+      'The main function of the operating system is to provide an interface between hardware and application programs used by users.',
+    correct: true,
+    sourceRefs: [
+      { examId: 'final_2015', question: 'Q1.1' },
+      { examId: 'final_2019_spring', question: 'Q1.1' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'True. In the four-component computer model (Users → Application programs → Operating system → Hardware), the OS sits directly between the hardware and user application programs as an intermediary.',
+      ar: 'صح. في نموذج المكونات الأربعة (المستخدمون ← التطبيقات ← نظام التشغيل ← العتاد)، نظام التشغيل بيقف كوسيط مباشر بين الـ hardware والتطبيقات.',
+    },
+    optionNotes: {
+      true: { en: 'Correct: the OS provides the interface between hardware and user applications.', ar: 'صح: ده الدور الأساسي لنظام التشغيل كوسيط.' },
+      false: { en: 'Incorrect: acting as an intermediary between hardware and applications/users is the defining function of an OS.', ar: 'غلط: الوساطة بين الـ hardware والتطبيقات هي الوظيفة الأساسية للـ OS.' },
+    },
+    takeaway: {
+      en: 'OS = intermediary between users/applications and computer hardware.',
+      ar: 'نظام التشغيل = وسيط بين المستخدم والتطبيقات وبين الـ hardware.',
+    },
+  },
+  {
+    id: 'c1-os-middleware-tf',
+    sectionId: 'os-intro',
+    topic: 'Operating system definition',
+    concept: 'OS vs hardware',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt:
+      'An operating system is a program that acts as an intermediary between a user of a computer and the computer middleware.',
+    correct: false,
+    sourceRefs: [{ examId: 'final_2016', question: 'Q1.1' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'False. An operating system acts as an intermediary between a user of a computer and the computer hardware — not “computer middleware”.',
+      ar: 'غلط. نظام التشغيل هو وسيط بين مستخدم الكمبيوتر وبين الـ computer hardware — مش الـ middleware.',
+    },
+    optionNotes: {
+      true: { en: 'Incorrect: the statement swaps “hardware” for “middleware”.', ar: 'غلط: الجملة استبدلت كلمة hardware بكلمة middleware.' },
+      false: { en: 'Correct: the OS sits between the user and computer hardware.', ar: 'صح: الوساطة بين المستخدم والـ hardware مش الـ middleware.' },
+    },
+    takeaway: {
+      en: 'Read the final word carefully: intermediary between user and computer hardware.',
+      ar: 'ركّز في الكلمة الأخيرة: وسيط بين المستخدم والـ hardware.',
+    },
+  },
+  {
+    id: 'c1-handheld-tf',
+    sectionId: 'os-intro',
+    topic: 'User view',
+    concept: 'Handheld computers',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'Handheld computers are resource poor, optimized for usability and battery life.',
+    correct: true,
+    sourceRefs: [{ examId: 'final_2016', question: 'Q1.3' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'True. Under the User View classification, handheld computers (smartphones and tablets) are resource-poor devices designed for individual users and optimized primarily for usability and battery life.',
+      ar: 'صح. ضمن تصنيف الـ User View، الأجهزة المحمولة (handheld) مواردها محدودة ومُحسّنة أساسًا لسهولة الاستخدام (usability) وعمر البطارية (battery life).',
+    },
+    optionNotes: {
+      true: { en: 'Correct: matches the exact User View description of handheld devices.', ar: 'صح: مطابق تمامًا لوصف الـ handheld في الـ User View.' },
+      false: { en: 'Incorrect: handheld devices prioritize usability and battery life because of limited resources.', ar: 'غلط: الأجهزة المحمولة بتركّز فعلًا على الراحة والبطارية.' },
+    },
+    takeaway: {
+      en: 'Handhelds = resource poor · optimized for usability & battery life.',
+      ar: 'الـ handhelds = موارد محدودة + أولوية لسهولة الاستخدام وعمر البطارية.',
     },
   },
 ]

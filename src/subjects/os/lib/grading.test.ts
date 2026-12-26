@@ -4,19 +4,35 @@ import {
   gradeQuestion,
   matchKeywordGroups,
   normaliseAnswer,
+  patternMatches,
 } from './grading'
-import { getQuestion } from '../data/questions'
+import { chapter1Questions, chapter2Questions, chapter3Questions, chapter5Questions, getQuestion } from '../data/questions'
+import type { GanttBuildQuestion, MatrixQuestion, OrderQuestion } from '../types'
 
 const mcq = getQuestion('s1-kernel-not-true')
 const fill = getQuestion('s1-kernel-fill')
+const dmaFill = getQuestion('s9-dma-fill')
 const tf = getQuestion('s5-privileged-tf')
 const short = getQuestion('s5-dual-mode-short')
+const trapsPurpose = getQuestion('c1-interrupts-traps-purpose-essay')
+const orderQ = getQuestion('c1-storage-ranking-order') as OrderQuestion
 const flagged = getQuestion('c3-cpu-bound-ready-queue')
 
-describe('normaliseAnswer', () => {
-  it('lowercases, strips punctuation, and collapses whitespace', () => {
+describe('normaliseAnswer & patternMatches', () => {
+  it('lowercases, strips non-decimal punctuation, preserves ++/-- and collapses whitespace', () => {
     expect(normaliseAnswer('  The   KERNEL! ')).toBe('the kernel')
     expect(normaliseAnswer('I/O device!')).toBe('i o device')
+    expect(normaliseAnswer('user-mode, kernel-mode.')).toBe('user mode kernel mode')
+    expect(normaliseAnswer('3.75 ms.')).toBe('3.75 ms')
+    expect(normaliseAnswer('count++ and count--')).toBe('count++ and count--')
+  })
+
+  it('matches whole words and prefix stems without false substring hits', () => {
+    expect(patternMatches('dma controller', 'dma')).toBe(true)
+    expect(patternMatches('grandma', 'dma')).toBe(false)
+    expect(patternMatches('protection of hardware', 'protect*')).toBe(true)
+    expect(patternMatches('notify cpu asynchronously', 'no')).toBe(false)
+    expect(patternMatches('no user cannot generate traps', 'no')).toBe(true)
   })
 })
 
@@ -54,7 +70,14 @@ describe('gradeQuestion', () => {
     expect(gradeQuestion(multi, { b1: 'kernel' }).correct).toBe(false)
   })
 
-  it('grades short answers against concept groups and a pass ratio', () => {
+  it('accepts whole-word acronyms in fill-in blanks without false substring matches', () => {
+    expect(gradeQuestion(dmaFill, { b1: 'DMA' }).correct).toBe(true)
+    expect(gradeQuestion(dmaFill, { b1: 'DMA controller' }).correct).toBe(true)
+    expect(gradeQuestion(dmaFill, { b1: 'Direct Memory Access' }).correct).toBe(true)
+    expect(gradeQuestion(dmaFill, { b1: 'grandma' }).correct).toBe(false)
+  })
+
+  it('grades short answers against concept groups, structured rubrics, and multi-part answers', () => {
     const strong =
       'Dual-mode operation distinguishes user mode from kernel mode using a mode bit to protect the system. A system call or trap enters the kernel to run privileged instructions such as setting the timer or performing I/O.'
     const detail = gradeQuestion(short, strong)
@@ -62,7 +85,427 @@ describe('gradeQuestion', () => {
     expect(detail.matchedGroups?.length).toBeGreaterThanOrEqual(5)
     expect(detail.missedGroups?.length).toBe(0)
 
+    const conciseStudentParts = {
+      what: 'Two hardware modes: user-mode (1) and kernel-mode (0) controlled by a mode bit.',
+      'why-how': 'Protects OS from buggy code; a syscall switches to kernel mode and returns to user mode.',
+      privileged: 'Harmful instructions allowed ONLY in kernel mode.',
+      examples: 'IO control, setting timer, halt CPU.',
+    }
+    expect(gradeQuestion(short, conciseStudentParts).correct).toBe(true)
+
+    // Contradiction check via forbid rule
+    const wrongPrivileged = {
+      ...conciseStudentParts,
+      privileged: 'Privileged instructions run only in user mode and not kernel.',
+    }
+    expect(gradeQuestion(short, wrongPrivileged).correct).toBe(false)
+
+    // Buzzword dump missing required parts must fail
     expect(gradeQuestion(short, 'It has two modes.').correct).toBe(false)
+    expect(
+      gradeQuestion(short, {
+        what: 'user kernel mode bit',
+        'why-how': '',
+        privileged: '',
+        examples: '',
+      }).correct,
+    ).toBe(false)
+  })
+
+  it('enforces negation / forbid rules on yes-no essay sub-parts', () => {
+    expect(
+      gradeQuestion(trapsPurpose, {
+        purpose: 'Notify CPU of I/O completion without polling.',
+        diff: 'Interrupt is hardware-generated; trap is software-generated.',
+        purposely: 'Yes, user programs trigger traps purposely via system calls to request OS services.',
+      }).correct,
+    ).toBe(true)
+
+    expect(
+      gradeQuestion(trapsPurpose, {
+        purpose: 'Notify CPU of I/O completion without polling.',
+        diff: 'Interrupt is hardware-generated; trap is software-generated.',
+        purposely: 'No, user programs cannot purposely trigger traps for system calls.',
+      }).correct,
+    ).toBe(false)
+  })
+
+  it('guarantees every Chapter 1, 2, 3, and 5 short-answer modelAnswer passes its own rubric and avoids numbered part labels', () => {
+    const upgradedEssays = [
+      ...chapter1Questions,
+      ...chapter2Questions,
+      ...chapter3Questions,
+      ...chapter5Questions,
+    ].filter((q) => q.type === 'short')
+    expect(upgradedEssays.length).toBeGreaterThanOrEqual(22)
+    for (const essay of upgradedEssays) {
+      const result = gradeQuestion(essay, essay.modelAnswer)
+      expect(result.correct, `${essay.id} modelAnswer failed: missed=${JSON.stringify(result.missedGroups)}`).toBe(true)
+      for (const part of essay.parts ?? []) {
+        expect(part.label.en, `${essay.id}:${part.id} double-number prefix`).not.toMatch(/^\d+\.\s/)
+        if (part.label.ar) {
+          expect(part.label.ar, `${essay.id}:${part.id} ar double-number prefix`).not.toMatch(/^\d+\.\s/)
+        }
+      }
+    }
+  })
+
+  it('enforces structured multi-part rubrics and anti-cheat forbid rules on Chapter 5 essays', () => {
+    const atomicEssay = getQuestion('c5-atomic-instruction-essay')
+    expect(
+      gradeQuestion(atomicEssay, {
+        instruction: 'test_and_set is an atomic (non-interruptible) instruction that returns old value and sets TRUE.',
+        code: 'while (test_and_set(&lock)); /* CS */ lock = false;',
+        verdict: 'Mutual Exclusion and Progress are satisfied; Bounded Waiting is NOT satisfied.',
+      }).correct,
+    ).toBe(true)
+    // Claiming simple test_and_set satisfies bounded waiting must be rejected!
+    expect(
+      gradeQuestion(atomicEssay, {
+        instruction: 'test_and_set is atomic.',
+        code: 'while (test_and_set(&lock)); lock = false;',
+        verdict: 'Mutual Exclusion, Progress, and Bounded Waiting is satisfied — satisfies all three.',
+      }).correct,
+    ).toBe(false)
+
+    const petersonProof = getQuestion('c5-peterson-proof-essay')
+    expect(
+      gradeQuestion(petersonProof, {
+        'cs-problem': 'n processes accessing shared data need a protocol so only one enters CS at a time.',
+        'me-proof': 'Both flags would be true, yet turn can only hold 0 or 1, never both.',
+        'progress-proof': 'If Pj is in remainder flag[j] is false; otherwise turn picks one immediately.',
+        'bounded-proof': 'On exit flag[j]=false, and on re-entry Pj sets turn=i so Pi waits at most one turn.',
+      }).correct,
+    ).toBe(true)
+    expect(
+      gradeQuestion(petersonProof, {
+        'cs-problem': 'shared data protocol.',
+        'me-proof': 'both flags true and turn.',
+        'progress-proof': '',
+        'bounded-proof': 'at most one turn.',
+      }).correct,
+    ).toBe(false)
+
+    const semEssay = getQuestion('c5-semaphores-essay')
+    expect(
+      gradeQuestion(semEssay, {
+        types: 'Counting semaphore (unrestricted) and binary semaphore (0 or 1).',
+        code: 'struct { int value; struct process *list; }; wait calls block(), signal calls wakeup(P).',
+        problems: 'Incorrect use (signal…wait, wait…wait), Deadlock, Starvation, and Priority Inversion.',
+      }).correct,
+    ).toBe(true)
+    // Missing Priority Inversion must fail!
+    expect(
+      gradeQuestion(semEssay, {
+        types: 'Counting and binary.',
+        code: 'value and list with block() and wakeup().',
+        problems: 'Incorrect use, Deadlock, Starvation.',
+      }).correct,
+    ).toBe(false)
+
+    const rwEssay = getQuestion('c5-readers-writers-essay')
+    expect(
+      gradeQuestion(rwEssay, {
+        'no-busy-wait': 'Attach waiting queue; wait calls block(), signal calls wakeup(P).',
+        problem: 'Multiple concurrent readers or one exclusive writer.',
+        solution: 'rw_mutex=1, mutex=1, read_count=0; wait/signal for writer and first/last reader.',
+      }).correct,
+    ).toBe(true)
+
+    const dpCsEssay = getQuestion('c5-dining-philosophers-cs-essay')
+    expect(
+      gradeQuestion(dpCsEssay, {
+        'cs-problem': 'Shared data protocol so only one process executes CS.',
+        requirements: 'Mutual Exclusion, Progress, Bounded Waiting.',
+        dining: 'semaphore chopstick[5]=1; wait(chopstick[i]); wait(chopstick[(i+1)%5]); signal both.',
+      }).correct,
+    ).toBe(true)
+
+    const dpSemEssay = getQuestion('c5-dining-philosophers-sem-essay')
+    expect(
+      gradeQuestion(dpSemEssay, {
+        problems: 'Incorrect use (signal…wait, wait…wait), Deadlock, Starvation, Priority Inversion.',
+        dining: 'semaphore chopstick[5]=1; wait(chopstick[i]); wait(chopstick[(i+1)%5]); signal both.',
+      }).correct,
+    ).toBe(true)
+  })
+
+  it('enforces structured multi-part rubrics and anti-cheat forbid rules on Chapter 3 essays', () => {
+    const statesEssay = getQuestion('c3-process-states-essay')
+    expect(
+      gradeQuestion(statesEssay, {
+        new: 'The process is being created.',
+        ready: 'Waiting to be assigned to a processor.',
+        running: 'Instructions are being executed on the CPU.',
+        waiting: 'Waiting for some event such as I/O completion.',
+        terminated: 'The process has finished execution.',
+      }).correct,
+    ).toBe(true)
+    // Swapping Ready & Waiting definitions must fail!
+    expect(
+      gradeQuestion(statesEssay, {
+        new: 'Being created.',
+        ready: 'Waiting for an event to finish I/O.',
+        running: 'Executing instructions.',
+        waiting: 'Waiting to be assigned to a processor.',
+        terminated: 'Finished.',
+      }).correct,
+    ).toBe(false)
+
+    const csEssay = getQuestion('c3-context-switch-actions-essay')
+    expect(
+      gradeQuestion(csEssay, {
+        save: 'Save the state of the currently running process in its PCB.',
+        restore: 'Restore the state of the next scheduled process.',
+        details: 'CPU registers, program counter, memory allocation, and flushing data/instruction caches.',
+      }).correct,
+    ).toBe(true)
+    expect(
+      gradeQuestion(csEssay, {
+        save: 'Save state.',
+        restore: '',
+        details: 'Registers.',
+      }).correct,
+    ).toBe(false)
+
+    const schedEssay = getQuestion('c3-three-schedulers-essay')
+    expect(
+      gradeQuestion(schedEssay, {
+        short: 'Selects from ready queue to allocate CPU; runs every few ms, fast.',
+        medium: 'Swaps partially executed processes out to disk and back in.',
+        long: 'Admits processes to ready queue; controls degree of multiprogramming; infrequent.',
+      }).correct,
+    ).toBe(true)
+    // Attributing degree of multiprogramming to short-term must fail!
+    expect(
+      gradeQuestion(schedEssay, {
+        short: 'Short-term controls the degree of multiprogramming and selects from ready queue.',
+        medium: 'Swaps processes out.',
+        long: 'Runs infrequently.',
+      }).correct,
+    ).toBe(false)
+
+    const createTermEssay = getQuestion('c3-creation-termination-essay')
+    expect(
+      gradeQuestion(createTermEssay, {
+        execution: 'Parent and children execute concurrently, or parent waits until children terminate.',
+        resources: 'Share all resources, share a subset, or share no resources.',
+        reasons: 'Child exceeded allocated resources, task no longer required, or parent is exiting.',
+        termination: 'Some OSes do not allow a child to continue if parent exits — cascading termination.',
+      }).correct,
+    ).toBe(true)
+    // Missing cascading termination must fail!
+    expect(
+      gradeQuestion(createTermEssay, {
+        execution: 'Concurrently or wait.',
+        resources: 'All, subset, no resources.',
+        reasons: 'Exceeded resources, no longer required, parent exiting.',
+        termination: 'Normal exit.',
+      }).correct,
+    ).toBe(false)
+
+    const ipcEssay = getQuestion('c3-direct-indirect-essay')
+    expect(
+      gradeQuestion(ipcEssay, {
+        direct: 'Explicitly name each other via send(P, msg); automatic link, exactly one pair, one link per pair.',
+        indirect: 'Use shared mailboxes/ports; link may connect many processes and several links per pair.',
+      }).correct,
+    ).toBe(true)
+    // Claiming direct uses mailboxes must fail!
+    expect(
+      gradeQuestion(ipcEssay, {
+        direct: 'Direct communication uses mailboxes explicitly for one pair.',
+        indirect: 'Uses shared mailboxes for many processes.',
+      }).correct,
+    ).toBe(false)
+
+    const csProtoEssay = getQuestion('c3-client-server-essay')
+    expect(
+      gradeQuestion(csProtoEssay, {
+        sockets: 'Endpoint defined by IP address and port number.',
+        rpc: 'Remote procedure calls over a network via stubs that marshal parameters.',
+        pipes: 'Ordinary (unidirectional, parent–child) and named/FIFO (bidirectional).',
+        rmi: 'Java mechanism to invoke a method on a remote object using stub and skeleton.',
+      }).correct,
+    ).toBe(true)
+    // Missing RMI must fail!
+    expect(
+      gradeQuestion(csProtoEssay, {
+        sockets: 'IP and port endpoint.',
+        rpc: 'Networked stubs marshalling.',
+        pipes: 'Ordinary and named FIFOs.',
+        rmi: '',
+      }).correct,
+    ).toBe(false)
+  })
+
+  it('enforces structured multi-part rubrics and anti-swap forbid rules on Chapter 2 essays', () => {
+    const syscallsEssay = getQuestion('c2-system-calls-essay')
+    expect(
+      gradeQuestion(syscallsEssay, {
+        syscalls: 'Programming interface to request OS services from the kernel.',
+        sysprograms: 'Convenient environment for program development and execution.',
+        params: '1) Registers, 2) Block/table in memory with address in a register, 3) Stack (push/pop).',
+      }).correct,
+    ).toBe(true)
+    expect(
+      gradeQuestion(syscallsEssay, {
+        syscalls: 'Interface to OS services.',
+        sysprograms: 'Convenient environment.',
+        params: 'Registers and stack only.',
+      }).correct,
+    ).toBe(false)
+
+    const policyEssay = getQuestion('c2-policy-vs-mechanism-essay')
+    expect(
+      gradeQuestion(policyEssay, {
+        difference: 'Policy decides what will be done; mechanism determines how to do it.',
+        'example-benefit': 'Timer is the mechanism, duration is the policy; separation gives maximum flexibility.',
+      }).correct,
+    ).toBe(true)
+    // Swapping Policy and Mechanism must be rejected by forbid rules!
+    expect(
+      gradeQuestion(policyEssay, {
+        difference: 'Policy determines how to do something; mechanism decides what will be done.',
+        'example-benefit': 'Timer example; allows maximum flexibility.',
+      }).correct,
+    ).toBe(false)
+
+    const structuresEssay = getQuestion('c2-os-structures-essay')
+    expect(
+      gradeQuestion(structuresEssay, {
+        simple: 'No well-defined structure, e.g., MS-DOS.',
+        layered: 'Layer 0 hardware to Layer N user interface.',
+        microkernel: 'Nonessential components in user space; message passing.',
+        modules: 'Loadable kernel modules with defined interfaces; no message passing.',
+        hybrid: 'Combines multiple structures for performance, security, usability.',
+      }).correct,
+    ).toBe(true)
+    // Missing Hybrid must fail!
+    expect(
+      gradeQuestion(structuresEssay, {
+        simple: 'MS-DOS.',
+        layered: 'Layer 0 hardware to Layer N UI.',
+        microkernel: 'User space and message passing.',
+        modules: 'Loadable kernel modules.',
+        hybrid: '',
+      }).correct,
+    ).toBe(false)
+
+    const sysgen = getQuestion('c2-sysgen-short')
+    expect(
+      gradeQuestion(sysgen, 'SYSGEN means System Generation: configuring and building a kernel for a specific hardware site.').correct,
+    ).toBe(true)
+    expect(gradeQuestion(sysgen, 'Loading the OS at power-on.').correct).toBe(false)
+  })
+
+  it('grades interactive order ranking questions with per-slot feedback', () => {
+    const exact = gradeQuestion(orderQ, ['registers', 'cache', 'main-memory', 'ssd', 'magnetic-disk'])
+    expect(exact.correct).toBe(true)
+    expect(exact.earnedRatio).toBe(1)
+    expect(exact.positionResults).toEqual([true, true, true, true, true])
+
+    const swapped = gradeQuestion(orderQ, ['registers', 'main-memory', 'cache', 'ssd', 'magnetic-disk'])
+    expect(swapped.correct).toBe(false)
+    expect(swapped.earnedRatio).toBe(0.6)
+    expect(swapped.positionResults).toEqual([true, false, false, true, true])
+  })
+
+  it('grades structured matrix questions with numeric tolerance and atomic alternateSolutions', () => {
+    const matrix: MatrixQuestion = {
+      id: 'test-matrix',
+      sectionId: 'test',
+      topic: 'Scheduling',
+      concept: 'Waiting & Turnaround',
+      difficulty: 'core',
+      type: 'matrix',
+      origin: 'historical',
+      prompt: 'Fill waiting and turnaround.',
+      columns: ['Process', 'WT', 'TAT'],
+      rows: [
+        {
+          label: 'P1',
+          cells: [
+            { id: 'w1', display: '2', accepted: [{ num: 2, tol: 0.05 }] },
+            { id: 't1', display: '8', accepted: [{ num: 8, tol: 0.05 }] },
+          ],
+        },
+        {
+          label: 'Avg',
+          cells: [
+            { id: 'wa', display: '3.33', accepted: [{ num: 3.33, tol: 0.02 }] },
+            { id: 'ta', display: '9.5', accepted: [{ num: 9.5, tol: 0.02 }] },
+          ],
+        },
+      ],
+      alternateSolutions: [
+        {
+          w1: [{ num: 4, tol: 0.05 }],
+          t1: [{ num: 10, tol: 0.05 }],
+          wa: [{ num: 4.5, tol: 0.02 }],
+          ta: [{ num: 10.5, tol: 0.02 }],
+        },
+      ],
+      sourceRefs: [{ examId: 'final_2024', question: 'Q2.3a' }],
+      answerStatus: 'independently-verified',
+      explanation: { en: 'Test', ar: 'اختبار' },
+      takeaway: { en: 'Test', ar: 'اختبار' },
+    }
+
+    // Accepts fractions, units, and tolerance
+    expect(gradeQuestion(matrix, { w1: '2 ms', t1: '8', wa: '10/3', ta: '9.50' }).correct).toBe(true)
+    // Accepts alternate tie-break solution atomically
+    expect(gradeQuestion(matrix, { w1: '4', t1: '10', wa: '4.5', ta: '10.5' }).correct).toBe(true)
+    // Mixing primary + alternate cells atomically fails
+    expect(gradeQuestion(matrix, { w1: '2', t1: '10', wa: '3.33', ta: '10.5' }).correct).toBe(false)
+  })
+
+  it('grades gantt-build questions against exact scheduling engine slices', () => {
+    const gantt: GanttBuildQuestion = {
+      id: 'test-gantt',
+      sectionId: 'test',
+      topic: 'CPU Scheduling',
+      concept: 'FCFS & RR Gantt',
+      difficulty: 'core',
+      type: 'gantt-build',
+      origin: 'historical',
+      prompt: 'Draw FCFS Gantt chart.',
+      charts: [
+        {
+          id: 'fcfs',
+          label: 'FCFS',
+          algorithm: 'fcfs',
+          processes: [
+            { id: 'P1', arrival: 0, burst: 4 },
+            { id: 'P2', arrival: 1, burst: 3 },
+          ],
+        },
+      ],
+      sourceRefs: [{ examId: 'final_2024', question: 'Q2.3a' }],
+      answerStatus: 'independently-verified',
+      explanation: { en: 'Test', ar: 'اختبار' },
+      takeaway: { en: 'Test', ar: 'اختبار' },
+    }
+
+    // Coalesces contiguous slices of the same process cleanly
+    expect(
+      gradeQuestion(gantt, {
+        fcfs: [
+          { id: 'P1', start: 0, end: 2 },
+          { id: 'P1', start: 2, end: 4 },
+          { id: 'P2', start: 4, end: 7 },
+        ],
+      }).correct,
+    ).toBe(true)
+
+    expect(
+      gradeQuestion(gantt, {
+        fcfs: [
+          { id: 'P2', start: 0, end: 3 },
+          { id: 'P1', start: 3, end: 7 },
+        ],
+      }).correct,
+    ).toBe(false)
   })
 })
 
@@ -107,8 +550,12 @@ describe('answerIsEmpty', () => {
     expect(answerIsEmpty('   ')).toBe(true)
     expect(answerIsEmpty('kernel')).toBe(false)
     expect(answerIsEmpty(false)).toBe(false)
+    expect(answerIsEmpty([])).toBe(true)
+    expect(answerIsEmpty(['registers'])).toBe(false)
     expect(answerIsEmpty({ b1: '' })).toBe(true)
     expect(answerIsEmpty({ b1: ' ' })).toBe(true)
     expect(answerIsEmpty({ b1: 'kernel' })).toBe(false)
+    expect(answerIsEmpty({ fcfs: [] })).toBe(true)
+    expect(answerIsEmpty({ fcfs: [{ id: 'P1', start: 0, end: 3 }] })).toBe(false)
   })
 })

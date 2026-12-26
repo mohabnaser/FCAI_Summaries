@@ -21,7 +21,7 @@ import type { CheatSheetFormula, CheatSheetGroup } from '../data/cheatsheet'
 import { chapters, chaptersById, getChapter, type ChapterBundle } from '../data/chapters'
 import type { ChapterId, LText } from '../types'
 import { NotFoundPage } from './NotFoundPage'
-import { RichText, hasDistinctArabic } from '../components/ui/Text'
+import { BilingualCell, RichText, hasDistinctArabic } from '../components/ui/Text'
 import { useLanguage } from '../context/LanguageContext'
 import { useActiveChapter } from '../lib/activeChapter'
 import { osPath } from '../paths'
@@ -67,7 +67,10 @@ function groupSearchText(group: CheatSheetGroup): string {
   for (const point of group.points ?? []) parts.push(point.en, point.ar ?? '')
   for (const trap of group.traps ?? []) parts.push(trap.en, trap.ar ?? '')
   if (group.table) {
-    parts.push(...group.table.headers)
+    for (const h of group.table.headers) {
+      if (typeof h === 'string') parts.push(h)
+      else parts.push(h.en, h.ar ?? '')
+    }
     for (const row of group.table.rows) {
       for (const cell of row) parts.push(cell.en, cell.ar ?? '')
     }
@@ -276,9 +279,20 @@ function CheatSheetCard({
             <table className="cs-table">
               <thead>
                 <tr>
-                  {group.table.headers.map((header) => (
-                    <th key={header} scope="col">
-                      {header}
+                  {group.table.headers.map((header, hIndex) => (
+                    <th key={`${typeof header === 'string' ? header : header.en}-${hIndex}`} scope="col">
+                      {typeof header === 'string' ? (
+                        header
+                      ) : (
+                        <span className="block">
+                          <span>{header.en}</span>
+                          {showArabic && hasDistinctArabic(header) ? (
+                            <span className="table-header-ar" lang="ar" dir="rtl">
+                              {header.ar}
+                            </span>
+                          ) : null}
+                        </span>
+                      )}
                     </th>
                   ))}
                 </tr>
@@ -288,7 +302,7 @@ function CheatSheetCard({
                   <tr key={rowIndex}>
                     {row.map((cell, cellIndex) => {
                       const cellKey = `${group.id}-r${rowIndex}-c${cellIndex}`
-                      const cellContent = <BilingualText text={cell} showArabic={showArabic} compact />
+                      const cellContent = <BilingualCell text={cell} showArabic={showArabic} />
                       return (
                         <td key={cellIndex}>
                           {cellIndex === 0 ? (
@@ -347,7 +361,7 @@ function CheatSheetCard({
           <div className="cs-group-trap">
             <p className="cs-group-trap-label">
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-              Exam Trap
+              {showArabic ? 'Key Distinction · تمييز مهم' : 'Key Distinction'}
             </p>
             <ul className="space-y-1.5">
               {group.traps.map((trap, index) => (
@@ -415,7 +429,7 @@ function ChapterSheetSection({
           </div>
           <div className="flex flex-wrap items-center gap-1.5 font-mono text-[0.72rem]">
             <span className="badge badge-cyan">{chapter.cheatSheet.groups.length} groups</span>
-            <span className="badge badge-amber">{traps.length} traps</span>
+            <span className="badge badge-amber">{traps.length} pitfalls</span>
             {formulaCount > 0 ? <span className="badge badge-teal">{formulaCount} formulas</span> : null}
           </div>
         </div>
@@ -453,19 +467,19 @@ function ChapterSheetSection({
               </span>
               <div>
                 <p className="cs-traps-eyebrow font-mono text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-amber-neon">
-                  Highest-yield final traps · Chapter {Number(meta.number)}
+                  Key distinctions · Chapter {Number(meta.number)}
                 </p>
                 <h2
                   id={`traps-heading-${meta.id}`}
                   className="mt-0.5 font-display text-base font-semibold text-mist-50 sm:text-[1.06rem]"
                 >
-                  Top {traps.length} Final-Exam Traps to Lock In
+                  Top {traps.length} Common Pitfalls to Keep Sharp
                 </h2>
               </div>
             </div>
             {showArabic ? (
               <p className="cs-ar !mt-0 text-[0.86rem] text-amber-200/90" lang="ar" dir="rtl">
-                أهم {traps.length} أفخاخ في امتحانات الفاينل — راجعها قبل دخول اللجنة
+                أهم {traps.length} فروقات دقيقة ومغالطات شائعة في هذا الشابتر
               </p>
             ) : null}
           </div>
@@ -778,7 +792,7 @@ export function CheatSheetPage({ allChapters = false }: { allChapters?: boolean 
                 Full Final-Exam Cheat Sheet
               </h1>
               <p className="mt-0.5 text-[0.84rem] text-mist-400">
-                {totalGroupsAvailable} revision groups · {totalTraps} final traps · {totalFormulas}{' '}
+                {totalGroupsAvailable} revision groups · {totalTraps} key pitfalls · {totalFormulas}{' '}
                 formulas · prints cleanly with each chapter on a fresh A4 page.
               </p>
             </div>
@@ -822,7 +836,7 @@ export function CheatSheetPage({ allChapters = false }: { allChapters?: boolean 
         <div className="mt-3.5 flex flex-wrap items-end justify-between gap-3 border-t border-line-soft/80 pt-3.5">
           <div className="w-full max-w-lg flex-1">
             <label htmlFor="cheat-search" className="mb-1 block text-[0.72rem] font-medium text-mist-400">
-              Filter revision groups, formulas, tables & traps
+              Filter revision groups, formulas, tables &amp; key distinctions
             </label>
             <div className="relative">
               <Search

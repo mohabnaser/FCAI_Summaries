@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { chapter6Questions, getQuestion } from './questions'
-import { chapter1Coverage, chapter6Coverage, duplicateSourceKeyList } from './coverage'
+import { chapter6Coverage, duplicateSourceKeyList } from './coverage'
 import { chapter6FinalAssessmentQuiz, chapter6SectionQuizzes, questionsForSection } from './quizzes'
 import { chapter6Sections } from './chapter6'
 import { getChapter, sectionInChapter } from './chapters'
@@ -50,7 +50,6 @@ describe('Chapter 6 coverage ledger', () => {
       duplicateOccurrences: 15,
       review: 7,
     })
-    expect(chapter1Coverage.summary.total).toBe(chapter6Coverage.summary.total)
   })
 
   it('records the expected relevant items per final paper', () => {

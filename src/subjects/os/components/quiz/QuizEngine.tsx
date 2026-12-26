@@ -47,10 +47,24 @@ function draftKey(quizId: string): string {
 
 function isAnswerValue(value: unknown): value is AnswerValue {
   if (typeof value === 'string' || typeof value === 'boolean') return true
-  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-    return Object.values(value as Record<string, unknown>).every(
-      (entry) => typeof entry === 'string',
-    )
+  if (Array.isArray(value)) {
+    return value.every((entry) => typeof entry === 'string')
+  }
+  if (typeof value === 'object' && value !== null) {
+    return Object.values(value as Record<string, unknown>).every((entry) => {
+      if (typeof entry === 'string') return true
+      if (Array.isArray(entry)) {
+        return entry.every(
+          (slice) =>
+            typeof slice === 'object' &&
+            slice !== null &&
+            typeof (slice as { id?: unknown }).id === 'string' &&
+            typeof (slice as { start?: unknown }).start === 'number' &&
+            typeof (slice as { end?: unknown }).end === 'number',
+        )
+      }
+      return false
+    })
   }
   return false
 }

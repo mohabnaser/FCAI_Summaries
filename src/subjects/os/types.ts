@@ -41,6 +41,7 @@ export type VisualId =
   | 'interrupt-timeline'
   | 'storage-pyramid'
   | 'cache-lookup'
+  | 'cache-coherency'
   | 'io-methods'
   | 'device-status'
   | 'dma-compare'
@@ -50,6 +51,7 @@ export type VisualId =
   | 'protection'
   | 'network-models'
   | 'virtualization-stack'
+  | 'cloud-architecture'
   // Chapter 2
   | 'os-services-map'
   | 'shell-demo'
@@ -57,17 +59,22 @@ export type VisualId =
   | 'system-call-flow'
   | 'parameter-passing'
   | 'syscall-classifier'
+  | 'policy-mechanism-lab'
   | 'os-structure-explorer'
   | 'boot-sequence'
   // Chapter 3
   | 'process-memory'
   | 'process-states'
+  | 'queueing-context-sim'
   | 'fork-trace'
   | 'bounded-buffer'
   | 'message-buffering'
+  | 'client-server-protocols'
   // Chapter 5
   | 'race-condition'
+  | 'peterson-hardware-lab'
   | 'semaphore-lab'
+  | 'bounded-buffer-sync'
   | 'readers-writers'
   | 'dining-philosophers'
   // Chapter 6
@@ -333,6 +340,11 @@ export type ExamId =
   | 'final_nodate'
   | 'final_nodate2'
   | 'final_2020'
+  | 'final_2019_fall'
+  | 'final_2019_spring'
+  | 'final_2017'
+  | 'final_2016'
+  | 'final_2015'
 
 export interface SourceRef {
   examId: ExamId
@@ -394,14 +406,93 @@ export interface FillQuestion extends QuestionBase {
   blanks: FillBlank[]
 }
 
+export interface RubricCriterion {
+  id: string
+  label: LText
+  /** When true, missing this criterion fails the question regardless of overall ratio. */
+  required?: boolean
+  /** Binds this criterion to a specific sub-input in multi-part essays. */
+  partId?: string
+  /** Matches when ANY pattern matches (word-boundary aware; trailing `*` matches prefix). */
+  anyOf?: string[]
+  /** Matches when EVERY inner alternative-list has at least one match (e.g. negation + term). */
+  allOf?: string[][]
+  /** Fails the criterion if any forbidden phrase matches in the checked text. */
+  forbid?: string[]
+}
+
+export interface ShortQuestionPart {
+  id: string
+  label: LText
+  placeholder?: string
+  code?: boolean
+}
+
 export interface ShortQuestion extends QuestionBase {
   type: 'short'
+  /** Optional structured inputs per sub-question (prevents buzzword dumping across unrelated parts). */
+  parts?: ShortQuestionPart[]
   modelAnswer: string
+  /** Structured criteria for accurate, negation-aware grading (takes precedence over legacy keywordGroups). */
+  rubric?: RubricCriterion[]
   keywordGroups: Array<{ label: string; patterns: string[] }>
   passRatio: number
 }
 
-export type Question = McqQuestion | TrueFalseQuestion | FillQuestion | ShortQuestion
+export interface OrderQuestion extends QuestionBase {
+  type: 'order'
+  items: Array<{ id: string; label: string }>
+  correctOrder: string[]
+  directionLabel?: LText
+}
+
+export interface NumericAcceptance {
+  num: number
+  tol?: number
+}
+
+export type CellAcceptance = string | NumericAcceptance
+
+export interface MatrixCellSpec {
+  id: string
+  accepted: CellAcceptance[]
+  display: string
+  kind?: 'text' | 'number' | 'toggle'
+  toggleOptions?: string[]
+}
+
+export interface MatrixQuestion extends QuestionBase {
+  type: 'matrix'
+  columns: Array<string | LText>
+  rows: Array<{ label: string; cells: MatrixCellSpec[] }>
+  /** Complete alternative solution sets (e.g. RR arrival-first vs preempted-first) checked atomically. */
+  alternateSolutions?: Array<Record<string, CellAcceptance[]>>
+  passRatio?: number
+}
+
+export interface GanttChartSpec {
+  id: string
+  label: string
+  algorithm: 'fcfs' | 'sjf' | 'srtf' | 'priority' | 'priority-p' | 'rr'
+  quantum?: number
+  contextSwitchOverhead?: number
+  processes: Array<{ id: string; arrival: number; burst: number; priority?: number }>
+  acceptBothRrTies?: boolean
+}
+
+export interface GanttBuildQuestion extends QuestionBase {
+  type: 'gantt-build'
+  charts: GanttChartSpec[]
+}
+
+export type Question =
+  | McqQuestion
+  | TrueFalseQuestion
+  | FillQuestion
+  | ShortQuestion
+  | OrderQuestion
+  | MatrixQuestion
+  | GanttBuildQuestion
 
 export type QuizKind = 'section' | 'final' | 'bookmarks'
 

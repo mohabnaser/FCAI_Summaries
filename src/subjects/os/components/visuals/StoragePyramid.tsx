@@ -41,7 +41,7 @@ const levels: Level[] = [
     },
     note: {
       en: 'Inside the CPU. The fastest and smallest level; the **compiler** decides what lives here.',
-      ar: 'جوه الـ CPU. أسرع وأصغر مستوى؛ والـ `compiler` هو اللي بيقرر إيه اللي يتحط فيه.',
+      ar: 'جوه الـ CPU. أسرع وأصغر مستوى؛ والـ compiler هو اللي بيقرر إيه اللي يتحط فيه.',
     },
   },
   {
@@ -60,7 +60,7 @@ const levels: Level[] = [
     },
     note: {
       en: 'Managed by **hardware**, not by the OS. Holds copies of main-memory data that is in use.',
-      ar: 'بيديره الـ `hardware` مش الـ OS. بيحتفظ بنسخ من بيانات الـ `main memory` المستخدمة حاليًا.',
+      ar: 'بيديره الـ hardware مش الـ OS. بيحتفظ بنسخ من بيانات الـ main memory المستخدمة حاليًا.',
     },
   },
   {
@@ -79,7 +79,7 @@ const levels: Level[] = [
     },
     note: {
       en: 'The **only large storage the CPU can access directly**. Random access and typically **volatile**. Can be viewed as a cache for secondary storage.',
-      ar: '**الوسط التخزيني الكبير الوحيد اللي يقدر الـ CPU يوصله مباشرة**. وصول عشوائي (`Random access`) وغالبًا **متطاير (`volatile`)**. وممكن نعتبره `cache` للـ `secondary storage`.',
+      ar: '**الوسط التخزيني الكبير الوحيد اللي يقدر الـ CPU يوصله مباشرة**. وصول عشوائي (Random access) وغالبًا **متطاير (volatile)**. وممكن نعتبره cache للـ secondary storage.',
     },
   },
   {
@@ -98,7 +98,7 @@ const levels: Level[] = [
     },
     note: {
       en: 'Non-volatile and **faster than magnetic disks**; various technologies, becoming more popular.',
-      ar: 'غير متطاير (`Non-volatile`) **وأسرع من الـ `magnetic disks`**؛ بتقنيات متعددة وبقى أكثر انتشارًا.',
+      ar: 'غير متطاير (Non-volatile) **وأسرع من الـ magnetic disks**؛ بتقنيات flash memory وبقى أكثر انتشارًا.',
     },
   },
   {
@@ -117,7 +117,7 @@ const levels: Level[] = [
     },
     note: {
       en: 'Rigid metal or glass **platters**; each surface is logically divided into **tracks**, which are subdivided into **sectors**. The **disk controller** handles the logical interaction with the computer.',
-      ar: 'أقراص صلبة (**platters**) من معدن أو زجاج؛ كل سطح متقسم منطقيًا إلى **tracks**، وكل `track` متقسم إلى **sectors**. والـ `disk controller` بيدير التعامل المنطقي مع الكمبيوتر.',
+      ar: 'أقراص صلبة (**platters**) من معدن أو زجاج؛ كل سطح متقسم منطقيًا إلى **tracks**، وكل track متقسم إلى **sectors**. والـ disk controller بيدير التعامل المنطقي مع الكمبيوتر.',
     },
   },
   {
@@ -127,7 +127,7 @@ const levels: Level[] = [
     bar: 'bg-amber-neon',
     note: {
       en: '**Tertiary storage**: does not need to be fast but must still be managed. May be **WORM** or **RW**.',
-      ar: '**تخزين ثانوي/ثالثي (`Tertiary storage`)**: مش لازم يكون سريع بس لازم الـ OS يديره. ممكن يكون **WORM** أو **RW**.',
+      ar: '**تخزين ثالثي (Tertiary storage)**: مش لازم يكون سريع بس لازم الـ OS يديره. ممكن يكون **WORM** أو **RW**.',
     },
   },
   {
@@ -137,7 +137,7 @@ const levels: Level[] = [
     bar: 'bg-amber-neon/70',
     note: {
       en: 'Also **tertiary storage**: the largest and cheapest per byte, the slowest, and accessed **sequentially**.',
-      ar: 'برضه **`tertiary storage`**: الأكبر والأرخص لكل `byte`، والأبطأ، والوصول ليه بيكون **تسلسلي (`sequential`)**.',
+      ar: 'برضه **tertiary storage**: الأكبر والأرخص لكل byte، والأبطأ، والوصول ليه بيكون **تسلسلي (sequential)**.',
     },
   },
 ]
@@ -249,7 +249,7 @@ export function StoragePyramidVisual({ title, hint }: { title: LText; hint?: LTe
               <BilingualProse
                 text={{
                   en: 'Standard performance metrics cover levels 1–5 (registers through magnetic disks); optical disks and magnetic tapes sit below them as tertiary storage.',
-                  ar: 'جدول أرقام الأداء القياسي بيغطي المستويات 1 إلى 5 (من الـ `registers` لحد الـ `magnetic disks`)؛ أما الأقراص الضوئية والأشرطة المغناطيسية فبتمثّل الـ `tertiary storage` تحتها.',
+                  ar: 'جدول أرقام الأداء القياسي بيغطي المستويات 1 إلى 5 (من الـ registers لحد الـ magnetic disks)؛ أما الأقراص الضوئية والأشرطة المغناطيسية فبتمثّل الـ tertiary storage تحتها.',
                 }}
               />
             </div>

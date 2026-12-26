@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { LanguageProvider } from '../../context/LanguageContext'
-import { ArabicNote, BilingualInline, BilingualProse, FeedbackText, RichText, hasDistinctArabic } from './Text'
+import {
+  ArabicNote,
+  BilingualCell,
+  BilingualInline,
+  BilingualProse,
+  FeedbackText,
+  ModelAnswerView,
+  RichText,
+  hasDistinctArabic,
+} from './Text'
 import { LanguageToggle } from './LanguageToggle'
 
 describe('language modes', () => {
@@ -89,6 +98,48 @@ describe('RTL BiDi isolation', () => {
     expect(bdis).toContain('ready')
     expect(bdis).toContain('fork()')
     expect(bdis).toContain('(P1, 4 ms)')
+  })
+
+  it('keeps multi-token backtick arrow chains inside a single LTR <bdi> run', () => {
+    const { container } = render(
+      <ArabicNote text="مستوياته (`application` → `resident system` → `MS-DOS drivers`) مش مفصولة كويس." />,
+    )
+    const bdis = [...container.querySelectorAll('bdi[dir="ltr"]')]
+    const chain = bdis.find((el) => el.textContent?.includes('→'))
+    expect(chain).toBeDefined()
+    expect(chain?.textContent).toBe('application → resident system → MS-DOS drivers')
+    expect([...(chain?.querySelectorAll('code') ?? [])].map((el) => el.textContent)).toEqual([
+      'application',
+      'resident system',
+      'MS-DOS drivers',
+    ])
+  })
+})
+
+describe('BilingualCell & ModelAnswerView', () => {
+  it('renders stacked bilingual cells cleanly in EN + عربي mode and hides Arabic in EN mode', () => {
+    const { container } = render(
+      <LanguageProvider>
+        <LanguageToggle />
+        <BilingualCell text={{ en: '**Main Memory**', ar: '**الذاكرة الرئيسية**' }} />
+      </LanguageProvider>,
+    )
+    expect(container.querySelector('.bilingual-cell-en')?.textContent).toBe('Main Memory')
+    expect(container.querySelector('.bilingual-cell-ar')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'EN + عربي' }))
+    expect(container.querySelector('.bilingual-cell-ar')?.textContent).toBe('الذاكرة الرئيسية')
+    expect(container.querySelector('.bilingual-cell-ar')).toHaveAttribute('dir', 'rtl')
+  })
+
+  it('formats bulleted model answers and fenced code blocks cleanly', () => {
+    const { container } = render(
+      <ModelAnswerView
+        text={'- **Dual mode:** User (`1`) and Kernel (`0`).\n- **Protection:** Traps illegal ops.\n```c\nwait(S);\n```'}
+      />,
+    )
+    expect(container.querySelectorAll('ul li')).toHaveLength(2)
+    expect(container.querySelector('pre code')?.textContent?.trim()).toBe('wait(S);')
   })
 })
 

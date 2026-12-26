@@ -37,7 +37,7 @@ const notes: Record<Tab, { shared: string; private: string; text: LText }> = {
     private: 'registers + cache per CPU',
     text: {
       en: '**Symmetric multiprocessing:** every CPU is a peer that can run any task. Each has its **own registers and cache**; all share **one memory**. Try failing a CPU.',
-      ar: '**`Symmetric multiprocessing`:** كل CPU متكافئ مع الباقيين ويقدر يشغّل أي مهمة. كل واحد ليه **`registers` و `cache` خاصين بيه**؛ وكلهم بيشاركوا **`memory` واحدة**. جرّب توقّع CPU.',
+      ar: '**Symmetric multiprocessing:** كل CPU متكافئ مع الباقيين ويقدر يشغّل أي مهمة. كل واحد ليه **registers وcache خاصين بيه**؛ وكلهم بيشاركوا **memory واحدة**. جرّب توقّع CPU.',
     },
   },
   dualcore: {

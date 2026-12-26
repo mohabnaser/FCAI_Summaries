@@ -141,7 +141,7 @@ describe('getMissedQuestions', () => {
     progress.quizzes = {
       attempt: attempt(
         {
-          's1-kernel-not-true': false,
+          'c1-os-interface-tf': false,
           's1-kernel-fill': false,
           's5-privileged-tf': false,
         },
@@ -160,7 +160,9 @@ describe('question labels', () => {
   it('describes the answer format', () => {
     expect(getQuestionTypeLabel(getQuestion('s1-kernel-not-true'))).toBe('Multiple choice')
     expect(getQuestionTypeLabel(getQuestion('s1-kernel-fill'))).toBe('Fill in the blank')
-    expect(getQuestionTypeLabel(getQuestion('s5-dual-mode-short'))).toBe('Short answer')
+    expect(getQuestionTypeLabel(getQuestion('s5-dual-mode-short'))).toBe('Structured written')
+    expect(getQuestionTypeLabel(getQuestion('c1-dual-mode-protection-essay'))).toBe('Short answer')
+    expect(getQuestionTypeLabel(getQuestion('c1-storage-ranking-order'))).toBe('Ranking / order')
     expect(getQuestionTypeLabel(getQuestion('s5-privileged-tf'))).toBe('True / false')
   })
 

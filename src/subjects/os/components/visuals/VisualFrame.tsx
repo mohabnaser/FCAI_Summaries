@@ -20,7 +20,7 @@ export function VisualFrame({ title, hint, children, footer }: VisualFrameProps)
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 flex-none text-cyan-neon" aria-hidden="true" />
               <span className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-cyan-neon">
-                Interactive visual
+                {isArabic ? 'Interactive visual · عرض تفاعلي' : 'Interactive visual'}
               </span>
             </div>
             <h3 className="mt-2 font-display text-xl font-semibold leading-snug tracking-tight text-mist-50 sm:text-[1.4rem]">
@@ -107,11 +107,12 @@ export function StepControls({
   label?: string
   extra?: React.ReactNode
 }) {
+  const { isArabic } = useLanguage()
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" className="btn btn-secondary btn-sm" onClick={onPrev} disabled={step === 0}>
-          Previous
+          {isArabic ? 'السابق · Prev' : 'Previous'}
         </button>
         <button
           type="button"
@@ -119,19 +120,19 @@ export function StepControls({
           onClick={onNext}
           disabled={step >= total - 1}
         >
-          Next
+          {isArabic ? 'التالي · Next' : 'Next'}
         </button>
         {onTogglePlay ? (
           <button type="button" className="btn btn-secondary btn-sm" onClick={onTogglePlay}>
-            {playing ? 'Pause' : 'Play'}
+            {playing ? (isArabic ? 'إيقاف · Pause' : 'Pause') : isArabic ? 'تشغيل · Play' : 'Play'}
           </button>
         ) : null}
         <button type="button" className="btn btn-ghost btn-sm" onClick={onReset}>
-          Reset
+          {isArabic ? 'إعادة · Reset' : 'Reset'}
         </button>
         {extra}
       </div>
-      <span className="font-mono text-[0.76rem] text-mist-500">
+      <span className="font-mono text-[0.76rem] text-mist-500" dir="ltr">
         {label} {step + 1} / {total}
       </span>
     </div>

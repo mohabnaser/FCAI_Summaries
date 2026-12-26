@@ -1,192 +1,163 @@
 import { useState } from 'react'
-import { ArrowRightLeft, Clock3, Cpu, HardDrive, MemoryStick, Zap } from 'lucide-react'
+import { Clock3, Cpu, HardDrive, User, Zap } from 'lucide-react'
 import type { LText } from '../../types'
 import { BilingualProse } from '../ui/Text'
+import { useLanguage } from '../../context/LanguageContext'
 import { cn } from '../../lib/cn'
 import { StepControls, VisualFrame } from './VisualFrame'
 
-type IoMode = 'sync' | 'async' | 'dma'
+type IoMode = 'sync' | 'async'
 
-interface IoStep {
+interface SwimlaneStep {
   title: string
-  detail: LText
-  cpu: string
-  device: string
+  userState: 'running' | 'blocked' | 'request' | 'resume'
+  userLabel: string
+  kernelLabel: string
+  hardwareLabel: string
   control: string
+  detail: LText
 }
 
 interface IoScenario {
   label: string
+  labelAr: string
   short: string
   icon: typeof Clock3
-  steps: IoStep[]
   summary: LText
+  steps: SwimlaneStep[]
 }
 
 const scenarios: Record<IoMode, IoScenario> = {
   sync: {
-    label: 'Synchronous',
+    label: 'Synchronous I/O',
+    labelAr: 'متزامن · ينتظر',
     short: 'caller waits',
     icon: Clock3,
     summary: {
-      en: 'Control returns to the caller only after the I/O operation completes. The program is blocked; the OS may run another process meanwhile, but this caller cannot continue.',
-      ar: 'التحكم بيرجع للـ caller بعد ما عملية الـ I/O تخلص بس. البرنامج بيكون `blocked`؛ والـ OS ممكن يشغّل process تانية في الوقت ده، لكن الـ caller ده مش هيقدر يكمل.',
+      en: 'Control returns to the user program only after the I/O operation finishes. At most one I/O request is outstanding at a time.',
+      ar: 'التحكم بيرجع لبرنامج المستخدم بعد انتهاء عملية الـ I/O فقط، وبيكون فيه طلب I/O واحد بالكتير في نفس الوقت.',
     },
     steps: [
       {
-        title: 'Request issued',
+        title: '1 · Request issued',
+        userState: 'request',
+        userLabel: 'Calls I/O → enters kernel',
+        kernelLabel: 'Device driver starts controller',
+        hardwareLabel: 'Transfer begins',
+        control: 'OS takes control',
         detail: {
-          en: 'The program asks the OS for I/O. The device controller starts the transfer. The calling program must wait for completion.',
-          ar: 'البرنامج بيطلب I/O من الـ OS. الـ device controller بيبدأ النقل، والبرنامج اللي طلب لازم يستنى لحد ما النقل يخلص.',
+          en: 'The user process issues an I/O request. Control enters the kernel and the device driver initiates the transfer.',
+          ar: 'عملية المستخدم بتطلب I/O فينتقل التحكم للـ kernel ويبدأ الـ device driver تشغيل الجهاز.',
         },
-        cpu: 'caller blocked',
-        device: 'transfer starts',
-        control: 'with device / OS',
       },
       {
-        title: 'Transfer in progress',
+        title: '2 · Caller stalls during transfer',
+        userState: 'blocked',
+        userLabel: 'STALLED (wait instruction / loop)',
+        kernelLabel: 'Waiting for hardware interrupt',
+        hardwareLabel: 'Moving data to local buffer',
+        control: 'Not returned to user',
         detail: {
-          en: 'The device is busy moving data. The CPU may be idle or running another process, but the blocked caller is not making progress.',
-          ar: 'الجهاز مشغول بينقل بيانات. الـ CPU ممكن يكون `idle` أو بيشغّل process تانية، لكن الـ caller المتوقف مش بيتقدم.',
+          en: 'While hardware transfers data, the user process cannot proceed — either a wait instruction idles the CPU or a wait loop spins.',
+          ar: 'أثناء نقل الجهاز للبيانات، عملية المستخدم بتقف تستنى (إما بـ wait instruction أو wait loop) ومش بتكمل شغل.',
         },
-        cpu: 'waits (or switches)',
-        device: 'busy',
-        control: 'not returned',
       },
       {
-        title: 'Completion',
+        title: '3 · Hardware interrupt arrives',
+        userState: 'blocked',
+        userLabel: 'Still waiting',
+        kernelLabel: 'Interrupt handler processes done',
+        hardwareLabel: 'Raises completion interrupt',
+        control: 'Interrupt serviced',
         detail: {
-          en: 'The device finishes and raises an interrupt. The OS handles completion and makes the result available to the waiting caller.',
-          ar: 'الجهاز بيخلص ويبعت `interrupt`. الـ OS بيعالج الانتهاء ويجهّز النتيجة للـ caller المستني.',
+          en: 'The controller finishes the transfer and raises a hardware interrupt. The kernel interrupt handler records completion and moves data.',
+          ar: 'الـ controller بيخلص النقل ويبعت hardware interrupt، والـ interrupt handler بيعالج الانتهاء ويجهّز البيانات.',
         },
-        cpu: 'interrupt handler',
-        device: 'done',
-        control: 'interrupt',
       },
       {
-        title: 'Caller resumes',
+        title: '4 · Control returns to user',
+        userState: 'resume',
+        userLabel: 'Resumes with completed data',
+        kernelLabel: 'Returns control to user mode',
+        hardwareLabel: 'Idle',
+        control: 'Returned AFTER completion',
         detail: {
-          en: 'Only now does control return to the caller with the completed I/O result. That is the defining synchronous behavior.',
-          ar: 'دلوقتي بس التحكم بيرجع للـ caller مع نتيجة الـ I/O. وده السلوك الأساسي للـ `synchronous I/O`.',
+          en: 'Only after the I/O completes does control return to the user process with the ready data.',
+          ar: 'دلوقتي بس — بعد اكتمال الـ I/O بالكامل — بيرجع التحكم لبرنامج المستخدم ومعاه البيانات جاهزة.',
         },
-        cpu: 'caller continues',
-        device: 'idle',
-        control: 'returned after completion',
       },
     ],
   },
   async: {
-    label: 'Asynchronous',
+    label: 'Asynchronous I/O',
+    labelAr: 'غير متزامن · يرجع فورًا',
     short: 'caller continues',
     icon: Zap,
     summary: {
-      en: 'Control returns to the caller before the I/O completes. The program can continue working; an interrupt or status check later signals completion.',
-      ar: 'التحكم بيرجع للـ caller قبل ما الـ I/O يخلص. البرنامج يقدر يكمل شغله عادي، وبعدين `interrupt` أو فحص حالة (`status check`) بيبلّغ بالانتهاء.',
+      en: 'Control returns to the user program immediately without waiting for I/O completion. Multiple requests can overlap via the device-status table.',
+      ar: 'التحكم بيرجع لبرنامج المستخدم فورًا بدون انتظار اكتمال الـ I/O، ويمكن تنفيذ عدة طلبات بالتوازي عبر الـ device-status table.',
     },
     steps: [
       {
-        title: 'Request issued',
+        title: '1 · Request issued',
+        userState: 'request',
+        userLabel: 'Calls I/O → returns immediately',
+        kernelLabel: 'Driver starts device & updates table',
+        hardwareLabel: 'Transfer begins',
+        control: 'Returned BEFORE completion',
         detail: {
-          en: 'The program requests I/O and immediately regains control. The device begins the transfer independently.',
-          ar: 'البرنامج بيطلب I/O وبيرجع له التحكم فورًا، والجهاز بيبدأ النقل بشكل مستقل.',
+          en: 'The user process starts I/O, the driver logs it in the device-status table, and control returns to the user process right away.',
+          ar: 'عملية المستخدم تبدأ طلب الـ I/O، والـ driver يسجّله في الـ device-status table، ويرجع التحكم فورًا لبرنامج المستخدم.',
         },
-        cpu: 'caller continues',
-        device: 'transfer starts',
-        control: 'returned immediately',
       },
       {
-        title: 'Computation overlaps',
+        title: '2 · Concurrent execution',
+        userState: 'running',
+        userLabel: 'EXECUTING useful code concurrently',
+        kernelLabel: 'Tracking device in status table',
+        hardwareLabel: 'Moving data to local buffer',
+        control: 'User + device overlap',
         detail: {
-          en: 'The CPU performs useful work while the device transfers data. This is the overlap that asynchronous I/O enables.',
-          ar: 'الـ CPU بيعمل شغل مفيد في نفس وقت ما الجهاز بينقل. ده التداخل (`overlap`) اللي بيوفره الـ `asynchronous I/O`.',
+          en: 'The user program keeps executing instructions on the CPU at the same time the hardware transfers data.',
+          ar: 'برنامج المستخدم بيكمل تنفيذ أوامره على الـ CPU بالتوازي في نفس لحظة ما الجهاز بينقل البيانات.',
         },
-        cpu: 'runs program',
-        device: 'busy',
-        control: 'with program',
       },
       {
-        title: 'Completion event',
+        title: '3 · Hardware interrupt arrives',
+        userState: 'running',
+        userLabel: 'Briefly paused for ISR',
+        kernelLabel: 'ISR updates device-status table',
+        hardwareLabel: 'Raises completion interrupt',
+        control: 'Completion recorded',
         detail: {
-          en: 'The device raises an interrupt or sets a status flag. The OS records completion; the program may need to check or be notified.',
-          ar: 'الجهاز بيبعت `interrupt` أو يضبط `status flag`. الـ OS بيسجّل الانتهاء؛ والبرنامج ممكن يفحص الحالة أو يستقبل إشعار.',
+          en: 'When the transfer finishes, the controller raises an interrupt and the kernel updates the device-status table.',
+          ar: 'لما النقل يخلص، الـ controller بيبعت interrupt والـ kernel بيحدّث حالة الجهاز في الـ device-status table.',
         },
-        cpu: 'handles event',
-        device: 'done',
-        control: 'notification',
       },
       {
-        title: 'Continue with result',
+        title: '4 · User consumes result',
+        userState: 'resume',
+        userLabel: 'Continues & uses ready I/O data',
+        kernelLabel: 'Wait syscall only if needed early',
+        hardwareLabel: 'Idle',
+        control: 'Data ready without early stall',
         detail: {
-          en: 'The program uses the data or issues a follow-up operation. Completion did not block the original control flow.',
-          ar: 'البرنامج بيستخدم البيانات أو يطلب عملية جديدة. الانتهاء ما وقفش مسار التنفيذ (`control flow`) الأصلي.',
+          en: 'The program uses the completed data (or calls a wait system call only if it needed the result before completion).',
+          ar: 'البرنامج يستخدم النتيجة الجاهزة (وما بيناديش wait system call إلا لو احتاج النتيجة قبل ما النقل يخلص).',
         },
-        cpu: 'program continues',
-        device: 'idle',
-        control: 'data/status available',
-      },
-    ],
-  },
-  dma: {
-    label: 'DMA',
-    short: 'block transfer',
-    icon: MemoryStick,
-    summary: {
-      en: 'A high-speed device controller transfers a block directly between its buffer and main memory. The CPU is not interrupted per byte; it gets one interrupt per block.',
-      ar: 'الـ device controller السريع بينقل `block` كامل مباشرة بين الـ buffer بتاعه والـ main memory. الـ CPU مش بيتقاطع على كل `byte` — بيوصله `interrupt` واحد بس لكل `block`.',
-    },
-    steps: [
-      {
-        title: 'CPU programs the controller',
-        detail: {
-          en: 'The CPU gives the DMA controller the memory address, block size, direction, and device parameters, then hands off the transfer.',
-          ar: 'الـ CPU بيدي الـ DMA controller عنوان الـ memory وحجم الـ block والاتجاه وبيانات الجهاز، وبعدين يسلّمه عملية النقل.',
-        },
-        cpu: 'sets up transfer',
-        device: 'controller ready',
-        control: 'CPU hands off',
-      },
-      {
-        title: 'Block transfer',
-        detail: {
-          en: 'The controller moves the whole block between device and memory while the CPU does other work. No per-byte copying by the CPU.',
-          ar: 'الـ controller بينقل الـ block كله بين الجهاز والـ memory والـ CPU بيعمل شغل تاني؛ مفيش نسخ `byte` بـ `byte` من الـ CPU.',
-        },
-        cpu: 'other work',
-        device: 'direct memory ↔ device',
-        control: 'no per-byte CPU work',
-      },
-      {
-        title: 'One interrupt per block',
-        detail: {
-          en: 'When the block finishes, the controller raises a single interrupt. This is the efficiency win over per-byte interrupt handling.',
-          ar: 'لما الـ block يخلص، الـ controller بيبعت `interrupt` واحد بس. وده مكسب الكفاءة الضخم مقارنة بـ `interrupt` لكل `byte`.',
-        },
-        cpu: 'one interrupt',
-        device: 'block complete',
-        control: 'interrupt per block',
-      },
-      {
-        title: 'CPU continues',
-        detail: {
-          en: 'The CPU acknowledges completion and continues. DMA is used for devices able to transmit at close to memory speeds.',
-          ar: 'الـ CPU بيتأكد من الانتهاء ويكمل شغله. والـ DMA بيُستخدم للأجهزة السريعة اللي بتنقل بسرعة قريبة من الـ memory.',
-        },
-        cpu: 'continues',
-        device: 'idle',
-        control: 'buffer ready',
       },
     ],
   },
 }
 
-const icons = { sync: Clock3, async: Zap, dma: MemoryStick }
-const modeKeys = Object.keys(scenarios) as IoMode[]
+const modeKeys: IoMode[] = ['sync', 'async']
 
 export function IoMethodsVisual({ title, hint }: { title: LText; hint?: LText }) {
+  const { isArabic } = useLanguage()
   const [mode, setMode] = useState<IoMode>('sync')
   const [step, setStep] = useState(0)
   const scenario = scenarios[mode]
-  const current = scenario.steps[step]
+  const current = scenario.steps[step]!
 
   const chooseMode = (next: IoMode) => {
     setMode(next)
@@ -195,125 +166,169 @@ export function IoMethodsVisual({ title, hint }: { title: LText; hint?: LText })
 
   return (
     <VisualFrame title={title} hint={hint}>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="I/O method">
-        {modeKeys.map((key) => {
-          const option = scenarios[key]
-          const Icon = icons[key]
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => chooseMode(key)}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[0.78rem] font-medium transition-colors',
-                mode === key
-                  ? 'border-cyan-neon/45 bg-cyan-neon/10 text-cyan-neon'
-                  : 'border-line bg-ink-900/60 text-mist-400 hover:text-mist-200',
-              )}
-              aria-pressed={mode === key}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              {option.label}
-              <span className="font-mono text-[0.62rem] text-mist-500">{option.short}</span>
-            </button>
-          )
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="I/O method">
+          {modeKeys.map((key) => {
+            const option = scenarios[key]
+            const Icon = option.icon
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => chooseMode(key)}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.8rem] font-semibold transition-colors',
+                  mode === key
+                    ? 'border-cyan-neon/50 bg-cyan-neon/12 text-cyan-neon'
+                    : 'border-line bg-ink-900/60 text-mist-400 hover:text-mist-200',
+                )}
+                aria-pressed={mode === key}
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{option.label}</span>
+                {isArabic ? (
+                  <span className="text-[0.74rem] font-normal text-mist-300" lang="ar" dir="rtl">
+                    · {option.labelAr}
+                  </span>
+                ) : null}
+              </button>
+            )
+          })}
+        </div>
+        <span className="badge badge-cyan">{current.control}</span>
       </div>
 
-      <div className="mt-3 rounded-xl border border-line-soft bg-ink-950/50 p-3.5">
-        <div className="flex items-center justify-between">
-          <p className="font-mono text-[0.68rem] uppercase tracking-wider text-mist-500">
-            {scenario.label} timeline
-          </p>
-          <span className="badge">{current.control}</span>
-        </div>
-        <div className="relative mt-3">
-          <div className="absolute left-0 right-0 top-3 h-px bg-line" aria-hidden="true" />
-          <div className="relative grid grid-cols-4 gap-1.5">
-            {scenario.steps.map((item, index) => (
+      {/* User / Kernel / Hardware Swimlanes (Slide 21 faithful) */}
+      <div className="mt-3.5 rounded-xl border border-line-soft bg-ink-950/55 p-3.5" dir="ltr">
+        {/* Step header buttons */}
+        <div className="grid grid-cols-[6.5rem_1fr] gap-2 pb-2">
+          <span className="font-mono text-[0.65rem] uppercase tracking-wider text-mist-500">
+            Swimlane
+          </span>
+          <div className="grid grid-cols-4 gap-1.5">
+            {scenario.steps.map((item, idx) => (
               <button
                 key={item.title}
                 type="button"
-                onClick={() => setStep(index)}
-                className="group flex flex-col items-center text-center"
-                aria-pressed={index === step}
+                onClick={() => setStep(idx)}
+                aria-pressed={idx === step}
+                className={cn(
+                  'rounded-md border px-2 py-1 text-center font-mono text-[0.66rem] font-semibold transition-colors',
+                  idx === step
+                    ? 'border-cyan-neon bg-cyan-neon/15 text-cyan-neon'
+                    : 'border-line-soft bg-ink-900/50 text-mist-500 hover:text-mist-200',
+                )}
               >
-                <span
-                  className={cn(
-                    'relative z-10 flex h-6 w-6 items-center justify-center rounded-full border font-mono text-[0.65rem] transition-all',
-                    index === step
-                      ? 'border-cyan-neon bg-ink-950 text-cyan-neon ring-4 ring-cyan-neon/10'
-                      : index < step
-                        ? 'border-teal-neon/50 bg-ink-950 text-teal-neon'
-                        : 'border-line bg-ink-950 text-mist-500',
-                  )}
-                >
-                  {index + 1}
-                </span>
-                <span
-                  className={cn(
-                    'mt-1.5 text-[0.7rem] leading-tight',
-                    index === step ? 'font-medium text-mist-100' : 'text-mist-500',
-                  )}
-                >
-                  {item.title}
-                </span>
+                Step {idx + 1}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <div className="flex items-center gap-2 rounded-lg border border-cyan-neon/20 bg-cyan-neon/[0.04] px-2.5 py-2">
-            <Cpu className="h-3.5 w-3.5 flex-none text-cyan-neon" aria-hidden="true" />
-            <div>
-              <p className="font-mono text-[0.6rem] uppercase tracking-wider text-mist-500">CPU</p>
-              <p className="text-[0.78rem] font-medium text-mist-100">{current.cpu}</p>
-            </div>
+        {/* Lane 1: User Process */}
+        <div className="grid grid-cols-[6.5rem_1fr] items-center gap-2 py-1.5">
+          <div className="flex items-center gap-1.5 font-mono text-[0.72rem] font-semibold text-cyan-neon">
+            <User className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
+            User
           </div>
-          <div className="flex items-center gap-2 rounded-lg border border-violet-neon/20 bg-violet-neon/[0.04] px-2.5 py-2">
-            <HardDrive className="h-3.5 w-3.5 flex-none text-violet-neon" aria-hidden="true" />
-            <div>
-              <p className="font-mono text-[0.6rem] uppercase tracking-wider text-mist-500">Device</p>
-              <p className="text-[0.78rem] font-medium text-mist-100">{current.device}</p>
-            </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {scenario.steps.map((item, idx) => {
+              const active = idx === step
+              const tone =
+                item.userState === 'blocked'
+                  ? 'border-amber-neon/50 bg-amber-neon/12 text-amber-100'
+                  : item.userState === 'running' || item.userState === 'resume'
+                    ? 'border-teal-neon/50 bg-teal-neon/12 text-teal-100'
+                    : 'border-cyan-neon/45 bg-cyan-neon/12 text-cyan-100'
+              return (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={() => setStep(idx)}
+                  className={cn(
+                    'min-h-[3.1rem] rounded-lg border px-2 py-1.5 text-center text-[0.7rem] font-medium leading-tight transition-all',
+                    tone,
+                    active ? 'ring-2 ring-cyan-neon/50 opacity-100' : 'opacity-45 hover:opacity-75',
+                  )}
+                >
+                  {item.userLabel}
+                </button>
+              )
+            })}
           </div>
         </div>
 
-        <div className="mt-3 rounded-lg border border-line-soft bg-ink-900/55 p-3" aria-live="polite">
-          <p className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-cyan-neon">
-            {current.title}
-          </p>
-          <BilingualProse text={current.detail} className="mt-1.5 text-[0.86rem]" />
+        {/* User / Kernel boundary divider */}
+        <div className="my-1.5 flex items-center gap-2">
+          <span className="h-px flex-1 border-t border-dashed border-line" />
+          <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-mist-500">
+            User / Kernel Boundary
+          </span>
+          <span className="h-px flex-1 border-t border-dashed border-line" />
+        </div>
+
+        {/* Lane 2: Kernel / Driver */}
+        <div className="grid grid-cols-[6.5rem_1fr] items-center gap-2 py-1.5">
+          <div className="flex items-center gap-1.5 font-mono text-[0.72rem] font-semibold text-violet-neon">
+            <Cpu className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
+            Kernel
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {scenario.steps.map((item, idx) => {
+              const active = idx === step
+              return (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={() => setStep(idx)}
+                  className={cn(
+                    'min-h-[3rem] rounded-lg border border-violet-neon/40 bg-violet-neon/10 px-2 py-1.5 text-center text-[0.7rem] leading-tight text-violet-100 transition-all',
+                    active ? 'ring-2 ring-violet-neon/50 opacity-100' : 'opacity-45 hover:opacity-75',
+                  )}
+                >
+                  {item.kernelLabel}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Lane 3: Hardware Device */}
+        <div className="grid grid-cols-[6.5rem_1fr] items-center gap-2 pt-1.5">
+          <div className="flex items-center gap-1.5 font-mono text-[0.72rem] font-semibold text-mist-300">
+            <HardDrive className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
+            Hardware
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {scenario.steps.map((item, idx) => {
+              const active = idx === step
+              return (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={() => setStep(idx)}
+                  className={cn(
+                    'min-h-[2.7rem] rounded-lg border border-line bg-ink-900/75 px-2 py-1.5 text-center text-[0.7rem] leading-tight text-mist-200 transition-all',
+                    active ? 'border-teal-neon/55 ring-2 ring-teal-neon/40 opacity-100' : 'opacity-45 hover:opacity-75',
+                  )}
+                >
+                  {item.hardwareLabel}
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
 
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        {modeKeys.map((key) => (
-          <div
-            key={key}
-            className={cn(
-              'rounded-lg border p-2.5 transition-colors',
-              mode === key ? 'border-cyan-neon/30 bg-cyan-neon/[0.045]' : 'border-line-soft bg-ink-900/35',
-            )}
-          >
-            <p className="flex items-center gap-1.5 font-mono text-[0.65rem] uppercase tracking-wider text-mist-400">
-              <ArrowRightLeft className="h-3 w-3" aria-hidden="true" />
-              {scenarios[key].label}
-            </p>
-            <p className="mt-1 text-[0.75rem] leading-snug text-mist-300">
-              {key === 'sync'
-                ? 'returns after completion'
-                : key === 'async'
-                  ? 'returns before completion'
-                  : 'one interrupt per block'}
-            </p>
-          </div>
-        ))}
+      <div className="mt-3 rounded-xl border border-line-soft bg-ink-900/55 p-3.5" aria-live="polite">
+        <p className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-cyan-neon">
+          {current.title}
+        </p>
+        <BilingualProse text={current.detail} className="mt-1.5 text-[0.88rem]" />
       </div>
 
-      <div className="mt-3 rounded-lg border border-line-soft bg-ink-900/35 p-3">
-        <BilingualProse text={scenario.summary} className="text-[0.84rem] text-mist-300" />
+      <div className="mt-3 rounded-xl border border-line-soft bg-ink-900/35 p-3">
+        <BilingualProse text={scenario.summary} className="text-[0.85rem] text-mist-300" />
       </div>
 
       <StepControls

@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Cpu, KeyRound, Shield, ShieldAlert, Timer } from 'lucide-react'
 import type { LText } from '../../types'
 import { BilingualProse } from '../ui/Text'
+import { useLanguage } from '../../context/LanguageContext'
 import { cn } from '../../lib/cn'
-import { VisualFrame } from './VisualFrame'
+import { StepControls, VisualFrame } from './VisualFrame'
 
 type ScenarioId = 'system-call' | 'timer' | 'illegal'
 type Mode = 'user' | 'kernel'
@@ -15,10 +16,13 @@ interface ModeStep {
   mode: Mode
   bit: '1' | '0'
   actor: string
+  crossing?: 'down' | 'up' | 'none'
+  timerCounter?: number
 }
 
 interface Scenario {
   label: string
+  labelAr: string
   summary: LText
   steps: ModeStep[]
 }
@@ -26,181 +30,199 @@ interface Scenario {
 const scenarios: Record<ScenarioId, Scenario> = {
   'system-call': {
     label: 'System call',
+    labelAr: 'نداء نظام',
     summary: {
-      en: 'A controlled request: user code asks the kernel to do privileged work, then returns.',
-      ar: 'طلب متحكم فيه: كود المستخدم (`user code`) بيطلب من الـ kernel ينفّذ شغل `privileged`، وبعدها يرجع تاني.',
+      en: 'A controlled crossing: user code requests a protected OS service via a trap, the kernel executes it safely, and return resets mode bit = 1.',
+      ar: 'عبور متحكّم فيه: كود المستخدم يطلب خدمة محمية عبر trap، والـ kernel ينفذها بأمان، والرجوع يرجّع الـ mode bit إلى 1.',
     },
     steps: [
       {
-        title: 'User requests a service',
+        title: 'User process executes & calls system call',
         mode: 'user',
         bit: '1',
-        actor: 'User program',
+        actor: 'User process',
+        crossing: 'none',
         detail: {
-          en: 'The program executes a system-call instruction (often through a library wrapper). This instruction is intentionally allowed in user mode.',
-          ar: 'البرنامج بينفّذ تعليمة `system call` (غالبًا عن طريق `library wrapper`). والتعليمة دي مسموح بيها عمدًا في الـ `user mode`.',
+          en: 'The user process runs in user mode (mode bit = 1) and invokes a system call to request a protected OS service.',
+          ar: 'عملية المستخدم بتشتغل في user mode (mode bit = 1) وتنادي system call لطلب خدمة محمية من نظام التشغيل.',
         },
         note: {
-          en: 'The user program does not perform the privileged operation directly.',
-          ar: 'برنامج المستخدم مش بينفّذ العملية الـ `privileged` بنفسه مباشرة.',
+          en: 'The user program never runs privileged hardware operations directly.',
+          ar: 'برنامج المستخدم عمره ما ينفّذ الأوامر ذات الصلاحية مباشرة.',
         },
       },
       {
-        title: 'Hardware traps to kernel',
+        title: 'Trap switches mode bit → 0',
         mode: 'kernel',
         bit: '0',
-        actor: 'Hardware',
+        actor: 'Hardware trap',
+        crossing: 'down',
         detail: {
-          en: 'The trap saves the user context and the return address, switches the mode bit to 0, and transfers control to a controlled kernel entry point.',
-          ar: 'الـ `trap` بيحفظ الـ `user context` وعنوان الرجوع، ويغيّر الـ `mode bit` إلى `0`، وينقل التحكم لنقطة دخول محمية جوه الـ kernel.',
+          en: 'The hardware trap saves the user context, flips the mode bit to 0, and jumps to the kernel’s controlled entry point.',
+          ar: 'الـ hardware trap يحفظ حالة المستخدم، ويحوّل الـ mode bit إلى 0، وينقل التحكم لنقطة دخول محمية جوه الـ kernel.',
         },
         note: {
-          en: 'The hardware changes the mode — user code cannot freely set the mode bit.',
-          ar: 'الـ hardware هو اللي بيغيّر الـ mode — كود المستخدم مش يقدر يغيّر الـ `mode bit` بحرية.',
+          en: 'Only hardware can switch mode bit from 1 to 0 — user code cannot flip it freely.',
+          ar: 'الـ hardware بس هو اللي يقدر يغيّر الـ mode bit من 1 إلى 0.',
         },
       },
       {
-        title: 'Kernel validates and services',
+        title: 'Kernel executes system call',
         mode: 'kernel',
         bit: '0',
         actor: 'OS kernel',
+        crossing: 'none',
         detail: {
-          en: 'The kernel checks permissions and parameters, performs the operation, and prepares a return value. Privileged instructions execute only here.',
-          ar: 'الـ kernel بيتأكد من الصلاحيات والـ parameters، وينفّذ العملية، ويجهّز قيمة الرجوع (`return value`). الـ `privileged instructions` بتتنفذ هنا بس.',
+          en: 'In kernel mode (mode bit = 0), the OS validates permissions and executes the privileged instructions needed for the service.',
+          ar: 'في kernel mode (mode bit = 0)، الـ OS يتأكد من الصلاحيات وينفّذ الـ privileged instructions المطلوبة للخدمة.',
         },
         note: {
-          en: 'This is the protection boundary in action.',
-          ar: 'ده حاجز الحماية (`protection boundary`) وهو شغّال فعليًا.',
+          en: 'Privileged instructions are allowed strictly in kernel mode.',
+          ar: 'الـ privileged instructions مسموحة في kernel mode فقط.',
         },
       },
       {
-        title: 'Return to user mode',
+        title: 'Return resets mode bit → 1',
         mode: 'user',
         bit: '1',
         actor: 'Hardware / OS',
+        crossing: 'up',
         detail: {
-          en: 'The return-from-call restores the saved user context and resets the mode bit to 1. The user program continues after the call.',
-          ar: 'الرجوع من الاستدعاء بيرجّع الـ `user context` المحفوظ ويضبط الـ `mode bit` تاني على `1`، والبرنامج بيكمل بعد الاستدعاء.',
+          en: 'Returning from the system call restores the saved user context and resets the mode bit to 1 so the user program resumes.',
+          ar: 'الرجوع من الـ system call يسترجع حالة المستخدم ويرجّع الـ mode bit إلى 1 عشان البرنامج يكمل.',
         },
         note: {
-          en: 'The mode change was controlled; the user never held kernel privileges directly.',
-          ar: 'تغيير الـ mode كان تحت السيطرة بالكامل؛ والمستخدم عمره ما امتلك صلاحيات الـ kernel مباشرة.',
+          en: 'The transition is complete: user code got the service without ever holding kernel privileges.',
+          ar: 'الانتقال اكتمل بأمان: البرنامج أخد الخدمة من غير ما يمتلك صلاحيات الـ kernel.',
         },
       },
     ],
   },
   timer: {
-    label: 'Timer interrupt',
+    label: 'Timer countdown',
+    labelAr: 'عدّاد الـ Timer',
     summary: {
-      en: 'The timer stops a user process from monopolizing the CPU by forcing control back to the kernel.',
-      ar: 'الـ `timer` بيمنع أي `user process` تحتكر الـ CPU عن طريق إجبار التحكم يرجع للـ kernel.',
+      en: 'A variable timer counts down with every clock tick; reaching 0 raises an interrupt so an infinite loop can never monopolize the CPU.',
+      ar: 'الـ timer بينقص مع كل نبضة ساعة؛ وأول ما يوصل 0 بيبعت interrupt عشان أي infinite loop ما تقدرش تحتكر الـ CPU.',
     },
     steps: [
       {
-        title: 'OS arms the timer',
+        title: 'OS loads timer counter = 5',
         mode: 'kernel',
         bit: '0',
         actor: 'OS kernel',
+        crossing: 'none',
+        timerCounter: 5,
         detail: {
-          en: 'Before dispatching a process, the kernel sets the timer to a chosen interval. The timer is privileged hardware.',
-          ar: 'قبل ما يسلّم الـ CPU للـ process، الـ kernel بيضبط الـ `timer` على مدة محددة؛ والـ `timer` جهاز `privileged`.',
+          en: 'Before scheduling a process, the kernel sets the timer counter to 5 (setting the timer is a privileged instruction).',
+          ar: 'قبل جدولة الـ process، الـ kernel بيضبط عدّاد الـ timer على 5 (وضبط الـ timer نفسه أمر privileged).',
         },
         note: {
-          en: 'The interval may be fixed or variable.',
-          ar: 'المدة ممكن تكون ثابتة (`fixed`) أو متغيرة (`variable`).',
+          en: 'User processes cannot disable or reset the timer.',
+          ar: 'عملية المستخدم ما تقدرش تعطّل أو تصفّر الـ timer.',
         },
       },
       {
-        title: 'User process runs',
+        title: 'User loop runs — counter = 3',
         mode: 'user',
         bit: '1',
         actor: 'User process',
+        crossing: 'up',
+        timerCounter: 3,
         detail: {
-          en: 'The CPU runs the user process in user mode. The hardware decrements the timer counter while time passes.',
-          ar: 'الـ CPU بيشغّل الـ `user process` في الـ `user mode`، والـ hardware بيقلل عدّاد الـ `timer` مع مرور الوقت.',
+          en: 'The user process runs in user mode (possibly stuck in an infinite loop) while the physical clock automatically decrements the counter.',
+          ar: 'عملية المستخدم شغّالة في user mode (وحتى لو علقت في infinite loop) والساعة الفيزيائية بتنقص العدّاد تلقائيًا.',
         },
         note: {
-          en: 'Dual mode alone would not stop an infinite user-mode loop.',
-          ar: 'الـ `dual mode` لوحده مش هيقدر يوقف `infinite loop` شغالة في الـ `user mode`.',
+          en: 'Dual mode alone cannot stop a legal infinite loop — the timer is essential.',
+          ar: 'الـ dual mode لوحده مش هيوقف infinite loop قانونية — عشان كده الـ timer ضروري.',
         },
       },
       {
-        title: 'Timer reaches zero',
-        mode: 'kernel',
-        bit: '0',
-        actor: 'Hardware',
+        title: 'Clock keeps ticking — counter = 1',
+        mode: 'user',
+        bit: '1',
+        actor: 'Physical clock',
+        crossing: 'none',
+        timerCounter: 1,
         detail: {
-          en: 'The timer generates an interrupt. The hardware saves the user context and switches to kernel mode so the OS can regain control.',
-          ar: 'الـ `timer` بيولّد `interrupt`، والـ hardware بيحفظ الـ `user context` ويحوّل لـ `kernel mode` عشان الـ OS يستعيد التحكم.',
+          en: 'One tick remains before the allotted time expires.',
+          ar: 'فاضل نبضة واحدة بس قبل انتهاء الوقت المخصص للعملية.',
         },
         note: {
-          en: 'The process could not disable the timer from user mode.',
-          ar: 'الـ process ما قدرتش تعطّل الـ `timer` من جوه الـ `user mode`.',
+          en: 'Hardware decrements the counter independently of user instructions.',
+          ar: 'الـ hardware بينقص العدّاد بشكل مستقل تمامًا عن أوامر المستخدم.',
         },
       },
       {
-        title: 'OS decides what happens next',
+        title: 'Counter = 0 → Timer interrupt!',
         mode: 'kernel',
         bit: '0',
-        actor: 'OS scheduler',
+        actor: 'Hardware timer',
+        crossing: 'down',
+        timerCounter: 0,
         detail: {
-          en: 'The OS may terminate the process, charge it more time, or schedule another process. It later returns to user mode for whichever process runs next.',
-          ar: 'الـ OS ممكن ينهي الـ process أو يديها وقت إضافي أو يجدول process تانية، وبعدين يرجع للـ `user mode` مع الـ process اللي هتشتغل.',
+          en: 'When the counter hits 0, hardware raises a timer interrupt and flips mode bit to 0. The OS regains control and reschedules or terminates the runaway process.',
+          ar: 'أول ما العدّاد يوصل 0، الـ hardware بيبعت timer interrupt ويحوّل الـ mode bit إلى 0 عشان الـ OS يستعيد التحكم ويجدول غيرها أو ينهيها.',
         },
         note: {
-          en: 'The timer turns a monopolistic loop into a recoverable event.',
-          ar: 'الـ `timer` بيحوّل أي حلقة احتكارية لحدث يقدر الـ OS يسترد منه التحكم بسهولة.',
+          en: 'The OS is guaranteed to regain control of the CPU.',
+          ar: 'رجوع التحكم للـ OS مضمون مهما عمل برنامج المستخدم.',
         },
       },
     ],
   },
   illegal: {
-    label: 'Illegal privileged instruction',
+    label: 'Illegal instruction',
+    labelAr: 'أمر ممنوع',
     summary: {
-      en: 'User code tries to execute a privileged operation directly. The hardware traps it.',
-      ar: 'كود المستخدم بيحاول ينفّذ عملية `privileged` مباشرة، فالـ hardware بيوقفه بـ `trap`.',
+      en: 'If user code tries to execute a privileged instruction directly, hardware treats it as illegal and traps immediately to the OS.',
+      ar: 'لو كود المستخدم حاول ينفّذ أمر privileged مباشرة، الـ hardware بيوقفه فورًا كأمر غير قانوني ويبعت trap للـ OS.',
     },
     steps: [
       {
-        title: 'User code attempts the instruction',
+        title: 'User attempts privileged instruction',
         mode: 'user',
         bit: '1',
         actor: 'User program',
+        crossing: 'none',
         detail: {
-          en: 'The program tries to execute a privileged instruction — for example, disabling interrupts or performing I/O directly — while the mode bit is 1.',
-          ar: 'البرنامج بيحاول ينفّذ تعليمة `privileged` — زي تعطيل الـ interrupts أو عمل I/O مباشرة — وهو لسه `mode bit = 1`.',
+          en: 'While mode bit = 1, the user program attempts a privileged instruction such as disabling interrupts or halting the CPU.',
+          ar: 'وهو لسه في user mode (mode bit = 1)، البرنامج بيحاول ينفّذ أمر privileged زي تعطيل الـ interrupts أو إيقاف الـ CPU.',
         },
         note: {
-          en: 'Ordinary user code is not allowed to perform this operation.',
-          ar: 'كود المستخدم العادي مش مسموح له يعمل العملية دي.',
+          en: 'Hardware checks the mode bit before executing privileged instructions.',
+          ar: 'الـ hardware بيفحص الـ mode bit قبل السماح بأي أمر privileged.',
         },
       },
       {
-        title: 'Hardware raises a trap',
+        title: 'Hardware blocks & traps → mode bit = 0',
         mode: 'kernel',
         bit: '0',
-        actor: 'Hardware',
+        actor: 'Hardware trap',
+        crossing: 'down',
         detail: {
-          en: 'The hardware detects the privilege violation and traps to the kernel. The mode bit is now 0.',
-          ar: 'الـ hardware بيكتشف مخالفة الصلاحيات (`privilege violation`) ويعمل `trap` للـ kernel، وبكده الـ `mode bit` بتتحول إلى `0`.',
+          en: 'Hardware refuses to execute the instruction, switches mode bit to 0, and traps to the operating system.',
+          ar: 'الـ hardware بيرفض تنفيذ الأمر، ويحوّل الـ mode bit إلى 0، ويبعت trap لنظام التشغيل.',
         },
         note: {
-          en: 'This is a protection failure by the program, not a successful privileged operation.',
-          ar: 'ده انتهاك حماية (`protection failure`) من البرنامج، مش عملية `privileged` نجحت.',
+          en: 'The illegal instruction never runs — hardware stopped it at the boundary.',
+          ar: 'الأمر المخالف عمره ما اتنفّذ — الـ hardware وقّفه عند الحد الفاصل.',
         },
       },
       {
-        title: 'OS handles the violation',
+        title: 'OS terminates offending process',
         mode: 'kernel',
         bit: '0',
         actor: 'OS kernel',
+        crossing: 'none',
         detail: {
-          en: 'The OS typically terminates the offending process (or delivers a signal). The illegal instruction never executed in user mode.',
-          ar: 'الـ OS غالبًا بينهي الـ process المخالفة (أو يبعت لها `signal`). والتعليمة المخالفة عمرها ما اتنفذت في الـ `user mode`.',
+          en: 'The OS handles the protection violation — typically terminating the offending process so the rest of the system stays intact.',
+          ar: 'نظام التشغيل بيتعامل مع مخالفة الحماية، وغالبًا بينهي العملية المخالفة عشان باقي النظام يفضل سليم.',
         },
         note: {
-          en: 'The boundary worked: user code could not bypass kernel privileges.',
-          ar: 'حاجز الحماية نجح: كود المستخدم ما قدرش يتجاوز صلاحيات الـ kernel.',
+          en: 'This is how dual-mode operation provides rudimentary system protection.',
+          ar: 'دي الطريقة اللي الـ dual-mode بيوفّر بيها حماية أساسية للنظام كله.',
         },
       },
     ],
@@ -214,10 +236,11 @@ const scenarioIcons = {
 }
 
 export function DualModeVisual({ title, hint }: { title: LText; hint?: LText }) {
+  const { isArabic } = useLanguage()
   const [scenarioId, setScenarioId] = useState<ScenarioId>('system-call')
   const [step, setStep] = useState(0)
   const scenario = scenarios[scenarioId]
-  const current = scenario.steps[step]
+  const current = scenario.steps[step]!
   const Icon = scenarioIcons[scenarioId]
 
   const chooseScenario = (next: ScenarioId) => {
@@ -236,7 +259,7 @@ export function DualModeVisual({ title, hint }: { title: LText; hint?: LText }) 
               type="button"
               onClick={() => chooseScenario(id)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[0.78rem] font-medium transition-colors',
+                'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[0.78rem] font-semibold transition-colors',
                 scenarioId === id
                   ? 'border-cyan-neon/45 bg-cyan-neon/10 text-cyan-neon'
                   : 'border-line bg-ink-900/60 text-mist-400 hover:text-mist-200',
@@ -244,153 +267,166 @@ export function DualModeVisual({ title, hint }: { title: LText; hint?: LText }) 
               aria-pressed={scenarioId === id}
             >
               <ScenarioIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              {scenarios[id].label}
+              <span>{scenarios[id].label}</span>
+              {isArabic ? (
+                <span className="font-normal text-mist-300">· {scenarios[id].labelAr}</span>
+              ) : null}
             </button>
           )
         })}
       </div>
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="rounded-xl border border-line-soft bg-ink-950/50 p-3.5">
-          <div className="flex items-start gap-2">
-            <Icon className="mt-0.5 h-4 w-4 flex-none text-cyan-neon" aria-hidden="true" />
-            <BilingualProse text={scenario.summary} className="text-[0.82rem] text-mist-300" />
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <div
-              className={cn(
-                'rounded-xl border p-3 transition-all',
-                current.mode === 'user'
-                  ? 'border-cyan-neon/55 bg-cyan-neon/[0.09]'
-                  : 'border-line-soft bg-ink-900/50 opacity-50',
-              )}
-              style={{
-                boxShadow: current.mode === 'user' ? '0 0 28px -10px var(--color-cyan-neon)' : undefined,
-              }}
-              aria-current={current.mode === 'user' ? 'step' : undefined}
-            >
-              <div className="flex items-center gap-1.5">
-                <Cpu className="h-3.5 w-3.5 text-cyan-neon" aria-hidden="true" />
-                <span className="font-mono text-[0.68rem] uppercase tracking-wider text-mist-400">
-                  User mode
-                </span>
-              </div>
-              <p className="mt-2 font-display text-2xl font-semibold text-mist-50">1</p>
-              <p className="mt-0.5 text-[0.72rem] text-mist-500">ordinary instructions</p>
-            </div>
-            <div
-              className={cn(
-                'rounded-xl border p-3 transition-all',
-                current.mode === 'kernel'
-                  ? 'border-amber-neon/55 bg-amber-neon/[0.08]'
-                  : 'border-line-soft bg-ink-900/50 opacity-50',
-              )}
-              style={{
-                boxShadow: current.mode === 'kernel' ? '0 0 28px -10px var(--color-amber-neon)' : undefined,
-              }}
-              aria-current={current.mode === 'kernel' ? 'step' : undefined}
-            >
-              <div className="flex items-center gap-1.5">
-                <Shield className="h-3.5 w-3.5 text-amber-neon" aria-hidden="true" />
-                <span className="font-mono text-[0.68rem] uppercase tracking-wider text-mist-400">
-                  Kernel mode
-                </span>
-              </div>
-              <p className="mt-2 font-display text-2xl font-semibold text-mist-50">0</p>
-              <p className="mt-0.5 text-[0.72rem] text-mist-500">privileged instructions</p>
-            </div>
-          </div>
-
-          <div className="mt-3 flex items-center justify-center gap-2 rounded-lg border border-line bg-ink-900/60 px-3 py-2">
-            <span className="font-mono text-[0.68rem] uppercase tracking-wider text-mist-500">mode bit</span>
+      <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_1.05fr]">
+        {/* Slide 34 Horizontal User / Kernel Boundary Diagram */}
+        <div className="rounded-xl border border-line-soft bg-ink-950/55 p-3.5" dir="ltr">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-wider text-mist-400">
+              <Icon className="h-3.5 w-3.5 text-cyan-neon" aria-hidden="true" />
+              Hardware Mode State
+            </span>
             <span
               className={cn(
-                'rounded-md border px-2 py-0.5 font-mono text-[0.92rem] font-bold',
+                'rounded-md border px-2 py-0.5 font-mono text-[0.74rem] font-bold',
                 current.bit === '1'
-                  ? 'border-cyan-neon/45 bg-cyan-neon/10 text-cyan-neon'
-                  : 'border-amber-neon/45 bg-amber-neon/10 text-amber-neon',
+                  ? 'border-cyan-neon/50 bg-cyan-neon/12 text-cyan-neon'
+                  : 'border-amber-neon/50 bg-amber-neon/12 text-amber-neon',
               )}
             >
-              {current.bit}
-            </span>
-            <span className="text-[0.75rem] text-mist-400">
-              {current.bit === '1' ? 'user' : 'kernel'}
+              mode bit = {current.bit} ({current.mode})
             </span>
           </div>
-          <p className="mt-3 text-center text-[0.7rem] text-mist-500">
-            Actor this step: <span className="text-mist-300">{current.actor}</span>
-          </p>
 
-          <div className="mt-3 space-y-1">
-            {scenario.steps.map((item, index) => (
-              <button
-                key={item.title}
-                type="button"
-                onClick={() => setStep(index)}
-                className={cn(
-                  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[0.74rem] transition-colors',
-                  index === step
-                    ? 'bg-ink-800/80 text-mist-100'
-                    : 'text-mist-500 hover:bg-ink-800/45 hover:text-mist-300',
-                )}
-                aria-pressed={index === step}
-              >
+          {/* User Mode Band */}
+          <div
+            className={cn(
+              'mt-3 rounded-xl border p-3 transition-all duration-300',
+              current.mode === 'user'
+                ? 'border-cyan-neon/60 bg-cyan-neon/[0.1] shadow-[0_0_24px_-10px_var(--color-cyan-neon)]'
+                : 'border-line-soft bg-ink-900/45 opacity-45',
+            )}
+          >
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 font-mono text-[0.72rem] font-semibold uppercase tracking-wider text-cyan-neon">
+                <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
+                User Mode (bit = 1)
+              </span>
+              <span className="font-mono text-[0.66rem] text-mist-400">Non-privileged only</span>
+            </div>
+            <p className="mt-1.5 text-[0.82rem] font-medium text-mist-100">
+              {current.mode === 'user' ? `Active: ${current.actor}` : 'Suspended while kernel runs'}
+            </p>
+          </div>
+
+          {/* Boundary Crossing Indicator */}
+          <div className="my-2 flex items-center gap-2">
+            <span className="h-px flex-1 border-t border-dashed border-line" />
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[0.66rem] font-semibold transition-colors',
+                current.crossing === 'down'
+                  ? 'border-amber-neon/60 bg-amber-neon/15 text-amber-neon'
+                  : current.crossing === 'up'
+                    ? 'border-teal-neon/60 bg-teal-neon/15 text-teal-neon'
+                    : 'border-line-soft bg-ink-900/70 text-mist-500',
+              )}
+            >
+              {current.crossing === 'down' ? (
+                <>
+                  <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                  trap / IRQ → mode = 0
+                </>
+              ) : current.crossing === 'up' ? (
+                <>
+                  <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                  return → mode = 1
+                </>
+              ) : (
+                'User / Kernel Boundary'
+              )}
+            </span>
+            <span className="h-px flex-1 border-t border-dashed border-line" />
+          </div>
+
+          {/* Kernel Mode Band */}
+          <div
+            className={cn(
+              'rounded-xl border p-3 transition-all duration-300',
+              current.mode === 'kernel'
+                ? 'border-amber-neon/60 bg-amber-neon/[0.1] shadow-[0_0_24px_-10px_var(--color-amber-neon)]'
+                : 'border-line-soft bg-ink-900/45 opacity-45',
+            )}
+          >
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 font-mono text-[0.72rem] font-semibold uppercase tracking-wider text-amber-neon">
+                <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+                Kernel Mode (bit = 0)
+              </span>
+              <span className="font-mono text-[0.66rem] text-mist-400">Privileged allowed</span>
+            </div>
+            <p className="mt-1.5 text-[0.82rem] font-medium text-mist-100">
+              {current.mode === 'kernel' ? `Active: ${current.actor}` : 'Protected OS space'}
+            </p>
+          </div>
+
+          {/* Live Timer Counter Strip (Timer scenario) */}
+          {current.timerCounter !== undefined ? (
+            <div className="mt-3 rounded-lg border border-line bg-ink-900/70 px-3 py-2">
+              <div className="flex items-center justify-between font-mono text-[0.72rem]">
+                <span className="flex items-center gap-1.5 text-mist-300">
+                  <Timer className="h-3.5 w-3.5 text-amber-neon" aria-hidden="true" />
+                  Hardware Timer Counter
+                </span>
                 <span
                   className={cn(
-                    'flex h-4 w-4 flex-none items-center justify-center rounded-full border font-mono text-[0.62rem]',
-                    index === step
-                      ? 'border-cyan-neon/50 text-cyan-neon'
-                      : 'border-line text-mist-600',
+                    'font-bold',
+                    current.timerCounter === 0 ? 'text-rose-neon' : 'text-cyan-neon',
                   )}
                 >
-                  {index + 1}
+                  {current.timerCounter} {current.timerCounter === 0 ? '→ INTERRUPT!' : 'ticks left'}
                 </span>
-                <span className="truncate">{item.title}</span>
-                {item.mode === 'kernel' ? (
-                  <ArrowDown className="ms-auto h-3 w-3 flex-none text-amber-neon/70" aria-hidden="true" />
-                ) : (
-                  <ArrowUp className="ms-auto h-3 w-3 flex-none text-cyan-neon/70" aria-hidden="true" />
-                )}
-              </button>
-            ))}
-          </div>
+              </div>
+              <div className="mt-1.5 flex gap-1">
+                {[1, 2, 3, 4, 5].map((tick) => (
+                  <span
+                    key={tick}
+                    className={cn(
+                      'h-2 flex-1 rounded-full transition-colors',
+                      tick <= current.timerCounter!
+                        ? 'bg-cyan-neon'
+                        : current.timerCounter === 0
+                          ? 'bg-rose-neon/50'
+                          : 'bg-ink-800',
+                    )}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
 
-        <div className="rounded-xl border border-line-soft bg-ink-900/45 p-4" aria-live="polite">
-          <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-cyan-neon">
-            Step {step + 1} · {current.title}
-          </p>
-          <BilingualProse text={current.detail} className="mt-2 text-[0.92rem]" />
-          <div className="mt-3 rounded-lg border border-line-soft bg-ink-950/45 p-3">
-            <p className="font-mono text-[0.65rem] uppercase tracking-wider text-mist-500">
-              Key point
+        {/* Step Narrative & Controls */}
+        <div className="flex flex-col justify-between rounded-xl border border-line-soft bg-ink-900/45 p-4" aria-live="polite">
+          <div>
+            <BilingualProse text={scenario.summary} className="mb-3 border-b border-line-soft pb-3 text-[0.84rem] text-mist-300" />
+            <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-cyan-neon">
+              Step {step + 1} · {current.title}
             </p>
-            <BilingualProse text={current.note} className="mt-1 text-[0.84rem] text-mist-300" />
-          </div>
-          <div className="mt-3 flex items-center justify-between gap-2">
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setStep((value) => Math.max(0, value - 1))}
-                disabled={step === 0}
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setStep((value) => Math.min(scenario.steps.length - 1, value + 1))}
-                disabled={step >= scenario.steps.length - 1}
-              >
-                Next
-              </button>
+            <BilingualProse text={current.detail} className="mt-1.5 text-[0.9rem]" />
+            <div className="mt-3 rounded-lg border border-line-soft bg-ink-950/45 p-3">
+              <p className="font-mono text-[0.65rem] uppercase tracking-wider text-mist-400">
+                Key point
+              </p>
+              <BilingualProse text={current.note} className="mt-1 text-[0.84rem] text-mist-300" />
             </div>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStep(0)}>
-              Reset
-            </button>
           </div>
+
+          <StepControls
+            step={step}
+            total={scenario.steps.length}
+            onPrev={() => setStep((value) => Math.max(0, value - 1))}
+            onNext={() => setStep((value) => Math.min(scenario.steps.length - 1, value + 1))}
+            onReset={() => setStep(0)}
+          />
         </div>
       </div>
     </VisualFrame>

@@ -8,8 +8,8 @@ import type { Question } from '../../types'
  * - One printed item → exactly one implementation. A paper that reprints an item adds a
  *   sourceRef; an item whose stem or options differ gets its own implementation.
  * - Items Chapters 1 and 2 already implement (process definition, fork, IPC models and
- *   operations, degree of multiprogramming) are not re-implemented: Chapter 3 sections
- *   list them in `crossRefQuestionIds`.
+ *   operations) are not re-implemented: Chapter 3 sections list them in
+ *   `crossRefQuestionIds`.
  */
 export const chapter3Questions: Question[] = [
   // ───────────────────────── Section 1 · The process ─────────────────────────
@@ -242,6 +242,133 @@ export const chapter3Questions: Question[] = [
       ar: 'الـ PCB = data structure (واحد لكل process) فيه كل خصائصها وحالتها.',
     },
   },
+  {
+    id: 'c3-process-passive-tf',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-process-concept',
+    topic: 'Process concept',
+    concept: 'Program is passive; process is active',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'Process is considered as a passive entity while program is considered as an active entity.',
+    correct: false,
+    sourceRefs: [
+      { examId: 'final_2015', question: 'Q1.9' },
+      { examId: 'final_2016', question: 'Q1.18' },
+      { examId: 'final_2019_spring', question: 'Q1.9', note: 'Official typed professor key: (F).' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'False — the statement reverses the two definitions. A **program** is a **passive entity** stored on disk (an executable file), whereas a **process** is an **active entity** with a program counter specifying the next instruction and a set of associated resources.',
+      ar: 'غلط — الجملة عاكسة التعريفين بالظبط. **البرنامج (program)** هو كيان ساكن (**passive entity**) محفوظ كملف تنفيذي على القرص، بينما **العملية (process)** هي كيان نشط (**active entity**) محمّل في الذاكرة وله program counter وموارد.',
+    },
+    optionNotes: {
+      true: { en: 'Reversed: program is passive and process is active.', ar: 'معكوسة: البرنامج هو الساكن والـ process هي النشطة.' },
+      false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
+    },
+    takeaway: {
+      en: 'Program = passive (on disk). Process = active (in memory, executing).',
+      ar: 'الـ Program = ساكن (passive على القرص)؛ الـ Process = نشط (active قيد التنفيذ).',
+    },
+  },
+  {
+    id: 'c3-process-states-essay',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-process-concept',
+    topic: 'Process state',
+    concept: 'The five states of a process',
+    difficulty: 'core',
+    type: 'short',
+    origin: 'historical',
+    prompt: 'As a process executes, it changes its state. Describe the different states of a process.',
+    parts: [
+      {
+        id: 'new',
+        label: { en: 'New state', ar: 'حالة New' },
+        placeholder: 'The process is being created...',
+      },
+      {
+        id: 'ready',
+        label: { en: 'Ready state', ar: 'حالة Ready' },
+        placeholder: 'Waiting to be assigned to a processor (CPU)...',
+      },
+      {
+        id: 'running',
+        label: { en: 'Running state', ar: 'حالة Running' },
+        placeholder: 'Instructions are being executed on the CPU...',
+      },
+      {
+        id: 'waiting',
+        label: { en: 'Waiting state', ar: 'حالة Waiting' },
+        placeholder: 'Waiting for some event to occur (e.g., I/O completion)...',
+      },
+      {
+        id: 'terminated',
+        label: { en: 'Terminated state', ar: 'حالة Terminated' },
+        placeholder: 'The process has finished execution...',
+      },
+    ],
+    modelAnswer:
+      '- **New:** The process is being created.\n- **Ready:** The process is waiting to be assigned to a processor (CPU).\n- **Running:** Instructions are being executed (at most one process per single-core CPU).\n- **Waiting:** The process is waiting for some event to occur (such as I/O completion or reception of a signal).\n- **Terminated:** The process has finished execution.',
+    rubric: [
+      {
+        id: 'state-new',
+        partId: 'new',
+        required: true,
+        label: { en: 'New: process is being created', ar: 'New: العملية قيد الإنشاء' },
+        anyOf: ['creat*', 'initial*'],
+      },
+      {
+        id: 'state-ready',
+        partId: 'ready',
+        required: true,
+        label: { en: 'Ready: waiting to be assigned to a processor / CPU', ar: 'Ready: تنتظر تخصيص الـ CPU لها' },
+        anyOf: ['processor', 'cpu', 'assigned', 'queue', 'scheduled'],
+        forbid: ['ready waits for i o', 'ready waits for an event', 'performing i o'],
+      },
+      {
+        id: 'state-running',
+        partId: 'running',
+        required: true,
+        label: { en: 'Running: instructions are being executed on CPU', ar: 'Running: تعليمات العملية قيد التنفيذ' },
+        anyOf: ['execut*', 'instruction*', 'using the cpu', 'on the cpu'],
+      },
+      {
+        id: 'state-waiting',
+        partId: 'waiting',
+        required: true,
+        label: { en: 'Waiting: waiting for an event (I/O completion or signal)', ar: 'Waiting: تنتظر حدثًا مثل اكتمال I/O أو إشارة' },
+        anyOf: ['event*', 'i o', 'signal*', 'block*', 'occur*'],
+        forbid: ['waiting state waits for cpu', 'waiting state waits for a processor'],
+      },
+      {
+        id: 'state-terminated',
+        partId: 'terminated',
+        required: true,
+        label: { en: 'Terminated: process has finished execution', ar: 'Terminated: أنهت العملية تنفيذها' },
+        anyOf: ['finish*', 'complet*', 'exit*', 'end*', 'terminat*'],
+      },
+    ],
+    keywordGroups: [
+      { label: 'new (being created)', patterns: ['new', 'creat'] },
+      { label: 'ready (waiting for processor/CPU)', patterns: ['ready', 'processor', 'cpu'] },
+      { label: 'running (instructions executed)', patterns: ['running', 'execut', 'instruction'] },
+      { label: 'waiting (waiting for event / I/O)', patterns: ['waiting', 'event', 'i/o'] },
+      { label: 'terminated (finished execution)', patterns: ['terminated', 'finish', 'complet'] },
+    ],
+    passRatio: 1,
+    sourceRefs: [{ examId: 'final_2016', question: 'Q4' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'Write five crisp bullets — one for each state in exact lifecycle order: **New** (being created), **Ready** (waiting to be assigned to a processor), **Running** (instructions are being executed), **Waiting** (waiting for some event such as I/O completion or a signal), and **Terminated** (has finished execution). Mentioning the key transitions (`admitted`, `scheduler dispatch`, `interrupt`, `I/O or event wait`, `I/O or event completion`, `exit`) completes a full-mark answer.',
+      ar: 'اكتب 5 نقاط قصيرة وواضحة بالترتيب: **New** (قيد الإنشاء)، **Ready** (مستنية تتخصص لها CPU)، **Running** (تعليماتها بتتنفّذ على الـ CPU)، **Waiting** (مستنية حدث زي انتهاء I/O أو signal)، و**Terminated** (خلصت تنفيذ). ولو رسمت أو ذكرت الأسهم بينها يبقى حل مثالي للدرجة الكاملة.',
+    },
+    takeaway: {
+      en: 'Five states: New (creating) · Ready (needs CPU) · Running (executing) · Waiting (needs event) · Terminated (finished).',
+      ar: 'الخمس حالات: New (تُنشأ) · Ready (تنتظر CPU) · Running (تعمل) · Waiting (تنتظر حدث) · Terminated (انتهت).',
+    },
+  },
 
   // ───────────────────────── Section 2 · Scheduling & context switch ─────────────────────────
   {
@@ -284,6 +411,47 @@ export const chapter3Questions: Question[] = [
     takeaway: {
       en: 'Short-term: ms, must be fast. Long-term: s–min, may be slow, controls the degree of multiprogramming.',
       ar: 'الـ Short-term سريع جدًا (ms)؛ والـ Long-term نادر وبطيء (ثواني–دقايق) وبيتحكم في الـ degree of multiprogramming.',
+    },
+  },
+  {
+    id: 's4-degree-mcq',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-scheduling',
+    topic: 'Schedulers',
+    concept: 'Degree of multiprogramming',
+    difficulty: 'core',
+    type: 'mcq',
+    origin: 'historical',
+    prompt: 'What is the degree of multiprogramming?',
+    options: [
+      { id: 'a', text: 'the number of processes executed per unit of time' },
+      { id: 'b', text: 'the number of processes in the ready queue' },
+      { id: 'c', text: 'the number of processes in the I/O queue' },
+      { id: 'd', text: 'the number of processes in memory' },
+    ],
+    correct: 'd',
+    sourceRefs: [
+      { examId: 'final_2024', question: 'Q1.47' },
+      {
+        examId: 'final_2020',
+        question: 'Q2.27',
+        note: 'Same stem, options and order; option a prints “per unit time” instead of “per unit of time”.',
+      },
+    ],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'The degree of multiprogramming is the number of processes resident in memory (controlled by the long-term scheduler). It is not the ready-queue length, the I/O-queue length, or a throughput rate.',
+      ar: 'درجة الـ multiprogramming هي عدد الـ processes المقيمة في الـ memory (وبيتحكم فيها الـ long-term scheduler)، ومش طول الـ ready queue ولا الـ I/O queue ولا معدل الـ throughput.',
+    },
+    optionNotes: {
+      a: { en: 'That is a throughput/rate measure.', ar: 'ده مقياس للـ throughput (معدل الإنجاز).' },
+      b: { en: 'The ready queue is only the subset ready to execute, not all resident processes.', ar: 'الـ ready queue فيها الجاهزين بس، مش كل الـ processes اللي في الـ memory.' },
+      c: { en: 'The I/O queue holds processes waiting for a device.', ar: 'الـ I/O queue فيها الـ processes اللي مستنية جهاز I/O.' },
+      d: { en: 'Correct: resident processes in memory.', ar: 'صح: عدد الـ processes الموجودة في الـ memory.' },
+    },
+    takeaway: {
+      en: 'Degree of multiprogramming = number of processes in memory.',
+      ar: 'درجة الـ multiprogramming = عدد الـ processes في الـ memory.',
     },
   },
   {
@@ -354,8 +522,11 @@ export const chapter3Questions: Question[] = [
     origin: 'historical',
     prompt: 'It is important that the CPU scheduler select CPU-bound processes more than I/O-bound processes.',
     correct: false,
-    sourceRefs: [{ examId: 'final_2020', question: 'Q1.12' }],
-    answerStatus: 'independently-verified',
+    sourceRefs: [
+      { examId: 'final_2020', question: 'Q1.12' },
+      { examId: 'final_2019_fall', question: 'Q1.7', note: 'Official typed professor key: (F).' },
+    ],
+    answerStatus: 'official-key',
     explanation: {
       en: 'False. The scheduler “strives for a good **process mix**” of I/O-bound and CPU-bound processes. Favouring CPU-bound processes would leave the I/O devices idle; favouring only I/O-bound ones would leave the CPU idle. Balance — not a preference for CPU-bound work — keeps both busy.',
       ar: 'غلط. الـ scheduler بيسعى لـ **مزيج متوازن (good process mix)** بين الـ I/O-bound والـ CPU-bound processes. لو فضّل الـ CPU-bound، أجهزة الـ I/O هتفضل عاطلة؛ ولو اختار I/O-bound بس، الـ CPU هيفضل فاضي. التوازن هو اللي بيشغّل الاتنين بكفاءة.',
@@ -575,6 +746,302 @@ export const chapter3Questions: Question[] = [
       ar: 'التلات مصطلحات مترادفة: context switch = process switch = task switch.',
     },
   },
+  {
+    id: 'c3-quantum-transfer-tf',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-scheduling',
+    topic: 'Scheduling queues',
+    concept: 'Time-slice / quantum expiration transfers a process off the CPU',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'One of the reasons to transfer the process from CPU is the expiration of a quantum of CPU time allocated to that process.',
+    correct: true,
+    sourceRefs: [
+      { examId: 'final_2015', question: 'Q1.8' },
+      { examId: 'final_2019_spring', question: 'Q1.8', note: 'Official typed professor key: (T).' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'True. In the queueing diagram, **time slice (quantum) expired** is one of the standard events that removes a running process from the CPU (via a timer interrupt) and places it back at the tail of the ready queue.',
+      ar: 'صح. في مخطط طوابير الجدولة (queueing diagram)، انتهاء الـ **time slice / quantum** هو أحد الأسباب الرئيسية لسحب الـ process من على الـ CPU (بواسطة timer interrupt) وإرجاعها للـ ready queue.',
+    },
+    optionNotes: {
+      true: { en: 'Correct (official key: T).', ar: 'صح (الإجابة الرسمية: T).' },
+      false: { en: 'Time-slice expiration explicitly transfers the process off the CPU back to ready.', ar: 'انتهاء الـ quantum بيسحب الـ process من على الـ CPU ويرجّعها لـ ready.' },
+    },
+    takeaway: {
+      en: 'Four paths off the CPU: I/O request · time slice (quantum) expired · fork a child · wait for an interrupt.',
+      ar: 'أسباب خروج العملية من الـ CPU: طلب I/O · انتهاء الـ quantum · إنشاء ابن (fork) · انتظار interrupt.',
+    },
+  },
+  {
+    id: 'c3-ready-queue-all-tf',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-scheduling',
+    topic: 'Scheduling queues',
+    concept: 'Job queue holds all processes; ready queue holds only ready in-memory processes',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'The ready queue contains all life process in the system.',
+    correct: false,
+    sourceRefs: [
+      { examId: 'final_2015', question: 'Q1.10' },
+      { examId: 'final_2019_spring', question: 'Q1.10', note: 'Official typed professor key: (F). Printed verbatim as “all life process”.' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'False. The **job queue** contains **all processes in the system**. The **ready queue** holds only the subset of processes residing in main memory that are **ready and waiting to execute** (processes waiting for I/O sit in device queues, not the ready queue).',
+      ar: 'غلط. الطابور اللي بيضم **كل العمليات في النظام** هو **الـ job queue**. أما **الـ ready queue** ففيه بس العمليات الموجودة في الـ main memory وجاهزة ومستنية الـ CPU (ومش فيه العمليات اللي واقفة في الـ device queues).',
+    },
+    optionNotes: {
+      true: { en: 'That describes the job queue, not the ready queue.', ar: 'ده وصف الـ job queue مش الـ ready queue.' },
+      false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
+    },
+    takeaway: {
+      en: 'Job queue = ALL processes. Ready queue = in RAM and ready for CPU. Device queues = waiting for I/O.',
+      ar: 'Job queue = كل العمليات · Ready queue = في الرام وجاهزة للـ CPU · Device queues = منتظرة I/O.',
+    },
+  },
+  {
+    id: 'c3-short-term-degree-tf',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-scheduling',
+    topic: 'Schedulers',
+    concept: 'Long-term scheduler (not short-term) controls the degree of multiprogramming',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'The short-term scheduler controls the degree of multiprogramming.',
+    correct: false,
+    sourceRefs: [{ examId: 'final_2016', question: 'Q1.14' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'False. The **long-term scheduler** controls the degree of multiprogramming (how many processes are admitted into memory), and the medium-term scheduler can decrease it via swapping. The **short-term scheduler** only selects which already-resident ready process gets the CPU next.',
+      ar: 'غلط. اللي بيتحكم في الـ **degree of multiprogramming** هو **الـ long-term scheduler** (والـ medium-term يقدر يقللها بالـ swapping). أما الـ **short-term scheduler** فدوره فقط يختار مين من الـ ready queue ياخد الـ CPU دلوقتي.',
+    },
+    optionNotes: {
+      true: { en: 'Short-term allocates CPU; it does not control how many processes are in memory.', ar: 'الـ short-term بيخصّص الـ CPU بس، مش بيتحكم في عدد العمليات في الذاكرة.' },
+      false: { en: 'Correct: the long-term scheduler controls the degree of multiprogramming.', ar: 'صح: الـ long-term scheduler هو اللي بيتحكم في درجة الـ multiprogramming.' },
+    },
+    takeaway: {
+      en: 'Degree of multiprogramming → Long-term (admits) & Medium-term (swaps out); NEVER Short-term.',
+      ar: 'درجة الـ multiprogramming مسؤولية الـ Long-term (إدخال) والـ Medium-term (إخراج)، مش الـ Short-term أبدًا.',
+    },
+  },
+  {
+    id: 'c3-short-term-invoked-tf',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-scheduling',
+    topic: 'Schedulers',
+    concept: 'Short-term scheduler runs very frequently (milliseconds)',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'The short-term scheduler may need to be invoked only when a process leaves the system.',
+    correct: false,
+    sourceRefs: [{ examId: 'final_2017', question: 'Q1.5' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'False — that describes the **long-term scheduler**, not the short-term scheduler. The **short-term scheduler** is invoked **very frequently (milliseconds)** — whenever a running process requests I/O, its time slice expires, or it terminates — and must therefore be very fast.',
+      ar: 'غلط — الجملة دي بتوصف **الـ long-term scheduler** مش الـ short-term. **الـ short-term scheduler** بيتم استدعاؤه **بشكل متكرر جدًا (كل milliseconds)** مع كل طلب I/O أو انتهاء time slice أو انتهاء عملية، ولذلك لازم يكون سريع جدًا.',
+    },
+    optionNotes: {
+      true: { en: 'That is the long-term scheduler (invoked rarely when a process leaves).', ar: 'ده الـ long-term scheduler مش الـ short-term.' },
+      false: { en: 'Correct: short-term runs every few milliseconds.', ar: 'صح: الـ short-term بيشتغل كل milliseconds.' },
+    },
+    takeaway: {
+      en: 'Only when a process leaves = Long-term (True). Short-term = False (runs every few ms).',
+      ar: 'يعمل فقط عند خروج عملية = Long-term (صح)، أما Short-term فغلط لأنه يعمل كل milliseconds.',
+    },
+  },
+  {
+    id: 'c3-context-switch-overhead-tf',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-scheduling',
+    topic: 'Context switch',
+    concept: 'Context-switch time is pure overhead',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'Context-switch time is overhead; the system does no useful work while switching.',
+    correct: true,
+    sourceRefs: [{ examId: 'final_2016', question: 'Q1.15' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'True. Context-switch time is **pure overhead** because while the kernel is saving one PCB and reloading another, no user process instructions are executing — the system does **no useful work while switching**.',
+      ar: 'صح. زمن الـ context switch هو **overhead خالص (pure overhead)**؛ لأن أثناء حفظ الـ PCB القديم وتحميل الجديد، النظام مش بينفّذ أي شغل مفيد للعمليات.',
+    },
+    optionNotes: {
+      true: { en: 'Correct: verbatim definition of context-switch overhead.', ar: 'صح: ده تعريف تكلفة الـ context switch نصًا.' },
+      false: { en: 'No user instructions execute during the switch itself.', ar: 'لا يتم تنفيذ أي عمل مفيد أثناء عملية التبديل نفسها.' },
+    },
+    takeaway: {
+      en: 'Context-switch time = pure overhead (no useful work while switching).',
+      ar: 'زمن الـ context switch = pure overhead (لا يُنجَز عمل مفيد أثناء التبديل).',
+    },
+  },
+  {
+    id: 'c3-context-switch-actions-essay',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-scheduling',
+    topic: 'Context switch',
+    concept: 'Kernel actions during a context switch',
+    difficulty: 'core',
+    type: 'short',
+    origin: 'historical',
+    prompt: 'Describe the actions taken by a kernel to context-switch between processes.',
+    parts: [
+      {
+        id: 'save',
+        label: { en: 'Saving the current process state', ar: 'حفظ حالة العملية الحالية' },
+        placeholder: 'Save state of currently running process (into its PCB)...',
+      },
+      {
+        id: 'restore',
+        label: { en: 'Restoring the next process state', ar: 'استعادة حالة العملية التالية' },
+        placeholder: 'Restore / reload saved state of the next scheduled process...',
+      },
+      {
+        id: 'details',
+        label: { en: 'What is saved & architecture-specific actions', ar: 'مكونات الحالة المحفوظة وإجراءات المعمارية' },
+        placeholder: 'CPU registers, program counter, memory allocation; flushing data/instruction caches...',
+      },
+    ],
+    modelAnswer:
+      '- **Save current state:** Save the state of the currently running process into its PCB.\n- **Restore next state:** Reload the saved state of the process scheduled to run next from its PCB.\n- **State details & hardware actions:** Saving state includes all CPU registers, program counter, and memory allocation; the kernel also performs architecture-specific actions such as flushing data and instruction caches.',
+    rubric: [
+      {
+        id: 'cs-save',
+        partId: 'save',
+        required: true,
+        label: { en: 'Save state of the currently running / old process', ar: 'حفظ حالة العملية الحالية/القديمة' },
+        allOf: [
+          ['sav*', 'stor*'],
+          ['state', 'context', 'pcb'],
+        ],
+      },
+      {
+        id: 'cs-restore',
+        partId: 'restore',
+        required: true,
+        label: { en: 'Restore / reload saved state of the next scheduled process', ar: 'استعادة/تحميل حالة العملية التالية' },
+        allOf: [
+          ['restor*', 'reload*', 'load*'],
+          ['next', 'new', 'scheduled', 'pcb', 'state', 'context'],
+        ],
+      },
+      {
+        id: 'cs-state-contents',
+        partId: 'details',
+        required: true,
+        label: { en: 'Includes CPU registers (plus program counter / memory allocation)', ar: 'يشمل الـ CPU registers (مع الـ program counter / memory allocation)' },
+        anyOf: ['register*', 'program counter', 'pc', 'memory allocation', 'pcb'],
+      },
+      {
+        id: 'cs-arch-ops',
+        partId: 'details',
+        label: { en: 'Architecture-specific actions (e.g., flushing data/instruction caches)', ar: 'إجراءات معتمدة على المعمارية (مثل تفريغ data/instruction caches)' },
+        anyOf: ['flush*', 'cache*', 'architecture*'],
+      },
+    ],
+    keywordGroups: [
+      { label: 'save state of current/old process', patterns: ['save', 'old', 'current', 'pcb'] },
+      { label: 'restore/load state of next process', patterns: ['restore', 'load', 'reload', 'next'] },
+      { label: 'CPU registers / PC / memory allocation', patterns: ['register', 'program counter', 'memory'] },
+      { label: 'flushing caches / architecture-specific ops', patterns: ['cache', 'flush', 'architecture'] },
+    ],
+    passRatio: 0.75,
+    sourceRefs: [
+      { examId: 'final_2015', question: 'Q5' },
+      { examId: 'final_2019_spring', question: 'Q4', note: 'Official typed professor answer key included.' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'Follow the official three-sentence structure: (1) **Save** the state of the currently running process (in its PCB), (2) **Restore / reload** the saved state of the process scheduled to run next, and (3) specify what saving state includes (**CPU registers**, **program counter**, and **memory allocation**) plus **architecture-specific operations** such as **flushing data and instruction caches**.',
+      ar: 'اكتب الإجابة في 3 نقاط سريعة ومباشرة وفق نموذج الحل الرسمي: (1) **حفظ (save)** حالة العملية الجارية حاليًا داخل الـ PCB، (2) **استعادة (restore/reload)** حالة العملية المجدولة للتشغيل التالي، (3) توضيح أن حفظ الحالة يشمل قيم كل الـ **CPU registers** والـ **program counter** ومعلومات الـ **memory allocation**، مع تنفيذ عمليات خاصة بالمعمارية مثل **flushing data and instruction caches**.',
+    },
+    takeaway: {
+      en: 'Context switch actions: Save old state (registers, PC, memory allocation) → Restore next state → Architecture-specific ops (flush caches).',
+      ar: 'خطوات الـ context switch: حفظ حالة القديمة (registers، PC، memory allocation) ← استعادة الجديدة ← تفريغ الـ caches.',
+    },
+  },
+  {
+    id: 'c3-three-schedulers-essay',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-scheduling',
+    topic: 'Schedulers',
+    concept: 'Differences among short-term, medium-term, and long-term scheduling',
+    difficulty: 'core',
+    type: 'short',
+    origin: 'historical',
+    prompt: 'Describe the differences among short-term, medium-term, and long-term scheduling.',
+    parts: [
+      {
+        id: 'short',
+        label: { en: 'Short-term scheduler (CPU scheduler)', ar: 'الـ Short-term scheduler (مجدول الـ CPU)' },
+        placeholder: 'Selects from ready queue & allocates CPU; invoked very frequently (ms), must be fast...',
+      },
+      {
+        id: 'medium',
+        label: { en: 'Medium-term scheduler (Swapper)', ar: 'الـ Medium-term scheduler (الـ Swapper)' },
+        placeholder: 'Swaps partially executed processes out of memory to disk and back in; decreases degree...',
+      },
+      {
+        id: 'long',
+        label: { en: 'Long-term scheduler (Job scheduler)', ar: 'الـ Long-term scheduler (مجدول المهام)' },
+        placeholder: 'Brings processes into ready queue; controls degree of multiprogramming & process mix; infrequent (s/min)...',
+      },
+    ],
+    modelAnswer:
+      '- **Short-term (CPU scheduler):** Selects which process in the ready queue executes next and allocates the CPU; invoked very frequently (milliseconds) and must be fast.\n- **Medium-term (Swapper):** Removes (swaps out) partially executed processes from memory to disk and later swaps them back in to continue execution, decreasing the degree of multiprogramming.\n- **Long-term (Job scheduler):** Selects which processes are brought into the ready queue; controls the degree of multiprogramming and aims for a good I/O-bound / CPU-bound mix; invoked infrequently (seconds/minutes) and may be slow.',
+    rubric: [
+      {
+        id: 'sched-short',
+        partId: 'short',
+        required: true,
+        label: { en: 'Short-term: selects from ready queue / allocates CPU; very frequent (ms), fast', ar: 'Short-term: يختار من الـ ready queue للـ CPU؛ سريع جدًا (ms)' },
+        anyOf: ['ready queue', 'cpu', 'millisecond*', 'ms', 'frequent*', 'fast', 'next'],
+        forbid: ['short term controls*', 'short term scheduler controls*'],
+      },
+      {
+        id: 'sched-medium',
+        partId: 'medium',
+        required: true,
+        label: { en: 'Medium-term: swaps processes out of memory and back in (decreases degree)', ar: 'Medium-term: يعمل swapping بين الذاكرة والقرص لتقليل الضغط' },
+        anyOf: ['swap*', 'remov*', 'disk', 'suspend*', 'partially executed', 'decrease*'],
+      },
+      {
+        id: 'sched-long',
+        partId: 'long',
+        required: true,
+        label: { en: 'Long-term: admits to ready queue; controls degree of multiprogramming / process mix; infrequent', ar: 'Long-term: يدخل العمليات للـ ready queue ويتحكم في درجة تعدد البرمجة والخليط؛ نادر التشغيل' },
+        anyOf: ['degree', 'multiprogramming', 'mix', 'infrequent*', 'slow', 'second*', 'minute*', 'admit*', 'job'],
+      },
+      {
+        id: 'sched-freq',
+        label: { en: 'Execution-frequency contrast (ms vs seconds/minutes or fast vs slow)', ar: 'المقارنة في معدل التكرار والسرعة' },
+        anyOf: ['millisecond*', 'ms', 'fast', 'slow', 'frequent*', 'infrequent*', 'second*', 'minute*'],
+      },
+    ],
+    keywordGroups: [
+      { label: 'short-term (ready queue → CPU, frequent/ms)', patterns: ['short', 'ready', 'cpu', 'fast'] },
+      { label: 'medium-term (swapping out/in of memory)', patterns: ['medium', 'swap', 'disk', 'remove'] },
+      { label: 'long-term (degree of multiprogramming, infrequent)', patterns: ['long', 'degree', 'multiprogramming', 'infrequent'] },
+    ],
+    passRatio: 0.75,
+    sourceRefs: [{ examId: 'final_2017', question: 'Q3' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'Compare all three along **what it selects**, **how often it runs**, and **degree of multiprogramming**: **Short-term** picks a ready process for the CPU every few milliseconds (must be fast); **Medium-term** swaps partially executed processes out to disk and back in to reduce the degree of multiprogramming; **Long-term** brings jobs into the ready queue every seconds/minutes (may be slow), controlling the degree of multiprogramming and balancing I/O-bound vs CPU-bound processes.',
+      ar: 'قارن التلاتة في 3 نقاط مرتبة (الوظيفة + معدل التكرار + الأثر على الـ degree): **Short-term** يختار من الـ ready queue للـ CPU كل milliseconds ولازم يكون سريع؛ **Medium-term** يخرج العمليات للقرص ويرجعها (swap out/in) لتقليل الـ degree of multiprogramming؛ **Long-term** يدخل العمليات للـ ready queue كل ثواني/دقايق ويتحكم في الـ degree of multiprogramming وتوازن I/O-bound مع CPU-bound.',
+    },
+    takeaway: {
+      en: 'Short-term (ms, ready→CPU) · Medium-term (swapping out/in) · Long-term (s–min, controls degree & mix).',
+      ar: 'Short-term (ms للـ CPU) · Medium-term (swapping) · Long-term (ثواني–دقايق للـ degree والخليط).',
+    },
+  },
 
   // ───────────────────────── Section 3 · Creating & ending processes ─────────────────────────
   {
@@ -608,6 +1075,105 @@ export const chapter3Questions: Question[] = [
       ar: 'أسباب الإنهاء: `exit()` طبيعي، أو fatal error، أو إنهاء من process تانية (زي `abort()` من الأب).',
     },
   },
+  {
+    id: 'c3-creation-termination-essay',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-operations',
+    topic: 'Process creation & termination',
+    concept: 'Execution options, resource-sharing options, parent abort reasons, and cascading termination',
+    difficulty: 'stretch',
+    type: 'short',
+    origin: 'historical',
+    prompt:
+      'During the course of execution, a process may create several new processes. What are possible options of execution and options of resource sharing between the parent and children processes? What are the different reasons that make the parent process terminate its child process? What are possible options of a process termination?',
+    parts: [
+      {
+        id: 'execution',
+        label: { en: 'Execution options (2 options)', ar: 'خيارات التنفيذ بين الأب والأبناء (خياران)' },
+        placeholder: '1) Parent and children execute concurrently  2) Parent waits until some or all children terminate...',
+      },
+      {
+        id: 'resources',
+        label: { en: 'Resource-sharing options (3 options)', ar: 'خيارات مشاركة الموارد (3 خيارات)' },
+        placeholder: '1) Share all resources  2) Children share subset of parent’s resources  3) Share no resources...',
+      },
+      {
+        id: 'reasons',
+        label: { en: 'Reasons a parent terminates a child (3 reasons)', ar: 'أسباب إنهاء الأب للعملية الابنة (3 أسباب)' },
+        placeholder: '1) Child exceeded allocated resources  2) Task no longer required  3) Parent is exiting...',
+      },
+      {
+        id: 'termination',
+        label: { en: 'Process termination options (cascading termination)', ar: 'خيارات إنهاء العملية (Cascading termination)' },
+        placeholder: 'Some OSes do not allow a child to continue if its parent exits — all children are terminated (cascading termination)...',
+      },
+    ],
+    modelAnswer:
+      '- **Execution options (2):** (1) Parent and children execute concurrently; (2) Parent waits until some or all of its children terminate.\n- **Resource-sharing options (3):** (1) Parent and children share all resources; (2) Children share a subset of the parent’s resources; (3) Parent and child share no resources.\n- **Reasons parent terminates a child (3):** (1) Child has exceeded allocated resources; (2) Task assigned to child is no longer required; (3) The parent is exiting.\n- **Termination options:** Some operating systems do not allow a child to continue if its parent terminates — all children, grandchildren, etc. must also be terminated (**cascading termination**, initiated by the OS).',
+    rubric: [
+      {
+        id: 'exec-concurrent',
+        partId: 'execution',
+        required: true,
+        label: { en: 'Execution: parent and children execute concurrently', ar: 'التنفيذ: الأب والأبناء يعملون بالتوازي (concurrently)' },
+        anyOf: ['concurrent*', 'parallel', 'same time', 'together'],
+      },
+      {
+        id: 'exec-wait',
+        partId: 'execution',
+        required: true,
+        label: { en: 'Execution: parent waits until children terminate', ar: 'التنفيذ: الأب ينتظر انتهاء الأبناء' },
+        anyOf: ['wait*'],
+      },
+      {
+        id: 'res-all-subset-none',
+        partId: 'resources',
+        required: true,
+        label: { en: 'Resource sharing: all, subset, or no resources', ar: 'الموارد: مشاركة الكل، جزء (subset)، أو لا شيء' },
+        allOf: [
+          ['all'],
+          ['subset', 'part*', 'some'],
+          ['no', 'none', 'nothing'],
+        ],
+      },
+      {
+        id: 'term-reasons',
+        partId: 'reasons',
+        required: true,
+        label: { en: 'Reasons parent terminates child (exceeded resources / task not required / parent exiting)', ar: 'أسباب إنهاء الأب للابن (تجاوز الموارد / المهمة غير مطلوبة / خروج الأب)' },
+        allOf: [
+          ['exceed*', 'limit*', 'allocated'],
+          ['no longer', 'not required', 'unneeded', 'not needed', 'parent'],
+        ],
+      },
+      {
+        id: 'term-cascading',
+        partId: 'termination',
+        required: true,
+        label: { en: 'Termination options: cascading termination (children terminated if parent exits)', ar: 'خيارات الإنهاء: الـ cascading termination عند خروج الأب' },
+        anyOf: ['cascad*', 'not allow*', 'all children', 'must also'],
+      },
+    ],
+    keywordGroups: [
+      { label: 'execution: concurrently and waits', patterns: ['concurrent', 'wait'] },
+      { label: 'resources: all, subset, no resources', patterns: ['all', 'subset', 'no resource'] },
+      { label: 'reasons: exceeded resources, task no longer required, parent exiting', patterns: ['exceed', 'no longer', 'exiting'] },
+      { label: 'cascading termination', patterns: ['cascading', 'all children'] },
+    ],
+    passRatio: 1,
+    sourceRefs: [
+      { examId: 'final_2019_fall', question: 'Q4', note: 'Official typed professor answer key (8 marks, 4 sub-parts).' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'Answer all four sub-questions as four short numbered lists matching the official key: **(1) Execution (2):** concurrent vs parent waits; **(2) Resource sharing (3):** all, subset, or none; **(3) Parent terminates child (3):** child exceeded allocated resources, assigned task no longer required, or parent is exiting; **(4) Termination options:** some OSes forbid a child to continue after its parent exits, forcing **cascading termination** of all children.',
+      ar: 'قسّم الحل لأربع قوائم قصيرة ومباشرة حسب نموذج الحل الرسمي (8 درجات): **(1) خيارات التنفيذ (2):** يعملان بالتوازي (concurrently) أو الأب ينتظر (waits). **(2) مشاركة الموارد (3):** الكل (all)، أو جزء (subset)، أو لا شيء (no resources). **(3) أسباب إنهاء الأب للابن (3):** تجاوز الموارد المخصصة، أو انتفاء الحاجة للمهمة، أو خروج الأب. **(4) خيارات الإنهاء:** بعض الأنظمة لا تسمح للابن بالاستمرار بعد خروج الأب فتُنهي كل الأبناء (**cascading termination**).',
+    },
+    takeaway: {
+      en: '2 Execution (concurrent / wait) · 3 Resources (all / subset / none) · 3 Abort reasons (exceeded / unneeded / parent exiting) · Cascading termination.',
+      ar: '2 تنفيذ (توازي/انتظار) · 3 موارد (كل/جزء/لا شيء) · 3 أسباب إنهاء (تجاوز موارد/مهمة انتهت/خروج الأب) · Cascading termination.',
+    },
+  },
 
   // ───────────────────────── Section 4 · Interprocess communication ─────────────────────────
   {
@@ -624,6 +1190,11 @@ export const chapter3Questions: Question[] = [
     sourceRefs: [
       { examId: 'final_2023', question: 'Q1.28' },
       { examId: 'final_nodate', question: 'Q1.28' },
+      {
+        examId: 'final_2016',
+        question: 'Q1.16',
+        note: 'First line prints “With direct interprocess communication, the messages are sent to and” (second line clipped at bottom of scan); matches Final 2023 Q1.28 verbatim.',
+      },
     ],
     answerStatus: 'independently-verified',
     explanation: {
@@ -650,7 +1221,10 @@ export const chapter3Questions: Question[] = [
     origin: 'historical',
     prompt: 'If any two processes want to communicate with each other, a communication link must exist between them.',
     correct: true,
-    sourceRefs: [{ examId: 'final_2020', question: 'Q1.13' }],
+    sourceRefs: [
+      { examId: 'final_2020', question: 'Q1.13' },
+      { examId: 'final_2017', question: 'Q1.7' },
+    ],
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. “If P and Q wish to communicate, they need to: **establish a communication link** between them, exchange messages via send/receive.”',
@@ -663,6 +1237,35 @@ export const chapter3Questions: Question[] = [
     takeaway: {
       en: 'Message passing = establish a link, then send/receive.',
       ar: 'الـ message passing = إنشاء communication link أولًا، ثم تبادل الرسايل بـ `send` و `receive`.',
+    },
+  },
+  {
+    id: 'c3-cooperating-children-tf',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-ipc',
+    topic: 'Cooperating processes',
+    concept: 'Cooperating means affecting or being affected by other processes — not merely having children',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'A process is a cooperating process if it has a set of child processes.',
+    correct: false,
+    sourceRefs: [
+      { examId: 'final_2017', question: 'Q1.6' },
+      { examId: 'final_2019_fall', question: 'Q1.8', note: 'Official typed professor key: (F).' },
+    ],
+    answerStatus: 'official-key',
+    explanation: {
+      en: 'False. A **cooperating process** is defined as one that can **affect or be affected by** other processes executing in the system (including sharing data). Simply creating child processes does not make a process cooperating if they do not share data or affect one another.',
+      ar: 'غلط. تعريف **الـ cooperating process** هو العملية التي يمكنها **التأثير أو التأثر** بعمليات أخرى في النظام (بما في ذلك مشاركة البيانات). مجرد وجود أبناء (child processes) لا يجعل العملية cooperating ما لم يتشاركوا بيانات أو يؤثروا في بعضهم.',
+    },
+    optionNotes: {
+      true: { en: 'Having child processes is not the definition of cooperating.', ar: 'مجرد إنشاء أبناء ليس تعريف الـ cooperating process.' },
+      false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
+    },
+    takeaway: {
+      en: 'Cooperating = can affect or be affected by other processes (sharing data) — NOT merely having children.',
+      ar: 'Cooperating = تؤثر أو تتأثر بعمليات أخرى (مشاركة بيانات)، وليس مجرد وجود أبناء.',
     },
   },
   {
@@ -809,19 +1412,68 @@ export const chapter3Questions: Question[] = [
     type: 'short',
     origin: 'historical',
     prompt: 'Discuss the difference between direct and indirect communication in message passing.',
+    parts: [
+      {
+        id: 'direct',
+        label: { en: 'Direct communication (naming & link properties)', ar: 'التواصل المباشر (التسمية وخصائص الـ link)' },
+        placeholder: 'Name each other explicitly: send(P, msg) / receive(Q, msg); automatic link, exactly one pair, one link per pair...',
+      },
+      {
+        id: 'indirect',
+        label: { en: 'Indirect communication (mailboxes & link properties)', ar: 'التواصل غير المباشر (الـ mailboxes وخصائص الـ link)' },
+        placeholder: 'Use shared mailboxes/ports: send(A, msg) / receive(A, msg); many processes, several links, create/send-receive/destroy...',
+      },
+    ],
     modelAnswer:
-      'In direct communication each process must explicitly name the other: send(P, message) sends to process P and receive(Q, message) receives from process Q. The link is established automatically, it is associated with exactly one pair of communicating processes, there is exactly one link between each pair, and it may be unidirectional but is usually bidirectional. In indirect communication messages are sent to and received from mailboxes (ports), each with a unique id: send(A, message) and receive(A, message). A link is established only if the processes share a common mailbox, a link may be associated with many processes, each pair may share several links, and a link may be unidirectional or bidirectional. A mailbox can be created, used and destroyed by its owner (a process or the OS); only the owner receives through its mailbox.',
+      '- **Direct communication:** Processes must **name each other explicitly** — `send(P, message)` and `receive(Q, message)`. Link properties: established **automatically**, associated with **exactly one pair** (2 processes), **exactly one link** per pair, and may be unidirectional but is usually bidirectional.\n- **Indirect communication:** Messages are sent to and received from **mailboxes (ports)**, each with a unique id — `send(A, message)` and `receive(A, message)`. Link properties: established **only if processes share a common mailbox**, may be associated with **many processes**, each pair may share **several links**, uni- or bidirectional. Operations: create, send/receive, destroy (only the owner receives through its mailbox).',
+    rubric: [
+      {
+        id: 'dir-naming',
+        partId: 'direct',
+        required: true,
+        label: { en: 'Direct: processes explicitly name each other (send(P, msg) / receive(Q, msg))', ar: 'Direct: تسمية العمليات صراحةً (`send(P, msg)` / `receive(Q, msg)`)' },
+        anyOf: ['explicit*', 'name*', 'send p', 'receive q'],
+        forbid: ['direct uses mailbox*', 'direct communication uses mailbox*'],
+      },
+      {
+        id: 'dir-link',
+        partId: 'direct',
+        required: true,
+        label: { en: 'Direct link: automatic, exactly one pair (two processes), one link per pair', ar: 'خصائص الـ direct link: تلقائي، زوج واحد بالضبط، link واحد لكل زوج' },
+        anyOf: ['automatic*', 'one pair', 'two processes', 'exactly two', 'one link', 'exactly one'],
+      },
+      {
+        id: 'ind-mailbox',
+        partId: 'indirect',
+        required: true,
+        label: { en: 'Indirect: messages sent to / received from mailboxes (or ports)', ar: 'Indirect: الإرسال والاستقبال عبر mailboxes أو ports' },
+        anyOf: ['mailbox*', 'port*'],
+      },
+      {
+        id: 'ind-link',
+        partId: 'indirect',
+        required: true,
+        label: { en: 'Indirect link: shared mailbox, many processes, or several links per pair', ar: 'خصائص الـ indirect link: mailbox مشترك، عدة عمليات، عدة links' },
+        anyOf: ['shar*', 'many', 'several', 'multiple', 'more than two'],
+      },
+      {
+        id: 'ind-ops',
+        partId: 'indirect',
+        label: { en: 'Mailbox operations / ownership (create, send/receive, destroy, owner)', ar: 'عمليات الـ mailbox وملكيته (create، send/receive، destroy)' },
+        anyOf: ['creat*', 'destroy*', 'owner', 'unique id'],
+      },
+    ],
     keywordGroups: [
       { label: 'direct: name each other explicitly', patterns: ['name', 'explicit', 'send(p', 'send (p'] },
       { label: 'direct: exactly one pair / one link', patterns: ['exactly one', 'one pair', 'two processes', 'one link'] },
       { label: 'indirect: mailboxes / ports', patterns: ['mailbox', 'port'] },
       { label: 'indirect: shared mailbox, many processes or several links', patterns: ['share', 'many processes', 'several', 'more than two', 'multiple'] },
     ],
-    passRatio: 0.75,
+    passRatio: 0.8,
     sourceRefs: [{ examId: 'final_nodate2', question: 'Q3' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'Build the answer as two columns. **Direct**: name the process — send(P, message), receive(Q, message); link created automatically; exactly one pair; exactly one link per pair; usually bidirectional. **Indirect**: name a mailbox (port) with a unique id — send(A, message), receive(A, message); link only if a mailbox is shared; may involve many processes; a pair may share several links; uni- or bidirectional; mailbox operations are create, send/receive and destroy.',
+      en: 'Build the answer as two columns. **Direct**: name the process — `send(P, message)`, `receive(Q, message)`; link created automatically; exactly one pair; exactly one link per pair; usually bidirectional. **Indirect**: name a mailbox (port) with a unique id — `send(A, message)`, `receive(A, message)`; link only if a mailbox is shared; may involve many processes; a pair may share several links; uni- or bidirectional; mailbox operations are create, send/receive and destroy.',
       ar: 'نظّم إجابتك في مقارنة واضحة: **Direct**: كل process بتسمّي التانية صراحة (`send(P, message)` و `receive(Q, message)`)، الـ link بيتنشئ تلقائيًا، بيربط اتنين processes بالظبط، link واحد بس لكل زوج، وغالبًا bidirectional. **Indirect**: الرسايل بتروح وتيجي عبر mailbox (port) ليه unique id (`send(A, message)` و `receive(A, message)`)، الـ link بيتنشئ بس لو بيشاركوا نفس الـ mailbox، ممكن يربط processes كتير، والزوج ممكن يشارك أكتر من link، وعمليات الـ mailbox هي create و send/receive و destroy.',
     },
     takeaway: {
@@ -831,6 +1483,32 @@ export const chapter3Questions: Question[] = [
   },
 
   // ───────────────────────── Section 5 · Client–server communication ─────────────────────────
+  {
+    id: 'c3-sockets-pair-tf',
+    chapterId: 'chapter-3',
+    sectionId: 'c3-client-server',
+    topic: 'Sockets',
+    concept: 'Networked communication uses a pair of sockets',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'A pair of processes communicating over a network employs a pair of sockets.',
+    correct: true,
+    sourceRefs: [{ examId: 'final_2016', question: 'Q1.17' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'True. A socket is an **endpoint for communication** (`IP address : port`), so two processes communicating over a network always employ a **pair of sockets** — one socket at the client endpoint and one at the server endpoint.',
+      ar: 'صح. الـ socket هو **نقطة طرفية للاتصال (`IP : port`)**، وبالتالي أي عمليتين تتواصلان عبر الشبكة تستخدمان دائمًا **زوجًا من الـ sockets (a pair of sockets)** — واحدة عند الـ client والأخرى عند الـ server.',
+    },
+    optionNotes: {
+      true: { en: 'Correct: one socket at each endpoint forms a pair of sockets.', ar: 'صح: socket عند كل طرف تكوّن زوجًا من الـ sockets.' },
+      false: { en: 'Each communicating process needs its own socket endpoint.', ar: 'كل عملية تحتاج socket خاصة بها كنقطة اتصال.' },
+    },
+    takeaway: {
+      en: 'Socket = IP:port endpoint; two communicating processes use a pair of sockets.',
+      ar: 'الـ Socket = نقطة اتصال `IP:port`؛ والاتصال بين عمليتين يستخدم زوجًا من الـ sockets.',
+    },
+  },
   {
     id: 'c3-client-stub',
     chapterId: 'chapter-3',
@@ -960,19 +1638,77 @@ export const chapter3Questions: Question[] = [
     origin: 'historical',
     prompt:
       'In addition to shared memory and message passing strategies, there are four other techniques used for communication in client-server systems. Describe briefly these techniques.',
+    parts: [
+      {
+        id: 'sockets',
+        label: { en: 'Sockets', ar: 'الـ Sockets' },
+        placeholder: 'Endpoint for communication = IP address + port; pair of sockets...',
+      },
+      {
+        id: 'rpc',
+        label: { en: 'Remote Procedure Calls (RPC)', ar: 'استدعاء الإجراءات البعيدة (RPC)' },
+        placeholder: 'Abstracts procedure calls on networked systems; client stub locates server & marshals parameters...',
+      },
+      {
+        id: 'pipes',
+        label: { en: 'Pipes (ordinary & named)', ar: 'القنوات (Pipes العادية والمسمّاة)' },
+        placeholder: 'Conduit between two processes: ordinary (one-way, parent–child) vs named/FIFO (bidirectional, no parent–child)...',
+      },
+      {
+        id: 'rmi',
+        label: { en: 'Remote Method Invocation (RMI)', ar: 'استدعاء الدوال البعيدة في Java (RMI)' },
+        placeholder: 'Java mechanism similar to RPC to invoke a method on a remote object (stub & skeleton)...',
+      },
+    ],
     modelAnswer:
-      'Sockets: a socket is an endpoint for communication, identified by an IP address concatenated with a port number (e.g. 161.25.19.8:1625); a pair of communicating processes uses a pair of sockets, and the server listens on a specified port (ports below 1024 are well known; 127.0.0.1 is the loopback address). Remote Procedure Calls (RPC): abstract procedure calls between processes on networked systems; a client-side stub locates the server and marshals the parameters, and the server-side stub unpacks them and performs the procedure. Pipes: a channel that allows two processes to communicate; ordinary pipes are unidirectional, producer–consumer style, and require a parent–child relationship, while named pipes (FIFOs) can be bidirectional, need no parent–child relationship and can be used by several processes. Remote Method Invocation (RMI): a Java mechanism similar to RPC that allows a Java program on one machine to invoke a method on a remote object, with stubs and skeletons marshalling the parameters.',
+      '- **Sockets:** Endpoint for communication formed by an **IP address + port number** (e.g., `161.25.19.8:1625`); communicating processes use a pair of sockets (ports `< 1024` are well known; `127.0.0.1` is loopback).\n- **Remote Procedure Calls (RPC):** Abstracts procedure calls between processes on **networked systems**; a **client-side stub** locates the server port (via matchmaker) and **marshals** parameters, while the server-side stub unpacks them and runs the procedure.\n- **Pipes:** A conduit allowing two processes to communicate — **ordinary pipes** are unidirectional and require a parent–child relationship, while **named pipes (FIFOs)** can be bidirectional, need no parent–child relationship, and serve several processes.\n- **Remote Method Invocation (RMI):** A **Java** mechanism similar to RPC that lets a Java program invoke a method on a **remote object**, using a **stub** and **skeleton** to marshal parameters.',
+    rubric: [
+      {
+        id: 'cs-sockets',
+        partId: 'sockets',
+        required: true,
+        label: { en: 'Sockets: endpoint identified by IP address and port', ar: 'Sockets: نقطة اتصال مُعرّفة بـ IP address و port' },
+        allOf: [
+          ['socket*', 'endpoint*'],
+          ['ip', 'port*'],
+        ],
+      },
+      {
+        id: 'cs-rpc',
+        partId: 'rpc',
+        required: true,
+        label: { en: 'RPC: remote procedure calls over a network via stubs / marshalling', ar: 'RPC: استدعاء إجراءات عبر الشبكة باستخدام stubs و marshalling' },
+        anyOf: ['stub*', 'marshal*', 'network*', 'procedure*', 'matchmaker', 'remote'],
+      },
+      {
+        id: 'cs-pipes',
+        partId: 'pipes',
+        required: true,
+        label: { en: 'Pipes: conduit for communication (ordinary one-way / named bidirectional or FIFO)', ar: 'Pipes: قناة اتصال (عادية باتجاه واحد / مسمّاة باتجاهين أو FIFO)' },
+        anyOf: ['conduit', 'channel', 'ordinary', 'named', 'fifo*', 'unidirectional', 'bidirectional', 'parent', 'producer'],
+      },
+      {
+        id: 'cs-rmi',
+        partId: 'rmi',
+        required: true,
+        label: { en: 'RMI: Java mechanism to invoke a method on a remote object (stub / skeleton)', ar: 'RMI: آلية في Java لاستدعاء method على remote object عبر stub و skeleton' },
+        allOf: [
+          ['java', 'object*', 'skeleton'],
+          ['method*', 'remote', 'invoke*', 'rmi'],
+        ],
+      },
+    ],
     keywordGroups: [
       { label: 'sockets (endpoint, IP + port)', patterns: ['socket'] },
       { label: 'remote procedure calls (stubs, marshalling)', patterns: ['rpc', 'remote procedure'] },
       { label: 'pipes (ordinary / named)', patterns: ['pipe'] },
       { label: 'remote method invocation (Java)', patterns: ['rmi', 'remote method'] },
     ],
-    passRatio: 0.75,
+    passRatio: 1,
     sourceRefs: [{ examId: 'final_nodate2', question: 'Q4' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'The four techniques covered in the lecture are: **sockets** (endpoint = IP address + port), **RPC** (procedure calls across a network through stubs that marshal parameters), **pipes** (ordinary: one-way, parent–child; named/FIFO: two-way, no parent–child, several processes) and **RMI** (Java: invoke a method on a remote object). Give each one a definition and one key property.',
+      en: 'The four techniques covered in the lecture are: **sockets** (endpoint = IP address + port), **RPC** (procedure calls across a network through stubs that marshal parameters), **pipes** (ordinary: one-way, parent–child; named/FIFO: two-way, no parent–child, several processes) and **RMI** (Java: invoke a method on a remote object via stub and skeleton). Give each one a definition and one key property.',
       ar: 'التقنيات الأربعة المشروحة في المحاضرة هي: **sockets** (نقطة اتصال عبارة عن IP address + port)، و **RPC** (استدعاء دوال عبر الشبكة من خلال stubs بتعمل marshalling للـ parameters)، و **pipes** (العادية: اتجاه واحد وتحتاج علاقة أب–ابن؛ والـ named/FIFO: اتجاهين بدون علاقة أب–ابن وبتخدم أكتر من process)، و **RMI** (في Java: استدعاء method على remote object باستخدام stub و skeleton). اكتب لكل تقنية تعريف واضح وخاصية أساسية.',
     },
     takeaway: {

@@ -31,14 +31,16 @@ const initialDevices: Device[] = [
 
 const clone = (devices: Device[]) => devices.map((device) => ({ ...device, queue: [...device.queue] }))
 
+const initialMessage: LText = {
+  en: 'Each entry records a device’s **type, address and state**. Busy devices point to their queue of outstanding requests.',
+  ar: 'كل entry بتسجل **نوع الجهاز وعنوانه وحالته**. والأجهزة الـ busy بتشاور على queue الطلبات اللي مستنية.',
+}
+
 export function DeviceStatusVisual({ title, hint }: { title: LText; hint?: LText }) {
   const [devices, setDevices] = useState<Device[]>(() => clone(initialDevices))
   const [selected, setSelected] = useState(4)
   const [counter, setCounter] = useState(1)
-  const [message, setMessage] = useState<LText>({
-    en: 'Each entry records a device’s **type, address and state**. Busy devices point to their queue of outstanding requests.',
-    ar: 'كل entry بتسجل **نوع الجهاز وعنوانه وحالته**. والأجهزة الـ busy بتشاور على queue الطلبات اللي مستنية.',
-  })
+  const [message, setMessage] = useState<LText>(initialMessage)
   const device = devices[selected]
 
   const addRequest = () => {
@@ -80,7 +82,7 @@ export function DeviceStatusVisual({ title, hint }: { title: LText; hint?: LText
       hint={
         hint ?? {
           en: 'Select a device, then queue new I/O requests or complete one with an interrupt.',
-          ar: 'اختار جهاز، وبعدين ضيف طلبات I/O أو خلّص طلب بـ `interrupt`.',
+          ar: 'اختار جهاز، وبعدين ضيف طلبات I/O أو خلّص طلب بـ interrupt.',
         }
       }
     >
@@ -173,7 +175,9 @@ export function DeviceStatusVisual({ title, hint }: { title: LText; hint?: LText
               className="btn btn-ghost btn-sm"
               onClick={() => {
                 setDevices(clone(initialDevices))
+                setSelected(4)
                 setCounter(1)
+                setMessage(initialMessage)
               }}
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Activity, Cpu, HardDrive, Pause, Play, RotateCcw } from 'lucide-react'
+import { Activity, Cpu, HardDrive, Pause, Play, RotateCcw, Timer } from 'lucide-react'
 import type { LText } from '../../types'
 import { BilingualProse } from '../ui/Text'
+import { useLanguage } from '../../context/LanguageContext'
 import { cn } from '../../lib/cn'
 import { VisualFrame } from './VisualFrame'
 
-type Mode = 'uniprogramming' | 'multiprogramming'
+type Mode = 'uniprogramming' | 'multiprogramming' | 'timesharing'
 type SegmentType = 'cpu' | 'io'
 
 interface Segment {
@@ -16,14 +17,20 @@ interface Segment {
 }
 
 interface Schedule {
+  label: string
+  labelAr: string
   max: number
+  firstResponseB: string
   segments: Segment[]
   explanation: LText
 }
 
 const schedules: Record<Mode, Schedule> = {
   uniprogramming: {
+    label: 'Uniprogramming',
+    labelAr: 'برنامج واحد',
     max: 24,
+    firstResponseB: '12s',
     segments: [
       { job: 'A', type: 'cpu', start: 0, end: 4 },
       { job: 'A', type: 'io', start: 4, end: 8 },
@@ -33,12 +40,15 @@ const schedules: Record<Mode, Schedule> = {
       { job: 'B', type: 'cpu', start: 20, end: 24 },
     ],
     explanation: {
-      en: 'One job runs at a time. During each I/O wait the CPU has nothing else resident to run, so it sits idle. Same work, more wall-clock time.',
-      ar: 'مهمة واحدة (`job`) بس بتشتغل في المرة. وقت انتظار الـ I/O مفيش مهمة تانية موجودة في الذاكرة تشغّل الـ CPU، فبيفضل `idle`. نفس الشغل بس وقت أطول.',
+      en: 'Only one job resides in memory at a time (Job B stays on disk in the job pool until A finishes). During each I/O wait, the CPU sits idle — wasting 33% of CPU time.',
+      ar: 'مهمة واحدة بس بتكون في الـ memory في المرة (Job B مستنية على الـ disk في الـ job pool لحد ما A تخلص). وقت كل انتظار I/O الـ CPU بيقف idle ويضيع تلت وقته.',
     },
   },
   multiprogramming: {
+    label: 'Multiprogramming',
+    labelAr: 'تعدد البرامج',
     max: 16,
+    firstResponseB: '4s',
     segments: [
       { job: 'A', type: 'cpu', start: 0, end: 4 },
       { job: 'A', type: 'io', start: 4, end: 8 },
@@ -48,8 +58,30 @@ const schedules: Record<Mode, Schedule> = {
       { job: 'B', type: 'cpu', start: 12, end: 16 },
     ],
     explanation: {
-      en: 'When A waits for I/O, B is already in memory and ready. The CPU stays busy, so both jobs finish sooner. On one CPU, they are interleaved — not literally executing at the same instant.',
-      ar: 'لما `A` تستنى الـ I/O، بتكون `B` موجودة في الـ memory وجاهزة. الـ CPU بيفضل مشغول والـ jobs بتخلص أسرع. على CPU واحد التنفيذ متداخل — مش شغالين في نفس اللحظة حرفيًا.',
+      en: 'Both A and B reside in memory. The instant A waits for I/O, the OS switches the CPU to B — pushing CPU utilization to 100% and cutting total time from 24s to 16s.',
+      ar: 'العمليتين A وB مقيمين في الـ memory. أول ما A تستنى الـ I/O، نظام التشغيل بيحوّل الـ CPU فورًا إلى B — فاستغلال الـ CPU بيوصل 100% والوقت الكلي يقل من 24 لـ 16 ثانية.',
+    },
+  },
+  timesharing: {
+    label: 'Time-Sharing (q = 2s)',
+    labelAr: 'مشاركة الوقت',
+    max: 18,
+    firstResponseB: '2s',
+    segments: [
+      { job: 'A', type: 'cpu', start: 0, end: 2 },
+      { job: 'B', type: 'cpu', start: 2, end: 4 },
+      { job: 'A', type: 'cpu', start: 4, end: 6 },
+      { job: 'A', type: 'io', start: 6, end: 10 },
+      { job: 'B', type: 'cpu', start: 6, end: 8 },
+      { job: 'B', type: 'io', start: 8, end: 12 },
+      { job: 'A', type: 'cpu', start: 10, end: 12 },
+      { job: 'B', type: 'cpu', start: 12, end: 14 },
+      { job: 'A', type: 'cpu', start: 14, end: 16 },
+      { job: 'B', type: 'cpu', start: 16, end: 18 },
+    ],
+    explanation: {
+      en: 'A timer interrupt switches the CPU rapidly between A and B (every 2s here) even before A hits I/O — so User B gets interactive response in 2s instead of waiting 4s or 12s.',
+      ar: 'الـ timer interrupt بيبدّل الـ CPU بسرعة بين A وB (كل ثانيتين هنا) حتى قبل ما A توصل للـ I/O — فمستخدم B بياخد استجابة تفاعلية خلال ثانيتين بدل ما يستنى 4 أو 12 ثانية.',
     },
   },
 }
@@ -66,15 +98,7 @@ function cpuBusySeconds(mode: Mode): number {
     .reduce((total, segment) => total + (segment.end - segment.start), 0)
 }
 
-function JobLane({
-  job,
-  mode,
-  time,
-}: {
-  job: 'A' | 'B'
-  mode: Mode
-  time: number
-}) {
+function JobLane({ job, mode, time }: { job: 'A' | 'B'; mode: Mode; time: number }) {
   const segments = schedules[mode].segments.filter((segment) => segment.job === job)
   return (
     <div className="grid grid-cols-[3.5rem_1fr] items-center gap-2">
@@ -88,14 +112,12 @@ function JobLane({
               key={`${segment.job}-${segment.type}-${index}`}
               className={cn(
                 'absolute inset-y-0 flex items-center justify-center border-e border-ink-950/60 font-mono text-[0.62rem] font-semibold transition-all duration-300',
-                isCpu
-                  ? 'bg-cyan-neon/22 text-cyan-100'
-                  : 'bg-violet-neon/22 text-violet-100',
-                active ? 'z-10 brightness-125 ring-1 ring-inset ring-white/20' : 'opacity-55',
+                isCpu ? 'bg-cyan-neon/22 text-cyan-100' : 'bg-violet-neon/22 text-violet-100',
+                active ? 'z-10 brightness-125 ring-1 ring-inset ring-white/25' : 'opacity-55',
               )}
               style={{ left: pct(segment.start), width: pct(segment.end - segment.start) }}
             >
-              {segment.end - segment.start >= 3 ? (isCpu ? 'CPU' : 'I/O') : ''}
+              {segment.end - segment.start >= 2 ? (isCpu ? 'CPU' : 'I/O') : ''}
             </div>
           )
         })}
@@ -105,6 +127,7 @@ function JobLane({
 }
 
 export function MultiprogrammingVisual({ title, hint }: { title: LText; hint?: LText }) {
+  const { isArabic } = useLanguage()
   const [mode, setMode] = useState<Mode>('uniprogramming')
   const [time, setTime] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -117,7 +140,7 @@ export function MultiprogrammingVisual({ title, hint }: { title: LText; hint?: L
       setPlaying(false)
       return
     }
-    const timer = window.setTimeout(() => setTime((value) => value + 1), 550)
+    const timer = window.setTimeout(() => setTime((value) => value + 1), 520)
     return () => window.clearTimeout(timer)
   }, [playing, time, schedule.max])
 
@@ -137,46 +160,58 @@ export function MultiprogrammingVisual({ title, hint }: { title: LText; hint?: L
     (segment) => segment.job === 'B' && time >= segment.start && time < segment.end,
   )
 
+  const jobBStatus = () => {
+    if (jobB) return jobB.type === 'cpu' ? 'on CPU' : 'waiting for I/O'
+    if (mode === 'uniprogramming' && time < 12) return 'waiting on disk (job pool)'
+    if (mode !== 'uniprogramming' && time < 16) return 'ready in memory'
+    return 'done'
+  }
+
   return (
     <VisualFrame title={title} hint={hint}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex rounded-lg border border-line bg-ink-900/70 p-0.5" role="group" aria-label="Execution mode">
-          {(['uniprogramming', 'multiprogramming'] as const).map((candidate) => (
+        <div className="flex flex-wrap rounded-lg border border-line bg-ink-900/70 p-0.5" role="group" aria-label="Execution mode">
+          {(['uniprogramming', 'multiprogramming', 'timesharing'] as const).map((candidate) => (
             <button
               key={candidate}
               type="button"
               onClick={() => switchMode(candidate)}
               className={cn(
-                'rounded-md px-2.5 py-1 text-[0.76rem] font-semibold capitalize transition-colors',
+                'rounded-md px-2.5 py-1 text-[0.76rem] font-semibold transition-colors',
                 mode === candidate
                   ? 'bg-cyan-neon/15 text-cyan-neon'
                   : 'text-mist-400 hover:text-mist-100',
               )}
               aria-pressed={mode === candidate}
             >
-              {candidate}
+              {schedules[candidate].label}
+              {isArabic ? ` · ${schedules[candidate].labelAr}` : ''}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <span className="badge badge-teal">
             <Activity className="h-3 w-3" aria-hidden="true" />
             {utilization}% CPU busy
           </span>
-          <span className="badge">
-            {schedule.max}s total
+          <span className="badge badge-amber">
+            <Timer className="h-3 w-3" aria-hidden="true" />
+            Job B 1st response: {schedule.firstResponseB}
           </span>
+          <span className="badge">{schedule.max}s total</span>
         </div>
       </div>
 
-      <div className="mt-3 rounded-xl border border-line-soft bg-ink-950/50 p-3">
+      <div className="mt-3 rounded-xl border border-line-soft bg-ink-950/50 p-3" dir="ltr">
         <div className="mb-2 grid grid-cols-[3.5rem_1fr] items-center gap-2">
           <span className="whitespace-nowrap font-mono text-[0.75rem] text-mist-400">CPU</span>
           <div className="relative h-9 overflow-hidden rounded-md border border-line-soft bg-ink-900/70">
             {(() => {
               let cursor = 0
               const items: React.ReactNode[] = []
-              for (const segment of schedule.segments.filter((entry) => entry.type === 'cpu').sort((a, b) => a.start - b.start)) {
+              for (const segment of schedule.segments
+                .filter((entry) => entry.type === 'cpu')
+                .sort((a, b) => a.start - b.start)) {
                 if (segment.start > cursor) {
                   items.push(
                     <div
@@ -194,7 +229,7 @@ export function MultiprogrammingVisual({ title, hint }: { title: LText; hint?: L
                     key={`cpu-${segment.start}-${segment.job}`}
                     className={cn(
                       'absolute inset-y-0 flex items-center justify-center border-e border-ink-950/60 bg-cyan-neon/20 font-mono text-[0.65rem] font-semibold text-cyan-100 transition-all duration-300',
-                      active ? 'z-10 brightness-125 ring-1 ring-inset ring-white/20' : 'opacity-55',
+                      active ? 'z-10 brightness-125 ring-1 ring-inset ring-white/25' : 'opacity-55',
                     )}
                     style={{ left: pct(segment.start), width: pct(segment.end - segment.start) }}
                   >
@@ -249,8 +284,12 @@ export function MultiprogrammingVisual({ title, hint }: { title: LText; hint?: L
             setPlaying((value) => !value)
           }}
         >
-          {playing ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
-          {playing ? 'Pause' : time >= schedule.max - 1 ? 'Replay' : 'Run'}
+          {playing ? (
+            <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <Play className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+          {playing ? (isArabic ? 'إيقاف · Pause' : 'Pause') : time >= schedule.max - 1 ? 'Replay' : isArabic ? 'تشغيل · Run' : 'Run'}
         </button>
         <button
           type="button"
@@ -261,7 +300,7 @@ export function MultiprogrammingVisual({ title, hint }: { title: LText; hint?: L
           }}
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          Reset
+          {isArabic ? 'إعادة · Reset' : 'Reset'}
         </button>
         <div className="flex min-w-[12rem] flex-1 items-center gap-2">
           <label htmlFor="multiprogramming-time" className="sr-only">
@@ -301,9 +340,9 @@ export function MultiprogrammingVisual({ title, hint }: { title: LText; hint?: L
         <div className="rounded-lg border border-line-soft bg-ink-900/55 px-3 py-2">
           <p className="font-mono text-[0.65rem] uppercase tracking-wider text-mist-500">Job status</p>
           <p className="mt-0.5 text-[0.82rem] font-medium text-mist-100">
-            A: {jobA ? (jobA.type === 'cpu' ? 'on CPU' : 'waiting for I/O') : time >= 12 ? 'done' : 'not started'}
+            A: {jobA ? (jobA.type === 'cpu' ? 'on CPU' : 'waiting for I/O') : time >= 14 ? 'done' : 'ready in memory'}
             <span className="mx-1.5 text-line">·</span>
-            B: {jobB ? (jobB.type === 'cpu' ? 'on CPU' : 'waiting for I/O') : mode === 'uniprogramming' && time < 12 ? 'waiting in memory' : time >= 16 ? 'done' : 'not started'}
+            B: {jobBStatus()}
           </p>
         </div>
       </div>

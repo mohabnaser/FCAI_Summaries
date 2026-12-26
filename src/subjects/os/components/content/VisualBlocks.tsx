@@ -1,17 +1,17 @@
 import { Fragment } from 'react'
 import {
-  AlertTriangle,
   Brain,
   Check,
   ChevronDown,
   ChevronRight,
+  Lightbulb,
   ListOrdered,
   Sigma,
   Sparkles,
 } from 'lucide-react'
 import type { Block, LText, Tone } from '../../types'
 import { useLanguage } from '../../context/LanguageContext'
-import { BilingualInline, BilingualProse, RichText, hasDistinctArabic } from '../ui/Text'
+import { BilingualCell, BilingualInline, BilingualProse, RichText, hasDistinctArabic } from '../ui/Text'
 import { cn } from '../../lib/cn'
 import { Icon, toneClasses, toneCycle } from './icons'
 
@@ -32,29 +32,41 @@ function ArabicLine({ text, className }: { text?: LText; className?: string }) {
   )
 }
 
-/** Crisp inline Exam Trap strip embedded right inside a concept block. */
+/** Crisp inline Key Distinction / Common Pitfall strip embedded inside a concept block. */
 export function InlineTrapStrip({ trap }: { trap?: LText }) {
+  const { isArabic } = useLanguage()
   if (!trap) return null
   return (
-    <div className="vb-trap" role="note" aria-label="Exam trap">
-      <AlertTriangle className="mt-0.5 h-4 w-4 flex-none text-amber-neon" aria-hidden="true" />
+    <div className="vb-trap" role="note" aria-label="Key distinction">
+      <Lightbulb className="mt-0.5 h-4 w-4 flex-none text-amber-neon" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.13em] text-amber-neon">
-          Exam trap
+          {isArabic ? 'Key distinction · تمييز مهم' : 'Key distinction'}
         </p>
         <div className="mt-1 text-[0.92rem] leading-relaxed text-mist-100">
-          <BilingualInline text={trap} />
+          <BilingualCell text={trap} />
         </div>
       </div>
     </div>
   )
 }
 
-function BlockHeading({ title, intro, label }: { title?: LText; intro?: LText; label: string }) {
+function BlockHeading({
+  title,
+  intro,
+  label,
+  labelAr,
+}: {
+  title?: LText
+  intro?: LText
+  label: string
+  labelAr?: string
+}) {
+  const { isArabic } = useLanguage()
   if (!title && !intro) return null
   return (
     <header className="mb-4">
-      <p className="vb-label">{label}</p>
+      <p className="vb-label">{isArabic && labelAr ? `${label} · ${labelAr}` : label}</p>
       {title ? (
         <>
           <h3 className="concept-heading mt-1.5">
@@ -86,7 +98,7 @@ export function CardsBlock({ block }: { block: BlockOf<'cards'> }) {
   const columns = block.columns ?? (block.items.length >= 4 && block.items.length % 3 !== 0 ? 2 : 3)
   return (
     <section>
-      <BlockHeading title={block.title} intro={block.intro} label="Concept map" />
+      <BlockHeading title={block.title} intro={block.intro} label="Concept map" labelAr="خريطة المفاهيم" />
       <ul className={cn('grid gap-3 sm:grid-cols-2', columnClass[columns])}>
         {block.items.map((item, index) => {
           const tone = toneClasses[toneAt(item.tone, index)]
@@ -146,7 +158,7 @@ export function CardsBlock({ block }: { block: BlockOf<'cards'> }) {
 export function FlowBlock({ block }: { block: BlockOf<'flow'> }) {
   return (
     <section className="vb-panel">
-      <BlockHeading title={block.title} label="Step by step" />
+      <BlockHeading title={block.title} label="Step by step" labelAr="خطوة بخطوة" />
       <ol className="flex flex-col gap-2 lg:flex-row lg:items-stretch">
         {block.steps.map((step, index) => {
           const tone = toneClasses[toneAt(step.tone, index)]
@@ -199,7 +211,7 @@ export function FlowBlock({ block }: { block: BlockOf<'flow'> }) {
 export function LayersBlock({ block }: { block: BlockOf<'layers'> }) {
   return (
     <section className="vb-panel">
-      <BlockHeading title={block.title} label="Layered view" />
+      <BlockHeading title={block.title} label="Layered view" labelAr="عرض طبقي" />
       <div className={cn('grid gap-3', block.axis && 'grid-cols-[auto_minmax(0,1fr)]')}>
         {block.axis ? (
           <div className="flex flex-col items-center py-1 font-mono text-[0.7rem] text-mist-400" aria-hidden="true">
@@ -258,6 +270,7 @@ export function LayersBlock({ block }: { block: BlockOf<'layers'> }) {
 }
 
 export function VersusBlock({ block }: { block: BlockOf<'versus'> }) {
+  const { isArabic } = useLanguage()
   const left = toneClasses[block.left.tone ?? 'cyan']
   const right = toneClasses[block.right.tone ?? 'violet']
   const sides = [
@@ -266,7 +279,7 @@ export function VersusBlock({ block }: { block: BlockOf<'versus'> }) {
   ]
   return (
     <section className="vb-panel">
-      <BlockHeading title={block.title} label="Side by side" />
+      <BlockHeading title={block.title} label="Side by side" labelAr="مقارنة مباشرة" />
       <div className="hidden gap-3 md:grid md:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)]">
         <span />
         {sides.map(({ side, tone }) => (
@@ -283,19 +296,19 @@ export function VersusBlock({ block }: { block: BlockOf<'versus'> }) {
         {block.rows.map((row, rowIndex) => {
           const aspectKey = typeof row.aspect === 'string' ? `${row.aspect}-${rowIndex}` : `${row.aspect.en}-${rowIndex}`
           return (
-            <div key={aspectKey} className="grid gap-2 py-3 md:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-3">
-              <dt className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-mist-400 md:pt-1">
-                {typeof row.aspect === 'string' ? row.aspect : <BilingualInline text={row.aspect} />}
+            <div key={aspectKey} className="grid gap-2.5 py-3.5 md:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-4">
+              <dt className="font-mono text-[0.72rem] font-semibold uppercase tracking-[0.11em] text-mist-300 md:pt-1">
+                {typeof row.aspect === 'string' ? row.aspect : <BilingualCell text={row.aspect} />}
               </dt>
               {[
                 { text: row.left, ...sides[0] },
                 { text: row.right, ...sides[1] },
               ].map(({ text, side, tone }) => (
-                <dd key={side.title} className="flex items-start gap-2.5 text-[0.95rem] leading-relaxed text-mist-200">
+                <dd key={side.title} className="flex items-start gap-2.5 text-[0.94rem] leading-relaxed text-mist-200">
                   <span className={cn('mt-[0.55em] h-2 w-2 flex-none rounded-full', tone.solid)} aria-hidden="true" />
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     <span className={cn('me-1.5 font-semibold md:hidden', tone.text)}>{side.title}:</span>
-                    <BilingualInline text={text} />
+                    <BilingualCell text={text} />
                   </span>
                 </dd>
               ))}
@@ -306,9 +319,9 @@ export function VersusBlock({ block }: { block: BlockOf<'versus'> }) {
       {block.verdict ? (
         <div className="mt-3 flex items-start gap-3 rounded-xl border border-amber-neon/25 bg-amber-neon/[0.05] px-4 py-3">
           <Sparkles className="mt-1 h-4 w-4 flex-none text-amber-neon" aria-hidden="true" />
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="font-mono text-[0.66rem] font-semibold uppercase tracking-[0.13em] text-amber-neon">
-              Bottom line
+              {isArabic ? 'Bottom line · الخلاصة' : 'Bottom line'}
             </p>
             <BilingualProse text={block.verdict} className="mt-1 text-[0.96rem]" />
           </div>
@@ -322,7 +335,7 @@ export function VersusBlock({ block }: { block: BlockOf<'versus'> }) {
 export function StatsBlock({ block }: { block: BlockOf<'stats'> }) {
   return (
     <section>
-      <BlockHeading title={block.title} label="Numbers to remember" />
+      <BlockHeading title={block.title} label="Numbers to remember" labelAr="أرقام أساسية" />
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {block.items.map((item, index) => {
           const tone = toneClasses[toneAt(item.tone, index)]
@@ -432,6 +445,7 @@ export function FormulaBlock({ block }: { block: BlockOf<'formula'> }) {
 
 /** Static step-by-step execution trace table (always visible & print-friendly). */
 export function TraceBlock({ block }: { block: BlockOf<'trace'> }) {
+  const { isArabic } = useLanguage()
   return (
     <figure className="relative overflow-hidden rounded-2xl border border-line bg-ink-900/40 shadow-lg">
       <span
@@ -442,7 +456,7 @@ export function TraceBlock({ block }: { block: BlockOf<'trace'> }) {
         <div className="flex items-center gap-2">
           <span className="content-card-tag !border-violet-neon/35 !bg-violet-neon/10 !text-violet-neon">
             <ListOrdered className="h-3 w-3" aria-hidden="true" />
-            Step-by-step trace
+            {isArabic ? 'Step-by-step trace · تتبع خطوة بخطوة' : 'Step-by-step trace'}
           </span>
         </div>
         {block.title ? (
@@ -460,16 +474,27 @@ export function TraceBlock({ block }: { block: BlockOf<'trace'> }) {
         ) : null}
       </figcaption>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] border-collapse text-left text-[0.9rem]">
+        <table className="atlas-table w-full min-w-[34rem] border-collapse text-left text-[0.9rem]">
           <thead>
             <tr className="border-b border-line bg-ink-800/90">
               {block.headers.map((header, headerIndex) => (
                 <th
                   key={`${typeof header === 'string' ? header : header.en}-${headerIndex}`}
                   scope="col"
-                  className="px-4 py-3 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-mist-200"
+                  className="px-4 py-3 align-top font-mono text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-mist-200"
                 >
-                  {typeof header === 'string' ? header : <BilingualInline text={header} />}
+                  {typeof header === 'string' ? (
+                    header
+                  ) : (
+                    <span className="block">
+                      <span>{header.en}</span>
+                      {isArabic && hasDistinctArabic(header) ? (
+                        <span className="table-header-ar" lang="ar" dir="rtl">
+                          {header.ar}
+                        </span>
+                      ) : null}
+                    </span>
+                  )}
                 </th>
               ))}
             </tr>
@@ -495,7 +520,7 @@ export function TraceBlock({ block }: { block: BlockOf<'trace'> }) {
                       row.highlight && cellIndex === 0 && 'border-s-2 border-s-amber-neon text-amber-neon',
                     )}
                   >
-                    <BilingualInline text={cell} />
+                    <BilingualCell text={cell} />
                   </td>
                 ))}
               </tr>
@@ -513,10 +538,11 @@ export function TraceBlock({ block }: { block: BlockOf<'trace'> }) {
 }
 
 export function RecapBlock({ block }: { block: BlockOf<'recap'> }) {
+  const { isArabic } = useLanguage()
   return (
     <section className="rounded-2xl border border-teal-neon/25 bg-gradient-to-br from-teal-neon/[0.06] via-ink-900/40 to-ink-950/60 p-5 sm:p-6">
       <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-teal-neon">
-        30-second recap
+        {isArabic ? '30-second recap · ملخص سريع' : '30-second recap'}
       </p>
       <h3 className="mt-1.5 font-display text-[1.2rem] font-semibold text-mist-50">
         <RichText text={block.title?.en ?? 'Remember this part in 30 seconds'} />
@@ -531,8 +557,8 @@ export function RecapBlock({ block }: { block: BlockOf<'recap'> }) {
             >
               <Check className="h-3 w-3 text-teal-neon" aria-hidden="true" />
             </span>
-            <span className="text-[0.94rem] leading-relaxed text-mist-200">
-              <BilingualInline text={item} />
+            <span className="min-w-0 flex-1 text-[0.94rem] leading-relaxed text-mist-200">
+              <BilingualCell text={item} />
             </span>
           </li>
         ))}

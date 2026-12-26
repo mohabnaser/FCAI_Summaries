@@ -82,32 +82,32 @@ export const chapterMeta: ChapterMeta = {
   },
   checklist: [
     {
-      en: '**OS & Kernel:** intermediary (convenient + efficient), resource allocator + control program; the ==kernel== is the one program running at all times and supports loadable modules.',
-      ar: '**الـ OS والـ Kernel:** وسيط يجمع بين الراحة والكفاءة، ويشتغل كـ resource allocator مع control program؛ والـ ==kernel== هو البرنامج الوحيد الشغّال طول الوقت ويدعم تحميل modules أثناء التشغيل.',
+      en: '**OS & Kernel:** intermediary between users/applications and **hardware** (convenient + efficient), resource allocator + control program; the ==kernel== is the one program running at all times.',
+      ar: '**الـ OS والـ Kernel:** وسيط بين المستخدم والتطبيقات وبين الـ **hardware** (راحة + كفاءة)، وموزّع موارد وبرنامج تحكم؛ والـ ==kernel== هو البرنامج الوحيد الشغّال طول الوقت.',
     },
     {
-      en: '**Boot & Interrupts:** ==bootstrap program== in ROM/EPROM (firmware) initializes hardware and loads the kernel (**system boot**); hardware interrupts come from devices while ==traps/exceptions== are software-generated (error or system call).',
-      ar: '**الـ Boot والـ Interrupts:** الـ ==bootstrap program== (في ROM أو EPROM كـ firmware) بيهيّئ الـ hardware ويحمّل الـ kernel (**system boot**)؛ والـ hardware interrupt بييجي من جهاز أما الـ ==trap/exception== فبيتولّد من الـ software (بسبب خطأ أو system call).',
+      en: '**Boot & Interrupts:** ==bootstrap program== in ROM/EPROM (firmware, never RAM) initializes hardware and loads the kernel (**system boot**); hardware interrupts come from devices while ==traps/exceptions== are software-generated (error or purposeful system call).',
+      ar: '**الـ Boot والـ Interrupts:** الـ ==bootstrap program== (في ROM أو EPROM مش RAM) بيهيّئ الـ hardware ويحمّل الـ kernel (**system boot**)؛ والـ hardware interrupt من جهاز أما الـ ==trap/exception== فمن الـ software (خطأ أو system call متعمّد).',
     },
     {
-      en: '**Storage & Caching:** ==main memory== is the **only large** storage the CPU accesses directly; ==caching== temporarily copies in-use data from slower to faster storage; multiprocessors require hardware **cache coherency**.',
-      ar: '**الـ Storage والـ Caching:** الـ ==main memory== هي الوسط التخزيني **الكبير الوحيد** اللي الـ CPU بيوصله مباشرة؛ والـ ==caching== بينسخ البيانات المستخدمة مؤقتًا لمستوى أسرع؛ والـ multiprocessors بتحتاج **cache coherency** في الـ hardware.',
+      en: '**Storage & Caching:** ==main memory== is the **only large** storage the CPU accesses directly; secondary storage is **nonvolatile**; ==caching== temporarily copies in-use data into faster storage; multiprocessors enforce hardware **cache coherency**.',
+      ar: '**الـ Storage والـ Caching:** الـ ==main memory== هي الوسط التخزيني **الكبير الوحيد** اللي الـ CPU بيوصله مباشرة؛ والتخزين الثانوي **غير متطاير**؛ والـ ==caching== ينسخ البيانات المستخدمة مؤقتًا لمستوى أسرع مع **cache coherency** في الـ hardware.',
     },
     {
       en: '**I/O & DMA:** one ==device driver== per controller behind a common kernel interface; **synchronous I/O** waits for completion while **asynchronous I/O** returns immediately; ==DMA== serves high-speed devices with **one interrupt per block**.',
-      ar: '**الـ I/O والـ DMA:** كل controller ليه ==device driver== خاص بيه ورا واجهة موحّدة للـ kernel؛ والـ **synchronous I/O** بيستنى الانتهاء عكس الـ **asynchronous I/O**؛ والـ ==DMA== للأجهزة السريعة وبيعمل **interrupt واحد لكل block**.',
+      ar: '**الـ I/O والـ DMA:** كل controller ليه ==device driver== خاص بيه ورا واجهة موحّدة؛ الـ **synchronous I/O** يستنى الانتهاء عكس الـ **asynchronous I/O**؛ والـ ==DMA== للأجهزة السريعة بـ **interrupt واحد لكل block**.',
     },
     {
-      en: '**Architecture & Multiprogramming:** multiprocessors **share** bus, clock, memory, and peripherals (AMP/SMP); ==multiprogramming== maximizes CPU utilization (**degree** = processes in memory); ==time-sharing== uses rapid timer switching for response `< 1 s`.',
-      ar: '**المعمارية والـ Multiprogramming:** الـ multiprocessors **بتشارك** الـ bus والـ clock والـ memory والـ peripherals؛ والـ ==multiprogramming== هدفه أقصى استغلال للـ CPU (**degree** = عدد الـ processes في الـ memory)؛ والـ ==time-sharing== بيبدّل سريعًا بالـ timer لاستجابة أقل من ثانية.',
+      en: '**Architecture & Multiprogramming:** multiprocessors **share** bus, clock, memory, and peripherals (SMP is most common; **multi-core** is faster on-chip); ==multiprogramming== maximizes CPU utilization; ==time-sharing== uses rapid timer switching for response `< 1 s`.',
+      ar: '**المعمارية والـ Multiprogramming:** الـ multiprocessors **بتشارك** الـ bus والـ clock والـ memory والـ peripherals (والـ SMP الأكثر شيوعًا، والـ **multi-core** أسرع جوه الشريحة)؛ والـ ==multiprogramming== يعظّم استغلال الـ CPU؛ والـ ==time-sharing== بالـ timer لاستجابة `< 1 s`.',
     },
     {
-      en: '**Dual Mode & Timer:** two basic modes (**user** and **kernel**) via a hardware ==mode bit==; ==privileged instructions== run **only in kernel mode**; system calls trap to kernel and return to user; the **timer** prevents infinite loops.',
-      ar: '**الـ Dual Mode والـ Timer:** وضعين أساسيين (**user** مع **kernel**) عن طريق ==mode bit== في الـ hardware؛ والـ ==privileged instructions== بتشتغل في **kernel mode بس**؛ والـ system call بتدخل الـ kernel وترجع user؛ والـ **timer** بيمنع الـ infinite loops.',
+      en: '**Dual Mode & Timer:** two basic modes (**user = 1**, **kernel = 0**) via a hardware ==mode bit==; ==privileged instructions== run **only in kernel mode**; system calls trap to kernel and return to user; the **timer** prevents infinite loops.',
+      ar: '**الـ Dual Mode والـ Timer:** وضعان أساسيان (**user = 1** و**kernel = 0**) بـ ==mode bit== في الـ hardware؛ والـ ==privileged instructions== في **kernel mode فقط**؛ والـ **timer** يمنع الـ infinite loops.',
     },
     {
-      en: '**Resources & Virtualization:** a ==process== is an active program in execution (one PC per thread); the OS abstracts media into ==files==; **protection** controls access while **security** defends against attacks; a ==virtual machine== abstracts **one** computer into **several** environments.',
-      ar: '**الموارد والـ Virtualization:** الـ ==process== هي برنامج قيد التنفيذ (لكل thread فيها PC خاص بيه)؛ والـ OS بيجرّد وسائط التخزين لـ ==files==؛ والـ **protection** للتحكم في الصلاحيات أما الـ **security** فللدفاع ضد الهجمات؛ والـ ==virtual machine== بتجرّد **جهاز واحد** لـ **عدة بيئات تشغيل**.',
+      en: '**Resources & Virtualization:** a ==process== is an active program in execution (**one PC per thread**); the OS abstracts media into ==files==; **protection** controls access while **security** defends against attacks; a ==virtual machine== abstracts **one** computer into **several** environments.',
+      ar: '**الموارد والـ Virtualization:** الـ ==process== برنامج قيد التنفيذ (**PC مستقل لكل thread**)؛ والـ OS يجرّد الوسائط لـ ==files==؛ الـ **protection** للتحكم في الوصول والـ **security** للدفاع ضد الهجمات؛ والـ ==virtual machine== تجرّد **جهاز واحد** لـ **عدة بيئات**.',
     },
   ],
   slideCount: 57,

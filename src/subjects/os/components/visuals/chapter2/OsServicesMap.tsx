@@ -1,112 +1,280 @@
 import { useState } from 'react'
 import type { LText } from '../../../types'
+import { useLanguage } from '../../../context/LanguageContext'
 import { BilingualProse } from '../../ui/Text'
 import { cn } from '../../../lib/cn'
 import { VisualFrame } from '../VisualFrame'
 
 type Family = 'user' | 'system'
 
-const services: Array<{ name: string; family: Family; text: LText }> = [
-  { name: 'program execution', family: 'user', text: { en: 'Load a program into memory, run it, and end it normally or abnormally.', ar: 'تحميل البرنامج في الـ memory وتشغيله وإنهاؤه بشكل طبيعي (`normally`) أو غير طبيعي (`abnormally`).' } },
-  { name: 'I/O operations', family: 'user', text: { en: 'A running program may need I/O to a file or an I/O device.', ar: 'البرنامج الشغال ممكن يحتاج I/O لـ file أو I/O device.' } },
-  { name: 'file systems', family: 'user', text: { en: 'Read, write, create, delete, search and list files and directories; manage permissions.', ar: 'قراءة وكتابة وإنشاء وحذف وبحث وعرض الـ files والـ directories؛ وإدارة الصلاحيات.' } },
-  { name: 'communication', family: 'user', text: { en: 'Processes exchange information — via shared memory or message passing.', ar: 'الـ processes بتتبادل معلومات — بالـ shared memory أو الـ message passing.' } },
-  { name: 'resource allocation', family: 'system', text: { en: 'Allocate CPU cycles, main memory, file storage and I/O devices among concurrent users and jobs.', ar: 'توزيع الـ CPU cycles والـ main memory والـ file storage والـ I/O devices على المستخدمين والـ jobs المتزامنة.' } },
-  { name: 'accounting', family: 'system', text: { en: 'Track which users use how much and what kinds of resources.', ar: 'متابعة مين بيستخدم قد إيه ونوع إيه من الموارد.' } },
-  { name: 'error detection', family: 'user', text: { en: 'Detect errors in CPU and memory hardware, I/O devices and user programs, and act on them.', ar: 'اكتشاف الأخطاء في الـ CPU والـ memory والـ I/O devices وبرامج المستخدم والتصرف فيها.' } },
-  { name: 'protection and security', family: 'system', text: { en: 'Control all access to resources; authenticate users; defend I/O devices from invalid access.', ar: 'التحكم في كل وصول للموارد؛ والتحقق من المستخدمين؛ وحماية الأجهزة من الوصول الغلط.' } },
+interface ServiceEntry {
+  id: string
+  name: string
+  family: Family
+  text: LText
+}
+
+const uiService: ServiceEntry = {
+  id: 'user-interface',
+  name: 'user interfaces (GUI · batch · command line)',
+  family: 'user',
+  text: {
+    en: 'Almost all operating systems have a user interface — varying between Command-Line Interface (CLI), Batch, and Graphics User Interface (GUI).',
+    ar: 'تقريبًا كل أنظمة التشغيل لها واجهة مستخدم تتنوع بين سطر الأوامر (CLI) والـ Batch والواجهة الرسومية (GUI).',
+  },
+}
+
+const primaryServices: ServiceEntry[] = [
+  {
+    id: 'program-execution',
+    name: 'program execution',
+    family: 'user',
+    text: {
+      en: 'Load a program into memory, run it, and end execution normally or abnormally (indicating error).',
+      ar: 'تحميل البرنامج في الـ memory وتشغيله وإنهاؤه بشكل طبيعي (normally) أو غير طبيعي (abnormally) عند حدوث خطأ.',
+    },
+  },
+  {
+    id: 'io-operations',
+    name: 'I/O operations',
+    family: 'user',
+    text: {
+      en: 'A running program may require I/O, which may involve a file or an I/O device.',
+      ar: 'البرنامج الشغّال ممكن يحتاج عمليات I/O للتعامل مع ملف أو جهاز I/O.',
+    },
+  },
+  {
+    id: 'file-systems',
+    name: 'file systems',
+    family: 'user',
+    text: {
+      en: 'Read, write, create, delete, search, and list files and directories; manage access permissions.',
+      ar: 'قراءة وكتابة وإنشاء وحذف وبحث وعرض الملفات والمجلدات، مع إدارة الصلاحيات.',
+    },
+  },
+  {
+    id: 'communication',
+    name: 'communication',
+    family: 'user',
+    text: {
+      en: 'Processes exchange information on the same computer or over a network — via shared memory or message passing (packets moved by the OS).',
+      ar: 'تبادل المعلومات بين الـ processes على نفس الجهاز أو عبر الشبكة — عبر shared memory أو message passing (حزم ينقلها الـ OS).',
+    },
+  },
+  {
+    id: 'resource-allocation',
+    name: 'resource allocation',
+    family: 'system',
+    text: {
+      en: 'Allocate CPU cycles, main memory, file storage (special allocation code) and I/O devices (general request/release code) among concurrent users and jobs.',
+      ar: 'توزيع الـ CPU cycles والـ main memory والـ file storage وأجهزة الـ I/O بين المستخدمين والـ jobs المتزامنة.',
+    },
+  },
+  {
+    id: 'accounting',
+    name: 'accounting',
+    family: 'system',
+    text: {
+      en: 'Keep track of which users use how much and what kinds of computer resources.',
+      ar: 'متابعة وتسجيل أي مستخدم يستخدم كمًا ونوعًا من موارد الكمبيوتر.',
+    },
+  },
 ]
 
-const familyStyle: Record<Family, { chip: string; label: string; text: LText }> = {
+const bottomServices: ServiceEntry[] = [
+  {
+    id: 'error-detection',
+    name: 'error detection',
+    family: 'user',
+    text: {
+      en: 'Constant awareness of errors in CPU/memory hardware, I/O devices, or user programs; takes appropriate action and offers debugging facilities.',
+      ar: 'مراقبة مستمرة لأخطاء الـ CPU والـ memory وأجهزة الـ I/O وبرامج المستخدم واتخاذ الإجراء المناسب مع أدوات الـ debugging.',
+    },
+  },
+  {
+    id: 'protection-security',
+    name: 'protection and security',
+    family: 'system',
+    text: {
+      en: 'Protection controls all access to system resources; security from outsiders requires user authentication and defends external I/O devices from invalid access.',
+      ar: 'الـ Protection تتحكم في كل وصول لموارد النظام، أما الـ Security فتتطلب التحقق من هوية المستخدم وحماية أجهزة الـ I/O من الوصول غير المصرح به.',
+    },
+  },
+]
+
+const allServices: ServiceEntry[] = [uiService, ...primaryServices, ...bottomServices]
+
+const familyStyle: Record<Family, { chip: string; label: string; labelAr: string; text: LText }> = {
   user: {
     chip: 'border-teal-neon/50 bg-teal-neon/[0.1] text-teal-neon',
-    label: 'Helpful to the user',
-    text: { en: 'Functions that are helpful to the user (with the user interface itself).', ar: 'وظايف بتساعد المستخدم (ومعاها الـ user interface نفسها).' },
+    label: 'Helpful to the user (6)',
+    labelAr: 'تساعد المستخدم (6)',
+    text: {
+      en: '6 user-helpful services: UI, program execution, I/O operations, file systems, communication, and error detection.',
+      ar: '6 خدمات تساعد المستخدم: واجهة المستخدم، تنفيذ البرامج، الـ I/O، الملفات، التواصل، واكتشاف الأخطاء.',
+    },
   },
   system: {
     chip: 'border-amber-neon/50 bg-amber-neon/[0.1] text-amber-neon',
-    label: 'Efficient system operation',
-    text: { en: 'Functions that ensure the efficient operation of the system itself via resource sharing.', ar: 'وظايف بتضمن كفاءة تشغيل النظام نفسه عن طريق مشاركة الموارد.' } },
+    label: 'System efficiency (3)',
+    labelAr: 'كفاءة النظام (3)',
+    text: {
+      en: '3 system-efficiency services via resource sharing: resource allocation, accounting, and protection & security.',
+      ar: '3 خدمات لكفاءة النظام عبر مشاركة الموارد: توزيع الموارد، المحاسبة، والحماية والأمان.',
+    },
+  },
 }
 
 export function OsServicesMapVisual({ title, hint }: { title: LText; hint?: LText }) {
-  const [selected, setSelected] = useState<string | null>(null)
+  const { isArabic } = useLanguage()
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [showFamilies, setShowFamilies] = useState(false)
-  const current = services.find((service) => service.name === selected)
+  const current = allServices.find((service) => service.id === selectedId)
 
-  const band = (label: string, tone: string, children?: React.ReactNode) => (
-    <div className={cn('rounded-xl border px-3 py-2 text-center', tone)}>
-      <p className="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-mist-300">{label}</p>
-      {children}
-    </div>
-  )
+  const renderCard = (service: ServiceEntry) => {
+    const active = service.id === selectedId
+    return (
+      <button
+        key={service.id}
+        type="button"
+        onClick={() => setSelectedId(active ? null : service.id)}
+        aria-pressed={active}
+        className={cn(
+          'rounded-lg border px-2 py-2 text-[0.78rem] font-medium transition-colors',
+          showFamilies
+            ? familyStyle[service.family].chip
+            : 'border-line-soft bg-ink-950/60 text-mist-200 hover:border-line hover:text-mist-50',
+          active && 'ring-2 ring-white/30',
+        )}
+      >
+        {service.name}
+      </button>
+    )
+  }
 
   return (
     <VisualFrame
       title={title}
       hint={
         hint ?? {
-          en: 'Click any service to inspect it, or colour services by family.',
-          ar: 'اضغط على أي خدمة عشان تشوف دورها، أو لوّنهم حسب العيلتين.',
+          en: 'Click any of the 9 services (including user interfaces) to inspect it, or colour by family.',
+          ar: 'اضغط على أي خدمة من الـ 9 (بما فيها واجهات المستخدم) لعرض دورها، أو لوّنها حسب العيلتين.',
         }
       }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2" dir="ltr">
         <button
           type="button"
           onClick={() => setShowFamilies((value) => !value)}
           aria-pressed={showFamilies}
-          className={cn('btn btn-sm', showFamilies ? 'btn-primary' : 'btn-secondary')}
+          className={cn('btn btn-sm inline-flex items-center gap-1.5', showFamilies ? 'btn-primary' : 'btn-secondary')}
         >
-          {showFamilies ? 'Hide the two families' : 'Colour by family'}
+          <span>{showFamilies ? 'Hide families' : 'Colour by family (6 + 3)'}</span>
+          {isArabic ? (
+            <>
+              <span aria-hidden="true" className="opacity-50">·</span>
+              <span className="font-arabic font-normal" lang="ar" dir="rtl">
+                {showFamilies ? 'إخفاء الألوان' : 'تلوين العيلتين'}
+              </span>
+            </>
+          ) : null}
         </button>
         {showFamilies ? (
           <div className="flex flex-wrap gap-1.5 text-[0.72rem]">
-            <span className={cn('rounded-md border px-2 py-0.5', familyStyle.user.chip)}>{familyStyle.user.label}</span>
-            <span className={cn('rounded-md border px-2 py-0.5', familyStyle.system.chip)}>{familyStyle.system.label}</span>
+            <span className={cn('inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5', familyStyle.user.chip)}>
+              <span>{familyStyle.user.label}</span>
+              {isArabic ? (
+                <>
+                  <span aria-hidden="true" className="opacity-50">·</span>
+                  <span className="font-arabic" lang="ar" dir="rtl">
+                    {familyStyle.user.labelAr}
+                  </span>
+                </>
+              ) : null}
+            </span>
+            <span className={cn('inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5', familyStyle.system.chip)}>
+              <span>{familyStyle.system.label}</span>
+              {isArabic ? (
+                <>
+                  <span aria-hidden="true" className="opacity-50">·</span>
+                  <span className="font-arabic" lang="ar" dir="rtl">
+                    {familyStyle.system.labelAr}
+                  </span>
+                </>
+              ) : null}
+            </span>
           </div>
         ) : null}
       </div>
 
-      <div className="mt-4 space-y-2 rounded-xl border border-line-soft bg-ink-950/50 p-3 sm:p-4">
-        {band('user and other system programs', 'border-violet-neon/35 bg-violet-neon/[0.06]')}
-        {band(
-          'user interfaces',
-          'border-cyan-neon/35 bg-cyan-neon/[0.06]',
-          <div className="mt-1.5 flex flex-wrap justify-center gap-1.5">
-            {['GUI', 'batch', 'command line'].map((ui) => (
-              <span key={ui} className={cn('vb-chip', showFamilies && '!border-teal-neon/50 !text-teal-neon')}>
-                {ui}
-              </span>
-            ))}
-          </div>,
-        )}
-        {band('system calls', 'border-line bg-ink-800/60')}
-        <div className="rounded-xl border border-line bg-ink-900/60 p-2.5">
-          <p className="mb-2 text-center font-mono text-[0.64rem] uppercase tracking-[0.18em] text-mist-300">services</p>
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-            {services.map((service) => {
-              const active = service.name === selected
-              return (
-                <button
-                  key={service.name}
-                  type="button"
-                  onClick={() => setSelected(active ? null : service.name)}
-                  aria-pressed={active}
-                  className={cn(
-                    'rounded-lg border px-2 py-2 text-[0.8rem] font-medium transition-colors',
-                    showFamilies ? familyStyle[service.family].chip : 'border-line-soft bg-ink-950/50 text-mist-200 hover:border-line',
-                    active && 'ring-2 ring-white/25',
-                  )}
-                >
-                  {service.name}
-                </button>
-              )
-            })}
+      {/* Slide 2.7 faithful hierarchy: Operating System encloses UI, System Calls, and Services */}
+      <div className="mt-4 space-y-2 rounded-xl border border-line-soft bg-ink-950/50 p-3 sm:p-4" dir="ltr">
+        <div className="rounded-xl border border-violet-neon/35 bg-violet-neon/[0.06] px-3 py-2 text-center">
+          <p className="font-mono text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-mist-200">
+            user and other system programs
+          </p>
+        </div>
+
+        {/* Enclosing Operating System container */}
+        <div className="rounded-xl border-2 border-cyan-neon/40 bg-cyan-neon/[0.045] p-2.5 sm:p-3">
+          <div className="mb-2 flex items-center justify-between px-1">
+            <span className="font-mono text-[0.64rem] font-semibold uppercase tracking-[0.18em] text-cyan-neon">
+              operating system
+            </span>
+            <span className="font-mono text-[0.6rem] text-mist-500">9 core services</span>
+          </div>
+
+          <div className="space-y-2">
+            {/* Clickable User Interfaces service band */}
+            <button
+              type="button"
+              onClick={() => setSelectedId(selectedId === uiService.id ? null : uiService.id)}
+              aria-pressed={selectedId === uiService.id}
+              className={cn(
+                'block w-full rounded-xl border px-3 py-2 text-center transition-all',
+                showFamilies
+                  ? familyStyle.user.chip
+                  : 'border-cyan-neon/35 bg-ink-900/65 hover:border-cyan-neon/60',
+                selectedId === uiService.id && 'ring-2 ring-white/30',
+              )}
+            >
+              <p className="font-mono text-[0.64rem] uppercase tracking-[0.16em] text-mist-200">
+                user interfaces
+              </p>
+              <div className="mt-1.5 flex flex-wrap justify-center gap-1.5">
+                {['GUI', 'batch', 'command line'].map((ui) => (
+                  <span key={ui} className={cn('vb-chip', showFamilies && '!border-teal-neon/50 !text-teal-neon')}>
+                    {ui}
+                  </span>
+                ))}
+              </div>
+            </button>
+
+            <div className="rounded-lg border border-line bg-ink-800/75 px-3 py-1.5 text-center">
+              <p className="font-mono text-[0.64rem] font-semibold uppercase tracking-[0.18em] text-mist-200">
+                system calls
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-line bg-ink-900/65 p-2.5">
+              <p className="mb-2 text-center font-mono text-[0.62rem] uppercase tracking-[0.18em] text-mist-400">
+                services
+              </p>
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
+                {primaryServices.map(renderCard)}
+              </div>
+              <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                {bottomServices.map(renderCard)}
+              </div>
+            </div>
           </div>
         </div>
-        {band('operating system', 'border-cyan-neon/30 bg-cyan-neon/[0.08]')}
-        {band('hardware', 'border-rose-neon/30 bg-rose-neon/[0.06]')}
+
+        <div className="rounded-xl border border-rose-neon/35 bg-rose-neon/[0.06] px-3 py-2 text-center">
+          <p className="font-mono text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-mist-200">
+            hardware
+          </p>
+        </div>
       </div>
 
       <div className="mt-3 rounded-xl border border-cyan-neon/20 bg-cyan-neon/[0.035] p-3.5" aria-live="polite">
@@ -114,22 +282,27 @@ export function OsServicesMapVisual({ title, hint }: { title: LText; hint?: LTex
           <>
             <p className="font-display text-[1rem] font-semibold text-mist-50">
               {current.name}
-              <span className={cn('ms-2 rounded-md border px-1.5 py-0.5 align-middle text-[0.66rem]', familyStyle[current.family].chip)}>
-                {familyStyle[current.family].label}
+              <span
+                className={cn(
+                  'ms-2 rounded-md border px-1.5 py-0.5 align-middle text-[0.66rem]',
+                  familyStyle[current.family].chip,
+                )}
+              >
+                {isArabic ? familyStyle[current.family].labelAr : familyStyle[current.family].label}
               </span>
             </p>
             <BilingualProse text={current.text} className="mt-1 text-[0.92rem]" />
           </>
         ) : showFamilies ? (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <BilingualProse text={familyStyle.user.text} className="text-[0.88rem]" />
             <BilingualProse text={familyStyle.system.text} className="text-[0.88rem]" />
           </div>
         ) : (
           <BilingualProse
             text={{
-              en: 'Read top to bottom: programs use a user interface, every request crosses the system-call layer, a service handles it, and the OS drives the hardware.',
-              ar: 'اقرأ من فوق لتحت: البرامج بتستخدم `user interface`، وكل طلب بيعدّي على طبقة الـ `system calls`، وخدمة بتتعامل معاه، والـ OS بيشغّل الـ `hardware`.',
+              en: 'Read top to bottom: user programs enter the operating system via a user interface, cross the system-call layer into OS services, and the OS drives the underlying hardware.',
+              ar: 'اقرأ من فوق لتحت: البرامج تدخل إلى نظام التشغيل عبر واجهة المستخدم، ثم تعبر طبقة الـ system calls إلى خدمات النظام التي تدير الـ hardware.',
             }}
             className="text-[0.92rem]"
           />

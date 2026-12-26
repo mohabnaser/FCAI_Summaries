@@ -46,18 +46,18 @@ const p2pSteps = (discovery: Discovery): LText[] => [
   discovery === 'lookup'
     ? {
         en: 'Peer A asks the **central lookup service**, where nodes register the services they offer: “who has song.mp3?”',
-        ar: 'الـ peer `A` بيسأل **الـ central lookup service**، اللي الـ nodes بتسجّل فيها خدماتها: «مين عنده `song.mp3`؟»',
+        ar: 'الـ peer A بيسأل **الـ central lookup service**، اللي الـ nodes بتسجّل فيها خدماتها: «مين عنده song.mp3؟»',
       }
     : {
         en: 'Peer A **broadcasts** a request for the service to the other nodes, using a **discovery protocol**.',
-        ar: 'الـ peer `A` بيعمل **broadcast** للطلب لكل الـ nodes التانية باستخدام **discovery protocol**.',
+        ar: 'الـ peer A بيعمل **broadcast** للطلب لكل الـ nodes التانية باستخدام **discovery protocol**.',
       },
   discovery === 'lookup'
-    ? { en: 'The lookup service answers: “peer C has it”.', ar: 'الـ lookup service بترد: «الـ peer `C` عنده الملف».' }
-    : { en: 'Peer C **responds** to the request: “I have it”.', ar: 'الـ peer `C` **بيرد** على الطلب: «الملف عندي».' },
+    ? { en: 'The lookup service answers: “peer C has it”.', ar: 'الـ lookup service بترد: «الـ peer C عنده الملف».' }
+    : { en: 'Peer C **responds** to the request: “I have it”.', ar: 'الـ peer C **بيرد** على الطلب: «الملف عندي».' },
   {
     en: 'C sends the file to A: right now **C acts as a server and A as a client**. A moment later the roles may flip — each node may be client, server, or both (Napster, Gnutella, VoIP such as Skype).',
-    ar: '`C` بيبعت الملف لـ `A`: دلوقتي **`C` شغال server و `A` شغال client**. وبعد لحظة الأدوار ممكن تتقلب — كل node ممكن تبقى client أو server أو الاتنين (زي `Napster` و `Gnutella` و `VoIP` مثل `Skype`).',
+    ar: 'C بيبعت الملف لـ A: دلوقتي **C شغّال server وA شغّال client**. وبعد لحظة الأدوار ممكن تتقلب — كل node ممكن تبقى client أو server أو الاتنين (زي Napster وGnutella وVoIP مثل Skype).',
   },
 ]
 

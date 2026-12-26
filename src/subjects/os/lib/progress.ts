@@ -176,7 +176,13 @@ export function getQuestionTypeLabel(question: Question): string {
     case 'fill':
       return question.blanks.length > 1 ? 'Fill in the blanks' : 'Fill in the blank'
     case 'short':
-      return 'Short answer'
+      return question.parts && question.parts.length > 1 ? 'Structured written' : 'Short answer'
+    case 'order':
+      return 'Ranking / order'
+    case 'matrix':
+      return 'Table problem'
+    case 'gantt-build':
+      return 'Gantt chart'
   }
 }
 

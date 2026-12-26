@@ -24,15 +24,26 @@ import { sections } from '../data/sections'
 const arabicPattern = /[\u0600-\u06ff\u0750-\u077f]/
 
 describe('question bank integrity', () => {
-  it('contains 28 Chapter 1 and 137 total final-exam questions with no invented items', () => {
-    expect(chapter1Questions).toHaveLength(28)
-    expect(allQuestions).toHaveLength(137)
+  it('contains 52 Chapter 1 and 197 total final-exam questions with no invented items', () => {
+    expect(chapter1Questions).toHaveLength(52)
+    expect(allQuestions).toHaveLength(197)
     expect(allQuestions.every((question) => question.origin === 'historical')).toBe(true)
   })
 
   it('contains ZERO midterm exam IDs anywhere in exams, examAudits, or allQuestions', () => {
     const allExamKeys = Object.keys(exams)
-    expect(allExamKeys).toEqual(['final_2024', 'final_2023', 'final_nodate', 'final_nodate2', 'final_2020'])
+    expect(allExamKeys).toEqual([
+      'final_2024',
+      'final_2023',
+      'final_nodate',
+      'final_2020',
+      'final_2019_spring',
+      'final_2019_fall',
+      'final_nodate2',
+      'final_2017',
+      'final_2016',
+      'final_2015',
+    ])
     expect(allExamKeys.some((id) => id.startsWith('midterm'))).toBe(false)
 
     const allAudits = [
@@ -83,6 +94,11 @@ describe('question bank integrity', () => {
       if (question.type === 'short') {
         expect(question.modelAnswer, question.id).not.toMatch(arabicPattern)
       }
+      if (question.type === 'order') {
+        for (const item of question.items) {
+          expect(item.label, question.id).not.toMatch(arabicPattern)
+        }
+      }
     }
   })
 
@@ -113,6 +129,12 @@ describe('question bank integrity', () => {
         expect(question.passRatio, question.id).toBeGreaterThan(0)
         expect(question.passRatio, question.id).toBeLessThanOrEqual(1)
       }
+      if (question.type === 'order') {
+        const itemIds = question.items.map((item) => item.id)
+        expect(itemIds.length, question.id).toBeGreaterThanOrEqual(2)
+        expect(new Set(itemIds).size, question.id).toBe(itemIds.length)
+        expect([...question.correctOrder].sort(), question.id).toEqual([...itemIds].sort())
+      }
     }
   })
 
@@ -142,17 +164,17 @@ describe('question bank integrity', () => {
 })
 
 describe('historical coverage', () => {
-  it('reconciles the full final-exam ledger (318 total audited items)', () => {
+  it('reconciles the full 10-paper final-exam ledger (458 total audited items)', () => {
     expect(validateCoverage()).toEqual([])
     expect(coverageSummary).toMatchObject({
-      total: 318,
-      relevant: 34,
-      implemented: 34,
-      unique: 28,
+      total: 458,
+      relevant: 65,
+      implemented: 65,
+      unique: 52,
       review: 0,
-      excluded: 284,
-      duplicatePairs: 6,
-      duplicateOccurrences: 6,
+      excluded: 393,
+      duplicatePairs: 13,
+      duplicateOccurrences: 13,
     })
     expect(coverageSummary.relevant + coverageSummary.excluded).toBe(coverageSummary.total)
     expect(coverageSummary.relevant - coverageSummary.unique).toBe(
@@ -172,14 +194,14 @@ describe('historical coverage', () => {
   })
 
   it('keeps every exam audit keyed to a known final exam', () => {
-    expect(examCoverage).toHaveLength(5)
+    expect(examCoverage).toHaveLength(10)
     for (const entry of examCoverage) {
       expect(exams[entry.audit.examId]).toBeDefined()
       expect(getExamCoverage(entry.audit.examId).audit).toBe(entry.audit)
     }
   })
 
-  it('places all 28 Chapter 1 final questions in their section quiz, with no omissions', () => {
+  it('places all 52 Chapter 1 final questions in their section quiz, with no omissions', () => {
     const historicalIds = new Set(chapter1Questions.map((question) => question.id))
     const quizIds = new Set<string>()
     for (const section of sections) {
@@ -191,7 +213,7 @@ describe('historical coverage', () => {
       for (const id of quiz.questionIds) quizIds.add(id)
     }
     expect(quizIds.size).toBe(chapter1Questions.length)
-    expect(historicalIds.size).toBe(28)
+    expect(historicalIds.size).toBe(52)
     expect(sectionQuizzes).toHaveLength(sections.length)
     expect(sections).toHaveLength(9)
   })
@@ -200,15 +222,15 @@ describe('historical coverage', () => {
     expect(
       sections.map((section) => [section.id, historicalForSection(section.id).length]),
     ).toEqual([
-      ['os-intro', 2],
-      ['startup-interrupts', 5],
-      ['storage-caching', 2],
+      ['os-intro', 4],
+      ['startup-interrupts', 12],
+      ['storage-caching', 7],
       ['io-structure', 4],
-      ['system-architecture', 1],
+      ['system-architecture', 3],
       ['multiprogramming', 8],
-      ['dual-mode', 3],
-      ['resource-management', 2],
-      ['protection-environments', 1],
+      ['dual-mode', 6],
+      ['resource-management', 4],
+      ['protection-environments', 4],
     ])
   })
 
@@ -226,19 +248,19 @@ describe('historical coverage', () => {
     ])
   })
 
-  it('shares one implementation for the near-identical degree-of-multiprogramming MCQs', () => {
-    const question = getQuestion('s4-degree-mcq')
+  it('unifies Final 2015 and Final 2019 Spring duplicate items', () => {
+    const question = getQuestion('c1-interrupts-vs-traps-essay')
     expect(question.sourceRefs.map((ref) => `${ref.examId}:${ref.question}`)).toEqual([
-      'final_2024:Q1.47',
-      'final_2020:Q2.27',
+      'final_2015:Q3a',
+      'final_2019_spring:Q2a',
     ])
   })
 })
 
 describe('final assessment', () => {
-  it('is a 23-question final-only, scored, cross-section paper', () => {
-    expect(finalAssessmentQuestionIds).toHaveLength(23)
-    expect(new Set(finalAssessmentQuestionIds).size).toBe(23)
+  it('is a 35-question final-only, scored, cross-section paper', () => {
+    expect(finalAssessmentQuestionIds).toHaveLength(35)
+    expect(new Set(finalAssessmentQuestionIds).size).toBe(35)
     const questions = finalAssessmentQuestionIds.map((id) => getQuestion(id))
     expect(questions.every((question) => question.origin === 'historical')).toBe(true)
     expect(questions.every((question) => !question.unscored)).toBe(true)
@@ -248,15 +270,15 @@ describe('final assessment', () => {
       counts.set(question.sectionId, (counts.get(question.sectionId) ?? 0) + 1)
     }
     expect([...counts.entries()]).toEqual([
-      ['os-intro', 2],
-      ['startup-interrupts', 4],
-      ['storage-caching', 2],
+      ['os-intro', 4],
+      ['startup-interrupts', 6],
+      ['storage-caching', 5],
       ['io-structure', 3],
-      ['system-architecture', 1],
-      ['multiprogramming', 5],
-      ['dual-mode', 3],
-      ['resource-management', 2],
-      ['protection-environments', 1],
+      ['system-architecture', 3],
+      ['multiprogramming', 4],
+      ['dual-mode', 4],
+      ['resource-management', 3],
+      ['protection-environments', 3],
     ])
   })
 })

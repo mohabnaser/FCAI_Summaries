@@ -72,37 +72,49 @@ export const sectionQuizzes: Quiz[] = [
  */
 export const finalAssessmentQuestionIds = [
   // 1 · What an OS is
-  's1-kernel-not-true',
   's1-kernel-fill',
+  'c1-os-interface-tf',
+  'c1-os-middleware-tf',
+  'c1-handheld-tf',
   // 2 · Startup & interrupts
   's2-bootstrap-mcq',
   's2-trap-mcq',
-  's2-trap-fill',
   's2-system-boot',
+  'c1-bootstrap-ram-tf',
+  'c1-disable-interrupts-tf',
+  'c1-interrupts-vs-traps-essay',
   // 3 · Storage & caching
   's9-main-memory-tf',
   's9-caching-fill',
+  'c1-secondary-volatile-tf',
+  'c1-caching-inexpensive-tf',
+  'c1-storage-ranking-order',
   // 4 · I/O & DMA
   's9-dma-mcq',
   's9-sync-io-tf',
   's9-device-driver-tf',
   // 5 · System architecture
   's3-multiprocessor-tf',
+  'c1-amp-most-common-tf',
+  'c1-multiprocessor-multicore-essay',
   // 6 · Multiprogramming
   's4-objective-f20',
-  's4-degree-mcq',
   's4-multiprogramming-env',
   's4-timesharing-f23',
   's4-response-fill',
   // 7 · Dual mode & timer
   's5-three-modes-tf',
-  's5-privileged-tf',
+  'c1-mode-bit-interrupted-tf',
+  'c1-privileged-both-modes-tf',
   's5-dual-mode-short',
   // 8 · Process, memory & storage
   's6-process-fill',
+  'c1-multithread-pc-tf',
   's8-file-abstraction-tf',
   // 9 · Protection & environments
   's11-virtual-machine-tf',
+  'c1-security-vs-protection-tf',
+  'c1-vm-difficult-tf',
 ]
 
 /** The Chapter 1 paper keeps its original ID so saved attempts still load. */

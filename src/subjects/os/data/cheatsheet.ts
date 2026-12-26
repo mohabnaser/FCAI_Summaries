@@ -1,7 +1,7 @@
 import type { LText, Tone } from '../types'
 
 export interface CheatSheetTable {
-  headers: string[]
+  headers: Array<string | LText>
   rows: LText[][]
 }
 
@@ -40,67 +40,66 @@ export const cheatSheetGroups: CheatSheetGroup[] = [
     tone: 'cyan',
     points: [
       t(
-        '**Operating System (OS):** intermediary between user and hardware. From the **system view**, it acts as a ==resource allocator== (manages CPU, memory, I/O fairly) and a ==control program== (prevents errors and improper use).',
-        '**نظام التشغيل (OS):** وسيط بين المستخدم والـ hardware. من **رؤية النظام** هو ==موزّع موارد (resource allocator)== للـ CPU والـ memory والـ I/O، و==برنامج تحكم (control program)== لمنع الأخطاء والاستخدام غير السليم.',
+        '**Operating System (OS):** intermediary between users/applications and **computer hardware** (not middleware). System view: ==resource allocator== + ==control program==.',
+        '**نظام التشغيل (OS):** وسيط بين المستخدم وتطبيقاته وبين الـ **hardware** (مش middleware). ومن رؤية النظام هو ==resource allocator== و==control program==.',
       ),
       t(
-        '**User view:** optimizes ease of use and performance on personal PCs, resource utilization on shared mainframes, and battery/touch convenience on mobile devices.',
-        '**رؤية المستخدم:** بتركّز على سهولة الاستخدام والأداء في الأجهزة الشخصية، وكفاءة استغلال الموارد في الأنظمة المشتركة، والبطارية واللمس في الموبايل.',
+        '**User view:** single PC optimizes ease of use (ignores utilization); shared systems balance all users; **handhelds** are resource-poor and optimize **usability & battery life**; embedded systems have little/no UI.',
+        '**رؤية المستخدم:** الكمبيوتر الفردي يركّز على الراحة؛ الأنظمة المشتركة توازن بين الجميع؛ والـ **handhelds** مواردها محدودة وبتركّز على **سهولة الاستخدام وعمر البطارية**.',
       ),
       t(
-        '**Kernel:** the ==one program running at all times== — the core of the OS. Modern kernels support **loadable kernel modules**, so they can be extended dynamically at runtime.',
-        '**الـ Kernel:** هو ==البرنامج الوحيد اللي شغال طول الوقت== ويمثل قلب الـ OS. الـ kernels الحديثة بتدعم **loadable kernel modules**، فينفع تتوسّع ديناميكيًا وقت التشغيل.',
+        '**Kernel:** ==the one program running at all times== on the computer. **System programs** ship with the OS (not the kernel); everything else is an **application program**.',
+        '**الـ Kernel:** ==البرنامج الوحيد الشغّال طول الوقت== على الكمبيوتر. والـ **system programs** بتيجي مع النظام لكنها مش kernel؛ وباقي البرامج **application programs**.',
       ),
       t(
-        '**4 computer components:** `Hardware → Operating System → Application Programs → Users`. **System programs** ship with the OS (shells, compilers) but are **not** the kernel.',
-        '**المكونات الأربعة:** `Hardware → OS → Applications → Users`. والـ **system programs** بتيجي مع النظام لكنها مش جزء من الـ kernel.',
+        '**4 computer components:** `Users → Application Programs → Operating System → Hardware`.',
+        '**المكونات الأربعة:** `Users → Application Programs → Operating System → Hardware`.',
       ),
     ],
     traps: [
       t(
-        '“Everything a vendor ships” is only an approximation — a bundled browser, media player, or game is still an **application program**, not the kernel.',
-        'مقولة "كل اللي الشركة بتبعته هو الـ OS" مجرد تقريب — المتصفح أو اللعبة المرفقة بتفضل **application programs** مش kernel.',
+        '“Everything a vendor ships” is only an approximation — a bundled browser or game is still an **application program**, never the kernel.',
+        'مقولة «كل اللي الشركة بتبعته» مجرد تقريب — المتصفح أو اللعبة المرفقة بتفضل **application program** مش kernel.',
       ),
     ],
   },
   {
     id: 'boot-interrupts',
-    title: 'Boot & Interrupts',
-    titleAr: 'الإقلاع والمقاطعات',
+    title: 'Startup, Organization & Interrupts',
+    titleAr: 'الإقلاع وتنظيم النظام والمقاطعات',
     subtitle: 'Firmware bootstrap · Hardware interrupt vs Trap',
     subtitleAr: 'برنامج الـ bootstrap · مقاطعة العتاد مقابل الـ trap',
     span: 'half',
     tone: 'violet',
-    examBadge: '5 Final Qs',
     table: {
-      headers: ['Event', 'Source', 'Examples'],
+      headers: [t('Event', 'الحدث'), t('Source', 'المصدر'), t('Cause & Examples', 'السبب والأمثلة')],
       rows: [
         [
           t('**Hardware interrupt**', '**مقاطعة عتاد (Hardware)**'),
-          t('Device controller via system bus', 'الـ device controller عبر الـ bus'),
-          t('I/O completion, keystroke, timer tick, network packet', 'انتهاء I/O، ضغطة كيبورد، إشارة timer، أو حزمة شبكة'),
+          t('Device controller via bus', 'الـ device controller عبر الـ bus'),
+          t('I/O completion, keystroke, timer tick (avoids polling)', 'انتهاء I/O، ضغطة كيبورد، نبضة timer (بديل للـ polling)'),
         ],
         [
           t('**Trap / Exception**', '**مقاطعة برمجية (Trap)**'),
-          t('Software (executing instruction)', 'برمجي (من التعليمة الجارية)'),
-          t('Divide by zero, invalid memory access, ==system call==', 'قسمة على صفر، وصول غير مسموح للذاكرة، أو ==system call=='),
+          t('Software instruction', 'تعليمة برمجية (software)'),
+          t('Error (divide by zero) OR purposeful ==system call==', 'خطأ برمجي (القسمة على صفر) أو ==system call== متعمّد'),
         ],
       ],
     },
     points: [
       t(
-        '**Bootstrap program:** stored in non-volatile **ROM / EPROM** (firmware). Initializes CPU registers, device controllers, and memory, then locates and loads the OS kernel into RAM.',
-        '**برنامج الـ Bootstrap:** متخزن في **ROM / EPROM** (firmware). بيهيّئ الـ CPU registers والـ controllers والذاكرة، وبعدين يلاقي الـ kernel ويحمّله في الـ RAM.',
+        '**Bootstrap program:** stored in **ROM / EPROM (firmware)**, never RAM. Initializes registers, controllers, and memory, then locates and loads the kernel (**system boot**).',
+        '**برنامج الـ Bootstrap:** متخزن في **ROM / EPROM (firmware)** مش RAM. بيهيّئ الـ registers والـ controllers والذاكرة، ويحمّل الـ kernel (**system boot**).',
       ),
       t(
-        '**Interrupt handling:** CPU saves the interrupted instruction address, locates the ISR via an ==interrupt vector== (table of addresses) or polling, runs the ISR, then restores and resumes.',
-        '**معالجة الـ Interrupt:** الـ CPU بيحفظ عنوان التعليمة اللي اتقطعت، يحدد دالة المعالجة (ISR) عبر ==interrupt vector== أو polling، ينفّذها، وبعدين يرجع يكمل.',
+        '**Operation & multiple interrupts:** CPU and I/O run **concurrently**; CPU moves data **both ways** between RAM and local buffers; multiple interrupts are handled by **disabling interrupts** while servicing one or by **priorities**.',
+        '**التشغيل وتعدد المقاطعات:** الـ CPU والـ I/O بيشتغلوا **بالتوازي**؛ والـ CPU ينقل البيانات في **الاتجاهين** بين الـ RAM والـ buffers؛ وتعدد الـ interrupts يُعالج بتعطيلها مؤقتًا أو بالأولويات.',
       ),
     ],
     traps: [
       t(
-        'The OS is ==interrupt driven== — it does not sit in an endless polling loop waiting for devices, and the kernel itself lives on disk (not inside ROM).',
-        'الـ OS شغال بنظام ==interrupt driven== — مش واقف في حلقة polling، والـ kernel نفسه متخزن على الـ disk مش جوه الـ ROM.',
+        'The OS is ==interrupt driven==; interrupt handling saves registers & PC first, looks up the ISR via the **interrupt vector** (or polling), executes, and restores.',
+        'النظام ==interrupt driven==؛ ومعالجة الـ interrupt تحفظ الـ registers والـ PC أولًا ثم تقفز للـ ISR عبر **interrupt vector** ثم تسترجع الحالة.',
       ),
     ],
   },
@@ -112,39 +111,38 @@ export const cheatSheetGroups: CheatSheetGroup[] = [
     subtitleAr: 'هرم السرعة والحجم والتكلفة · التزامن والـ DMA · مقارنة التخزين المؤقت',
     span: 'full',
     tone: 'teal',
-    examBadge: '6 Final Qs',
     table: {
-      headers: ['Level', 'Typical Size', 'Access Time', 'Volatile?', 'Managed By'],
+      headers: [
+        t('Level (Fast → Slow)', 'المستوى (الأسرع → الأبطأ)'),
+        t('Size', 'الحجم'),
+        t('Access Time', 'زمن الوصول'),
+        t('Volatile?', 'متطاير؟'),
+        t('Managed By', 'الجهة المُديرة'),
+      ],
       rows: [
-        [raw('**Registers**'), raw('< 1 KB'), raw('0.25–0.5 ns'), t('Yes', 'نعم'), raw('Compiler')],
-        [raw('**Cache (L1/L2/L3)**'), raw('< 16 MB'), raw('0.5–25 ns'), t('Yes', 'نعم'), raw('Hardware')],
-        [raw('**Main Memory (RAM)**'), raw('< 64 GB'), raw('80–250 ns'), t('Yes (typically)', 'نعم (غالبًا)'), raw('OS')],
-        [raw('**Solid-State Disk (SSD)**'), raw('< 1 TB'), raw('25k–50k ns'), t('No', 'لا'), raw('OS')],
-        [raw('**Magnetic Disk (HDD)**'), raw('< 10 TB'), raw('~5,000,000 ns'), t('No', 'لا'), raw('OS')],
+        [t('**1 · Registers**', '**1 · المسجّلات**'), raw('< 1 KB'), raw('0.25–0.5 ns'), t('Yes', 'نعم'), t('Compiler', 'المترجم (Compiler)')],
+        [t('**2 · Cache (SRAM)**', '**2 · الـ Cache**'), raw('< 16 MB'), raw('0.5–25 ns'), t('Yes', 'نعم'), t('**Hardware**', '**العتاد (Hardware)**')],
+        [t('**3 · Main Memory (RAM)**', '**3 · الذاكرة الرئيسية**'), raw('< 64 GB'), raw('80–250 ns'), t('Yes', 'نعم'), t('OS', 'نظام التشغيل')],
+        [t('**4 · Solid-State Disk (SSD)**', '**4 · قرص SSD**'), raw('< 1 TB'), raw('25k–50k ns'), t('No', 'لا'), t('OS', 'نظام التشغيل')],
+        [t('**5 · Magnetic Disk (HDD)**', '**5 · القرص المغناطيسي**'), raw('< 10 TB'), raw('~5,000,000 ns'), t('No', 'لا'), t('OS', 'نظام التشغيل')],
       ],
     },
     points: [
       t(
-        '**Caching:** keeps a temporary copy in faster storage (hardware, OS, or software level). **Hit** = found in fast level; **Miss** = copy in from slower level. **Cache coherency** ensures multiprocessors always see the latest updated value (`A=5 → A++=6`).',
-        '**الـ Caching:** بيحفظ نسخة مؤقتة في مستوى أسرع. **Hit** يعني الداتا موجودة؛ **Miss** يعني ننسخها من المستوى الأبطأ. والـ **cache coherency** بيضمن إن كل الـ CPUs تشوف أحدث قيمة دايمًا.',
+        '**Main memory vs Secondary storage:** **main memory** is the ==only large== storage the CPU accesses directly (volatile) and acts as a **cache for secondary storage**; secondary storage is **nonvolatile**.',
+        '**الذاكرة الرئيسية مقابل التخزين الثانوي:** الـ **main memory** هي الوسط التخزيني ==الكبير الوحيد== اللي الـ CPU بيوصله مباشرة وتعمل كـ **cache للـ secondary storage**؛ والتخزين الثانوي **غير متطاير**.',
       ),
       t(
-        '**Synchronous vs Asynchronous I/O:** in **synchronous**, control returns only after I/O finishes (program waits); in **asynchronous**, control returns immediately and an interrupt/status table signals completion.',
-        '**الـ I/O المتزامن مقابل غير المتزامن:** في **synchronous** التحكم بيرجع بعد ما الـ I/O يخلص؛ في **asynchronous** التحكم بيرجع فورًا، وبييجي interrupt أو فحص حالة عند الانتهاء.',
+        '**Caching & Coherency:** temporarily copies in-use info from slower to **faster** (not inexpensive) storage; unused items stay on disk alone. Multiprocessors enforce hardware **cache coherency**.',
+        '**الـ Caching والتزامن:** ينسخ المعلومات المستخدمة مؤقتًا لمستوى **أسرع** (مش أرخص)؛ والـ multiprocessors تضمن **cache coherency** في الـ hardware.',
       ),
       t(
-        '**DMA (Direct Memory Access):** used for ==high-speed I/O devices==; controller transfers entire **blocks** directly between local buffer and RAM with ==one interrupt per block== instead of one per byte. **Device-status table** tracks each device’s type, address, and state; **device drivers** expose a uniform OS interface.',
-        '**الـ DMA:** للأجهزة السريعة؛ الـ controller بينقل **blocks** كاملة مباشرة بين الـ buffer والـ RAM بـ ==interrupt واحد لكل block== بدل كل byte. والـ **device-status table** بيتابع حالة كل جهاز، والـ **drivers** بتوحد الواجهة.',
+        '**Drivers & I/O:** one **device driver per controller** behind a common kernel interface. **Synchronous I/O** returns only upon completion; **asynchronous I/O** returns immediately and tracks devices via the **device-status table**.',
+        '**الـ Drivers والـ I/O:** لكل controller الـ **driver** الخاص بيه ورا واجهة موحّدة. الـ **synchronous** يرجع بعد الانتهاء، والـ **asynchronous** يرجع فورًا مع **device-status table**.',
       ),
       t(
-        '**Buffering vs Caching vs Spooling:** **Buffering** holds data transiently during transfer to smooth speed mismatches · **Caching** keeps a faster reusable copy · **Spooling** overlaps one job’s output with another job’s input (e.g., print queue).',
-        '**الفرق بين التلاتة:** **Buffering** تخزين مؤقت أثناء النقل لتعويض فرق السرعة · **Caching** نسخة أسرع لإعادة الاستخدام · **Spooling** تداخل مخرجات مهمة مع مدخلات مهمة تانية (زي طابور الطباعة).',
-      ),
-    ],
-    traps: [
-      t(
-        'The CPU cannot execute instructions directly from disk — all code must be in **main memory** first, and faster levels are always **smaller** and **more expensive** per byte.',
-        'الـ CPU ميقدرش ينفّذ تعليمات من الـ disk مباشرة — لازم تتحمّل في الـ **main memory** الأول، وكل ما المستوى كان أسرع كان **أصغر وأغلى**.',
+        '**DMA & I/O Subsystem:** ==DMA== moves blocks for **high-speed** devices directly to RAM with ==one interrupt per block==. **Buffering** = during transfer · **Caching** = faster reusable copy · **Spooling** = overlaps output of one job with input of others.',
+        '**الـ DMA والـ I/O Subsystem:** الـ ==DMA== ينقل blocks للأجهزة **السريعة** مباشرة للـ RAM بـ ==interrupt واحد لكل block==. الـ **Buffering** أثناء النقل · الـ **Caching** نسخة أسرع · الـ **Spooling** تداخل مخرجات مهمة مع مدخلات غيرها.',
       ),
     ],
   },
@@ -152,56 +150,50 @@ export const cheatSheetGroups: CheatSheetGroup[] = [
     id: 'multiprogramming-dual-mode',
     title: 'Multiprogramming, Time-Sharing & Dual Mode',
     titleAr: 'تعدد البرامج ومشاركة الوقت والوضع المزدوج',
-    subtitle: 'The #1 high-yield exam core of Chapter 1',
-    subtitleAr: 'أهم جزئية في شابتر 1 — تتكرر في كل الفاينلز',
+    subtitle: 'CPU utilization · Interactivity · Hardware protection & timer',
+    subtitleAr: 'استغلال المعالج · التفاعل السريع · حماية العتاد والـ timer',
     span: 'full',
     tone: 'amber',
-    examBadge: '🔥 4/4 Finals + Essay',
     table: {
-      headers: ['Concept', 'Exact Exam Definition', 'Key Distinction / Rule'],
+      headers: [t('Concept', 'المفهوم'), t('Core Definition', 'التعريف الأساسي'), t('Key Distinction', 'الفرق الجوهري')],
       rows: [
         [
           raw('**Multiprogramming**'),
-          t('Keeps several jobs in memory simultaneously; switches CPU when one waits for I/O.', 'بيخلي كذا job في الذاكرة ويبدّل الـ CPU لما واحدة تستنى I/O.'),
-          t('Objective: ==maximize CPU utilization== (never idle). Single CPU interleaves — NOT parallel.', 'الهدف: ==أقصى استغلال للـ CPU==. على CPU واحد ده تداخل مش توازي.'),
+          t('Keeps several jobs in memory simultaneously; switches CPU when one waits.', 'يبقي عدة jobs في الـ memory ويبدّل الـ CPU وقت الانتظار.'),
+          t('Objective: ==maximize CPU utilization== (always keep a process running). Single CPU interleaves.', 'الهدف: ==أقصى استغلال للـ CPU==. على CPU واحد ده تبديل متداخل مش توازي.'),
         ],
         [
           raw('**Time-Sharing (Multitasking)**'),
-          t('Logical extension of multiprogramming with rapid ==timer-driven== switching for interactive users.', 'امتداد للـ multiprogramming بتبديل سريع بالـ ==timer== للتفاعل المباشر.'),
-          t('Target response time ==< 1 second==; gives each user the illusion of a dedicated machine.', 'وقت الاستجابة المستهدف ==أقل من ثانية== عشان كل مستخدم يحس بجهاز مستقل.'),
+          t('Logical extension of multiprogramming using rapid ==timer-interrupt== switching.', 'امتداد للـ multiprogramming بتبديل سريع عبر ==timer interrupt==.'),
+          t('Interactive computing with short ==response time (< 1 second)==.', 'حوسبة تفاعلية بـ ==زمن استجابة قصير (أقل من ثانية)==.'),
         ],
         [
-          raw('**Job vs CPU Scheduling**'),
-          t('**Job scheduling** picks jobs from disk into RAM; **CPU scheduling** picks a ready process for CPU.', '**Job scheduling** بيختار من الـ disk للـ RAM؛ والـ **CPU scheduling** بيختار من الـ ready للـ CPU.'),
-          t('**Degree of multiprogramming** = number of processes currently in memory.', '**Degree of multiprogramming** = عدد الـ processes الموجودة في الذاكرة حاليًا.'),
-        ],
-        [
-          raw('**Swapping & Virtual Memory**'),
-          t('**Swapping** moves whole processes in/out of RAM; **Virtual memory** runs processes ==not completely in memory==.', '**Swapping** بينقل processes كاملة داخل وخارج الـ RAM؛ والـ **Virtual memory** بيشغّل processes ==مش كاملة في الذاكرة==.'),
-          t('Virtual memory removes the limit that a process must fit entirely inside physical RAM.', 'الـ virtual memory بيلغي شرط إن الـ process كلها تكون في الـ RAM.'),
+          raw('**Swapping vs Virtual Memory**'),
+          t('**Swapping** moves whole processes in/out; **Virtual memory** runs processes ==not completely in memory==.', '**Swapping** ينقل عمليات كاملة؛ والـ **Virtual memory** يشغّل عمليات ==مش كاملة في الـ memory==.'),
+          t('Virtual memory allows programs larger than physical RAM.', 'الـ virtual memory يسمح ببرامج أكبر من الـ RAM.'),
         ],
         [
           raw('**Dual-Mode Operation**'),
-          t('Hardware **mode bit**: `1` = **user mode**, `0` = **kernel (supervisor/system) mode**.', 'بت في الهاردوير (**mode bit**): `1` لوضع المستخدم (**user**) و`0` لوضع الـ **kernel**.'),
-          t('Entered only via ==trap / system call / interrupt==; VMM adds a 3rd mode only for virtualization.', 'الدخول للـ kernel بيكون بس عن طريق ==trap أو syscall أو interrupt==؛ ووضع الـ VMM للـ virtualization فقط.'),
+          t('Hardware **mode bit**: `1` = **user code**, `0` = **kernel (system/supervisor) code**.', 'الـ **mode bit** في العتاد: `1` لكود المستخدم و`0` لكود الـ **kernel**.'),
+          t('Two basic modes; provides rudimentary protection by restricting privileged instructions to `0` only.', 'وضعان أساسيان؛ حماية أساسية تقصر الأوامر الحساسة على الوضع `0` فقط.'),
         ],
         [
           raw('**Timer (Fixed / Variable)**'),
-          t('Hardware counter decremented by the system clock; interrupts CPU when it reaches 0.', 'عدّاد هاردوير بيقل مع ساعة النظام ويعمل interrupt للـ CPU لما يوصل صفر.'),
-          t('Setting the timer is **privileged**; prevents infinite user loops from hogging the CPU.', 'ضبط الـ timer عملية **privileged**، وهو اللي بيمنع أي infinite loop تسرق الـ CPU.'),
+          t('Hardware counter decremented by clock; interrupts when it reaches `0`.', 'عدّاد هاردوير ينقص مع الساعة ويعمل interrupt عند `0`.'),
+          t('Setting the timer is **privileged**; prevents infinite user loops from hogging the CPU.', 'ضبط الـ timer أمر **privileged** ويمنع الـ infinite loops من احتكار الـ CPU.'),
         ],
       ],
     },
     points: [
       t(
-        '**Privileged instructions (Essay checklist — kernel mode `0` only):** direct I/O control · setting/loading the timer · enabling/disabling interrupts · changing the `mode bit` · modifying memory-protection registers · halting the CPU.',
-        '**التعليمات المحمية (Privileged — لـ Essay الفاينل في kernel mode `0` فقط):** التحكم المباشر في الـ I/O · ضبط الـ timer · تفعيل وتعطيل الـ interrupts · تغيير الـ `mode bit` · تعديل سجلات حماية الذاكرة · إيقاف الـ CPU.',
+        '**Privileged instructions (kernel mode `0` only):** direct I/O control · setting/disabling the timer · enabling/disabling interrupts · changing the `mode bit` · halting the CPU · clearing memory.',
+        '**أمثلة الـ Privileged instructions (في kernel mode `0` فقط):** التحكم المباشر في الـ I/O · ضبط أو تعطيل الـ timer · تفعيل/تعطيل الـ interrupts · تغيير الـ `mode bit` · إيقاف الـ CPU · مسح الـ memory.',
       ),
     ],
     traps: [
       t(
-        'User code can **never** directly flip the `mode bit` to `0` — attempting a privileged instruction in user mode traps to the OS as an illegal instruction.',
-        'كود المستخدم **عمره ما بيغير** الـ `mode bit` لـ `0` بنفسه — محاولة تنفيذ تعليمة privileged في user mode بتعمل trap للـ OS كتعليمة غير قانونية.',
+        'The **mode bit** indicates user (`1`) vs kernel (`0`) execution — NOT whether a process was interrupted. User code can enter kernel mode only via a **system call, trap, or interrupt**.',
+        'الـ **mode bit** يحدد وضع التنفيذ (`1` مستخدم أم `0` نواة) — مش هل العملية اتقطعت! وكود المستخدم يدخل الـ kernel عبر **system call أو trap أو interrupt** فقط.',
       ),
     ],
   },
@@ -209,42 +201,38 @@ export const cheatSheetGroups: CheatSheetGroup[] = [
     id: 'architecture-resources',
     title: 'Architecture & Resource Management',
     titleAr: 'معمارية النظام وإدارة الموارد',
-    subtitle: 'SMP · Multi-core · Clusters · Process, Memory & Storage',
+    subtitle: 'AMP / SMP · Multi-core · Clusters · Process, Memory & Storage',
     subtitleAr: 'المعالجات المتعددة والـ clusters · إدارة العمليات والذاكرة والملفات',
     span: 'half',
     tone: 'lime',
     table: {
-      headers: ['Design', 'Shared', 'Private / Key Cue'],
+      headers: [t('Design', 'المعمارية'), t('Shared Resources', 'الموارد المشتركة'), t('Key Trait', 'السمة المميّزة')],
       rows: [
         [
-          raw('**SMP**'),
+          raw('**SMP (Most common)**'),
           t('Bus, clock, memory & peripherals', 'الـ bus والساعة والذاكرة والملحقات'),
-          t('Per-CPU registers & cache; all peers run OS', 'لكل CPU سجلاته والـ cache بتاعه؛ وكلهم متساويين'),
+          t('Equal peer CPUs; private registers & cache per CPU', 'كل المعالجات متساويين (peers) ولكل معالج registers وcache'),
         ],
         [
           raw('**Multi-core**'),
           t('Single chip & main memory', 'شريحة واحدة وذاكرة رئيسية'),
-          t('Per-core registers/cache; faster on-chip comm', 'لكل core سجلاته؛ تواصل أسرع على نفس الشريحة'),
+          t('**More efficient**: on-chip communication is faster than between chips', '**أكثر كفاءة**: التواصل داخل الشريحة أسرع من بين الشرائح'),
         ],
         [
           raw('**Cluster**'),
           t('Shared storage via SAN', 'تخزين مشترك عبر SAN'),
-          t('Separate computers; Asymmetric = hot standby, Symmetric = all active (DLM)', 'أجهزة منفصلة؛ Asymmetric فيه احتياطي، والـ Symmetric الكل شغال (DLM)'),
+          t('Separate computers; Asymmetric = hot-standby, Symmetric = all active (DLM)', 'أجهزة منفصلة؛ Asymmetric احتياطي، وSymmetric الكل شغّال (DLM)'),
         ],
       ],
     },
     points: [
       t(
-        '**3 Multiprocessor advantages:** **increased throughput** (less than N× due to overhead) · **economy of scale** (shared peripherals) · **increased reliability** (**graceful degradation** = survive failure at reduced speed; **fault tolerance** = survive with zero interruption).',
-        '**3 مميزات للمعالجات المتعددة:** زيادة الـ **throughput** · توفير التكلفة (**economy of scale**) · زيادة الاعتمادية (**graceful degradation** استمرار بسرعة أقل، و**fault tolerance** استمرار بدون توقف).',
+        '**3 Multiprocessor advantages:** **increased throughput** · **economy of scale** · **increased reliability** (**graceful degradation** = slower after failure; **fault tolerance** = zero interruption). **UMA** (uniform latency) vs **NUMA** (local RAM faster).',
+        '**3 مميزات للـ Multiprocessors:** زيادة الـ **throughput** · توفير التكلفة (**economy of scale**) · زيادة الاعتمادية (**graceful degradation** أو **fault tolerance**). و**UMA** (زمن متساوي) مقابل **NUMA** (الـ local أسرع).',
       ),
       t(
-        '**UMA vs NUMA:** UMA gives uniform access latency to all RAM; NUMA makes local RAM faster than remote RAM. **Special-purpose processors** handle dedicated jobs (GPU, disk, keyboard controllers).',
-        '**UMA مقابل NUMA:** في UMA زمن الوصول متساوي؛ في NUMA الذاكرة المحلية أسرع من البعيدة. والـ **special-purpose processors** لمهام محددة زي الـ GPU والـ disk controller.',
-      ),
-      t(
-        '**Process, Memory & Mass Storage:** **Program** = passive; **Process** = active unit of work (single-threaded = 1 PC, multithreaded = 1 PC per thread). **Memory mgmt:** track usage, decide in/out, allocate/deallocate. **Mass storage:** free-space mgmt, storage allocation, disk scheduling. **Tertiary:** optical & tape (**WORM** = write once, read many; **RW** = rewritable).',
-        '**إدارة العمليات والذاكرة والتخزين:** البرنامج passive والـ process نشطة (كل thread ليه PC خاص). الذاكرة: تتبّع وتخصيص وتحرير. الـ Mass storage: المساحة الفاضية، التخصيص، وجدولة الـ disk. والتخزين الثانوي (**WORM** كتابة مرة واحدة، **RW** قابل لإعادة الكتابة).',
+        '**Process, Memory & Storage:** **Program** = passive; **Process** = active (**1 PC per thread**, never a shared PC); OS creates/deletes **user & system** processes. **File** = logical unit abstracting mass-storage media & devices. **Tertiary:** **WORM** vs **RW**.',
+        '**العمليات والذاكرة والتخزين:** البرنامج passive والـ process نشطة (**PC مستقل لكل thread**)؛ والـ OS ينشئ ويحذف الـ user والـ system processes. والـ **file** تجريد لوسائط الـ mass storage وأجهزتها. والـ **tertiary**: إما **WORM** أو **RW**.',
       ),
     ],
   },
@@ -253,80 +241,68 @@ export const cheatSheetGroups: CheatSheetGroup[] = [
     title: 'Protection, Virtualization & Cloud',
     titleAr: 'الحماية والـ Virtualization والسحابة',
     subtitle: 'Access control vs Security · Computing environments',
-    subtitleAr: 'التحكم في الوصول مقابل الأمان · بيئات الحوسبة الحديثة',
+    subtitleAr: 'التحكم في الوصول مقابل الأمن · بيئات الحوسبة الحديثة',
     span: 'half',
     tone: 'rose',
     table: {
-      headers: ['Concept', 'Must-Know Exam Rule'],
+      headers: [t('Concept', 'المفهوم'), t('Core Rule', 'القاعدة الأساسية')],
       rows: [
         [
           raw('**Protection vs Security**'),
-          t('**Protection** = internal mechanism controlling access to OS resources. **Security** = defense against internal & external attacks.', '**Protection** آلية داخلية لتنظيم الوصول للموارد. **Security** الدفاع ضد الهجمات الداخلية والخارجية.'),
+          t('**Protection** = mechanism controlling access of processes/users to resources (UID/GID). **Security** = defense against attacks (DoS, viruses, worms).', '**Protection** آلية للتحكم في وصول العمليات والمستخدمين للموارد. **Security** الدفاع ضد الهجمات.'),
         ],
         [
           raw('**Client–Server vs P2P**'),
-          t('**Client–Server:** compute or file servers serve clients. **P2P:** every node acts as client, server, or both (no central data server).', '**Client–Server:** سيرفرات تخدم العملاء. **P2P:** كل node تشتغل عميل أو سيرفر أو الاتنين.'),
+          t('**Client–Server:** compute/file servers serve clients. **P2P:** every node acts as client, server, or both (central lookup or broadcast discovery).', '**Client–Server:** سيرفرات حسابات أو ملفات. **P2P:** كل node تشتغل عميل أو سيرفر أو الاتنين.'),
         ],
         [
           raw('**Virtualization vs Emulation**'),
-          t('**VMM** runs guest OSs natively on **same ISA**. **Emulation** translates a **different ISA** (slowest). **Interpretation** translates high-level code.', '**VMM** بيشغّل أنظمة ضيفة على **نفس الـ ISA**. الـ **Emulation** بيترجم **ISA مختلف** وهو الأبطأ.'),
+          t('**Virtualization** runs an OS inside another OS, abstracting **one** machine into **several** environments (difficult to implement due to exact machine duplication). **Emulation** translates a different CPU (slowest).', '**Virtualization** تشغّل OS جوه OS بتجريد **جهاز واحد** لـ **عدة بيئات** (صعبة التطبيق لدقة المحاكاة). والـ **Emulation** لـ CPU مختلف وهو الأبطأ.'),
         ],
         [
           raw('**Cloud Computing**'),
-          t('Deployment: **Public / Private / Hybrid**. Models: **SaaS** (app) · **PaaS** (software stack) · **IaaS** (servers & storage).', 'النشر: عام/خاص/هجين. النماذج: **SaaS** (تطبيق) · **PaaS** (بيئة تشغيل) · **IaaS** (سيرفرات وتخزين).'),
+          t('Deploy: **Public / Private / Hybrid**. Service: **SaaS** (apps) · **PaaS** (stack) · **IaaS** (servers/storage). Firewalls protect; **load balancers** spread traffic.', 'النشر: عام/خاص/هجين. الخدمات: **SaaS** (تطبيقات) · **PaaS** (منصة) · **IaaS** (سيرفرات وتخزين). والـ **load balancers** توزّع الضغط.'),
         ],
         [
           raw('**Real-Time & Open Source**'),
-          t('**Real-time embedded:** strict deadlines determine correctness (minimal/no UI). **Open source:** source available (FSF/GPL copyleft — Linux, BSD).', '**Real-time:** الصحة مرتبطة بالالتزام بالـ deadline. **Open source:** الكود متاح (FSF/GPL مثل Linux / BSD).'),
+          t('**RTOS:** fixed time constraints define correctness. **Open source:** source code (vs closed binary), **FSF**, copyleft **GPL** (GNU/Linux, BSD).', '**RTOS:** الالتزام بالوقت شرط الصحة. **Open source:** كود مصدري (مقابل binary مغلق)، **FSF** و**GPL** (GNU/Linux وBSD).'),
         ],
       ],
     },
-    points: [
-      t(
-        '**UID & GID:** user IDs and group IDs attach to files and processes for access checks. **Privilege escalation** switches to an effective ID with broader rights (legitimate if controlled; a breach if uncontrolled). Networks: **LAN, WAN, MAN, PAN**.',
-        '**الـ UID والـ GID:** أرقام المستخدم والمجموعة بتتربط بالملفات والعمليات لفحص الصلاحيات. والـ **privilege escalation** بترفع الصلاحية مؤقتًا بشكل مضبوط (أو ثغرة لو غير مضبوط). الشبكات: **LAN / WAN / MAN / PAN**.',
-      ),
-    ],
-    traps: [
-      t(
-        'Protection is **necessary but not sufficient** for security — a stolen password or software bug can still bypass valid access controls.',
-        'الـ protection **ضرورية لكن مش كافية** للـ security — كلمة سر مسروقة أو ثغرة تقدر تتجاوز صلاحيات سليمة.',
-      ),
-    ],
   },
 ]
 
 export const highYieldTraps: LText[] = [
   t(
-    'Multiprogramming objective = ==maximize CPU utilization==; **time-sharing** adds rapid timer-driven switching (`< 1 s`) for interactivity.',
-    'هدف الـ multiprogramming هو ==أقصى استغلال للـ CPU==؛ والـ **time-sharing** بيضيف تبديل سريع بالـ timer (`< 1 s`) للتفاعل.',
+    'Multiprogramming objective = ==maximize CPU utilization==; **time-sharing** adds rapid timer-driven switching for **short response time (< 1 s)**.',
+    'هدف الـ multiprogramming هو ==تعظيم استغلال الـ CPU==؛ والـ **time-sharing** يضيف تبديلًا سريعًا بالـ timer لـ **زمن استجابة قصير (< 1 s)**.',
   ),
   t(
-    '**Virtual memory** executes processes ==not completely in memory==; **degree of multiprogramming** = number of processes in memory.',
-    'الـ **Virtual memory** بيشغّل processes ==مش كاملة في الذاكرة==؛ والـ **degree of multiprogramming** هو عدد الـ processes في الذاكرة.',
+    '**Bootstrap program** lives in **ROM/EPROM (firmware)**, never RAM; **secondary storage** is **nonvolatile**, never volatile.',
+    'الـ **bootstrap program** متخزن في **ROM/EPROM (firmware)** مش RAM؛ والـ **secondary storage** دايمًا **غير متطايرة (nonvolatile)**.',
   ),
   t(
-    '**Kernel** = the one program running at all times, and it **can** be extended at runtime via loadable kernel modules.',
-    'الـ **Kernel** هو البرنامج الوحيد الشغال طول الوقت، **وينفع** يتوسّع وقت التشغيل بـ loadable modules.',
+    '**Mode bit** indicates user (`1`) vs kernel (`0`) execution — NOT interruption. **Privileged instructions** run in **kernel mode only**.',
+    'الـ **mode bit** يحدد وضع التنفيذ (`1` مستخدم أم `0` نواة) مش المقاطعة؛ والـ **privileged instructions** تتنفّذ في **kernel mode فقط**.',
   ),
   t(
-    '**Two fundamental modes** (user `1`, kernel `0`); privileged instructions run in kernel mode only; the **timer** reclaims CPU from infinite loops.',
-    'في وضعين أساسيين (`user = 1`, `kernel = 0`)؛ الـ privileged instructions في kernel mode بس، والـ **timer** بيرجّع التحكم من أي infinite loop.',
+    '**Multiprocessors** share bus, clock, memory & peripherals (**SMP** is most common); **multi-core** is more efficient because **on-chip communication is faster**.',
+    'الـ **multiprocessors** تشارك الـ bus والساعة والذاكرة والملحقات (**SMP** الأكثر شيوعًا)؛ والـ **multi-core** أكفأ لأن **التواصل داخل الشريحة أسرع**.',
   ),
   t(
-    '**Multiprocessors** share bus, clock, memory & peripherals; **multi-core** = multiple cores on one chip; **cluster** = separate computers sharing storage.',
-    'الـ **Multiprocessors** بتشارك الـ bus والساعة والذاكرة والملحقات؛ والـ **multi-core** شريحة واحدة؛ والـ **cluster** أجهزة منفصلة بتشارك تخزين.',
+    '**DMA** serves **high-speed** devices with ==one interrupt per block==; each controller needs its **own device driver** behind a common interface.',
+    'الـ **DMA** للأجهزة **السريعة** بـ ==interrupt واحد لكل block==؛ وكل controller ليه **device driver** خاص بيه ورا واجهة موحّدة.',
   ),
   t(
-    '**DMA** transfers blocks directly between device buffer and memory with ==one interrupt per block== (not per byte).',
-    'الـ **DMA** بينقل blocks مباشرة بين الـ buffer والذاكرة بـ ==interrupt واحد لكل block== مش لكل byte.',
+    '**Main memory** is the ==only large== storage accessed directly by the CPU; **caching** copies into **faster** (not inexpensive) storage.',
+    'الـ **main memory** هي ==الوسط التخزيني الكبير الوحيد== اللي الـ CPU بيوصله مباشرة؛ والـ **caching** ينسخ لمستوى **أسرع** (مش أرخص).',
   ),
   t(
-    '**Main memory** is the ==only large== storage medium the CPU accesses directly (random access, volatile); caching copies without deleting the original.',
-    'الـ **Main memory** هي ==الوسط التخزيني الكبير الوحيد== اللي الـ CPU بيوصله مباشرة؛ والـ caching بينسخ نسخة أسرع من غير مسح الأصل.',
+    '**Multi-threaded processes** keep **one program counter per thread** (never one shared PC); **protection** controls resource access while **security** defends against attacks.',
+    'الـ **multi-threaded process** لها **PC مستقل لكل thread** (مش مشترك)؛ والـ **protection** للتحكم في الوصول بينما الـ **security** للدفاع ضد الهجمات.',
   ),
   t(
-    '**Virtualization** abstracts **one** computer into several execution environments (same ISA); **emulation** translates a **different ISA** and is slower.',
-    'الـ **Virtualization** بتقسم **جهاز واحد** لعدة بيئات على نفس الـ ISA؛ والـ **emulation** بيترجم **ISA مختلف** وأبطأ.',
+    '**Virtualization** abstracts **one** computer into **several** execution environments (same CPU); **emulation** translates a **different CPU** and is the slowest.',
+    'الـ **virtualization** تجرّد **جهاز واحد** لـ **عدة بيئات** (نفس الـ CPU)؛ والـ **emulation** لـ **CPU مختلف** وهي الأبطأ.',
   ),
 ]

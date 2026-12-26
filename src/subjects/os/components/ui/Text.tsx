@@ -6,6 +6,7 @@ const ARABIC_CHAR_PATTERN = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFD
 const LTR_CORE_PATTERN = /[A-Za-z0-9\u0391-\u03C9∞]/
 const NON_ARABIC_RUN = /[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g
 const WORD_OR_CODE_BOUNDARY = /[\p{L}\p{N}_*/]/u
+const LTR_ARROW_CONNECTOR = /^[\s→↔⇒·/:-]+$/
 
 function normalizeForDedup(value: string): string {
   return value
@@ -108,7 +109,12 @@ function renderRtlBidi(segment: string, keyPrefix: string): ReactNode {
       return (
         <>
           {start > 0 ? segment.slice(0, start) : null}
-          <bdi dir="ltr" className="bidi-ltr">
+          <bdi
+            dir="ltr"
+            lang="en"
+            className="bidi-ltr"
+            style={{ direction: 'ltr', unicodeBidi: 'isolate-override' }}
+          >
             {segment.slice(start, end)}
           </bdi>
           {end < segment.length ? segment.slice(end) : null}
@@ -128,7 +134,11 @@ function renderRtlBidi(segment: string, keyPrefix: string): ReactNode {
     const matchStart = match.index
     const raw = match[0]
     if (matchStart > lastIndex) {
-      out.push(<Fragment key={`${keyPrefix}-t-${partIndex++}`}>{segment.slice(lastIndex, matchStart)}</Fragment>)
+      out.push(
+        <Fragment key={`${keyPrefix}-t-${partIndex++}`}>
+          {segment.slice(lastIndex, matchStart)}
+        </Fragment>,
+      )
     }
 
     if (LTR_CORE_PATTERN.test(raw)) {
@@ -136,10 +146,18 @@ function renderRtlBidi(segment: string, keyPrefix: string): ReactNode {
       const core = raw.slice(start, end)
       if (start < end && LTR_CORE_PATTERN.test(core)) {
         if (start > 0) {
-          out.push(<Fragment key={`${keyPrefix}-p-${partIndex++}`}>{raw.slice(0, start)}</Fragment>)
+          out.push(
+            <Fragment key={`${keyPrefix}-p-${partIndex++}`}>{raw.slice(0, start)}</Fragment>,
+          )
         }
         out.push(
-          <bdi key={`${keyPrefix}-b-${partIndex++}`} dir="ltr" className="bidi-ltr">
+          <bdi
+            key={`${keyPrefix}-b-${partIndex++}`}
+            dir="ltr"
+            lang="en"
+            className="bidi-ltr"
+            style={{ direction: 'ltr', unicodeBidi: 'isolate-override' }}
+          >
             {core}
           </bdi>,
         )
@@ -169,9 +187,7 @@ interface RichToken {
 }
 
 function findClosingItalic(text: string, from: number): number {
-  // Opening `*` is at `from`. Ensure preceding char is NOT word/code boundary (`*`, `/`, letter, digit)
   if (from > 0 && WORD_OR_CODE_BOUNDARY.test(text[from - 1]!)) return -1
-  // Next char must exist and not be whitespace, `*`, `/`, or newline
   const first = text[from + 1]
   if (!first || /[\s*/\n]/.test(first)) return -1
 
@@ -181,7 +197,6 @@ function findClosingItalic(text: string, from: number): number {
     if (ch === '*') {
       const prev = text[i - 1]!
       const next = text[i + 1]
-      // Closing `*` must not be preceded by whitespace/`*`/`/`, and must not be followed by word/`*`/`/`
       if (!/[\s*/]/.test(prev) && (!next || !WORD_OR_CODE_BOUNDARY.test(next))) {
         return i
       }
@@ -258,50 +273,114 @@ function tokenizeRich(text: string): RichToken[] {
   return tokens
 }
 
+function isPureLtrToken(token: RichToken): boolean {
+  if (token.kind === 'code') return true
+  if (token.kind === 'bold' || token.kind === 'italic' || token.kind === 'highlight') {
+    return !ARABIC_CHAR_PATTERN.test(token.content) && LTR_CORE_PATTERN.test(token.content)
+  }
+  return false
+}
+
+function isArrowConnectorToken(token: RichToken): boolean {
+  return (
+    token.kind === 'text' &&
+    /[→←↔⇒]/.test(token.content) &&
+    LTR_ARROW_CONNECTOR.test(token.content)
+  )
+}
+
+function renderSingleToken(token: RichToken, key: string | number, rtl: boolean): ReactNode {
+  switch (token.kind) {
+    case 'bold':
+      return (
+        <strong key={key}>
+          <RichText text={token.content} rtl={rtl} />
+        </strong>
+      )
+    case 'code':
+      return (
+        <code
+          key={key}
+          dir="ltr"
+          lang="en"
+          style={{ direction: 'ltr', unicodeBidi: 'isolate-override' }}
+        >
+          {token.content}
+        </code>
+      )
+    case 'highlight':
+      return (
+        <mark key={key} className="rich-mark">
+          <RichText text={token.content} rtl={rtl} />
+        </mark>
+      )
+    case 'italic':
+      return (
+        <em key={key}>
+          <RichText text={token.content} rtl={rtl} />
+        </em>
+      )
+    case 'text':
+      return (
+        <Fragment key={key}>
+          {rtl ? renderRtlBidi(token.content, `${key}`) : token.content}
+        </Fragment>
+      )
+  }
+}
+
 /**
  * Renders inline formatting: `**bold**`, `` `code` ``, `==highlight==`, and `*italic*`.
- * When `rtl` is true, Latin/formula/arrow runs are isolated in `<bdi dir="ltr">`.
+ * When `rtl` is true, Latin/formula/arrow runs — including multi-token `` `A` → `B` → `C` `` chains —
+ * are isolated in `<bdi dir="ltr">` so BiDi reordering never reverses technical sequences.
  */
 export function RichText({ text, rtl = false }: { text: string; rtl?: boolean }) {
   const tokens = tokenizeRich(text)
-  return (
-    <>
-      {tokens.map((token, index) => {
-        switch (token.kind) {
-          case 'bold':
-            return (
-              <strong key={index}>
-                <RichText text={token.content} rtl={rtl} />
-              </strong>
-            )
-          case 'code':
-            return (
-              <code key={index} dir="ltr">
-                {token.content}
-              </code>
-            )
-          case 'highlight':
-            return (
-              <mark key={index} className="rich-mark">
-                <RichText text={token.content} rtl={rtl} />
-              </mark>
-            )
-          case 'italic':
-            return (
-              <em key={index}>
-                <RichText text={token.content} rtl={rtl} />
-              </em>
-            )
-          case 'text':
-            return (
-              <Fragment key={index}>
-                {rtl ? renderRtlBidi(token.content, `${index}`) : token.content}
-              </Fragment>
-            )
-        }
-      })}
-    </>
-  )
+  if (!rtl) {
+    return <>{tokens.map((token, index) => renderSingleToken(token, index, false))}</>
+  }
+
+  const nodes: ReactNode[] = []
+  let i = 0
+  while (i < tokens.length) {
+    const token = tokens[i]!
+    // Detect multi-token LTR arrow chain like: `application` → `resident system` → `drivers`
+    if (
+      isPureLtrToken(token) &&
+      i + 2 < tokens.length &&
+      isArrowConnectorToken(tokens[i + 1]!) &&
+      isPureLtrToken(tokens[i + 2]!)
+    ) {
+      const chain: RichToken[] = [token]
+      let j = i + 1
+      while (
+        j + 1 < tokens.length &&
+        isArrowConnectorToken(tokens[j]!) &&
+        isPureLtrToken(tokens[j + 1]!)
+      ) {
+        chain.push(tokens[j]!, tokens[j + 1]!)
+        j += 2
+      }
+      nodes.push(
+        <bdi
+          key={`chain-${i}`}
+          dir="ltr"
+          lang="en"
+          className="bidi-ltr"
+          style={{ direction: 'ltr', unicodeBidi: 'isolate-override' }}
+        >
+          {chain.map((part, idx) => renderSingleToken(part, `${i}-${idx}`, false))}
+        </bdi>,
+      )
+      i = j
+      continue
+    }
+
+    nodes.push(renderSingleToken(token, i, true))
+    i++
+  }
+
+  return <>{nodes}</>
 }
 
 export function ArabicNote({ text, className = '' }: { text: string; className?: string }) {
@@ -339,6 +418,36 @@ export function BilingualInline({ text, className = '' }: { text: LText; classNa
       <RichText text={text.en} />
       {showAr ? (
         <span className="ar-inline" lang="ar" dir="rtl">
+          <RichText text={text.ar!} rtl />
+        </span>
+      ) : null}
+    </span>
+  )
+}
+
+/**
+ * Clean bilingual cell tailored for comparison tables, traces, and cheat sheets:
+ * keeps pure numeric/code cells crisp single-line, and gives bilingual cells a clear
+ * hairline separator and soft RTL right-edge anchor so EN and AR layers scan effortlessly.
+ */
+export function BilingualCell({
+  text,
+  showArabic,
+  className = '',
+}: {
+  text: LText
+  showArabic?: boolean
+  className?: string
+}) {
+  const { isArabic } = useLanguage()
+  const renderAr = (showArabic ?? isArabic) && hasDistinctArabic(text)
+  return (
+    <span className={className ? `bilingual-cell ${className}` : 'bilingual-cell'}>
+      <span className="bilingual-cell-en">
+        <RichText text={text.en} />
+      </span>
+      {renderAr ? (
+        <span className="bilingual-cell-ar" lang="ar" dir="rtl">
           <RichText text={text.ar!} rtl />
         </span>
       ) : null}
@@ -395,6 +504,123 @@ export function FeedbackText({
           <RichText text={text.en} />
         </p>
       </details>
+    </div>
+  )
+}
+
+type ModelSegment =
+  | { kind: 'code'; lang: string; content: string }
+  | { kind: 'list'; ordered: boolean; items: string[] }
+  | { kind: 'paragraph'; text: string }
+
+function parseModelAnswer(raw: string): ModelSegment[] {
+  const segments: ModelSegment[] = []
+  const lines = raw.replace(/\r\n/g, '\n').split('\n')
+  let i = 0
+
+  while (i < lines.length) {
+    const line = lines[i]!
+    const trimmed = line.trim()
+
+    if (!trimmed) {
+      i++
+      continue
+    }
+
+    // Fenced code block
+    if (trimmed.startsWith('```')) {
+      const lang = trimmed.slice(3).trim()
+      const codeLines: string[] = []
+      i++
+      while (i < lines.length && !lines[i]!.trim().startsWith('```')) {
+        codeLines.push(lines[i]!)
+        i++
+      }
+      i++ // skip closing fence
+      segments.push({ kind: 'code', lang, content: codeLines.join('\n') })
+      continue
+    }
+
+    // Bullet list (`- ` or `• `)
+    if (/^[-•]\s+/.test(trimmed)) {
+      const items: string[] = []
+      while (i < lines.length && /^[-•]\s+/.test(lines[i]!.trim())) {
+        items.push(lines[i]!.trim().replace(/^[-•]\s+/, ''))
+        i++
+      }
+      segments.push({ kind: 'list', ordered: false, items })
+      continue
+    }
+
+    // Numbered list (`1. ` or `1) `)
+    if (/^\d+[.)]\s+/.test(trimmed)) {
+      const items: string[] = []
+      while (i < lines.length && /^\d+[.)]\s+/.test(lines[i]!.trim())) {
+        items.push(lines[i]!.trim().replace(/^\d+[.)]\s+/, ''))
+        i++
+      }
+      segments.push({ kind: 'list', ordered: true, items })
+      continue
+    }
+
+    // Regular paragraph lines until blank/list/code
+    const paraLines: string[] = []
+    while (
+      i < lines.length &&
+      lines[i]!.trim() !== '' &&
+      !lines[i]!.trim().startsWith('```') &&
+      !/^[-•]\s+/.test(lines[i]!.trim()) &&
+      !/^\d+[.)]\s+/.test(lines[i]!.trim())
+    ) {
+      paraLines.push(lines[i]!.trim())
+      i++
+    }
+    segments.push({ kind: 'paragraph', text: paraLines.join(' ') })
+  }
+
+  return segments
+}
+
+/** Renders student-friendly model answers with clean bullets, numbered steps, and fenced code blocks. */
+export function ModelAnswerView({ text }: { text: string }) {
+  const segments = parseModelAnswer(text)
+  return (
+    <div className="model-answer-view space-y-2.5 text-[0.94rem] leading-relaxed text-mist-100">
+      {segments.map((segment, index) => {
+        if (segment.kind === 'code') {
+          return (
+            <pre
+              key={index}
+              dir="ltr"
+              className="overflow-x-auto rounded-lg border border-line-soft bg-ink-950/90 px-3.5 py-2.5 font-mono text-[0.82rem] leading-6 text-mist-100"
+            >
+              <code>{segment.content}</code>
+            </pre>
+          )
+        }
+        if (segment.kind === 'list') {
+          const Tag = segment.ordered ? 'ol' : 'ul'
+          return (
+            <Tag key={index} className="space-y-1.5">
+              {segment.items.map((item, itemIndex) => (
+                <li key={itemIndex} className="flex items-start gap-2.5">
+                  <span className="mt-1 flex h-4.5 w-4.5 flex-none items-center justify-center rounded bg-teal-neon/15 font-mono text-[0.68rem] font-semibold text-teal-neon">
+                    {segment.ordered ? itemIndex + 1 : '•'}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <RichText text={item} />
+                  </span>
+                </li>
+              ))}
+            </Tag>
+          )
+        }
+        return (
+          <p key={index}>
+            <RichText text={segment.text} />
+          </p>
+        )
+      })}
     </div>
   )
 }

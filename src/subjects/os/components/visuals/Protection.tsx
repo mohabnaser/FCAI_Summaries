@@ -58,7 +58,7 @@ const resources: Resource[] = [
     mode: { owner: ['read', 'write'], group: ['read'], other: ['read'] },
     detail: {
       en: 'Mona owns the file; students can read it; everyone else can read it. Only Mona can write.',
-      ar: '`Mona` هي مالكة الملف؛ مجموعة الطلاب يقدروا يقرأوه؛ وأي حد تاني يقدر يقرأ بس. `Mona` وحدها تقدر تكتب فيه.',
+      ar: 'Mona هي مالكة الملف؛ مجموعة الطلاب يقدروا يقرأوه؛ وأي حد تاني يقدر يقرأ بس. Mona وحدها تقدر تكتب فيه.',
     },
   },
   {
@@ -71,7 +71,7 @@ const resources: Resource[] = [
     mode: { owner: ['read', 'write'], group: ['read', 'write'], other: [] },
     detail: {
       en: 'The grade database is private to faculty. Students and guests have no access. The OS checks identity and group membership before allowing a read or write.',
-      ar: 'قاعدة بيانات الدرجات خاصة بهيئة التدريس بس. الطلاب والضيوف مالهمش أي وصول. الـ OS بيتأكد من الهوية (`UID`) والمجموعة (`GID`) قبل ما يسمح بالقراءة أو الكتابة.',
+      ar: 'قاعدة بيانات الدرجات خاصة بهيئة التدريس بس. الطلاب والضيوف مالهمش أي وصول. الـ OS بيتأكد من الهوية (UID) والمجموعة (GID) قبل ما يسمح بالقراءة أو الكتابة.',
     },
   },
   {
@@ -84,7 +84,7 @@ const resources: Resource[] = [
     mode: { owner: ['read', 'write', 'execute'], group: ['read', 'execute'], other: ['read'] },
     detail: {
       en: 'A course script: the owner can read, write, and execute it; faculty peers can read and execute; other users can only read. Execute permission is separate from read and write.',
-      ar: 'سكربت الكورس: المالك يقدر يقرأ ويكتب وينفّذ؛ زملاء `faculty` يقرأوا وينفّذوا؛ والباقي يقرأ بس. صلاحية التنفيذ (`execute`) منفصلة عن القراءة والكتابة.',
+      ar: 'سكربت الكورس: المالك يقدر يقرأ ويكتب وينفّذ؛ زملاء faculty يقرأوا وينفّذوا؛ والباقي يقرأ بس. صلاحية التنفيذ (execute) منفصلة عن القراءة والكتابة.',
     },
   },
   {
@@ -97,7 +97,7 @@ const resources: Resource[] = [
     mode: { owner: ['read', 'write'], group: ['read', 'write'], other: [] },
     detail: {
       en: 'A shared device queue: the owner and the students group may submit or inspect jobs. Guests cannot use the queue. I/O itself remains a privileged operation behind the OS interface.',
-      ar: 'طابور جهاز طباعة مشترك: المالك ومجموعة الطلاب يقدروا يبعتوا أو يشوفوا المهام. الضيوف ممنوعين، وعملية الـ I/O نفسها بتفضل `privileged` ورا واجهة الـ OS.',
+      ar: 'طابور جهاز طباعة مشترك: المالك ومجموعة الطلاب يقدروا يبعتوا أو يشوفوا المهام. الضيوف ممنوعين، وعملية الـ I/O نفسها بتفضل privileged ورا واجهة الـ OS.',
     },
   },
 ]
@@ -146,22 +146,22 @@ export function ProtectionVisual({ title, hint }: { title: LText; hint?: LText }
     ? allowed
       ? {
           en: `**Privilege escalation (\`setuid\`):** ${user.name} (real UID ${user.uid}) runs with effective UID **${ownerUser.uid}** (${ownerUser.name}), so owner permissions apply and **${action}** is allowed temporarily.`,
-          ar: `**رفع صلاحيات مؤقت (\`setuid\`):** المستخدم \`${user.name}\` (هويته الحقيقية \`UID ${user.uid}\`) شغّال مؤقتًا بهوية فعّالة **\`eUID ${ownerUser.uid}\`** (\`${ownerUser.name}\`)، فبتتطبق صلاحيات المالك وبتتسمح عملية ${actionAr[action]}.`,
+          ar: `**رفع صلاحيات مؤقت (setuid):** المستخدم ${user.name} (هويته الحقيقية UID ${user.uid}) شغّال مؤقتًا بهوية فعّالة **eUID ${ownerUser.uid}** (${ownerUser.name})، فبتتطبق صلاحيات المالك وبتتسمح عملية ${actionAr[action]}.`,
         }
       : {
           en: `Even with **\`setuid\`** (effective UID ${ownerUser.uid}), owner permissions on \`${resource.name}\` do not include **${action}**.`,
-          ar: `حتى مع تفعيل **\`setuid\`** (\`eUID ${ownerUser.uid}\`)، صلاحيات المالك على \`${resource.name}\` ما فيهاش ${actionAr[action]}.`,
+          ar: `حتى مع تفعيل **setuid** (eUID ${ownerUser.uid})، صلاحيات المالك على ${resource.name} ما فيهاش ${actionAr[action]}.`,
         }
     : allowed
       ? userClass === 'owner'
         ? {
             en: `${user.name} owns the resource, so **owner** permissions apply.`,
-            ar: `\`${user.name}\` هو مالك المورد ده، فبتتطبق صلاحيات المالك (**owner**).`,
+            ar: `${user.name} هو مالك المورد ده، فبتتطبق صلاحيات المالك (**owner**).`,
           }
         : userClass === 'group'
           ? {
               en: `${user.name} is in the “${resource.group}” group, so **group** permissions apply.`,
-              ar: `\`${user.name}\` عضو في مجموعة «\`${resource.group}\`»، فبتتطبق صلاحيات المجموعة (**group**).`,
+              ar: `${user.name} عضو في مجموعة «${resource.group}»، فبتتطبق صلاحيات المجموعة (**group**).`,
             }
           : {
               en: `The resource’s **other** permissions allow this action for everyone else.`,
@@ -175,11 +175,11 @@ export function ProtectionVisual({ title, hint }: { title: LText; hint?: LText }
         : userClass === 'group'
           ? {
               en: `Group permissions for “${resource.group}” do not include **${action}**.`,
-              ar: `صلاحيات مجموعة «\`${resource.group}\`» ما فيهاش ${actionAr[action]}.`,
+              ar: `صلاحيات مجموعة «${resource.group}» ما فيهاش ${actionAr[action]}.`,
             }
           : {
               en: `**Other** permissions do not include **${action}**, and ${user.name} is neither the owner nor in the “${resource.group}” group.`,
-              ar: `صلاحيات **other** ما فيهاش ${actionAr[action]}، و\`${user.name}\` مش المالك ولا عضو في مجموعة «\`${resource.group}\`».`,
+              ar: `صلاحيات **other** ما فيهاش ${actionAr[action]}، والمستخدم ${user.name} مش المالك ولا عضو في مجموعة «${resource.group}».`,
             }
 
   return (
@@ -188,7 +188,7 @@ export function ProtectionVisual({ title, hint }: { title: LText; hint?: LText }
       hint={
         hint ?? {
           en: 'Pick a user, resource, action, and optionally test setuid privilege escalation.',
-          ar: 'اختار مستخدم ومورد وعملية، وجرّب تفعيل رفع الصلاحيات (`setuid`).',
+          ar: 'اختار مستخدم ومورد وعملية، وجرّب تفعيل رفع الصلاحيات (setuid).',
         }
       }
     >
@@ -409,7 +409,7 @@ export function ProtectionVisual({ title, hint }: { title: LText; hint?: LText }
             <BilingualProse
               text={{
                 en: 'This decision is **protection** (internal access control by UID/GID). **Security** defends the system against external and internal attacks (stolen credentials, worms, denial of service). **Privilege escalation** (`setuid`) lets a user temporarily gain extra rights for a controlled task — uncontrolled escalation is a security failure.',
-                ar: 'القرار ده هو **الحماية (`Protection`)**: التحكم الداخلي في الوصول للموارد حسب `UID` و `GID`. أما **الأمان (`Security`)** فبيحمي النظام من الهجمات الخارجية والداخلية. أمّا **رفع الصلاحيات (`Privilege escalation` عبر `setuid`)** فبيسمح للمستخدم ياخد صلاحية إضافية مؤقتًا لمهمة محددة تحت رقابة الـ OS — بينما رفع الصلاحيات غير المتحكم فيه ثغرة أمنية خطيرة.',
+                ar: 'القرار ده هو **الحماية (Protection)**: التحكم الداخلي في الوصول للموارد حسب UID وGID. أما **الأمان (Security)** فبيحمي النظام من الهجمات الخارجية والداخلية. أمّا **رفع الصلاحيات (Privilege escalation عبر setuid)** فبيسمح للمستخدم ياخد صلاحية إضافية مؤقتًا لمهمة محددة تحت رقابة الـ OS — بينما رفع الصلاحيات غير المتحكم فيه ثغرة أمنية خطيرة.',
               }}
               className="mt-1.5 text-[0.86rem] text-mist-300"
             />

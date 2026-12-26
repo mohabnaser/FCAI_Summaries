@@ -44,7 +44,7 @@ const layers: Array<{
     tone: 'border-cyan-neon/45 bg-cyan-neon/[0.08] text-cyan-neon',
     role: {
       en: '**Controls and coordinates** the use of the hardware among the various applications and users.',
-      ar: '**بيتحكم وينسّق** استخدام الـ `hardware` بين الـ `applications` والمستخدمين المختلفين.',
+      ar: '**بيتحكم وينسّق** استخدام الـ hardware بين الـ applications والمستخدمين المختلفين.',
     },
     examples: ['kernel', 'CPU scheduler', 'device drivers', 'memory manager'],
   },
@@ -55,7 +55,7 @@ const layers: Array<{
     tone: 'border-teal-neon/45 bg-teal-neon/[0.08] text-teal-neon',
     role: {
       en: 'Provides the **basic computing resources**: CPU, memory, I/O devices.',
-      ar: 'بيوفر **الموارد الأساسية للحوسبة**: `CPU` و `memory` و `I/O devices`.',
+      ar: 'بيوفر **الموارد الأساسية للحوسبة**: CPU وmemory وI/O devices.',
     },
     examples: ['CPU', 'memory', 'I/O devices'],
   },

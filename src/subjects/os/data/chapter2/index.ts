@@ -42,12 +42,12 @@ export const chapter2Meta: ChapterMeta = {
       ar: 'خدمات الـ OS مجموعتين: 6 بتساعد المستخدم (UI، execution، I/O، files، comms، error detection) و 3 لكفاءة النظام (resource allocation، accounting، protection & security).',
     },
     {
-      en: 'Command interpreter (shell) gets and executes the next user command; GUI wins on ease and intuitiveness, CLI wins on scripting and speed.',
-      ar: 'الـ command interpreter (الـ shell) بياخد الأمر التالي من المستخدم وينفّذه؛ الـ GUI أسهل وأوضح، والـ CLI أسرع للخبير وأفضل في الـ scripting.',
+      en: 'Command interpreter (shell) gets and executes the next user command (inside kernel or as a special program); GUI wins on ease and intuitiveness, CLI wins on scripting and speed.',
+      ar: 'الـ command interpreter (الـ shell) بياخد الأمر التالي من المستخدم وينفّذه (في الـ kernel أو كبرنامج خاص)؛ الـ GUI أسهل وأوضح، والـ CLI أسرع للخبير وأفضل في الـ scripting.',
     },
     {
-      en: 'Programs reach system calls through a high-level API (Win32, POSIX, Java API); the system-call interface indexes into a kernel table by number.',
-      ar: 'البرامج بتوصل للـ system calls عبر API عالية المستوى (Win32، POSIX، Java API)، والـ system-call interface بيحوّل الرقم للروتين المناسب في الـ kernel.',
+      en: 'Programs reach system calls through a high-level API (Win32, POSIX, Java API); the caller need know nothing about kernel implementation as the system-call interface indexes the kernel table by number.',
+      ar: 'البرامج بتوصل للـ system calls عبر API عالية المستوى (Win32، POSIX، Java API) دون معرفة تفاصيل التنفيذ الداخلي؛ والـ system-call interface بيحوّل الرقم للروتين المناسب في الـ kernel.',
     },
     {
       en: 'Three parameter-passing methods: registers (simplest, limited), memory block/table with address in register (Linux/Solaris), and stack push/pop (block & stack have no size limit).',
@@ -58,12 +58,16 @@ export const chapter2Meta: ChapterMeta = {
       ar: 'في UNIX: `fork()` بتنشئ و `exit()` بتنهي و `wait()` بتستنى؛ والـ IPC موديلين (shared memory و message passing) وعمليات الرسايل هي `send()` و `receive()`.',
     },
     {
-      en: 'Separating policy (WHAT) from mechanism (HOW) gives maximum flexibility; system programs range from thin syscall wrappers to complex tools.',
-      ar: 'فصل الـ policy (ماذا نعمل) عن الـ mechanism (كيف نعمله) بيدّي أقصى مرونة (maximum flexibility)؛ والـ system programs بتتدرّج من واجهات بسيطة لأدوات معقدة.',
+      en: 'Separating policy (WHAT) from mechanism (HOW) gives maximum flexibility; system programs define most users’ view of the OS and range from thin syscall wrappers to complex tools.',
+      ar: 'فصل الـ policy (ماذا نعمل) عن الـ mechanism (كيف نعمله) بيدّي أقصى مرونة (maximum flexibility)؛ والـ system programs بتحدد صورة الـ OS عند أغلب المستخدمين وبتتدرّج من واجهات بسيطة لأدوات معقدة.',
     },
     {
-      en: 'Layered OS: Layer 0 = hardware, Layer N = user interface; microkernels talk via message passing; Linux, Windows, and Mac OS X are all hybrid systems.',
-      ar: 'في الـ layered approach: الطبقة 0 هي الـ hardware والطبقة N هي الـ user interface؛ والـ microkernel بيتواصل بـ message passing؛ و Linux و Windows و Mac OS X كلهم hybrid.',
+      en: 'Five structures: Simple (MS-DOS), Layered (Layer 0 = HW, Layer N = UI; interacts downward), Microkernel (user space + message passing), Loadable Modules (flexible + fast), and Hybrid (Linux, Windows, Mac OS X).',
+      ar: 'الهياكل الخمسة: Simple (MS-DOS)، وLayered (Layer 0 العتاد وLayer N الواجهة وتتفاعل للأسفل)، وMicrokernel (user space وmessage passing)، وModules القابلة للتحميل، وHybrid (Linux وWindows وMac OS X).',
+    },
+    {
+      en: 'Core dump = failed process memory, Crash dump = kernel memory; SYSGEN builds a hardware-specific kernel while System Boot loads and starts it via the ROM/EEPROM bootstrap loader.',
+      ar: 'الـ core dump لذاكرة الـ process والـ crash dump لذاكرة الـ kernel؛ والـ SYSGEN يخصّص ويبني الـ kernel للعتاد بينما الـ System Boot يحمّله ويشغّله عبر الـ bootstrap loader.',
     },
   ],
   slideCount: 51,
@@ -72,27 +76,34 @@ export const chapter2Meta: ChapterMeta = {
   theme: 'bloom',
 }
 
-/** A 15-question final-exam paper sampling every Chapter 2 section (no unscored items). */
+/** A 22-question curated final-exam assessment sampling every Chapter 2 section (2015–2024, 0 unscored). */
 export const chapter2FinalAssessmentQuestionIds = [
-  // 1 · Services & interfaces
+  // 1 · Services & interfaces (4)
   'c2-services-user-tf',
+  'c2-cli-os-service-tf',
   'c2-gui-vs-cli',
   'c2-command-interpreter-2024',
-  // 2 · System calls & API
+  // 2 · System calls & API (4)
+  'c2-syscall-caller-know-tf',
+  'c2-param-passing-three-tf',
   'c2-api-fill',
   'c2-system-calls-essay',
-  // 3 · Types of system calls
-  'c2-fork-create-2020',
+  // 3 · Types of system calls (3)
   'c2-fork-exit',
   'c2-ipc-models-mcq',
   'c2-ipc-operations-2024',
-  // 4 · Programs & design
-  'c2-system-programs-tf',
+  // 4 · Programs & design (4)
+  'c2-sysprograms-user-view-tf',
+  'c2-policy-mechanism-tf',
   'c2-policy-mechanism-benefit',
-  // 5 · OS structures (incl. Chapter 1 modular-kernel cross-ref)
+  'c2-policy-vs-mechanism-essay',
+  // 5 · OS structures (5)
+  'c2-layered-no-interact-tf',
   'c2-layered-2024',
   'c2-hybrid',
   's1-kernel-not-true',
-  // 6 · Debugging & boot (Chapter 1 implementation, cross-referenced)
+  'c2-os-structures-essay',
+  // 6 · Debugging & boot (2: Ch2 SYSGEN + Ch1 System Boot cross-ref)
+  'c2-sysgen-short',
   's2-system-boot',
 ]
