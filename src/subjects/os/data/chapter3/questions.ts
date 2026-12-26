@@ -282,72 +282,55 @@ export const chapter3Questions: Question[] = [
     type: 'short',
     origin: 'historical',
     prompt: 'As a process executes, it changes its state. Describe the different states of a process.',
-    parts: [
-      {
-        id: 'new',
-        label: { en: 'New state', ar: 'حالة New' },
-        placeholder: 'The process is being created...',
-      },
-      {
-        id: 'ready',
-        label: { en: 'Ready state', ar: 'حالة Ready' },
-        placeholder: 'Waiting to be assigned to a processor (CPU)...',
-      },
-      {
-        id: 'running',
-        label: { en: 'Running state', ar: 'حالة Running' },
-        placeholder: 'Instructions are being executed on the CPU...',
-      },
-      {
-        id: 'waiting',
-        label: { en: 'Waiting state', ar: 'حالة Waiting' },
-        placeholder: 'Waiting for some event to occur (e.g., I/O completion)...',
-      },
-      {
-        id: 'terminated',
-        label: { en: 'Terminated state', ar: 'حالة Terminated' },
-        placeholder: 'The process has finished execution...',
-      },
-    ],
     modelAnswer:
       '- **New:** The process is being created.\n- **Ready:** The process is waiting to be assigned to a processor (CPU).\n- **Running:** Instructions are being executed (at most one process per single-core CPU).\n- **Waiting:** The process is waiting for some event to occur (such as I/O completion or reception of a signal).\n- **Terminated:** The process has finished execution.',
     rubric: [
       {
         id: 'state-new',
-        partId: 'new',
         required: true,
         label: { en: 'New: process is being created', ar: 'New: العملية قيد الإنشاء' },
-        anyOf: ['creat*', 'initial*'],
+        allOf: [['new'], ['creat*', 'initial*']],
       },
       {
         id: 'state-ready',
-        partId: 'ready',
         required: true,
         label: { en: 'Ready: waiting to be assigned to a processor / CPU', ar: 'Ready: تنتظر تخصيص الـ CPU لها' },
-        anyOf: ['processor', 'cpu', 'assigned', 'queue', 'scheduled'],
-        forbid: ['ready waits for i o', 'ready waits for an event', 'performing i o'],
+        allOf: [['ready'], ['processor', 'cpu', 'assigned', 'queue', 'scheduled']],
+        forbid: [
+          'ready waits for i o',
+          'ready waits for an event',
+          'ready is waiting for an event',
+          'ready is waiting for i o',
+          'ready waiting for an event',
+          'ready waiting for i o',
+          'ready performing i o',
+        ],
       },
       {
         id: 'state-running',
-        partId: 'running',
         required: true,
         label: { en: 'Running: instructions are being executed on CPU', ar: 'Running: تعليمات العملية قيد التنفيذ' },
-        anyOf: ['execut*', 'instruction*', 'using the cpu', 'on the cpu'],
+        allOf: [['running'], ['execut*', 'instruction*', 'using the cpu', 'on the cpu']],
       },
       {
         id: 'state-waiting',
-        partId: 'waiting',
         required: true,
         label: { en: 'Waiting: waiting for an event (I/O completion or signal)', ar: 'Waiting: تنتظر حدثًا مثل اكتمال I/O أو إشارة' },
-        anyOf: ['event*', 'i o', 'signal*', 'block*', 'occur*'],
-        forbid: ['waiting state waits for cpu', 'waiting state waits for a processor'],
+        allOf: [['waiting', 'blocked'], ['event*', 'i o', 'signal*', 'block*', 'occur*']],
+        forbid: [
+          'waiting state waits for cpu',
+          'waiting state waits for a processor',
+          'waiting waits for cpu',
+          'waiting waits for a processor',
+          'waiting is waiting to be assigned',
+          'waiting waiting to be assigned',
+        ],
       },
       {
         id: 'state-terminated',
-        partId: 'terminated',
         required: true,
         label: { en: 'Terminated: process has finished execution', ar: 'Terminated: أنهت العملية تنفيذها' },
-        anyOf: ['finish*', 'complet*', 'exit*', 'end*', 'terminat*'],
+        allOf: [['terminated'], ['finish*', 'complet*', 'exit*', 'end*']],
       },
     ],
     keywordGroups: [
@@ -892,29 +875,11 @@ export const chapter3Questions: Question[] = [
     type: 'short',
     origin: 'historical',
     prompt: 'Describe the actions taken by a kernel to context-switch between processes.',
-    parts: [
-      {
-        id: 'save',
-        label: { en: 'Saving the current process state', ar: 'حفظ حالة العملية الحالية' },
-        placeholder: 'Save state of currently running process (into its PCB)...',
-      },
-      {
-        id: 'restore',
-        label: { en: 'Restoring the next process state', ar: 'استعادة حالة العملية التالية' },
-        placeholder: 'Restore / reload saved state of the next scheduled process...',
-      },
-      {
-        id: 'details',
-        label: { en: 'What is saved & architecture-specific actions', ar: 'مكونات الحالة المحفوظة وإجراءات المعمارية' },
-        placeholder: 'CPU registers, program counter, memory allocation; flushing data/instruction caches...',
-      },
-    ],
     modelAnswer:
       '- **Save current state:** Save the state of the currently running process into its PCB.\n- **Restore next state:** Reload the saved state of the process scheduled to run next from its PCB.\n- **State details & hardware actions:** Saving state includes all CPU registers, program counter, and memory allocation; the kernel also performs architecture-specific actions such as flushing data and instruction caches.',
     rubric: [
       {
         id: 'cs-save',
-        partId: 'save',
         required: true,
         label: { en: 'Save state of the currently running / old process', ar: 'حفظ حالة العملية الحالية/القديمة' },
         allOf: [
@@ -924,7 +889,6 @@ export const chapter3Questions: Question[] = [
       },
       {
         id: 'cs-restore',
-        partId: 'restore',
         required: true,
         label: { en: 'Restore / reload saved state of the next scheduled process', ar: 'استعادة/تحميل حالة العملية التالية' },
         allOf: [
@@ -934,14 +898,12 @@ export const chapter3Questions: Question[] = [
       },
       {
         id: 'cs-state-contents',
-        partId: 'details',
         required: true,
         label: { en: 'Includes CPU registers (plus program counter / memory allocation)', ar: 'يشمل الـ CPU registers (مع الـ program counter / memory allocation)' },
         anyOf: ['register*', 'program counter', 'pc', 'memory allocation', 'pcb'],
       },
       {
         id: 'cs-arch-ops',
-        partId: 'details',
         label: { en: 'Architecture-specific actions (e.g., flushing data/instruction caches)', ar: 'إجراءات معتمدة على المعمارية (مثل تفريغ data/instruction caches)' },
         anyOf: ['flush*', 'cache*', 'architecture*'],
       },
@@ -980,18 +942,15 @@ export const chapter3Questions: Question[] = [
     parts: [
       {
         id: 'short',
-        label: { en: 'Short-term scheduler (CPU scheduler)', ar: 'الـ Short-term scheduler (مجدول الـ CPU)' },
-        placeholder: 'Selects from ready queue & allocates CPU; invoked very frequently (ms), must be fast...',
+        label: { en: 'Short-term scheduling', ar: 'جدولة Short-term' },
       },
       {
         id: 'medium',
-        label: { en: 'Medium-term scheduler (Swapper)', ar: 'الـ Medium-term scheduler (الـ Swapper)' },
-        placeholder: 'Swaps partially executed processes out of memory to disk and back in; decreases degree...',
+        label: { en: 'Medium-term scheduling', ar: 'جدولة Medium-term' },
       },
       {
         id: 'long',
-        label: { en: 'Long-term scheduler (Job scheduler)', ar: 'الـ Long-term scheduler (مجدول المهام)' },
-        placeholder: 'Brings processes into ready queue; controls degree of multiprogramming & process mix; infrequent (s/min)...',
+        label: { en: 'Long-term scheduling', ar: 'جدولة Long-term' },
       },
     ],
     modelAnswer:
@@ -1089,23 +1048,19 @@ export const chapter3Questions: Question[] = [
     parts: [
       {
         id: 'execution',
-        label: { en: 'Execution options (2 options)', ar: 'خيارات التنفيذ بين الأب والأبناء (خياران)' },
-        placeholder: '1) Parent and children execute concurrently  2) Parent waits until some or all children terminate...',
+        label: { en: 'Options of execution', ar: 'خيارات التنفيذ' },
       },
       {
         id: 'resources',
-        label: { en: 'Resource-sharing options (3 options)', ar: 'خيارات مشاركة الموارد (3 خيارات)' },
-        placeholder: '1) Share all resources  2) Children share subset of parent’s resources  3) Share no resources...',
+        label: { en: 'Options of resource sharing', ar: 'خيارات مشاركة الموارد' },
       },
       {
         id: 'reasons',
-        label: { en: 'Reasons a parent terminates a child (3 reasons)', ar: 'أسباب إنهاء الأب للعملية الابنة (3 أسباب)' },
-        placeholder: '1) Child exceeded allocated resources  2) Task no longer required  3) Parent is exiting...',
+        label: { en: 'Reasons a parent terminates its child process', ar: 'أسباب إنهاء الأب للعملية الابنة' },
       },
       {
         id: 'termination',
-        label: { en: 'Process termination options (cascading termination)', ar: 'خيارات إنهاء العملية (Cascading termination)' },
-        placeholder: 'Some OSes do not allow a child to continue if its parent exits — all children are terminated (cascading termination)...',
+        label: { en: 'Possible options of process termination', ar: 'خيارات إنهاء العملية' },
       },
     ],
     modelAnswer:
@@ -1415,13 +1370,11 @@ export const chapter3Questions: Question[] = [
     parts: [
       {
         id: 'direct',
-        label: { en: 'Direct communication (naming & link properties)', ar: 'التواصل المباشر (التسمية وخصائص الـ link)' },
-        placeholder: 'Name each other explicitly: send(P, msg) / receive(Q, msg); automatic link, exactly one pair, one link per pair...',
+        label: { en: 'Direct communication', ar: 'التواصل المباشر (Direct)' },
       },
       {
         id: 'indirect',
-        label: { en: 'Indirect communication (mailboxes & link properties)', ar: 'التواصل غير المباشر (الـ mailboxes وخصائص الـ link)' },
-        placeholder: 'Use shared mailboxes/ports: send(A, msg) / receive(A, msg); many processes, several links, create/send-receive/destroy...',
+        label: { en: 'Indirect communication', ar: 'التواصل غير المباشر (Indirect)' },
       },
     ],
     modelAnswer:
@@ -1638,63 +1591,43 @@ export const chapter3Questions: Question[] = [
     origin: 'historical',
     prompt:
       'In addition to shared memory and message passing strategies, there are four other techniques used for communication in client-server systems. Describe briefly these techniques.',
-    parts: [
-      {
-        id: 'sockets',
-        label: { en: 'Sockets', ar: 'الـ Sockets' },
-        placeholder: 'Endpoint for communication = IP address + port; pair of sockets...',
-      },
-      {
-        id: 'rpc',
-        label: { en: 'Remote Procedure Calls (RPC)', ar: 'استدعاء الإجراءات البعيدة (RPC)' },
-        placeholder: 'Abstracts procedure calls on networked systems; client stub locates server & marshals parameters...',
-      },
-      {
-        id: 'pipes',
-        label: { en: 'Pipes (ordinary & named)', ar: 'القنوات (Pipes العادية والمسمّاة)' },
-        placeholder: 'Conduit between two processes: ordinary (one-way, parent–child) vs named/FIFO (bidirectional, no parent–child)...',
-      },
-      {
-        id: 'rmi',
-        label: { en: 'Remote Method Invocation (RMI)', ar: 'استدعاء الدوال البعيدة في Java (RMI)' },
-        placeholder: 'Java mechanism similar to RPC to invoke a method on a remote object (stub & skeleton)...',
-      },
-    ],
     modelAnswer:
       '- **Sockets:** Endpoint for communication formed by an **IP address + port number** (e.g., `161.25.19.8:1625`); communicating processes use a pair of sockets (ports `< 1024` are well known; `127.0.0.1` is loopback).\n- **Remote Procedure Calls (RPC):** Abstracts procedure calls between processes on **networked systems**; a **client-side stub** locates the server port (via matchmaker) and **marshals** parameters, while the server-side stub unpacks them and runs the procedure.\n- **Pipes:** A conduit allowing two processes to communicate — **ordinary pipes** are unidirectional and require a parent–child relationship, while **named pipes (FIFOs)** can be bidirectional, need no parent–child relationship, and serve several processes.\n- **Remote Method Invocation (RMI):** A **Java** mechanism similar to RPC that lets a Java program invoke a method on a **remote object**, using a **stub** and **skeleton** to marshal parameters.',
     rubric: [
       {
         id: 'cs-sockets',
-        partId: 'sockets',
         required: true,
         label: { en: 'Sockets: endpoint identified by IP address and port', ar: 'Sockets: نقطة اتصال مُعرّفة بـ IP address و port' },
         allOf: [
-          ['socket*', 'endpoint*'],
-          ['ip', 'port*'],
+          ['socket*'],
+          ['ip', 'port*', 'endpoint*'],
         ],
       },
       {
         id: 'cs-rpc',
-        partId: 'rpc',
         required: true,
         label: { en: 'RPC: remote procedure calls over a network via stubs / marshalling', ar: 'RPC: استدعاء إجراءات عبر الشبكة باستخدام stubs و marshalling' },
-        anyOf: ['stub*', 'marshal*', 'network*', 'procedure*', 'matchmaker', 'remote'],
+        allOf: [
+          ['rpc', 'remote procedure*'],
+          ['stub*', 'marshal*', 'network*', 'procedure*', 'matchmaker', 'call*'],
+        ],
       },
       {
         id: 'cs-pipes',
-        partId: 'pipes',
         required: true,
         label: { en: 'Pipes: conduit for communication (ordinary one-way / named bidirectional or FIFO)', ar: 'Pipes: قناة اتصال (عادية باتجاه واحد / مسمّاة باتجاهين أو FIFO)' },
-        anyOf: ['conduit', 'channel', 'ordinary', 'named', 'fifo*', 'unidirectional', 'bidirectional', 'parent', 'producer'],
+        allOf: [
+          ['pipe*'],
+          ['conduit', 'channel', 'ordinary', 'named', 'fifo*', 'unidirectional', 'bidirectional', 'parent', 'producer', 'two process*'],
+        ],
       },
       {
         id: 'cs-rmi',
-        partId: 'rmi',
         required: true,
         label: { en: 'RMI: Java mechanism to invoke a method on a remote object (stub / skeleton)', ar: 'RMI: آلية في Java لاستدعاء method على remote object عبر stub و skeleton' },
         allOf: [
-          ['java', 'object*', 'skeleton'],
-          ['method*', 'remote', 'invoke*', 'rmi'],
+          ['rmi', 'remote method*'],
+          ['java', 'object*', 'skeleton', 'method*'],
         ],
       },
     ],

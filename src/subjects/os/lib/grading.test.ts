@@ -6,7 +6,7 @@ import {
   normaliseAnswer,
   patternMatches,
 } from './grading'
-import { chapter1Questions, chapter2Questions, chapter3Questions, chapter5Questions, getQuestion } from '../data/questions'
+import { allQuestions, chapter1Questions, chapter2Questions, chapter3Questions, chapter5Questions, getQuestion } from '../data/questions'
 import type { GanttBuildQuestion, MatrixQuestion, OrderQuestion } from '../types'
 
 const mcq = getQuestion('s1-kernel-not-true')
@@ -150,6 +150,22 @@ describe('gradeQuestion', () => {
     }
   })
 
+  it('enforces zero spoiler placeholders and valid rubric partIds across all OS essays', () => {
+    const allEssays = allQuestions.filter((q) => q.type === 'short')
+    expect(allEssays.length).toBeGreaterThanOrEqual(24)
+    for (const essay of allEssays) {
+      const partIds = new Set((essay.parts ?? []).map((p) => p.id))
+      for (const part of essay.parts ?? []) {
+        expect(part.placeholder, `${essay.id}:${part.id} must not leak spoiler placeholder`).toBeUndefined()
+      }
+      for (const criterion of essay.rubric ?? []) {
+        if (criterion.partId) {
+          expect(partIds.has(criterion.partId), `${essay.id}:${criterion.id} references unknown partId ${criterion.partId}`).toBe(true)
+        }
+      }
+    }
+  })
+
   it('enforces structured multi-part rubrics and anti-cheat forbid rules on Chapter 5 essays', () => {
     const atomicEssay = getQuestion('c5-atomic-instruction-essay')
     expect(
@@ -172,17 +188,15 @@ describe('gradeQuestion', () => {
     expect(
       gradeQuestion(petersonProof, {
         'cs-problem': 'n processes accessing shared data need a protocol so only one enters CS at a time.',
-        'me-proof': 'Both flags would be true, yet turn can only hold 0 or 1, never both.',
-        'progress-proof': 'If Pj is in remainder flag[j] is false; otherwise turn picks one immediately.',
-        'bounded-proof': 'On exit flag[j]=false, and on re-entry Pj sets turn=i so Pi waits at most one turn.',
+        proof:
+          'Mutual Exclusion: both flags would be true, yet turn can only hold 0 or 1, never both. Progress: if Pj is in remainder flag[j] is false; otherwise turn picks one immediately. Bounded Waiting: on exit flag[j]=false, and on re-entry Pj sets turn=i so Pi waits at most one turn.',
       }).correct,
     ).toBe(true)
+    // Omitting Progress from proof must fail!
     expect(
       gradeQuestion(petersonProof, {
         'cs-problem': 'shared data protocol.',
-        'me-proof': 'both flags true and turn.',
-        'progress-proof': '',
-        'bounded-proof': 'at most one turn.',
+        proof: 'Mutual Exclusion: both flags true and turn holds one value. Bounded Waiting: waits at most one turn.',
       }).correct,
     ).toBe(false)
 
@@ -233,39 +247,35 @@ describe('gradeQuestion', () => {
   it('enforces structured multi-part rubrics and anti-cheat forbid rules on Chapter 3 essays', () => {
     const statesEssay = getQuestion('c3-process-states-essay')
     expect(
-      gradeQuestion(statesEssay, {
-        new: 'The process is being created.',
-        ready: 'Waiting to be assigned to a processor.',
-        running: 'Instructions are being executed on the CPU.',
-        waiting: 'Waiting for some event such as I/O completion.',
-        terminated: 'The process has finished execution.',
-      }).correct,
+      gradeQuestion(
+        statesEssay,
+        'New: the process is being created. Ready: waiting to be assigned to a processor. Running: instructions are being executed on the CPU. Waiting: waiting for some event such as I/O completion. Terminated: the process has finished execution.',
+      ).correct,
     ).toBe(true)
     // Swapping Ready & Waiting definitions must fail!
     expect(
-      gradeQuestion(statesEssay, {
-        new: 'Being created.',
-        ready: 'Waiting for an event to finish I/O.',
-        running: 'Executing instructions.',
-        waiting: 'Waiting to be assigned to a processor.',
-        terminated: 'Finished.',
-      }).correct,
+      gradeQuestion(
+        statesEssay,
+        'New: being created. Ready: waiting for an event to finish I/O. Running: executing instructions. Waiting: waiting to be assigned to a processor. Terminated: finished.',
+      ).correct,
+    ).toBe(false)
+    // Omitting one state must fail!
+    expect(
+      gradeQuestion(
+        statesEssay,
+        'New: created. Ready: waiting for CPU. Running: executing instructions. Terminated: finished.',
+      ).correct,
     ).toBe(false)
 
     const csEssay = getQuestion('c3-context-switch-actions-essay')
     expect(
-      gradeQuestion(csEssay, {
-        save: 'Save the state of the currently running process in its PCB.',
-        restore: 'Restore the state of the next scheduled process.',
-        details: 'CPU registers, program counter, memory allocation, and flushing data/instruction caches.',
-      }).correct,
+      gradeQuestion(
+        csEssay,
+        'Save the state of the currently running process in its PCB and restore the state of the next scheduled process, including CPU registers, program counter, memory allocation, and flushing data/instruction caches.',
+      ).correct,
     ).toBe(true)
     expect(
-      gradeQuestion(csEssay, {
-        save: 'Save state.',
-        restore: '',
-        details: 'Registers.',
-      }).correct,
+      gradeQuestion(csEssay, 'Save state of old process and registers.').correct,
     ).toBe(false)
 
     const schedEssay = getQuestion('c3-three-schedulers-essay')
@@ -321,21 +331,17 @@ describe('gradeQuestion', () => {
 
     const csProtoEssay = getQuestion('c3-client-server-essay')
     expect(
-      gradeQuestion(csProtoEssay, {
-        sockets: 'Endpoint defined by IP address and port number.',
-        rpc: 'Remote procedure calls over a network via stubs that marshal parameters.',
-        pipes: 'Ordinary (unidirectional, parent–child) and named/FIFO (bidirectional).',
-        rmi: 'Java mechanism to invoke a method on a remote object using stub and skeleton.',
-      }).correct,
+      gradeQuestion(
+        csProtoEssay,
+        'Sockets: endpoint defined by IP address and port number. RPC: remote procedure calls over a network via stubs that marshal parameters. Pipes: ordinary (unidirectional, parent–child) and named/FIFO (bidirectional). RMI: Java mechanism to invoke a method on a remote object using stub and skeleton.',
+      ).correct,
     ).toBe(true)
     // Missing RMI must fail!
     expect(
-      gradeQuestion(csProtoEssay, {
-        sockets: 'IP and port endpoint.',
-        rpc: 'Networked stubs marshalling.',
-        pipes: 'Ordinary and named FIFOs.',
-        rmi: '',
-      }).correct,
+      gradeQuestion(
+        csProtoEssay,
+        'Sockets: IP and port endpoint. RPC: networked stubs marshalling. Pipes: ordinary and named FIFOs.',
+      ).correct,
     ).toBe(false)
   })
 
@@ -358,38 +364,39 @@ describe('gradeQuestion', () => {
 
     const policyEssay = getQuestion('c2-policy-vs-mechanism-essay')
     expect(
-      gradeQuestion(policyEssay, {
-        difference: 'Policy decides what will be done; mechanism determines how to do it.',
-        'example-benefit': 'Timer is the mechanism, duration is the policy; separation gives maximum flexibility.',
-      }).correct,
+      gradeQuestion(
+        policyEssay,
+        'Policy decides what will be done; mechanism determines how to do it. Timer is the mechanism, duration is the policy; separation gives maximum flexibility.',
+      ).correct,
     ).toBe(true)
     // Swapping Policy and Mechanism must be rejected by forbid rules!
     expect(
-      gradeQuestion(policyEssay, {
-        difference: 'Policy determines how to do something; mechanism decides what will be done.',
-        'example-benefit': 'Timer example; allows maximum flexibility.',
-      }).correct,
+      gradeQuestion(
+        policyEssay,
+        'Policy determines how to do something; mechanism decides what will be done. Timer example; allows maximum flexibility.',
+      ).correct,
     ).toBe(false)
 
     const structuresEssay = getQuestion('c2-os-structures-essay')
     expect(
-      gradeQuestion(structuresEssay, {
-        simple: 'No well-defined structure, e.g., MS-DOS.',
-        layered: 'Layer 0 hardware to Layer N user interface.',
-        microkernel: 'Nonessential components in user space; message passing.',
-        modules: 'Loadable kernel modules with defined interfaces; no message passing.',
-        hybrid: 'Combines multiple structures for performance, security, usability.',
-      }).correct,
+      gradeQuestion(
+        structuresEssay,
+        '1. Simple structure: no well-defined structure, e.g. MS-DOS. 2. Layered approach: Layer 0 hardware to Layer N user interface. 3. Microkernel: nonessential components in user space with message passing. 4. Modules: loadable kernel modules with defined interfaces. 5. Hybrid systems: combines multiple structures for performance, security, usability.',
+      ).correct,
     ).toBe(true)
     // Missing Hybrid must fail!
     expect(
-      gradeQuestion(structuresEssay, {
-        simple: 'MS-DOS.',
-        layered: 'Layer 0 hardware to Layer N UI.',
-        microkernel: 'User space and message passing.',
-        modules: 'Loadable kernel modules.',
-        hybrid: '',
-      }).correct,
+      gradeQuestion(
+        structuresEssay,
+        'Simple structure (MS-DOS). Layered approach (Layer 0 hardware to Layer N UI). Microkernel (user space and message passing). Modules (loadable kernel modules).',
+      ).correct,
+    ).toBe(false)
+    // Missing Simple structure must fail even when Microkernel mentions "small"!
+    expect(
+      gradeQuestion(
+        structuresEssay,
+        'Layered approach (Layer 0 hardware to Layer N UI). Microkernel (small kernel with message passing). Modules (loadable kernel modules). Hybrid systems (combines structures for performance).',
+      ).correct,
     ).toBe(false)
 
     const sysgen = getQuestion('c2-sysgen-short')

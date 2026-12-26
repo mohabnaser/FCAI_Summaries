@@ -408,17 +408,14 @@ export const chapter2Questions: Question[] = [
       {
         id: 'syscalls',
         label: { en: 'Purpose of system calls', ar: 'وظيفة الـ system calls' },
-        placeholder: 'e.g., Programming interface to OS services (usually via an API) so user programs request work from the kernel...',
       },
       {
         id: 'sysprograms',
         label: { en: 'Purpose of system programs', ar: 'وظيفة الـ system programs' },
-        placeholder: 'e.g., Provide a convenient environment for program development and execution...',
       },
       {
         id: 'params',
-        label: { en: 'Three parameter-passing methods', ar: 'الطرق الثلاث لتمرير الـ parameters' },
-        placeholder: '1) Registers  2) Block/table in memory (address in register)  3) Stack (push/pop)...',
+        label: { en: 'Three methods for passing parameters', ar: 'الطرق الثلاث لتمرير الـ parameters' },
       },
     ],
     modelAnswer:
@@ -885,12 +882,10 @@ export const chapter2Questions: Question[] = [
       {
         id: 'syscalls',
         label: { en: 'System calls', ar: 'الـ System calls' },
-        placeholder: 'e.g., Programming interface allowing user-level processes to request OS services (via an API)...',
       },
       {
         id: 'sysprograms',
         label: { en: 'System programs', ar: 'الـ System programs' },
-        placeholder: 'e.g., Bundles of useful system calls providing a convenient environment / basic functionality for development & execution...',
       },
     ],
     modelAnswer:
@@ -940,24 +935,11 @@ export const chapter2Questions: Question[] = [
     type: 'short',
     origin: 'historical',
     prompt: 'Explain the difference between Design policy and Design mechanism.',
-    parts: [
-      {
-        id: 'difference',
-        label: { en: 'Policy vs Mechanism (WHAT vs HOW)', ar: 'الفرق بين الـ Policy والـ Mechanism' },
-        placeholder: 'Policy decides WHAT will be done; Mechanism determines HOW to do it...',
-      },
-      {
-        id: 'example-benefit',
-        label: { en: 'Example & Benefit of Separation', ar: 'مثال وفائدة الفصل بينهما' },
-        placeholder: 'e.g., Timer = mechanism, how long to set it = policy; separation gives maximum flexibility...',
-      },
-    ],
     modelAnswer:
       '- **Policy vs Mechanism:** **Policy** decides **what** will be done; **Mechanism** determines **how** to do it.\n- **Example:** The **timer** construct is a mechanism for CPU protection, while deciding **how long** to set the timer for a user is a policy decision.\n- **Benefit:** Separating them gives **maximum flexibility** if policy decisions need to change later without rewriting the mechanism.',
     rubric: [
       {
         id: 'policy-what',
-        partId: 'difference',
         required: true,
         label: { en: 'Policy decides WHAT will be done', ar: 'الـ Policy تقرر ماذا (WHAT) سيُفعل' },
         allOf: [['polic*'], ['what', 'goal*', 'decision*', 'rule*']],
@@ -973,7 +955,6 @@ export const chapter2Questions: Question[] = [
       },
       {
         id: 'mechanism-how',
-        partId: 'difference',
         required: true,
         label: { en: 'Mechanism determines HOW to do something', ar: 'الـ Mechanism تحدد كيف (HOW) نفعله' },
         allOf: [['mechanism*'], ['how', 'implement*', 'way', 'method*']],
@@ -989,14 +970,11 @@ export const chapter2Questions: Question[] = [
       },
       {
         id: 'benefit-flex',
-        partId: 'example-benefit',
-        required: true,
         label: { en: 'Separation provides maximum flexibility for later policy changes', ar: 'الفصل يمنح أقصى مرونة عند تغيير الـ policy لاحقًا' },
         anyOf: ['flexib*', 'change*', 'later', 'independ*'],
       },
       {
         id: 'timer-example',
-        partId: 'example-benefit',
         label: { en: 'Concrete example (e.g., timer mechanism vs timer length policy)', ar: 'مثال واضح (مثل الـ timer كـ mechanism ومدته كـ policy)' },
         anyOf: ['timer', 'how long', 'cpu protection', 'priority', 'schedul*'],
       },
@@ -1218,70 +1196,47 @@ export const chapter2Questions: Question[] = [
     origin: 'historical',
     prompt:
       'A common approach to handle the complexity of the modern operating systems is to partition their task into small components, or modules. Explain the different structures of operating systems.',
-    parts: [
-      {
-        id: 'simple',
-        label: { en: 'Simple Structure', ar: 'البنية البسيطة (Simple Structure)' },
-        placeholder: 'e.g., No well-defined structure; started small and limited (e.g., MS-DOS)...',
-      },
-      {
-        id: 'layered',
-        label: { en: 'Layered Approach', ar: 'البنية الطبقية (Layered Approach)' },
-        placeholder: 'e.g., Divided into layers: Layer 0 = hardware, Layer N = user interface; uses lower layers only...',
-      },
-      {
-        id: 'microkernel',
-        label: { en: 'Microkernels', ar: 'النواة المصغّرة (Microkernels)' },
-        placeholder: 'e.g., Moves nonessential services to user space; minimal kernel + message passing IPC...',
-      },
-      {
-        id: 'modules',
-        label: { en: 'Modules (Loadable Kernel Modules)', ar: 'الوحدات (Loadable Kernel Modules)' },
-        placeholder: 'e.g., Core kernel + dynamically loadable modules; more flexible than layers, faster than microkernels...',
-      },
-      {
-        id: 'hybrid',
-        label: { en: 'Hybrid Systems', ar: 'الأنظمة الهجينة (Hybrid Systems)' },
-        placeholder: 'e.g., Combines multiple structures for performance, security, and usability (Linux, Windows, Mac OS X)...',
-      },
-    ],
     modelAnswer:
       '1. **Simple Structure:** No well-defined structure; started small and limited and grew beyond its original scope (e.g., **MS-DOS**).\n2. **Layered Approach:** OS is divided into layers — **Layer 0 = hardware**, **Layer N = user interface**; each layer uses only lower-level layers.\n3. **Microkernels:** Moves nonessential components from the kernel to **user space**, leaving a small kernel with minimal process/memory management and **message passing** communication.\n4. **Modules (Loadable Kernel Modules):** Core kernel plus dynamically loadable modules with defined interfaces — more flexible than layers (any module can call any other) and faster than microkernels (no message-passing overhead).\n5. **Hybrid Systems:** Combines multiple structures to balance **performance, security, and usability** (e.g., Linux, Windows, Mac OS X).',
     rubric: [
       {
         id: 'struct-simple',
-        partId: 'simple',
         required: true,
         label: { en: 'Simple Structure (no well-defined structure, e.g. MS-DOS)', ar: 'Simple Structure (بدون بنية محددة جيدًا، مثل MS-DOS)' },
-        anyOf: ['simple', 'ms dos', 'msdos', 'dos', 'well defined', 'small', 'limited', 'not divided'],
+        anyOf: ['simple', 'ms dos', 'msdos', 'monolithic'],
       },
       {
         id: 'struct-layered',
-        partId: 'layered',
         required: true,
         label: { en: 'Layered Approach (Layer 0 hardware → Layer N user interface)', ar: 'Layered Approach (Layer 0 للعتاد وحتى Layer N لواجهة المستخدم)' },
-        anyOf: ['layer*', 'hardware', 'user interface', 'lower'],
+        allOf: [['layer*'], ['hardware', 'user interface', 'lower', 'bottom', 'top', '0']],
       },
       {
         id: 'struct-microkernel',
-        partId: 'microkernel',
         required: true,
         label: { en: 'Microkernels (nonessential in user space, minimal kernel + IPC)', ar: 'Microkernels (الخدمات غير الأساسية في user space + نواة مصغّرة وmessage passing)' },
-        anyOf: ['microkernel*', 'nonessential', 'user space', 'user level', 'small* kernel', 'minimal', 'message passing'],
+        allOf: [
+          ['microkernel*', 'micro kernel*'],
+          ['nonessential', 'user space', 'user level', 'small*', 'minimal', 'message passing', 'ipc'],
+        ],
       },
       {
         id: 'struct-modules',
-        partId: 'modules',
         required: true,
         label: { en: 'Modules / LKM (flexible interfaces, no message passing)', ar: 'Modules / LKM (وحدات قابلة للتحميل، أمرن من الطبقات وأسرع من الـ microkernel)' },
-        anyOf: ['module*', 'loadable', 'flexible', 'any module', 'no message passing', 'interface*', 'solaris', 'linux'],
+        allOf: [
+          ['module*', 'lkm'],
+          ['loadable', 'flexible', 'any module', 'no message passing', 'interface*', 'solaris', 'linux', 'dynamic*', 'core'],
+        ],
       },
       {
         id: 'struct-hybrid',
-        partId: 'hybrid',
         required: true,
         label: { en: 'Hybrid Systems (combines approaches for performance, security, usability)', ar: 'Hybrid Systems (يجمع أكثر من بنية للأداء والأمان وسهولة الاستخدام)' },
-        anyOf: ['hybrid', 'combin*', 'multiple', 'performance', 'security', 'usability', 'windows', 'mac'],
+        allOf: [
+          ['hybrid'],
+          ['combin*', 'multiple', 'approach*', 'structure*', 'performance', 'security', 'usability', 'windows', 'mac', 'linux'],
+        ],
       },
     ],
     keywordGroups: [

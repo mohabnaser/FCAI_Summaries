@@ -109,4 +109,41 @@ describe('QuizEngine', () => {
     expect(screen.getByText(/1 unanswered/i)).toBeInTheDocument()
     expect(screen.queryByText('1 incorrect')).not.toBeInTheDocument()
   })
+
+  it('keeps essay taking strictly English with neutral placeholders even when bilingual Arabic mode is enabled', async () => {
+    window.localStorage.setItem('os-atlas:language:v1', 'ar')
+    try {
+      const essayQ = getQuestion('c1-interrupts-traps-purpose-essay')
+      const essayQuiz: Quiz = {
+        id: 'test-essay-taking',
+        sectionId: 'startup-interrupts',
+        title: 'Essay exam check',
+        description: 'Verifies anti-spoiler and English-only quiz taking.',
+        questionIds: [essayQ.id],
+      }
+
+      const { container } = renderEngine(essayQuiz)
+
+      // Zero Arabic characters rendered inside the active essay question during quiz-taking
+      expect(container.textContent).not.toMatch(/[\u0600-\u06FF]/)
+
+      // Every textarea uses strictly neutral placeholder text with zero answer spoilers
+      const textareas = screen.getAllByRole('textbox')
+      expect(textareas).toHaveLength(3)
+      for (const box of textareas) {
+        expect(box).toHaveAttribute('placeholder', 'Write your answer here…')
+      }
+
+      // Fill answers and submit — Arabic rubric & explanation appear ONLY in post-submission review
+      fireEvent.change(textareas[0]!, { target: { value: 'Notify CPU of I/O completion without polling.' } })
+      fireEvent.change(textareas[1]!, { target: { value: 'Interrupt is hardware-generated; trap is software-generated.' } })
+      fireEvent.change(textareas[2]!, { target: { value: 'Yes, via system calls to request OS services.' } })
+      fireEvent.click(screen.getByRole('button', { name: /submit quiz/i }))
+
+      expect(await screen.findByRole('heading', { name: 'Exam-ready' })).toBeInTheDocument()
+      expect(container.textContent).toMatch(/[\u0600-\u06FF]/)
+    } finally {
+      window.localStorage.removeItem('os-atlas:language:v1')
+    }
+  })
 })

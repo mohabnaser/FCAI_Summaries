@@ -305,13 +305,11 @@ export const section2Questions: Question[] = [
     parts: [
       {
         id: 'interrupt',
-        label: { en: 'Hardware Interrupt (source, handling & example)', ar: 'الـ Interrupt (المصدر، المعالجة، ومثال)' },
-        placeholder: 'e.g., Hardware-generated signal (e.g., I/O completion) handled by ISR to avoid polling...',
+        label: { en: 'Interrupt', ar: 'الـ Interrupt' },
       },
       {
         id: 'trap',
-        label: { en: 'Trap / Exception (source & causes/examples)', ar: 'الـ Trap (المصدر والأسباب/الأمثلة)' },
-        placeholder: 'e.g., Software-generated interrupt caused by an error (divide by zero) or system call...',
+        label: { en: 'Trap', ar: 'الـ Trap' },
       },
     ],
     modelAnswer:
@@ -379,17 +377,14 @@ export const section2Questions: Question[] = [
       {
         id: 'purpose',
         label: { en: 'Purpose of interrupts', ar: 'الهدف من الـ interrupts' },
-        placeholder: 'Why do systems use interrupts instead of constant polling?',
       },
       {
         id: 'diff',
-        label: { en: 'Difference between trap and interrupt', ar: 'الفرق بين الـ trap والـ interrupt' },
-        placeholder: 'Hardware-generated vs software-generated...',
+        label: { en: 'Differences between a trap and an interrupt', ar: 'الفرق بين الـ trap والـ interrupt' },
       },
       {
         id: 'purposely',
-        label: { en: 'Can user programs generate traps purposely? Why?', ar: 'هل ينفع برنامج المستخدم يولّد trap عمدًا؟ وليه؟' },
-        placeholder: 'Yes / No — and for what purpose (e.g., system calls)?',
+        label: { en: 'Can traps be generated purposely by a user program? If so, why?', ar: 'هل يمكن لبرنامج المستخدم توليد trap عمدًا؟ ولماذا؟' },
       },
     ],
     modelAnswer:

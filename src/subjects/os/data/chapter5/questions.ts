@@ -408,18 +408,16 @@ export const chapter5Questions: Question[] = [
     parts: [
       {
         id: 'instruction',
-        label: { en: 'Atomic hardware instruction definition', ar: 'تعريف تعليمة الـ hardware الذرية' },
-        placeholder: 'Define test_and_set or compare_and_swap as an atomic (non-interruptible) instruction...',
+        label: { en: 'Atomic hardware instruction', ar: 'تعليمة الـ hardware الذرية' },
       },
       {
         id: 'code',
-        label: { en: 'Critical-section lock code', ar: 'كود حل الـ critical section' },
-        placeholder: 'Shared lock = false; do { while (test_and_set(&lock)); /* CS */ lock = false; /* RS */ } while (true);',
+        label: { en: 'Code solving the critical-section problem', ar: 'كود حل مشكلة الـ critical section' },
+        code: true,
       },
       {
         id: 'verdict',
-        label: { en: 'Requirements verdict (ME, Progress, Bounded Waiting)', ar: 'الحكم على الشروط الثلاثة' },
-        placeholder: 'Mutual Exclusion & Progress satisfied; Bounded Waiting is NOT satisfied (add waiting[n] to fix)...',
+        label: { en: 'Are the requirements of the solution satisfied?', ar: 'هل شروط الحل متحققة؟' },
       },
     ],
     modelAnswer:
@@ -530,23 +528,11 @@ export const chapter5Questions: Question[] = [
     parts: [
       {
         id: 'cs-problem',
-        label: { en: 'Critical-section problem definition', ar: 'تعريف مشكلة الـ Critical Section' },
-        placeholder: 'n processes with shared-data critical sections; protocol (entry/exit) so only one enters at a time...',
+        label: { en: 'What is the critical-section problem?', ar: 'ما هي مشكلة الـ critical section؟' },
       },
       {
-        id: 'me-proof',
-        label: { en: 'Proof of Mutual Exclusion', ar: 'إثبات Mutual Exclusion' },
-        placeholder: 'Both flags would be true, yet turn can hold only 0 or 1 — contradiction...',
-      },
-      {
-        id: 'progress-proof',
-        label: { en: 'Proof of Progress', ar: 'إثبات Progress' },
-        placeholder: 'If Pj is in remainder (flag[j]==false), Pi enters; if both want in, turn selects one immediately...',
-      },
-      {
-        id: 'bounded-proof',
-        label: { en: 'Proof of Bounded Waiting', ar: 'إثبات Bounded Waiting' },
-        placeholder: 'On exit Pj sets flag[j]=false; even on re-entry Pj sets turn=i, so Pi waits at most 1 entry...',
+        id: 'proof',
+        label: { en: 'Prove that Peterson’s solution satisfies all three requirements', ar: 'إثبات أن حل Peterson يحقق الشروط الثلاثة' },
       },
     ],
     modelAnswer:
@@ -561,24 +547,24 @@ export const chapter5Questions: Question[] = [
       },
       {
         id: 'pet-me',
-        partId: 'me-proof',
+        partId: 'proof',
         required: true,
         label: { en: 'Mutual Exclusion proof using flag[] and single value of turn', ar: 'إثبات Mutual Exclusion عبر flag[] وقيمة واحدة لـ turn' },
-        allOf: [['flag*'], ['turn']],
+        allOf: [['mutual exclusion', 'me'], ['flag*'], ['turn']],
       },
       {
         id: 'pet-prog',
-        partId: 'progress-proof',
+        partId: 'proof',
         required: true,
         label: { en: 'Progress proof (remainder flag=false or turn decides without stalling)', ar: 'إثبات Progress (خروج غير الجاهز أو الحسم الفوري بـ turn)' },
-        anyOf: ['flag*', 'turn', 'remainder', 'indefinitely', 'postpon*'],
+        allOf: [['progress'], ['remainder', 'flag*', 'turn', 'indefinitely', 'postpon*']],
       },
       {
         id: 'pet-bw',
-        partId: 'bounded-proof',
+        partId: 'proof',
         required: true,
         label: { en: 'Bounded Waiting proof (at most 1 turn via flag[j]=false / turn=i)', ar: 'إثبات Bounded Waiting (انتظار دور واحد على الأكثر عبر flag[j]=false و turn=i)' },
-        anyOf: ['at most one', 'one entry', 'one turn', 'flag*', 'turn'],
+        allOf: [['bounded waiting', 'bounded'], ['at most one', 'one entry', 'one turn', 'wait*', 'turn']],
       },
     ],
     keywordGroups: [
@@ -802,18 +788,16 @@ export const chapter5Questions: Question[] = [
     parts: [
       {
         id: 'types',
-        label: { en: 'Types of semaphore usage (counting & binary)', ar: 'أنواع استخدام الـ Semaphore (Counting و Binary)' },
-        placeholder: 'Counting semaphore (unrestricted domain) vs Binary semaphore (0 and 1)...',
+        label: { en: 'Types of semaphore usage', ar: 'أنواع استخدام الـ semaphore' },
       },
       {
         id: 'code',
-        label: { en: 'Semaphore struct & wait()/signal() code', ar: 'تعريف الـ Semaphore وكود wait() و signal()' },
-        placeholder: 'typedef struct { int value; struct process *list; } semaphore; wait() with block(), signal() with wakeup(P)...',
+        label: { en: 'Definition of a semaphore and its standard operations (code)', ar: 'تعريف الـ semaphore وعملياته القياسية (كود)' },
+        code: true,
       },
       {
         id: 'problems',
-        label: { en: 'Problems of using semaphores', ar: 'مشاكل استخدام الـ Semaphores' },
-        placeholder: '1) Incorrect use (signal…wait, wait…wait, omit)  2) Deadlock (S & Q)  3) Starvation  4) Priority Inversion...',
+        label: { en: 'Problems of using semaphores', ar: 'مشاكل استخدام الـ semaphores' },
       },
     ],
     modelAnswer:
@@ -956,18 +940,16 @@ export const chapter5Questions: Question[] = [
     parts: [
       {
         id: 'no-busy-wait',
-        label: { en: 'How semaphores avoid busy waiting', ar: 'كيف تتجنب الـ Semaphores مشكلة Busy Waiting' },
-        placeholder: 'Attach waiting queue (S.list); wait() calls block() when S.value < 0, signal() calls wakeup(P) when S.value <= 0...',
+        label: { en: 'How the implementation avoids busy waiting', ar: 'كيف يتجنب التنفيذ مشكلة الـ busy waiting' },
       },
       {
         id: 'problem',
-        label: { en: 'Readers–Writers problem description', ar: 'وصف مسألة Readers–Writers' },
-        placeholder: 'Shared data: multiple readers can read concurrently, but only one writer accesses at a time...',
+        label: { en: 'Description of the readers–writers problem', ar: 'وصف مسألة readers–writers' },
       },
       {
         id: 'solution',
-        label: { en: 'Semaphore solution (shared data, writer & reader)', ar: 'الحل بالـ Semaphores (البيانات، الكاتب، والقارئ)' },
-        placeholder: 'rw_mutex=1, mutex=1, read_count=0; writer wait/signal rw_mutex; first reader waits rw_mutex, last signals rw_mutex...',
+        label: { en: 'How semaphores are used to solve the problem', ar: 'كيف تُستخدم الـ semaphores لحل المسألة' },
+        code: true,
       },
     ],
     modelAnswer:
@@ -1040,18 +1022,16 @@ export const chapter5Questions: Question[] = [
     parts: [
       {
         id: 'cs-problem',
-        label: { en: 'Critical-section problem', ar: 'مشكلة الـ Critical Section' },
-        placeholder: 'n processes with shared-data critical sections; protocol (entry/exit) so only one enters at a time...',
+        label: { en: 'What is the critical-section problem?', ar: 'ما هي مشكلة الـ critical section؟' },
       },
       {
         id: 'requirements',
-        label: { en: 'Three mandatory requirements', ar: 'الشروط الثلاثة الإلزامية' },
-        placeholder: '1) Mutual Exclusion  2) Progress  3) Bounded Waiting...',
+        label: { en: 'Three requirements a solution must satisfy', ar: 'الشروط الثلاثة التي يجب أن يحققها الحل' },
       },
       {
         id: 'dining',
-        label: { en: 'Dining Philosophers solution with semaphores', ar: 'حل مسألة Dining Philosophers بالـ Semaphores' },
-        placeholder: 'semaphore chopstick[5] = {1}; wait(chopstick[i]); wait(chopstick[(i+1)%5]); // eat; signal both; // think...',
+        label: { en: 'How Dining Philosophers problem is solved using semaphores', ar: 'كيف تُحل مسألة Dining Philosophers بالـ semaphores' },
+        code: true,
       },
     ],
     modelAnswer:
@@ -1110,13 +1090,12 @@ export const chapter5Questions: Question[] = [
     parts: [
       {
         id: 'problems',
-        label: { en: 'Problems of using semaphores', ar: 'مشاكل استخدام الـ Semaphores' },
-        placeholder: '1) Incorrect use (signal…wait, wait…wait, omit)  2) Deadlock (S & Q)  3) Starvation  4) Priority Inversion...',
+        label: { en: 'Problems of using semaphores', ar: 'مشاكل استخدام الـ semaphores' },
       },
       {
         id: 'dining',
-        label: { en: 'Dining Philosophers solution with semaphores', ar: 'حل مسألة Dining Philosophers بالـ Semaphores' },
-        placeholder: 'semaphore chopstick[5] = {1}; wait(chopstick[i]); wait(chopstick[(i+1)%5]); // eat; signal both; // think...',
+        label: { en: 'How Dining Philosophers problem is solved using semaphores', ar: 'كيف تُحل مسألة Dining Philosophers بالـ semaphores' },
+        code: true,
       },
     ],
     modelAnswer:

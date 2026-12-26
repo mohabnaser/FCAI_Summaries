@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { ArrowDown, ArrowUp, CircleHelp, ListOrdered, PenLine, Plus, RotateCcw, Table2, Trash2, X } from 'lucide-react'
 import type { GanttBuildQuestion, MatrixQuestion, OrderQuestion, Question } from '../../types'
 import type { AnswerValue, GanttUserSlice } from '../../lib/grading'
-import { BilingualInline, FeedbackText } from '../ui/Text'
+import { FeedbackText } from '../ui/Text'
 import { QuestionBadges, QuestionBookmarkButton, QuestionSources } from './QuestionMeta'
 import { QuestionPrompt } from './QuestionPrompt'
 import { blankLabel } from '../../lib/quiz'
@@ -570,9 +570,7 @@ export function TakingQuestion({
                         <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded bg-cyan-neon/15 font-mono text-[0.7rem] font-bold text-cyan-neon">
                           {partIdx + 1}
                         </span>
-                        <span className="min-w-0 flex-1">
-                          <BilingualInline text={part.label} />
-                        </span>
+                        <span className="min-w-0 flex-1">{part.label.en}</span>
                       </label>
                       <textarea
                         id={`${groupId}-part-${part.id}`}
@@ -586,7 +584,7 @@ export function TakingQuestion({
                           onAnswer({ ...values, [part.id]: event.target.value })
                         }
                         placeholder={
-                          part.placeholder ?? '1–2 crisp sentences with the key technical terms…'
+                          part.code ? 'Write your code or pseudocode here…' : 'Write your answer here…'
                         }
                         spellCheck={!part.code}
                       />

@@ -121,23 +121,19 @@ export const section5Questions: Question[] = [
     parts: [
       {
         id: 'what',
-        label: { en: 'What is dual-mode operation?', ar: 'ما هو الـ dual-mode operation؟' },
-        placeholder: 'Two hardware modes (user mode = 1, kernel mode = 0) using a mode bit...',
+        label: { en: 'Dual-mode operation', ar: 'الـ dual-mode operation' },
       },
       {
         id: 'why-how',
-        label: { en: 'Why & how is it used?', ar: 'لماذا وكيف يُستخدم؟' },
-        placeholder: 'Why: protect OS & processes. How: system call/trap switches to kernel (0), return resets to user (1)...',
+        label: { en: 'Why and how it is used', ar: 'لماذا وكيف يُستخدم' },
       },
       {
         id: 'privileged',
-        label: { en: 'What are privileged instructions?', ar: 'ما هي الـ privileged instructions؟' },
-        placeholder: 'Harmful instructions executable ONLY in kernel mode (user attempts trap to OS)...',
+        label: { en: 'Privileged instructions', ar: 'الـ privileged instructions' },
       },
       {
         id: 'examples',
-        label: { en: 'Give 2–3 examples of privileged instructions', ar: 'أذكر مثالين أو تلاتة عليها' },
-        placeholder: 'e.g., I/O control, setting the timer, disabling interrupts, switching modes, halting CPU...',
+        label: { en: 'Examples', ar: 'أمثلة' },
       },
     ],
     modelAnswer:

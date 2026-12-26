@@ -65,23 +65,19 @@ export const section3Questions: Question[] = [
     parts: [
       {
         id: 'advantages',
-        label: { en: '3 advantages of multiprocessors', ar: 'المميزات التلاتة للـ multiprocessors' },
-        placeholder: '1) Throughput  2) Economy of scale  3) Reliability...',
+        label: { en: 'Advantages of using multiprocessors', ar: 'مميزات الـ multiprocessors' },
       },
       {
         id: 'types',
-        label: { en: '2 main types of multiprocessor systems', ar: 'النوعان الأساسيان للـ multiprocessors' },
-        placeholder: 'Asymmetric (AMP) vs Symmetric (SMP)...',
+        label: { en: 'Main types of multiprocessor systems', ar: 'الأنواع الرئيسية لأنظمة الـ multiprocessors' },
       },
       {
         id: 'diff',
-        label: { en: 'Difference: multiprocessor vs multicore', ar: 'الفرق بين الـ multiprocessor والـ multicore' },
-        placeholder: 'Separate chips vs multiple computing cores on a single chip...',
+        label: { en: 'Difference between multiprocessor and multicore systems', ar: 'الفرق بين الـ multiprocessor والـ multicore' },
       },
       {
         id: 'efficient',
         label: { en: 'Which is more efficient and why?', ar: 'أيهما أكثر كفاءة ولماذا؟' },
-        placeholder: 'Multicore — because on-chip communication is faster than between-chip...',
       },
     ],
     modelAnswer:
