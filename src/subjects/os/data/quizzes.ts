@@ -5,8 +5,16 @@ import { chapter2FinalAssessmentQuestionIds, chapter2Sections } from './chapter2
 import { chapter3FinalAssessmentQuestionIds, chapter3Sections } from './chapter3'
 import { chapter5FinalAssessmentQuestionIds, chapter5Sections } from './chapter5'
 import { chapter6FinalAssessmentQuestionIds, chapter6Sections } from './chapter6'
+import { chapter8FinalAssessmentQuestionIds, chapter8Sections } from './chapter8'
 
-const allSectionList: Section[] = [...chapter1Sections, ...chapter2Sections, ...chapter3Sections, ...chapter5Sections, ...chapter6Sections]
+const allSectionList: Section[] = [
+  ...chapter1Sections,
+  ...chapter2Sections,
+  ...chapter3Sections,
+  ...chapter5Sections,
+  ...chapter6Sections,
+  ...chapter8Sections,
+]
 const sectionById = new Map(allSectionList.map((section) => [section.id, section]))
 
 /** Questions a section owns, in bank order. */
@@ -56,12 +64,14 @@ export const chapter2SectionQuizzes = buildSectionQuizzes('chapter-2', '02', cha
 export const chapter3SectionQuizzes = buildSectionQuizzes('chapter-3', '03', chapter3Sections)
 export const chapter5SectionQuizzes = buildSectionQuizzes('chapter-5', '05', chapter5Sections)
 export const chapter6SectionQuizzes = buildSectionQuizzes('chapter-6', '06', chapter6Sections)
+export const chapter8SectionQuizzes = buildSectionQuizzes('chapter-8', '08', chapter8Sections)
 export const sectionQuizzes: Quiz[] = [
   ...chapter1SectionQuizzes,
   ...chapter2SectionQuizzes,
   ...chapter3SectionQuizzes,
   ...chapter5SectionQuizzes,
   ...chapter6SectionQuizzes,
+  ...chapter8SectionQuizzes,
 ]
 
 /**
@@ -176,12 +186,25 @@ export const chapter6FinalAssessmentQuiz: Quiz = {
   questionIds: chapter6FinalAssessmentQuestionIds,
 }
 
+export { chapter8FinalAssessmentQuestionIds }
+
+export const chapter8FinalAssessmentQuiz: Quiz = {
+  id: 'c8-final-assessment',
+  chapterId: 'chapter-8',
+  sectionId: 'chapter-8',
+  kind: 'final',
+  title: 'Chapter 8 Final Assessment',
+  description: `A ${chapter8FinalAssessmentQuestionIds.length}-question mixed-format paper drawn from past final examinations, sampling every Chapter 8 lesson.`,
+  questionIds: chapter8FinalAssessmentQuestionIds,
+}
+
 export const finalAssessmentQuizzes: Quiz[] = [
   finalAssessmentQuiz,
   chapter2FinalAssessmentQuiz,
   chapter3FinalAssessmentQuiz,
   chapter5FinalAssessmentQuiz,
   chapter6FinalAssessmentQuiz,
+  chapter8FinalAssessmentQuiz,
 ]
 
 export const quizzes: Quiz[] = [...sectionQuizzes, ...finalAssessmentQuizzes]

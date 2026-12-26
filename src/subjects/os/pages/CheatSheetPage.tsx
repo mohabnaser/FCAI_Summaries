@@ -47,9 +47,13 @@ const CHAPTER_SEARCH_HINTS: Record<ChapterId | 'all', { placeholder: string; exa
     placeholder: 'Search Ch 6… e.g. SRTF, Round Robin, Little’s Law, aging',
     examples: '“SRTF”, “Round Robin”, “Little”, or “aging”',
   },
+  'chapter-8': {
+    placeholder: 'Search Ch 8… e.g. MMU, Best-fit, STLR, paging, TLB, inverted',
+    examples: '“MMU”, “Best-fit”, “STLR”, “TLB”, or “inverted”',
+  },
   all: {
-    placeholder: 'Search all 5 chapters… e.g. DMA, fork, semaphore, SRTF, Little’s Law',
-    examples: '“DMA”, “fork”, “semaphore”, “SRTF”, or “Little”',
+    placeholder: 'Search all 6 chapters… e.g. DMA, fork, semaphore, SRTF, TLB',
+    examples: '“DMA”, “fork”, “semaphore”, “SRTF”, or “TLB”',
   },
 }
 

@@ -10,6 +10,8 @@ import { chapter5Sections } from './chapter5'
 import { chapter5CheatSheetGroups, chapter5HighYieldTraps } from './chapter5/cheatsheet'
 import { chapter6Sections } from './chapter6'
 import { chapter6CheatSheetGroups, chapter6HighYieldTraps } from './chapter6/cheatsheet'
+import { chapter8Sections } from './chapter8'
+import { chapter8CheatSheetGroups, chapter8HighYieldTraps } from './chapter8/cheatsheet'
 import { chapters } from './chapters'
 import { questionsById } from './questions'
 import { hasVisual } from '../components/visuals/VisualRenderer'
@@ -86,8 +88,15 @@ describe('Chapter 1 structure', () => {
     expect(resolveSectionId('multiprogramming')).toBe('multiprogramming')
   })
 
-  it('keeps all upgraded chapters (Chapters 1, 2, 3, 5 & 6) lessons and cheat sheets professional and free of inline exam clutter', () => {
-    for (const section of [...sections, ...chapter2Sections, ...chapter3Sections, ...chapter5Sections, ...chapter6Sections]) {
+  it('keeps all upgraded chapters (Chapters 1, 2, 3, 5, 6 & 8) lessons and cheat sheets professional and free of inline exam clutter', () => {
+    for (const section of [
+      ...sections,
+      ...chapter2Sections,
+      ...chapter3Sections,
+      ...chapter5Sections,
+      ...chapter6Sections,
+      ...chapter8Sections,
+    ]) {
       expect(section.examWeight, `${section.id} examWeight`).toBeUndefined()
       expect(section.examFocus, `${section.id} examFocus`).toBeUndefined()
       for (const block of flattenBlocks(section.blocks)) {
@@ -116,6 +125,7 @@ describe('Chapter 1 structure', () => {
       ...chapter3CheatSheetGroups,
       ...chapter5CheatSheetGroups,
       ...chapter6CheatSheetGroups,
+      ...chapter8CheatSheetGroups,
     ]) {
       expect(group.examBadge, `cheatsheet ${group.id} examBadge`).toBeUndefined()
     }
@@ -130,6 +140,8 @@ describe('Chapter 1 structure', () => {
       chapter5HighYieldTraps,
       chapter6CheatSheetGroups,
       chapter6HighYieldTraps,
+      chapter8CheatSheetGroups,
+      chapter8HighYieldTraps,
     })
     for (const text of cheatTexts) {
       expect(text.en, `cheatsheet en exam leak: ${text.en}`).not.toMatch(examMentionPattern)
@@ -205,7 +217,8 @@ describe.each(chapters.map((chapter) => [chapter.meta.id, chapter] as const))('%
       chapter.meta.id === 'chapter-2' ||
       chapter.meta.id === 'chapter-3' ||
       chapter.meta.id === 'chapter-5' ||
-      chapter.meta.id === 'chapter-6'
+      chapter.meta.id === 'chapter-6' ||
+      chapter.meta.id === 'chapter-8'
     )
       return
     for (const section of chapter.sections) {

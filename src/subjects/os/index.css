@@ -182,14 +182,49 @@
   --reading-text: #eedfda;
 }
 
+/*
+ * Cobalt (Chapter 8 — Main Memory): deep architectural blueprint navy with luminous
+ * sapphire-blue primary accent, mint success, amber highlights, lavender secondary,
+ * and coral traps. Hero carries a faint memory-cell grid hairline.
+ */
+:root[data-theme="cobalt"],
+[data-theme-preview="cobalt"] {
+  --color-ink-950: #060b16;
+  --color-ink-900: #0a1224;
+  --color-ink-850: #0f1a31;
+  --color-ink-800: #14223f;
+  --color-ink-750: #1b2d52;
+  --color-ink-700: #233866;
+  --color-line: #314d86;
+  --color-line-soft: #213661;
+
+  --color-mist-50: #f4f8ff;
+  --color-mist-100: #e7f0ff;
+  --color-mist-200: #cfe0fc;
+  --color-mist-300: #aec5ed;
+  --color-mist-400: #89a5d8;
+  --color-mist-500: #6685be;
+  --color-mist-600: #4a669c;
+
+  /* Semantic slots: cyan = primary (sapphire), teal = success (mint), amber = accent (gold). */
+  --color-cyan-neon: #4da6ff;
+  --color-teal-neon: #3ce6b5;
+  --color-violet-neon: #a896ff;
+  --color-amber-neon: #f8c456;
+  --color-rose-neon: #ff6e88;
+  --color-lime-neon: #66e0ff;
+
+  --reading-text: #d7e4fb;
+}
+
 
 /* Slowly drifting colour blobs behind everything. */
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) body {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) body {
   background-image: none;
   background-color: var(--color-ink-950);
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) body::before {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) body::before {
   content: "";
   position: fixed;
   inset: -20%;
@@ -221,7 +256,7 @@
 }
 
 /* Hero: a colourful sheen that moves slowly across the card. */
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .lesson-hero {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .lesson-hero {
   border-color: color-mix(in srgb, var(--color-cyan-neon) 30%, var(--color-line));
   background:
     linear-gradient(120deg,
@@ -236,42 +271,43 @@
   box-shadow: 0 30px 80px -50px color-mix(in srgb, var(--color-cyan-neon) 70%, transparent);
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .lesson-title {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .lesson-title {
   background: linear-gradient(90deg, var(--color-mist-50), color-mix(in srgb, var(--color-cyan-neon) 55%, var(--color-mist-50)), var(--color-mist-50));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .exam-focus-card {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .exam-focus-card {
   background: linear-gradient(150deg, color-mix(in srgb, var(--color-amber-neon) 12%, var(--color-ink-900)), var(--color-ink-900) 60%);
 }
 
 /* Buttons: pink to purple gradient with a light sweep on hover. */
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .btn {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .btn {
   position: relative;
   overflow: hidden;
   transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .btn-primary,
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .btn-primary,
 [data-theme-preview="bloom"] .btn-primary,
 [data-theme-preview="sunset"] .btn-primary,
 [data-theme-preview="jade"] .btn-primary,
-[data-theme-preview="garnet"] .btn-primary {
+[data-theme-preview="garnet"] .btn-primary,
+[data-theme-preview="cobalt"] .btn-primary {
   border-color: transparent;
   background: linear-gradient(120deg, var(--color-cyan-neon), var(--color-violet-neon));
   color: var(--color-ink-950);
   box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--color-cyan-neon) 90%, transparent);
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .btn-primary:hover:not(:disabled) {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .btn-primary:hover:not(:disabled) {
   background: linear-gradient(120deg, color-mix(in srgb, var(--color-cyan-neon) 85%, white), var(--color-violet-neon));
   transform: translateY(-1px);
   box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--color-cyan-neon) 95%, transparent);
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .btn-primary::after {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .btn-primary::after {
   content: "";
   position: absolute;
   inset: 0 auto 0 -60%;
@@ -282,41 +318,41 @@
   pointer-events: none;
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .btn-primary:hover::after {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .btn-primary:hover::after {
   left: 120%;
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .btn-secondary:hover:not(:disabled) {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .btn-secondary:hover:not(:disabled) {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--color-cyan-neon) 45%, var(--color-line));
 }
 
 /* Cards lift, glow, and their icon does a little wiggle. */
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .vb-card {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .vb-card {
   transition: transform 220ms cubic-bezier(.2, .8, .2, 1), box-shadow 220ms ease, background-color 220ms ease;
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .vb-card:hover {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .vb-card:hover {
   transform: translateY(-5px);
   background-color: var(--color-ink-800);
   box-shadow: 0 22px 44px -26px color-mix(in srgb, var(--color-cyan-neon) 75%, transparent);
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .vb-icon {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .vb-icon {
   transition: transform 300ms cubic-bezier(.3, 1.6, .5, 1);
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .vb-card:hover .vb-icon {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .vb-card:hover .vb-icon {
   transform: rotate(-8deg) scale(1.12);
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .vb-panel,
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .panel {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .vb-panel,
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .panel {
   box-shadow: 0 18px 50px -40px color-mix(in srgb, var(--color-violet-neon) 80%, transparent);
 }
 
 /* Memory hooks: the phrase shimmers through the whole palette. */
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .vb-hook-phrase {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .vb-hook-phrase {
   background: linear-gradient(90deg, var(--color-cyan-neon), var(--color-amber-neon), var(--color-teal-neon), var(--color-lime-neon), var(--color-violet-neon), var(--color-cyan-neon));
   background-size: 300% 100%;
   -webkit-background-clip: text;
@@ -325,7 +361,7 @@
   animation: bloom-shift 10s linear infinite;
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .vb-hook {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .vb-hook {
   border-color: color-mix(in srgb, var(--color-cyan-neon) 35%, transparent);
   background:
     radial-gradient(ellipse 60% 90% at 100% 0%, color-mix(in srgb, var(--color-cyan-neon) 18%, transparent), transparent 60%),
@@ -334,39 +370,39 @@
 }
 
 /* Recap ticks pop in when the recap appears. */
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) [data-reveal="in"] .vb-tick {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) [data-reveal="in"] .vb-tick {
   animation: bloom-pop 420ms cubic-bezier(.3, 1.6, .5, 1) both;
 }
 
-/* Progress bars get a moving gradient; the active nav item a soft pink wash. */
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .bg-gradient-to-r.from-cyan-neon {
+/* Progress bars get a moving gradient; the active nav item a soft wash. */
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .bg-gradient-to-r.from-cyan-neon {
   background-image: linear-gradient(90deg, var(--color-cyan-neon), var(--color-amber-neon), var(--color-teal-neon), var(--color-cyan-neon));
   background-size: 300% 100%;
   animation: bloom-shift 6s linear infinite;
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) .nav-link-active {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) .nav-link-active {
   background: linear-gradient(90deg, color-mix(in srgb, var(--color-cyan-neon) 16%, transparent), color-mix(in srgb, var(--color-violet-neon) 8%, transparent));
 }
 
-/* Lesson blocks fade up as they scroll into view (Bloom only). */
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) [data-reveal] {
+/* Lesson blocks fade up as they scroll into view. */
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) [data-reveal] {
   opacity: 0;
   transform: translateY(18px);
   transition: opacity 600ms ease, transform 600ms cubic-bezier(.2, .8, .2, 1);
 }
 
-:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) [data-reveal="in"] {
+:root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) [data-reveal="in"] {
   opacity: 1;
   transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) [data-reveal] {
+  :root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) [data-reveal] {
     opacity: 1;
     transform: none;
   }
-  :root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"]) body::before {
+  :root:is([data-theme="bloom"], [data-theme="sunset"], [data-theme="jade"], [data-theme="garnet"], [data-theme="cobalt"]) body::before {
     animation: none;
   }
 }
@@ -465,6 +501,34 @@
 :root[data-theme="garnet"] .vb-hook {
   background:
     radial-gradient(ellipse 60% 90% at 100% 0%, color-mix(in srgb, var(--color-cyan-neon) 15%, transparent), transparent 60%),
+    linear-gradient(150deg, var(--color-ink-800), var(--color-ink-900));
+}
+
+/* Cobalt-only overrides (Ch 8 Main Memory): blueprint sapphire hairline & faint RAM-cell grid. */
+:root[data-theme="cobalt"] body::before {
+  opacity: 0.72;
+}
+
+:root[data-theme="cobalt"] .lesson-hero {
+  border-color: color-mix(in srgb, var(--color-cyan-neon) 36%, var(--color-line));
+  background:
+    linear-gradient(90deg, var(--color-cyan-neon), var(--color-teal-neon) 50%, var(--color-violet-neon)) top / 100% 3px no-repeat,
+    linear-gradient(90deg, color-mix(in srgb, var(--color-cyan-neon) 8%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(0deg, color-mix(in srgb, var(--color-cyan-neon) 8%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--color-cyan-neon) 14%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--color-ink-800), var(--color-ink-900));
+  animation: none;
+  box-shadow: 0 26px 64px -42px color-mix(in srgb, var(--color-cyan-neon) 68%, transparent);
+}
+
+:root[data-theme="cobalt"] .btn-primary,
+[data-theme-preview="cobalt"] .btn-primary {
+  background: linear-gradient(120deg, var(--color-cyan-neon), var(--color-teal-neon));
+}
+
+:root[data-theme="cobalt"] .vb-hook {
+  background:
+    radial-gradient(ellipse 60% 90% at 100% 0%, color-mix(in srgb, var(--color-cyan-neon) 16%, transparent), transparent 60%),
     linear-gradient(150deg, var(--color-ink-800), var(--color-ink-900));
 }
 

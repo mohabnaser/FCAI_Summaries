@@ -145,7 +145,7 @@ export function CourseHomePage() {
 
       <section className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { to: osPath('/cheat-sheet/all'), title: 'Master cheat sheet', body: 'All 5 chapters on one printable A4 final-night revision sheet.', icon: ScrollText },
+          { to: osPath('/cheat-sheet/all'), title: 'Master cheat sheet', body: `All ${chapters.length} chapters on one printable A4 final-night revision sheet.`, icon: ScrollText },
           { to: osPath('/progress'), title: 'Progress dashboard', body: 'Study time, scores and weak topics across every chapter.', icon: LayoutDashboard },
           { to: osPath('/bookmarks'), title: 'Bookmarks & revision', body: 'Saved sections and questions from any chapter.', icon: BookMarked },
           { to: chapters[chapters.length - 1].path, title: 'Highest-yield chapter', body: `Chapter ${Number(chapters[chapters.length - 1].meta.number)}: ${chapters[chapters.length - 1].meta.title}.`, icon: Sparkles },

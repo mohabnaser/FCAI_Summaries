@@ -134,8 +134,10 @@ export function CoveragePage() {
               <>
                 <span aria-hidden="true">·</span>
                 <span>
-                  {coverageSummary.crossRef} occurrences mapped to {coverageSummary.unique - coverageSummary.owned} implementations
-                  owned by another chapter (shared, never duplicated)
+                  {coverageSummary.crossRef} {coverageSummary.crossRef === 1 ? 'occurrence' : 'occurrences'} mapped to{' '}
+                  {coverageSummary.unique - coverageSummary.owned}{' '}
+                  {coverageSummary.unique - coverageSummary.owned === 1 ? 'implementation' : 'implementations'} owned by another chapter
+                  (shared, never duplicated)
                 </span>
               </>
             ) : null}

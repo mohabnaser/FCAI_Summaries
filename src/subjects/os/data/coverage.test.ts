@@ -12,6 +12,7 @@ import { chapter2ExamAudits } from '../data/chapter2/exams'
 import { chapter3ExamAudits } from '../data/chapter3/exams'
 import { chapter5ExamAudits } from '../data/chapter5/exams'
 import { chapter6ExamAudits } from '../data/chapter6/exams'
+import { chapter8ExamAudits } from '../data/chapter8/exams'
 import {
   finalAssessmentQuestionIds,
   getSectionQuiz,
@@ -24,9 +25,9 @@ import { sections } from '../data/sections'
 const arabicPattern = /[\u0600-\u06ff\u0750-\u077f]/
 
 describe('question bank integrity', () => {
-  it('contains 52 Chapter 1 and 208 total final-exam questions with no invented items', () => {
+  it('contains 52 Chapter 1 and 275 total final-exam questions with no invented items', () => {
     expect(chapter1Questions).toHaveLength(52)
-    expect(allQuestions).toHaveLength(208)
+    expect(allQuestions).toHaveLength(275)
     expect(allQuestions.every((question) => question.origin === 'historical')).toBe(true)
   })
 
@@ -52,6 +53,7 @@ describe('question bank integrity', () => {
       ...chapter3ExamAudits,
       ...chapter5ExamAudits,
       ...chapter6ExamAudits,
+      ...chapter8ExamAudits,
     ]
     for (const audit of allAudits) {
       expect(String(audit.examId).startsWith('midterm'), `${audit.chapterId}:${audit.examId}`).toBe(false)

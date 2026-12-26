@@ -4,7 +4,15 @@ import { chapter2Meta, chapter2Sections } from './chapter2'
 import { chapter3Meta, chapter3Sections } from './chapter3'
 import { chapter5Meta, chapter5Sections } from './chapter5'
 import { chapter6Meta, chapter6Sections } from './chapter6'
-import { chapter1Questions, chapter2Questions, chapter3Questions, chapter5Questions, chapter6Questions } from './questions'
+import { chapter8Meta, chapter8Sections } from './chapter8'
+import {
+  chapter1Questions,
+  chapter2Questions,
+  chapter3Questions,
+  chapter5Questions,
+  chapter6Questions,
+  chapter8Questions,
+} from './questions'
 import {
   chapter1SectionQuizzes,
   chapter2FinalAssessmentQuiz,
@@ -15,14 +23,25 @@ import {
   chapter5SectionQuizzes,
   chapter6FinalAssessmentQuiz,
   chapter6SectionQuizzes,
+  chapter8FinalAssessmentQuiz,
+  chapter8SectionQuizzes,
   finalAssessmentQuiz,
 } from './quizzes'
-import { chapter1Coverage, chapter2Coverage, chapter3Coverage, chapter5Coverage, chapter6Coverage, type ChapterCoverage } from './coverage'
+import {
+  chapter1Coverage,
+  chapter2Coverage,
+  chapter3Coverage,
+  chapter5Coverage,
+  chapter6Coverage,
+  chapter8Coverage,
+  type ChapterCoverage,
+} from './coverage'
 import { cheatSheetGroups, highYieldTraps, type CheatSheetGroup } from './cheatsheet'
 import { chapter2CheatSheetGroups, chapter2HighYieldTraps } from './chapter2/cheatsheet'
 import { chapter3CheatSheetGroups, chapter3HighYieldTraps } from './chapter3/cheatsheet'
 import { chapter5CheatSheetGroups, chapter5HighYieldTraps } from './chapter5/cheatsheet'
 import { chapter6CheatSheetGroups, chapter6HighYieldTraps } from './chapter6/cheatsheet'
+import { chapter8CheatSheetGroups, chapter8HighYieldTraps } from './chapter8/cheatsheet'
 import { osPath } from '../paths'
 
 /** Fallback per-chapter final-night checklists used if a chapter's metadata does not define one. */
@@ -177,6 +196,7 @@ const defaultChecklists: Record<ChapterId, LText[]> = {
       ar: 'الأربع طرق لتقييم الـ scheduling (سؤال Essay مهم!): Deterministic modeling، والـ Queueing models (قانون Little: n = λ × W)، والـ Simulations، والـ Implementation.',
     },
   ],
+  'chapter-8': chapter8Meta.checklist ?? [],
 }
 
 /** Everything a chapter needs: one registry entry per chapter, no per-chapter page code. */
@@ -263,6 +283,15 @@ export const chapters: ChapterBundle[] = [
     chapter6FinalAssessmentQuiz,
     { groups: chapter6CheatSheetGroups, traps: chapter6HighYieldTraps },
     chapter6Coverage,
+  ),
+  bundle(
+    chapter8Meta,
+    chapter8Sections,
+    chapter8Questions,
+    chapter8SectionQuizzes,
+    chapter8FinalAssessmentQuiz,
+    { groups: chapter8CheatSheetGroups, traps: chapter8HighYieldTraps },
+    chapter8Coverage,
   ),
 ]
 

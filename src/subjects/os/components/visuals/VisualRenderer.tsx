@@ -47,6 +47,13 @@ import { QuantumExplorerVisual } from './chapter6/QuantumExplorer'
 import { MlfqSimVisual } from './chapter6/MlfqSim'
 import { MultiprocessorLabVisual } from './chapter6/MultiprocessorLab'
 import { EvaluationWorkbenchVisual } from './chapter6/EvaluationWorkbench'
+import { AddressBindingMmuVisual } from './chapter8/AddressBindingMmu'
+import { ContiguousAllocatorVisual } from './chapter8/ContiguousAllocator'
+import { SegmentationTranslatorVisual } from './chapter8/SegmentationTranslator'
+import { PagingBitLabVisual } from './chapter8/PagingBitLab'
+import { TlbEatLabVisual } from './chapter8/TlbEatLab'
+import { PageTableArchitectVisual } from './chapter8/PageTableArchitect'
+import { TranslationCompareStudioVisual } from './chapter8/TranslationCompareStudio'
 
 type VisualComponent = (props: { title: LText; hint?: LText }) => React.ReactElement
 
@@ -110,6 +117,14 @@ export const visuals: Partial<Record<VisualId, VisualComponent>> = {
   'multiprocessor-lab': MultiprocessorLabVisual,
   'evaluation-workbench': EvaluationWorkbenchVisual,
   'scheduling-lab': SchedulingLabVisual,
+  // Chapter 8
+  'address-binding-mmu': AddressBindingMmuVisual,
+  'contiguous-allocator': ContiguousAllocatorVisual,
+  'segmentation-translator': SegmentationTranslatorVisual,
+  'paging-bit-lab': PagingBitLabVisual,
+  'tlb-eat-lab': TlbEatLabVisual,
+  'page-table-architect': PageTableArchitectVisual,
+  'translation-compare-studio': TranslationCompareStudioVisual,
 }
 
 export function hasVisual(id: VisualId): boolean {
