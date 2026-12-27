@@ -42,7 +42,7 @@ export function ContiguousAllocatorVisual({ title, hint }: { title: LText; hint?
       hint={
         hint ?? {
           en: 'Compare First-fit, Best-fit, and Worst-fit on 5 holes, or compact fragmented free memory.',
-          ar: 'قارن بين First-fit و Best-fit و Worst-fit على 5 فجوات، وجرّب ضغط الذاكرة (Compaction) لدمج الفراغات.',
+          ar: 'قارن First-fit و Best-fit و Worst-fit على 5 holes، وجرّب الـ compaction يلمّ المساحات الفاضية.',
         }
       }
     >
@@ -252,21 +252,21 @@ export function ContiguousAllocatorVisual({ title, hint }: { title: LText; hint?
             mode === 'compare'
               ? {
                   en: '**Best-fit wins here:** It places all four processes (`212K→300K, 417K→500K, 112K→200K, 426K→600K`) with zero waiting. Both First-fit and Worst-fit leave **959K** total free, yet `426K` must wait because no single contiguous hole is `≥ 426K`!',
-                  ar: '**يتفوّق Best-fit هنا:** ينجح وحده في تسكين العمليات الأربع دون انتظار (`212K→300K, 417K→500K, 112K→200K, 426K→600K`). بينما يترك First-fit و Worst-fit مساحة حرة إجمالية **959K**، ومع ذلك تنتظر `426K` بسبب الـ **external fragmentation**!',
+                  ar: '**الـ Best-fit كسب في المثال ده:** هو الوحيد اللي دخّل الأربعة من غير انتظار (`212K→300K, 417K→500K, 112K→200K, 426K→600K`). الـ First-fit والـ Worst-fit سابوا **959K** فاضيين ومع ذلك `426K` بتستنى بسبب الـ **external fragmentation**. بس ده مش قاعدة لكل الأمثلة.',
                 }
               : compacted
                 ? {
                     en: '**Compaction** shuffles allocated blocks together, merging the scattered `959K` holes into one contiguous block so `P4 (426K)` fits immediately — **possible only with execution-time dynamic relocation**.',
-                    ar: '**الضغط (Compaction)** يجمع العمليات المتفرقة معًا ويدمج الفجوات المتناثرة (`959K`) في كتلة متصلة واحدة لتدخل `P4 (426K)` فورًا — **ولا يكون ممكنًا إلا مع الربط الديناميكي وقت التنفيذ**.',
+                    ar: '**الـ compaction** بيزق الـ processes جنب بعض، فالـ holes المتفرقة (`959K`) تبقى حتة واحدة و`P4 (426K)` تدخل على طول. **وده مينفعش غير مع execution-time relocation**.',
                   }
                 : activeRun.waitingCount > 0
                   ? {
                       en: `**External fragmentation in action:** Total free memory is **${activeRun.totalFree}K** (\`≥ 426K\`), yet the largest contiguous hole is only **${activeRun.largestFreeHole}K**, so \`P4 (426K)\` must wait! Click **Compact free holes** to see how compaction resolves it.`,
-                      ar: `**مثال حي للـ External Fragmentation:** إجمالي الذاكرة الحرة هو **${activeRun.totalFree}K** (أكبر من \`426K\`)، لكن أكبر فجوة متصلة هي **${activeRun.largestFreeHole}K** فقط، فتضطر \`P4\` للانتظار! اضغط **Compact free holes** لترى الحل.`,
+                      ar: `**External fragmentation قدامك:** الفاضي كله **${activeRun.totalFree}K** (أكبر من \`426K\`)، بس أكبر hole متصلة **${activeRun.largestFreeHole}K** بس، فـ \`P4\` بتستنى. دوس **Compact free holes** وشوف الحل.`,
                     }
                   : {
                       en: '**Best-fit** selects the smallest hole that fits (`≥ n`), producing the smallest leftover holes — and here placing all 4 processes without compaction.',
-                      ar: 'يختار **Best-fit** أصغر فجوة مناسبة (`≥ n`)، فينتج أصغر بقايا متبقية — وينجح هنا في تسكين جميع العمليات الأربع دون حاجة للضغط.',
+                      ar: 'الـ **Best-fit** بياخد أصغر hole تكفي (`≥ n`) فبيسيب أصغر باقي، وهنا دخّل الأربعة من غير compaction.',
                     }
           }
           className="text-[0.9rem]"

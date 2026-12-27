@@ -5,6 +5,7 @@ import { useProgress } from '../../context/ProgressContext'
 import { resolveTheme, useThemePreference, type ThemePreference } from '../../context/ThemeContext'
 import { getProgressOverview } from '../../lib/progress'
 import { findSection } from '../../data/chapters'
+import { examPapersBySlug } from '../../data/papers'
 import { chapterFromPath, useActiveChapter } from '../../lib/activeChapter'
 import { osPath, useOsPathname, YEAR_HUB } from '../../paths'
 
@@ -18,6 +19,7 @@ const toolLabels: Record<string, string> = {
 const globalLabels: Record<string, string> = {
   '/': 'All chapters',
   '/cheat-sheet/all': 'Full-course cheat sheet',
+  '/exams': 'Past exams',
   '/bookmarks': 'Bookmarks & revision',
   '/bookmarks/practice': 'Bookmarked practice',
   '/progress': 'Progress dashboard',
@@ -26,6 +28,7 @@ const globalLabels: Record<string, string> = {
 function useCurrentLabel(): string {
   const pathname = useOsPathname()
   if (pathname.startsWith('/section/')) return findSection(pathname.split('/')[2] ?? '')?.shortTitle ?? 'Section'
+  if (pathname.startsWith('/exams/')) return examPapersBySlug.get(pathname.split('/')[2] ?? '')?.title ?? 'Page'
   const tool = pathname.match(/^\/chapter\/[^/]+\/([^/]+)/)?.[1]
   if (tool) return toolLabels[tool] ?? 'Chapter'
   if (/^\/chapter\/[^/]+\/?$/.test(pathname)) return 'Chapter overview'

@@ -25,7 +25,7 @@ export const section1Questions: Question[] = [
     },
     takeaway: {
       en: 'Kernel = the always-running core of the operating system.',
-      ar: 'الـ kernel هو النواة الشغّالة طول الوقت.',
+      ar: 'الـ kernel هو البرنامج اللي شغّال طول الوقت.',
     },
   },
   {
@@ -46,15 +46,15 @@ export const section1Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'True. In the four-component computer model (Users → Application programs → Operating system → Hardware), the OS sits directly between the hardware and user application programs as an intermediary.',
-      ar: 'صح. في نموذج المكونات الأربعة (المستخدمون ← التطبيقات ← نظام التشغيل ← العتاد)، نظام التشغيل بيقف كوسيط مباشر بين الـ hardware والتطبيقات.',
+      ar: 'صح. النظام 4 أجزاء (users ← applications ← OS ← hardware)، والـ OS واقف في النص بين الـ hardware والـ applications.',
     },
     optionNotes: {
-      true: { en: 'Correct: the OS provides the interface between hardware and user applications.', ar: 'صح: ده الدور الأساسي لنظام التشغيل كوسيط.' },
-      false: { en: 'Incorrect: acting as an intermediary between hardware and applications/users is the defining function of an OS.', ar: 'غلط: الوساطة بين الـ hardware والتطبيقات هي الوظيفة الأساسية للـ OS.' },
+      true: { en: 'Correct: the OS provides the interface between hardware and user applications.', ar: 'صح: ده الدور الأساسي للـ OS.' },
+      false: { en: 'Incorrect: acting as an intermediary between hardware and applications/users is the defining function of an OS.', ar: 'غلط: دي هي الوظيفة الأساسية للـ OS.' },
     },
     takeaway: {
       en: 'OS = intermediary between users/applications and computer hardware.',
-      ar: 'نظام التشغيل = وسيط بين المستخدم والتطبيقات وبين الـ hardware.',
+      ar: 'الـ OS = وسيط بين المستخدم والـ applications وبين الـ hardware.',
     },
   },
   {
@@ -72,11 +72,11 @@ export const section1Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. An operating system acts as an intermediary between a user of a computer and the computer hardware — not “computer middleware”.',
-      ar: 'غلط. نظام التشغيل هو وسيط بين مستخدم الكمبيوتر وبين الـ computer hardware — مش الـ middleware.',
+      ar: 'غلط. الـ OS وسيط بين المستخدم وبين الـ computer hardware، مش الـ middleware.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: the statement swaps “hardware” for “middleware”.', ar: 'غلط: الجملة استبدلت كلمة hardware بكلمة middleware.' },
-      false: { en: 'Correct: the OS sits between the user and computer hardware.', ar: 'صح: الوساطة بين المستخدم والـ hardware مش الـ middleware.' },
+      true: { en: 'Incorrect: the statement swaps “hardware” for “middleware”.', ar: 'غلط: الجملة حطت middleware مكان hardware.' },
+      false: { en: 'Correct: the OS sits between the user and computer hardware.', ar: 'صح: الـ OS وسيط مع الـ hardware مش الـ middleware.' },
     },
     takeaway: {
       en: 'Read the final word carefully: intermediary between user and computer hardware.',
@@ -97,15 +97,15 @@ export const section1Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. Under the User View classification, handheld computers (smartphones and tablets) are resource-poor devices designed for individual users and optimized primarily for usability and battery life.',
-      ar: 'صح. ضمن تصنيف الـ User View، الأجهزة المحمولة (handheld) مواردها محدودة ومُحسّنة أساسًا لسهولة الاستخدام (usability) وعمر البطارية (battery life).',
+      ar: 'صح. في الـ User View، الأجهزة الـ handheld مواردها قليلة، ومعمولة عشان تبقى سهلة الاستخدام (usability) والبطارية تعيش (battery life).',
     },
     optionNotes: {
-      true: { en: 'Correct: matches the exact User View description of handheld devices.', ar: 'صح: مطابق تمامًا لوصف الـ handheld في الـ User View.' },
-      false: { en: 'Incorrect: handheld devices prioritize usability and battery life because of limited resources.', ar: 'غلط: الأجهزة المحمولة بتركّز فعلًا على الراحة والبطارية.' },
+      true: { en: 'Correct: matches the exact User View description of handheld devices.', ar: 'صح: ده وصف الـ handheld في الـ User View.' },
+      false: { en: 'Incorrect: handheld devices prioritize usability and battery life because of limited resources.', ar: 'غلط: الأجهزة الـ handheld فعلًا بتركّز على السهولة والبطارية.' },
     },
     takeaway: {
       en: 'Handhelds = resource poor · optimized for usability & battery life.',
-      ar: 'الـ handhelds = موارد محدودة + أولوية لسهولة الاستخدام وعمر البطارية.',
+      ar: 'الـ handhelds = موارد قليلة + الأهم سهولة الاستخدام والبطارية.',
     },
   },
 ]

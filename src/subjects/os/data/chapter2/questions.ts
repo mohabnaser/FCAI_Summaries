@@ -112,21 +112,21 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'True. User Interface (UI) is the first operating-system service helpful to users, and it can take the form of a Command-Line Interface (CLI / command interpreter), Batch interface, or Graphics User Interface (GUI).',
-      ar: 'صح. واجهة المستخدم (UI) هي أول خدمة بيقدمها نظام التشغيل للمستخدمين، وبتيجي في صورة Command-Line Interface (الـ command interpreter / shell) أو Batch أو GUI.',
+      ar: 'صح. الـ user interface (UI) هي أول service الـ OS بيقدمها للمستخدم، وبتيجي في صورة Command-Line Interface (الـ command interpreter / shell) أو Batch أو GUI.',
     },
     optionNotes: {
       true: {
         en: 'Correct: CLI (command-line interpreter) is one of the forms of the User Interface OS service.',
-        ar: 'صح: الـ CLI من صور خدمة واجهة المستخدم (User Interface) المقدمة للمستخدمين.',
+        ar: 'صح: الـ CLI نوع من أنواع الـ User Interface.',
       },
       false: {
         en: 'Incorrect: User Interface (CLI, Batch, GUI) is explicitly listed among OS services for users.',
-        ar: 'غلط: واجهة المستخدم (بما فيها الـ CLI) من خدمات الـ OS الأساسية للمستخدمين.',
+        ar: 'غلط: الـ user interface (ومنها الـ CLI) من الـ services الأساسية للمستخدم.',
       },
     },
     takeaway: {
       en: 'User Interface (CLI, Batch, GUI) is an OS service helpful to users.',
-      ar: 'واجهة المستخدم (CLI وBatch وGUI) من خدمات الـ OS المقدمة للمستخدمين.',
+      ar: 'الـ user interface (CLI و Batch و GUI) من الـ services اللي الـ OS بيقدمها للمستخدم.',
     },
   },
   {
@@ -145,12 +145,12 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. A command interpreter (shell) is sometimes implemented inside the kernel and sometimes as a special systems program started when a job is initiated or a user logs on (and systems with multiple interpreters let users choose their shell).',
-      ar: 'صح. الـ command interpreter (الـ shell) أحيانًا بيكون مدمج جوه الـ kernel وأحيانًا بيتعامل كبرنامج نظام خاص بيشتغل لما تبدأ job أو لما المستخدم يسجل دخول.',
+      ar: 'صح. الـ command interpreter (الـ shell) أحيانًا بيكون جوه الـ kernel، وأحيانًا بيكون system program بيشتغل لما job تبدأ أو المستخدم يعمل login.',
     },
     optionNotes: {
       true: {
         en: 'Correct: both placements (inside the kernel or as a special systems program) are used by real operating systems.',
-        ar: 'صح: الأسلوبين موجودين فعلًا — جوه الـ kernel أو كبرنامج خاص.',
+        ar: 'صح: الطريقتين موجودين، جوه الـ kernel أو كبرنامج لوحده.',
       },
       false: {
         en: 'Incorrect: operating systems are not restricted to only one placement for the shell.',
@@ -159,7 +159,7 @@ export const chapter2Questions: Question[] = [
     },
     takeaway: {
       en: 'CLI / shell placement: sometimes in the kernel, sometimes a special systems program.',
-      ar: 'مكان الـ shell: أحيانًا داخل الـ kernel وأحيانًا برنامج نظام خاص.',
+      ar: 'مكان الـ shell: ساعات جوه الـ kernel وساعات system program لوحده.',
     },
   },
   {
@@ -181,7 +181,7 @@ export const chapter2Questions: Question[] = [
     ],
     correct: 'c',
     sourceRefs: [
-      { examId: 'final_2023', question: 'Q2.40', note: 'Printed with the typo “(GU” in the stem.' },
+      { examId: 'final_2023', question: 'Q2.40' },
       { examId: 'final_nodate', question: 'Q2.40' },
     ],
     answerStatus: 'independently-verified',
@@ -192,7 +192,7 @@ export const chapter2Questions: Question[] = [
     optionNotes: {
       a: {
         en: 'Not generally true; GUI portability depends on the desktop toolkit.',
-        ar: 'مش صح عمومًا؛ قابلية النقل (portability) في الـ GUI بتعتمد على الـ toolkit.',
+        ar: 'مش صح على طول، الـ portability في الـ GUI بتعتمد على الـ toolkit.',
       },
       b: {
         en: 'Not its advantage — CLIs are usually faster for experts and lighter.',
@@ -200,7 +200,7 @@ export const chapter2Questions: Question[] = [
       },
       c: {
         en: 'Correct: the desktop metaphor makes the system intuitive and user-friendly.',
-        ar: 'صح: الـ desktop metaphor بتخلي النظام بديهي وسهل الاستخدام.',
+        ar: 'صح: الـ desktop metaphor بيخلّي النظام سهل ومفهوم.',
       },
       d: {
         en: 'Not generally true; the CLI exposes more precise, scriptable control.',
@@ -209,7 +209,7 @@ export const chapter2Questions: Question[] = [
     },
     takeaway: {
       en: 'GUI = intuitive, user-friendly. CLI = precise, scriptable, fast for experts.',
-      ar: 'الـ GUI = بديهية وسهلة الاستخدام. الـ CLI = دقيق وقابل للـ scripting وسريع للخبير.',
+      ar: 'الـ GUI = سهلة ومفهومة. الـ CLI = دقيق وينفع للـ scripting وسريع للخبير.',
     },
   },
   {
@@ -303,21 +303,21 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False — the exact opposite is true. The caller need know NOTHING about how the system call is implemented; it only needs to obey the API and understand what the OS will do as a result. Most OS interface details are hidden by the API.',
-      ar: 'غلط — العكس تمامًا هو الصح. المتصل (caller) مش محتاج يعرف أي حاجة (need know nothing) عن تفاصيل تنفيذ الـ system call جوه الـ kernel؛ يكفي يلتزم بالـ API ويفهم النتيجة المتوقعة، لأن الـ API بيخفي معظم التفاصيل الداخلية.',
+      ar: 'غلط، والعكس هو الصح. الـ caller مش محتاج يعرف أي حاجة (need know nothing) عن الـ system call اتعمل إزاي جوه الـ kernel. كفاية يمشي على الـ API ويفهم هيرجعله إيه، لأن الـ API بيخبّي معظم التفاصيل.',
     },
     optionNotes: {
       true: {
         en: 'Incorrect: the API hides internal kernel implementation details from the caller.',
-        ar: 'غلط: الـ API بيخفي تفاصيل التنفيذ الداخلية عن المبرمج.',
+        ar: 'غلط: الـ API بيخبّي تفاصيل التنفيذ عن المبرمج.',
       },
       false: {
         en: 'Correct: the caller need know nothing about how the system call is implemented.',
-        ar: 'صح: الـ caller لا يحتاج معرفة تفاصيل التنفيذ الداخلي للـ system call.',
+        ar: 'صح: الـ caller مش محتاج يعرف الـ system call اتعمل إزاي.',
       },
     },
     takeaway: {
       en: 'Caller need know NOTHING about system-call implementation — just follow the API.',
-      ar: 'الـ caller لا يحتاج معرفة تفاصيل التنفيذ الداخلي — فقط الالتزام بالـ API.',
+      ar: 'الـ caller مش محتاج يعرف التفاصيل اللي جوه، يمشي على الـ API وبس.',
     },
   },
   {
@@ -335,7 +335,7 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'True. The three general methods used to pass parameters to the OS are: (1) in registers, (2) in a block or table in memory with its address passed in a register (Linux, Solaris), and (3) pushed onto the stack by the program and popped off by the OS.',
-      ar: 'صح. هناك 3 طرق عامة لتمرير الـ parameters لنظام التشغيل: (1) عبر الـ registers، (2) في block أو table بالذاكرة وتمرير عنوانه في register (Linux وSolaris)، و(3) عبر الـ stack (البرنامج يعمل push والـ OS يعمل pop).',
+      ar: 'صح. فيه 3 طرق نبعت بيها الـ parameters للـ OS: (1) في الـ registers، (2) في block أو table في الـ memory ونبعت عنوانه في register (Linux و Solaris)، (3) على الـ stack (البرنامج يعمل push والـ OS يعمل pop).',
     },
     optionNotes: {
       true: {
@@ -344,12 +344,12 @@ export const chapter2Questions: Question[] = [
       },
       false: {
         en: 'Incorrect: exactly three general parameter-passing methods are defined.',
-        ar: 'غلط: هم فعلًا 3 طرق عامة محددة في الشرح.',
+        ar: 'غلط: هما فعلًا 3 طرق مذكورين في الشرح.',
       },
     },
     takeaway: {
       en: 'Three parameter-passing methods: Registers · Memory block/table · Stack.',
-      ar: '3 طرق لتمرير المعاملات: Registers وMemory block/table وStack.',
+      ar: '3 طرق للـ parameters: Registers و Memory block/table و Stack.',
     },
   },
   {
@@ -382,7 +382,7 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'System calls are mostly accessed by programs via a high-level Application Programming Interface (API) rather than direct system call use. The three most common APIs are Win32 (Windows), POSIX (UNIX, Linux, Mac OS X), and the Java API (JVM).',
-      ar: 'البرامج غالبًا بتوصل للـ system calls عن طريق واجهة برمجة عالية المستوى (API) بدل ما تنادي الـ system call مباشرة. وأشهر 3 واجهات API هما Win32 (لـ Windows)، و POSIX (لـ UNIX و Linux و Mac OS X)، والـ Java API (لـ JVM).',
+      ar: 'البرامج غالبًا بتوصل للـ system calls عن طريق API بدل ما تناديها مباشرة. وأشهر 3 APIs هما Win32 (لـ Windows)، و POSIX (لـ UNIX و Linux و Mac OS X)، والـ Java API (لـ JVM).',
     },
     takeaway: {
       en: 'Program → API (Win32 / POSIX / Java) → system-call interface → kernel.',
@@ -407,15 +407,15 @@ export const chapter2Questions: Question[] = [
     parts: [
       {
         id: 'syscalls',
-        label: { en: 'Purpose of system calls', ar: 'وظيفة الـ system calls' },
+        label: { en: 'Purpose of system calls', ar: 'الـ system calls بتعمل إيه' },
       },
       {
         id: 'sysprograms',
-        label: { en: 'Purpose of system programs', ar: 'وظيفة الـ system programs' },
+        label: { en: 'Purpose of system programs', ar: 'الـ system programs بتعمل إيه' },
       },
       {
         id: 'params',
-        label: { en: 'Three methods for passing parameters', ar: 'الطرق الثلاث لتمرير الـ parameters' },
+        label: { en: 'Three methods for passing parameters', ar: 'التلات طرق لتمرير الـ parameters' },
       },
     ],
     modelAnswer:
@@ -425,28 +425,28 @@ export const chapter2Questions: Question[] = [
         id: 'syscalls-purpose',
         partId: 'syscalls',
         required: true,
-        label: { en: 'System calls: programming interface to request OS services', ar: 'الـ system calls: واجهة برمجية لطلب خدمات نظام التشغيل' },
+        label: { en: 'System calls: programming interface to request OS services', ar: 'الـ system calls: الـ programming interface لخدمات الـ OS' },
         anyOf: ['interface', 'service*', 'kernel', 'request*'],
       },
       {
         id: 'sysprograms-purpose',
         partId: 'sysprograms',
         required: true,
-        label: { en: 'System programs: convenient environment for development & execution', ar: 'الـ system programs: بيئة مريحة لتطوير وتشغيل البرامج' },
+        label: { en: 'System programs: convenient environment for development & execution', ar: 'الـ system programs: بيئة سهلة نكتب ونشغّل فيها البرامج' },
         anyOf: ['convenient', 'environment', 'development', 'execution', 'bundle*', 'basic functionalit*'],
       },
       {
         id: 'param-registers',
         partId: 'params',
         required: true,
-        label: { en: 'Method 1: passing parameters in registers', ar: 'الطريقة 1: التمرير عبر الـ registers' },
+        label: { en: 'Method 1: passing parameters in registers', ar: 'الطريقة 1: في الـ registers' },
         anyOf: ['register*'],
       },
       {
         id: 'param-block',
         partId: 'params',
         required: true,
-        label: { en: 'Method 2: block or table in memory (address in register)', ar: 'الطريقة 2: block أو table في الذاكرة وعنوانه في register' },
+        label: { en: 'Method 2: block or table in memory (address in register)', ar: 'الطريقة 2: block أو table في الـ memory وعنوانه في register' },
         anyOf: ['block*', 'table*', 'address'],
       },
       {
@@ -459,7 +459,7 @@ export const chapter2Questions: Question[] = [
       {
         id: 'param-no-limit',
         partId: 'params',
-        label: { en: 'Key detail: block & stack have no limit (or Linux/Solaris example)', ar: 'تفصيلة مهمة: الـ block والـ stack بلا حد (أو مثال Linux/Solaris)' },
+        label: { en: 'Key detail: block & stack have no limit (or Linux/Solaris example)', ar: 'تفصيلة مهمة: الـ block والـ stack مفيش حد لعدد أو طول الـ parameters (أو مثال Linux/Solaris)' },
         anyOf: ['limit*', 'unlimited', 'linux', 'solaris'],
       },
     ],
@@ -487,11 +487,11 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Answer in three short labelled bullets: (1) System calls = programming interface to OS services; (2) System programs = convenient environment for program development and execution; (3) Parameter passing = registers (limited), memory block/table with address in a register (Linux, Solaris), and stack push/pop — noting that block and stack do not limit parameter count or length.',
-      ar: 'قسّم إجابتك لـ 3 نقاط مختصرة ومرتّبة: (1) الـ system calls: الواجهة البرمجية لخدمات الـ OS. (2) الـ system programs: بتوفّر بيئة مريحة لتطوير وتشغيل البرامج. (3) طرق تمرير الـ parameters: أولًا الـ registers (الأبسط لكنها محدودة)؛ ثانيًا block أو table في الـ memory وعنوانه في register (Linux وSolaris)؛ ثالثًا الـ stack (البرنامج بيعمل push والـ OS يعمل pop). واختم إن الـ block والـ stack بلا حد لعدد أو طول المعاملات.',
+      ar: 'قسّم إجابتك لـ 3 نقط: (1) الـ system calls: الـ programming interface لخدمات الـ OS. (2) الـ system programs: بيئة سهلة نكتب ونشغّل فيها البرامج. (3) طرق الـ parameters: أولًا الـ registers (الأبسط بس عددها محدود)، ثانيًا block أو table في الـ memory وعنوانه في register (Linux و Solaris)، ثالثًا الـ stack (البرنامج يعمل push والـ OS يعمل pop). واختم بإن الـ block والـ stack مفيش فيهم حد لعدد أو طول الـ parameters.',
     },
     takeaway: {
       en: 'Three parts → three clean bullets: Syscalls (interface), Sysprograms (convenient environment), 3 Param methods (registers, block/table, stack).',
-      ar: '3 أسئلة يعني 3 نقاط منظمة: Syscalls (واجهة) · Sysprograms (بيئة مريحة) · 3 طرق تمرير (registers، block/table، stack).',
+      ar: '3 أسئلة يعني 3 نقط: Syscalls (interface) · Sysprograms (بيئة سهلة) · 3 طرق للـ parameters (registers، block/table، stack).',
     },
   },
 
@@ -589,7 +589,7 @@ export const chapter2Questions: Question[] = [
     correct: 'b',
     sourceRefs: [
       { examId: 'final_2023', question: 'Q2.37' },
-      { examId: 'final_nodate', question: 'Q2.37', note: 'Option a is printed “creat() and terminate()”; otherwise identical.' },
+      { examId: 'final_nodate', question: 'Q2.37' },
     ],
     answerStatus: 'independently-verified',
     explanation: {
@@ -600,7 +600,7 @@ export const chapter2Questions: Question[] = [
       a: { en: 'Not the UNIX process calls in the Windows/UNIX table.', ar: 'مش أوامر UNIX اللي في جدول المقارنة.' },
       b: { en: 'Correct: fork() creates, exit() terminates.', ar: 'صح: `fork()` بتنشئ و `exit()` بتنهي.' },
       c: { en: 'Not the textbook pair; kill() sends a signal.', ar: 'مش زوج الكتاب؛ و `kill()` بتبعت signal.' },
-      d: { en: 'exec() replaces the program; wait() waits.', ar: '`exec()` بتبدّل البرنامج و `wait()` بتنتظر الابن.' },
+      d: { en: 'exec() replaces the program; wait() waits.', ar: 'الـ `exec()` بتبدّل البرنامج، والـ `wait()` بتستنى الـ child.' },
     },
     takeaway: {
       en: 'fork → create, exit → terminate, wait → wait for a child.',
@@ -631,13 +631,13 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Both models appear in OS services (communications) and communications system calls: shared memory and message passing. Pipes and message queues are implementations; semaphores and mutexes are synchronization tools; signals and sockets are mechanisms, not the two fundamental models. (Chapter 3 studies IPC in depth.)',
-      ar: 'الموديلين الأساسيين للـ IPC هما **الـ shared memory** و **الـ message passing**. أما الـ pipes والـ message queues فدي طرق تنفيذ، والـ semaphores والـ mutexes أدوات تزامن (synchronization)، والـ signals والـ sockets آليات تواصل مش الموديلين الأساسيين.',
+      ar: 'الموديلين الأساسيين للـ IPC هما **الـ shared memory** و **الـ message passing**. أما الـ pipes والـ message queues فدي طرق تنفيذ، والـ semaphores والـ mutexes أدوات synchronization، والـ signals والـ sockets طرق تواصل بس مش الموديلين الأساسيين.',
     },
     optionNotes: {
       a: { en: 'Correct: the two fundamental models.', ar: 'صح: دول الموديلين الأساسيين للـ IPC.' },
-      b: { en: 'Specific mechanisms, not the two models.', ar: 'آليات تنفيذ محددة، مش الموديلين.' },
+      b: { en: 'Specific mechanisms, not the two models.', ar: 'دي طرق تنفيذ، مش الموديلين.' },
       c: { en: 'Synchronization tools.', ar: 'أدوات synchronization.' },
-      d: { en: 'Mechanisms, not the two models.', ar: 'آليات تواصل، مش الموديلين.' },
+      d: { en: 'Mechanisms, not the two models.', ar: 'دي طرق تواصل، مش الموديلين.' },
     },
     takeaway: {
       en: 'IPC models: shared memory · message passing.',
@@ -665,11 +665,11 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The missing model is shared memory. In the shared-memory model processes create and gain access to shared memory regions; in message passing they send and receive messages moved by the OS.',
-      ar: 'الموديل الناقص هو الـ shared memory. في موديل الـ shared memory الـ processes بتنشئ وتوصل لمناطق ذاكرة مشتركة، أما في الـ message passing فبتتبادل الرسايل عن طريق `send` و `receive` والـ OS هو اللي بينقلها.',
+      ar: 'الموديل الناقص هو الـ shared memory. فيه الـ processes بتعمل منطقة memory مشتركة وتوصلها على طول، أما في الـ message passing فبتبعت لبعض رسايل بـ `send` و `receive` والـ OS هو اللي بينقلها.',
     },
     takeaway: {
       en: 'Shared memory = a common region; message passing = the OS moves messages.',
-      ar: 'الـ shared memory = منطقة ذاكرة مشتركة؛ والـ message passing = الـ OS بينقل الرسايل.',
+      ar: 'الـ shared memory = منطقة memory مشتركة، والـ message passing = الـ OS بينقل الرسايل.',
     },
   },
   {
@@ -770,15 +770,15 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. A simple utility like copying or listing files is little more than a user interface over a system call, whereas compilers, assemblers, debuggers, and linkers are considerably more complex system programs.',
-      ar: 'صح. بعض الـ system programs مجرد واجهات بسيطة لـ system calls (زي أوامر النسخ وعرض الملفات)، بينما أدوات تانية زي الـ compilers والـ debuggers والـ linkers برامج ضخمة ومعقدة.',
+      ar: 'صح. فيه system programs مجرد واجهة بسيطة لـ system calls (زي أوامر نسخ وعرض الملفات)، وفيه حاجات كبيرة ومعقدة زي الـ compilers والـ debuggers والـ linkers.',
     },
     optionNotes: {
-      true: { en: 'Correct: system programs span thin wrappers to complex tools.', ar: 'صح: الـ system programs تتدرج من واجهات بسيطة لأدوات معقدة.' },
+      true: { en: 'Correct: system programs span thin wrappers to complex tools.', ar: 'صح: من حاجات بسيطة لحد حاجات معقدة.' },
       false: { en: 'Incorrect: contradicts the textbook definition of system programs.', ar: 'غلط: عكس تعريف الـ system programs.' },
     },
     takeaway: {
       en: 'System programs: a convenient environment for development and execution — from thin wrappers to complex tools.',
-      ar: 'الـ system programs: بيئة مريحة للتطوير والتنفيذ، بتتراوح من واجهات بسيطة لـ system calls لأدوات معقدة جدًا.',
+      ar: 'الـ system programs: بيئة سهلة نكتب ونشغّل فيها البرامج، من واجهات بسيطة لـ system calls لحد أدوات معقدة جدًا.',
     },
   },
   {
@@ -796,15 +796,15 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. Everyday users interact with file utilities, shells, text editors, browsers, and status tools — so most users’ view of the OS is defined by system programs, not by the underlying system calls.',
-      ar: 'صح. أغلب المستخدمين بيتعاملوا مع أدوات الملفات والـ shells والمحررات ومتصفحات النظام، فالصورة اللي بيشوفوها لنظام التشغيل بتتحدد بـ system programs وليس بالـ system calls المباشرة.',
+      ar: 'صح. أغلب المستخدمين بيتعاملوا مع أدوات الملفات والـ shells والـ editors والـ browsers، فشكل الـ OS عندهم هو الـ system programs، مش الـ system calls نفسها.',
     },
     optionNotes: {
-      true: { en: 'Correct: users see system programs rather than raw system calls.', ar: 'صح: رؤية المستخدم للـ OS بتتحدد عبر الـ system programs.' },
-      false: { en: 'Incorrect: raw system calls are hidden beneath system programs and APIs.', ar: 'غلط: الـ system calls المباشرة مخفية عن المستخدم العادي.' },
+      true: { en: 'Correct: users see system programs rather than raw system calls.', ar: 'صح: المستخدم بيشوف الـ OS من خلال الـ system programs.' },
+      false: { en: 'Incorrect: raw system calls are hidden beneath system programs and APIs.', ar: 'غلط: المستخدم العادي مابيشوفش الـ system calls.' },
     },
     takeaway: {
       en: 'Most users’ view of the OS = system programs (not actual system calls).',
-      ar: 'صورة الـ OS عند أغلب المستخدمين = system programs وليس الـ system calls.',
+      ar: 'شكل الـ OS عند أغلب المستخدمين = الـ system programs، مش الـ system calls.',
     },
   },
   {
@@ -822,15 +822,15 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False — the two terms are swapped! Mechanisms determine HOW to do something, whereas policies decide WHAT will be done (e.g., the timer is a mechanism; deciding how long to set it is a policy).',
-      ar: 'غلط — المصطلحين متبدّلين! الـ mechanisms بتحدد إزاي (HOW) نعمل الشيء، أما الـ policies فبتقرر إيه (WHAT) اللي هيتعمل (زي الـ timer كـ mechanism وتحديد مدته كـ policy).',
+      ar: 'غلط، الاتنين متبدّلين! الـ mechanism بيقول إزاي (HOW) نعمل الحاجة، والـ policy بتقول إيه (WHAT) اللي هيتعمل (زي الـ timer كـ mechanism، ومدته كـ policy).',
     },
     optionNotes: {
-      true: { en: 'Incorrect: it swaps Policy and Mechanism.', ar: 'غلط: الجملة مبدّلة بين الـ policy والـ mechanism.' },
-      false: { en: 'Correct: Policy = WHAT, Mechanism = HOW.', ar: 'صح: الـ Policy = ماذا (WHAT) والـ Mechanism = كيف (HOW).' },
+      true: { en: 'Incorrect: it swaps Policy and Mechanism.', ar: 'غلط: الجملة بدّلت الـ policy مع الـ mechanism.' },
+      false: { en: 'Correct: Policy = WHAT, Mechanism = HOW.', ar: 'صح: الـ Policy = إيه (WHAT)، والـ Mechanism = إزاي (HOW).' },
     },
     takeaway: {
       en: 'Policy = WHAT will be done · Mechanism = HOW to do it.',
-      ar: 'الـ Policy = ماذا يُفعل · الـ Mechanism = كيف يُفعل.',
+      ar: 'الـ Policy = هنعمل إيه · الـ Mechanism = هنعمله إزاي.',
     },
   },
   {
@@ -855,7 +855,7 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Separating policy from mechanism allows maximum flexibility if policy decisions are to be changed later, because changing a policy requires no change to the underlying mechanism. Simplicity, fewer system calls, and raw speed are not the stated primary benefit.',
-      ar: 'فصل الـ policy (ماذا يُفعل) عن الـ mechanism (كيف يُفعل) بيدّي أقصى مرونة (maximum flexibility) لو قرارات الـ policy احتاجت تتغير بعدين من غير ما نعدّل الـ mechanism نفسها. التبسيط وتقليل الـ system calls وتحسين السرعة مش هما الفايدة الأساسية المذكورة.',
+      ar: 'لما نفصل الـ policy (هنعمل إيه) عن الـ mechanism (هنعمله إزاي) بناخد أقصى مرونة (maximum flexibility): لو قرارات الـ policy اتغيرت بعدين مش هنحتاج نغيّر الـ mechanism. أما التبسيط وتقليل الـ system calls والسرعة فمش هما الفايدة الأساسية المذكورة.',
     },
     optionNotes: {
       a: { en: 'Not the stated benefit.', ar: 'مش الفايدة الأساسية المذكورة.' },
@@ -895,14 +895,14 @@ export const chapter2Questions: Question[] = [
         id: 'syscalls-def',
         partId: 'syscalls',
         required: true,
-        label: { en: 'System calls: programming interface to request OS services', ar: 'الـ system calls: واجهة برمجية لطلب خدمات نظام التشغيل' },
+        label: { en: 'System calls: programming interface to request OS services', ar: 'الـ system calls: الـ programming interface اللي بنطلب بيها خدمات الـ OS' },
         anyOf: ['interface', 'request*', 'service*', 'api', 'kernel'],
       },
       {
         id: 'sysprograms-def',
         partId: 'sysprograms',
         required: true,
-        label: { en: 'System programs: bundles of syscalls / convenient environment for common tasks', ar: 'الـ system programs: حزم من الـ system calls / بيئة مريحة لتطوير وتشغيل البرامج' },
+        label: { en: 'System programs: bundles of syscalls / convenient environment for common tasks', ar: 'الـ system programs: مجموعات جاهزة من الـ system calls / بيئة سهلة نكتب ونشغّل فيها البرامج' },
         anyOf: ['convenient', 'environment', 'bundle*', 'basic functionalit*', 'development', 'execution', 'common problem*', 'common task*', 'user interface*'],
       },
     ],
@@ -918,11 +918,11 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'Keep it crisp in two bullets: (1) System calls are the programming interface allowing user-level processes to request OS services; (2) System programs are bundles of useful system calls that provide a convenient environment and basic functionality for program development and execution so users do not write programs for common problems.',
-      ar: 'اكتبها في نقطتين واضحتين للدرجة الكاملة: (1) الـ system calls هي الواجهة البرمجية اللي بتسمح لعمليات المستخدم بطلب خدمات نظام التشغيل؛ (2) الـ system programs هي حزم جاهزة من الـ system calls بتوفّر بيئة مريحة ووظائف أساسية لتطوير وتشغيل البرامج بدل ما المستخدم يكتبها بنفسه.',
+      ar: 'اكتبها في نقطتين للدرجة الكاملة: (1) الـ system calls هي الـ programming interface اللي الـ user processes بتطلب بيها خدمات الـ OS. (2) الـ system programs هي مجموعات جاهزة من الـ system calls، بتدّيك بيئة سهلة وأدوات أساسية تكتب وتشغّل بيها البرامج بدل ما تعملها بنفسك.',
     },
     takeaway: {
       en: 'System calls = programmatic interface to OS services; System programs = ready-made tools/bundles built on top of them.',
-      ar: 'الـ system calls = واجهة برمجية لخدمات الـ OS؛ الـ system programs = أدوات جاهزة مبنية فوقها للمستخدم والمطور.',
+      ar: 'الـ system calls = programming interface لخدمات الـ OS، والـ system programs = أدوات جاهزة مبنية فوقها.',
     },
   },
   {
@@ -941,7 +941,7 @@ export const chapter2Questions: Question[] = [
       {
         id: 'policy-what',
         required: true,
-        label: { en: 'Policy decides WHAT will be done', ar: 'الـ Policy تقرر ماذا (WHAT) سيُفعل' },
+        label: { en: 'Policy decides WHAT will be done', ar: 'الـ Policy بتقول هنعمل إيه (WHAT)' },
         allOf: [['polic*'], ['what', 'goal*', 'decision*', 'rule*']],
         forbid: [
           'policy how',
@@ -956,7 +956,7 @@ export const chapter2Questions: Question[] = [
       {
         id: 'mechanism-how',
         required: true,
-        label: { en: 'Mechanism determines HOW to do something', ar: 'الـ Mechanism تحدد كيف (HOW) نفعله' },
+        label: { en: 'Mechanism determines HOW to do something', ar: 'الـ Mechanism بيقول هنعمله إزاي (HOW)' },
         allOf: [['mechanism*'], ['how', 'implement*', 'way', 'method*']],
         forbid: [
           'mechanism what',
@@ -970,12 +970,12 @@ export const chapter2Questions: Question[] = [
       },
       {
         id: 'benefit-flex',
-        label: { en: 'Separation provides maximum flexibility for later policy changes', ar: 'الفصل يمنح أقصى مرونة عند تغيير الـ policy لاحقًا' },
+        label: { en: 'Separation provides maximum flexibility for later policy changes', ar: 'الفصل بيدّي أقصى مرونة لو الـ policy اتغيرت بعدين' },
         anyOf: ['flexib*', 'change*', 'later', 'independ*'],
       },
       {
         id: 'timer-example',
-        label: { en: 'Concrete example (e.g., timer mechanism vs timer length policy)', ar: 'مثال واضح (مثل الـ timer كـ mechanism ومدته كـ policy)' },
+        label: { en: 'Concrete example (e.g., timer mechanism vs timer length policy)', ar: 'مثال واضح (زي الـ timer كـ mechanism ومدته كـ policy)' },
         anyOf: ['timer', 'how long', 'cpu protection', 'priority', 'schedul*'],
       },
     ],
@@ -993,11 +993,11 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'State three crisp points for full marks: (1) Policy decides WHAT will be done while Mechanism determines HOW to do it; (2) Timer construct = mechanism for CPU protection, how long to set the timer = policy decision; (3) Separating them gives maximum flexibility if policies change later.',
-      ar: 'للحصول على الدرجة الكاملة اكتب 3 نقط مختصرة: (1) الـ Policy بتحدد ماذا يُفعل (WHAT) والـ Mechanism بتحدد كيف يُفعل (HOW)؛ (2) مثال: الـ timer نفسه mechanism لحماية الـ CPU، وتحديد مدته للمستخدم policy؛ (3) الفايدة: أقصى مرونة (maximum flexibility) لو قرارات الـ policy اتغيرت بعدين.',
+      ar: 'للدرجة الكاملة اكتب 3 نقط: (1) الـ Policy بتقول هنعمل إيه (WHAT) والـ Mechanism بيقول هنعمله إزاي (HOW). (2) مثال: الـ timer نفسه mechanism بيحمي الـ CPU، ومدته لكل مستخدم policy. (3) الفايدة: أقصى مرونة (maximum flexibility) لو قرارات الـ policy اتغيرت بعدين.',
     },
     takeaway: {
       en: 'Policy = WHAT · Mechanism = HOW · Example = timer vs duration · Benefit = maximum flexibility.',
-      ar: 'الـ Policy = ماذا · الـ Mechanism = كيف · المثال = الـ timer ومدته · الفايدة = أقصى مرونة.',
+      ar: 'الـ Policy = إيه · الـ Mechanism = إزاي · المثال = الـ timer ومدته · الفايدة = أقصى مرونة.',
     },
   },
 
@@ -1021,15 +1021,15 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'False. Each layer is built on top of lower layers and explicitly interacts downward — using functions (operations) and services of lower-level layers (from Layer N user interface down to Layer 0 hardware).',
-      ar: 'غلط. في الـ layered approach كل طبقة مبنية فوق الطبقات اللي تحتها وبتتفاعل معاها للأسفل — بحيث تستخدم دوال وخدمات الطبقات الأدنى فقط (من Layer N لحد Layer 0).',
+      ar: 'غلط. في الـ layered approach كل layer مبنية فوق اللي تحتها، وبتستخدم الـ functions والـ services بتاعة الـ layers اللي تحتها بس (من Layer N لحد Layer 0).',
     },
     optionNotes: {
-      true: { en: 'Incorrect: isolated non-interacting layers could never deliver services from hardware up to the user.', ar: 'غلط: لو الطبقات مش بتتفاعل مع بعض النظام مش هيقدر يقدم خدماته.' },
-      false: { en: 'Correct: layers interact strictly downward with lower layers.', ar: 'صح: الطبقات بتتفاعل مع الطبقات اللي تحتها.' },
+      true: { en: 'Incorrect: isolated non-interacting layers could never deliver services from hardware up to the user.', ar: 'غلط: لو الـ layers مش بتكلم بعض النظام مش هيعرف يقدم خدماته.' },
+      false: { en: 'Correct: layers interact strictly downward with lower layers.', ar: 'صح: كل layer بتتعامل مع اللي تحتها.' },
     },
     takeaway: {
       en: 'Layered OS layers DO interact — strictly downward with lower-level layers.',
-      ar: 'طبقات الـ Layered OS تتفاعل للأسفل فقط مع الطبقات الأدنى منها.',
+      ar: 'في الـ layered OS كل layer بتستخدم اللي تحتها بس.',
     },
   },
   {
@@ -1053,17 +1053,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The bottom layer (layer 0) is the hardware; the highest (layer N) is the user interface. Each layer uses functions and services of only lower-level layers. The other options swap the ends or misnumber the bottom.',
-      ar: 'في الـ layered approach، الطبقة السفلى (layer 0) هي الـ hardware، وأعلى طبقة (layer N) هي الـ user interface، وكل طبقة بتستخدم دوال وخدمات الطبقات اللي تحتها بس. باقي الاختيارات بتبدّل الطرفين أو بتغلط في رقم الطبقة السفلى.',
+      ar: 'في الـ layered approach، الـ layer اللي تحت خالص (layer 0) هي الـ hardware، واللي فوق خالص (layer N) هي الـ user interface، وكل layer بتستخدم اللي تحتها بس. باقي الاختيارات بتبدّل الطرفين أو بتغلط في رقم الـ layer اللي تحت.',
     },
     optionNotes: {
-      a: { en: 'Layer 0 is the hardware.', ar: 'طبقة layer 0 هي الـ hardware.' },
+      a: { en: 'Layer 0 is the hardware.', ar: 'الـ layer 0 هي الـ hardware.' },
       b: { en: 'Correct.', ar: 'صح.' },
-      c: { en: 'The bottom is layer 0, not N.', ar: 'الطبقة السفلى هي layer 0 مش N.' },
-      d: { en: 'The top is the user interface.', ar: 'أعلى طبقة هي الـ user interface.' },
+      c: { en: 'The bottom is layer 0, not N.', ar: 'اللي تحت خالص هي layer 0 مش N.' },
+      d: { en: 'The top is the user interface.', ar: 'اللي فوق خالص هي الـ user interface.' },
     },
     takeaway: {
       en: 'Layer 0 = hardware (bottom). Layer N = user interface (top).',
-      ar: 'طبقة `Layer 0` هي الـ hardware (تحت)، و `Layer N` هي الـ user interface (فوق).',
+      ar: 'الـ `Layer 0` هي الـ hardware (تحت)، والـ `Layer N` هي الـ user interface (فوق).',
     },
   },
   {
@@ -1093,17 +1093,17 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Same fact as the 2024 version: the highest layer (N) is the user interface and layer 0 is the hardware.',
-      ar: 'نفس معلومة نسخة 2024: أعلى طبقة (layer N) هي الـ user interface، والطبقة السفلى (layer 0) هي الـ hardware.',
+      ar: 'نفس معلومة نسخة 2024: اللي فوق خالص (layer N) هي الـ user interface، واللي تحت خالص (layer 0) هي الـ hardware.',
     },
     optionNotes: {
-      a: { en: 'Layer 0 is the hardware.', ar: 'طبقة layer 0 هي الـ hardware.' },
+      a: { en: 'Layer 0 is the hardware.', ar: 'الـ layer 0 هي الـ hardware.' },
       b: { en: 'Correct.', ar: 'صح.' },
-      c: { en: 'The bottom is layer 0.', ar: 'الطبقة السفلى هي layer 0.' },
-      d: { en: 'The highest layer is the user interface.', ar: 'أعلى طبقة هي الـ user interface.' },
+      c: { en: 'The bottom is layer 0.', ar: 'اللي تحت خالص هي layer 0.' },
+      d: { en: 'The highest layer is the user interface.', ar: 'اللي فوق خالص هي الـ user interface.' },
     },
     takeaway: {
       en: 'Hardware sits at the centre/bottom; the user interface is the outermost/top layer.',
-      ar: 'الـ hardware في المركز (تحت)، والـ user interface هي الطبقة الخارجية (فوق).',
+      ar: 'الـ hardware في النص (تحت)، والـ user interface هي الـ layer اللي برّه (فوق).',
     },
   },
   {
@@ -1168,7 +1168,7 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Option (c) is false. Modern kernels (Linux, Solaris) use loadable kernel modules that can be dynamically inserted and removed while the system is running over known interfaces. The other three statements describe the kernel correctly: it is the central core, it is loaded during boot, and it stays resident.',
-      ar: 'الجملة الغلط هي (c). أنظمة التشغيل الحديثة (زي Linux و Solaris) بتستخدم loadable kernel modules تقدر تتحمّل وتتشال ديناميكيًا والنظام شغّال عبر واجهات معروفة. أما باقي الجمل فصح: الـ kernel هو النواة الأساسية، بيتحمّل أثناء الـ boot، وبيفضل مقيم (resident) في الـ memory طول الجلسة.',
+      ar: 'الجملة الغلط هي (c). الأنظمة الحديثة (زي Linux و Solaris) فيها loadable kernel modules بتتحمّل وتتشال والنظام شغّال. أما باقي الجمل فصح: الـ kernel هو البرنامج الأساسي، بيتحمّل وقت الـ boot، وبيفضل موجود (resident) في الـ memory طول ما الجهاز شغّال.',
     },
     optionNotes: {
       a: { en: 'True. The kernel is the core program that manages the system.', ar: 'صح: الـ kernel هو البرنامج الأساسي اللي بيدير النظام.' },
@@ -1181,7 +1181,7 @@ export const chapter2Questions: Question[] = [
     },
     takeaway: {
       en: 'Loadable kernel modules can be dynamically loaded into a running kernel — statements saying they cannot are false.',
-      ar: 'الـ loadable kernel modules بتتحمّل ديناميكيًا في الـ kernel وهو شغّال — أي جملة تنفي ده غلط.',
+      ar: 'الـ loadable kernel modules بتتحمّل والـ kernel شغّال، وأي جملة بتنفي ده غلط.',
     },
     hint: { en: 'Think about Linux/Solaris loadable kernel modules and device drivers.', ar: 'افتكر الـ loadable kernel modules والـ device drivers في Linux و Solaris.' },
   },
@@ -1202,19 +1202,19 @@ export const chapter2Questions: Question[] = [
       {
         id: 'struct-simple',
         required: true,
-        label: { en: 'Simple Structure (no well-defined structure, e.g. MS-DOS)', ar: 'Simple Structure (بدون بنية محددة جيدًا، مثل MS-DOS)' },
+        label: { en: 'Simple Structure (no well-defined structure, e.g. MS-DOS)', ar: 'الـ Simple Structure (مش متقسّم كويس، زي MS-DOS)' },
         anyOf: ['simple', 'ms dos', 'msdos', 'monolithic'],
       },
       {
         id: 'struct-layered',
         required: true,
-        label: { en: 'Layered Approach (Layer 0 hardware → Layer N user interface)', ar: 'Layered Approach (Layer 0 للعتاد وحتى Layer N لواجهة المستخدم)' },
+        label: { en: 'Layered Approach (Layer 0 hardware → Layer N user interface)', ar: 'الـ Layered Approach (الـ Layer 0 هي الـ hardware، والـ Layer N هي الـ user interface)' },
         allOf: [['layer*'], ['hardware', 'user interface', 'lower', 'bottom', 'top', '0']],
       },
       {
         id: 'struct-microkernel',
         required: true,
-        label: { en: 'Microkernels (nonessential in user space, minimal kernel + IPC)', ar: 'Microkernels (الخدمات غير الأساسية في user space + نواة مصغّرة وmessage passing)' },
+        label: { en: 'Microkernels (nonessential in user space, minimal kernel + IPC)', ar: 'الـ Microkernels (الحاجات غير الأساسية في الـ user space + kernel صغير و message passing)' },
         allOf: [
           ['microkernel*', 'micro kernel*'],
           ['nonessential', 'user space', 'user level', 'small*', 'minimal', 'message passing', 'ipc'],
@@ -1223,7 +1223,7 @@ export const chapter2Questions: Question[] = [
       {
         id: 'struct-modules',
         required: true,
-        label: { en: 'Modules / LKM (flexible interfaces, no message passing)', ar: 'Modules / LKM (وحدات قابلة للتحميل، أمرن من الطبقات وأسرع من الـ microkernel)' },
+        label: { en: 'Modules / LKM (flexible interfaces, no message passing)', ar: 'الـ Modules / LKM (أجزاء بتتحمّل وقت الحاجة، أمرن من الـ layers وأسرع من الـ microkernel)' },
         allOf: [
           ['module*', 'lkm'],
           ['loadable', 'flexible', 'any module', 'no message passing', 'interface*', 'solaris', 'linux', 'dynamic*', 'core'],
@@ -1232,7 +1232,7 @@ export const chapter2Questions: Question[] = [
       {
         id: 'struct-hybrid',
         required: true,
-        label: { en: 'Hybrid Systems (combines approaches for performance, security, usability)', ar: 'Hybrid Systems (يجمع أكثر من بنية للأداء والأمان وسهولة الاستخدام)' },
+        label: { en: 'Hybrid Systems (combines approaches for performance, security, usability)', ar: 'الـ Hybrid Systems (بيجمع أكتر من structure عشان الأداء والأمان وسهولة الاستخدام)' },
         allOf: [
           ['hybrid'],
           ['combin*', 'multiple', 'approach*', 'structure*', 'performance', 'security', 'usability', 'windows', 'mac', 'linux'],
@@ -1254,11 +1254,11 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'Cover all five OS structures cleanly in five short numbered points: (1) Simple (no well-defined structure, e.g., MS-DOS); (2) Layered (Layer 0 = hardware, Layer N = UI); (3) Microkernels (moves nonessential services to user space; minimal kernel + message passing); (4) Modules (loadable kernel modules — flexible like any-to-any calls, efficient without message passing); (5) Hybrid (combines models for performance, security, usability — Linux, Windows, Mac OS X).',
-      ar: 'للحصول على الدرجة الكاملة غطّي الهياكل الخمسة في 5 نقاط مرتّبة ومختصرة: (1) Simple (بنية غير مقسمة بوضوح مثل MS-DOS)؛ (2) Layered (من Layer 0 العتاد إلى Layer N واجهة المستخدم)؛ (3) Microkernels (نقل الخدمات غير الأساسية للـ user space مع نواة صغيرة وmessage passing)؛ (4) Modules (وحدات قابلة للتحميل، أمرن من الطبقات وأسرع من الـ microkernel)؛ (5) Hybrid (دمج عدة هياكل للأداء والأمان وسهولة الاستخدام مثل Linux وWindows وMac OS X).',
+      ar: 'للدرجة الكاملة اكتب الـ 5 structures في 5 نقط: (1) Simple (مش متقسّم كويس، زي MS-DOS). (2) Layered (من Layer 0 الـ hardware لحد Layer N الـ user interface). (3) Microkernels (الحاجات غير الأساسية في الـ user space، و kernel صغير، و message passing). (4) Modules (أجزاء بتتحمّل وقت الحاجة، أمرن من الـ layers وأسرع من الـ microkernel). (5) Hybrid (بيجمع أكتر من structure عشان الأداء والأمان وسهولة الاستخدام، زي Linux و Windows و Mac OS X).',
     },
     takeaway: {
       en: 'Five structures mnemonic: Simple · Layered · Microkernel · Modules · Hybrid.',
-      ar: 'الهياكل الخمسة بالترتيب: Simple · Layered · Microkernel · Modules · Hybrid.',
+      ar: 'الـ 5 structures بالترتيب: Simple · Layered · Microkernel · Modules · Hybrid.',
     },
   },
 
@@ -1279,18 +1279,18 @@ export const chapter2Questions: Question[] = [
       {
         id: 'sysgen-name',
         required: true,
-        label: { en: 'SYSGEN = System Generation (OS Generation)', ar: 'SYSGEN اختصار System Generation (توليد نظام التشغيل)' },
+        label: { en: 'SYSGEN = System Generation (OS Generation)', ar: 'الـ SYSGEN اختصار System Generation' },
         anyOf: ['system generation', 'operating system generation', 'os generation', 'generat*'],
       },
       {
         id: 'sysgen-hw-config',
         required: true,
-        label: { en: 'Reads specific hardware configuration to build/configure a site-specific kernel', ar: 'يقرأ إعدادات الـ hardware المحددة لتكوين وبناء kernel مخصص للجهاز' },
+        label: { en: 'Reads specific hardware configuration to build/configure a site-specific kernel', ar: 'بيقرا مواصفات الـ hardware بتاع الجهاز ويبني kernel مناسب ليه' },
         anyOf: ['hardware', 'configur*', 'specific', 'site', 'machine*', 'kernel', 'build*', 'compil*'],
       },
       {
         id: 'sysgen-efficiency',
-        label: { en: 'Produces more efficient code than one general kernel', ar: 'ينتج كودًا أكفأ من kernel عام واحد' },
+        label: { en: 'Produces more efficient code than one general kernel', ar: 'بيطلّع كود أكفأ من kernel واحد عام لكل الأجهزة' },
         anyOf: ['efficien*', 'tuned', 'general', 'optim*'],
       },
     ],
@@ -1306,11 +1306,11 @@ export const chapter2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'SYSGEN stands for System Generation (Operating System Generation): a program that obtains information about a computer site’s specific hardware configuration (CPU, memory, devices, options) to configure and build a system-specific compiled or tuned kernel — producing more efficient code than one general kernel. Do not confuse it with System Boot (which loads and starts the kernel).',
-      ar: 'مصطلح SYSGEN هو اختصار System Generation (توليد نظام التشغيل): برنامج يجمع معلومات عن إعدادات الـ hardware المحددة للجهاز (المعالج والذاكرة والأجهزة والخيارات) عشان يبني أو يخصّص kernel مناسب للموقع، فينتج كود أكفأ من kernel عام واحد. ولا تخلطه بـ System Boot (اللي بيحمّل ويشغّل الـ kernel).',
+      ar: 'الـ SYSGEN اختصار System Generation: برنامج بيجمع معلومات عن الـ hardware بتاع الجهاز (الـ CPU والـ memory والأجهزة والـ options) عشان يبني kernel مناسب ليه، فيطلّع كود أكفأ من kernel واحد عام. وماتلخبطهوش مع الـ System Boot (اللي بيحمّل الـ kernel ويشغّله).',
     },
     takeaway: {
       en: 'SYSGEN = System Generation (hardware-specific kernel build) ≠ System Boot (loading & starting the kernel).',
-      ar: 'الـ SYSGEN = تخصيص وبناء الـ kernel للـ hardware، أما الـ System Boot = تحميله وتشغيله.',
+      ar: 'الـ SYSGEN = نبني kernel مناسب للـ hardware، والـ System Boot = نحمّله ونشغّله.',
     },
   },
 ]

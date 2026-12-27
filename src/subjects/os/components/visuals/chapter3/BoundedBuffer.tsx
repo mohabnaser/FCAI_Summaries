@@ -22,7 +22,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
   const [buffer, setBuffer] = useState<BufferState>(initial)
   const [message, setMessage] = useState<LText>({
     en: 'Empty buffer: **`in == out == 0`**. Produce a few items or jump straight to 9.',
-    ar: 'الـ buffer فارغ: **`in == out == 0`**. جرّب Produce لبعض العناصر أو املأه مباشرة حتى 9.',
+    ar: 'الـ buffer فاضي: **`in == out == 0`**. اعمل Produce كام مرة أو املاه لحد 9.',
   })
   const count = (buffer.in - buffer.out + BUFFER_SIZE) % BUFFER_SIZE
   const full = (buffer.in + 1) % BUFFER_SIZE === buffer.out
@@ -32,7 +32,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
     if (full) {
       setMessage({
         en: `**\`(in + 1) % BUFFER_SIZE == out\`** → \`(${buffer.in} + 1) % 10 = ${(buffer.in + 1) % BUFFER_SIZE} == ${buffer.out}\`. The producer spins: one sentinel slot remains empty, yet the buffer is considered full.`,
-        ar: `الشرط \`(in + 1) % BUFFER_SIZE == out\` تحقق (\`(${buffer.in} + 1) % 10 = ${(buffer.in + 1) % BUFFER_SIZE} == ${buffer.out}\`). ينتظر الـ producer رغم بقاء خانة واحدة فارغة للتمييز بين الامتلاء والفراغ.`,
+        ar: `الشرط \`(in + 1) % BUFFER_SIZE == out\` اتحقق (\`(${buffer.in} + 1) % 10 = ${(buffer.in + 1) % BUFFER_SIZE} == ${buffer.out}\`). الـ producer بيستنى مع إن فيه خانة فاضية، عشان نفرّق بين "مليان" و"فاضي".`,
       })
       return
     }
@@ -43,7 +43,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
     setBuffer({ ...buffer, slots, in: nextIn, produced: item })
     setMessage({
       en: `\`buffer[${buffer.in}] = item ${item}\`; \`in = (${buffer.in} + 1) % 10 = ${nextIn}\`.`,
-      ar: `خُزِّن العنصر \`item ${item}\` في \`buffer[${buffer.in}]\`، وأصبح \`in = (${buffer.in} + 1) % 10 = ${nextIn}\`.`,
+      ar: `حطينا \`item ${item}\` في \`buffer[${buffer.in}]\`، والـ \`in = (${buffer.in} + 1) % 10 = ${nextIn}\`.`,
     })
   }
 
@@ -66,8 +66,8 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
           : `Already at **9 items** — \`(in + 1) % 10 == out\`. Click **Produce** to see the producer block.`,
       ar:
         added > 0
-          ? `امتلأ حتى **9 عناصر** (الحد الأقصى لـ \`BUFFER_SIZE = 10\`). لاحظ أن \`(in + 1) % 10 == out\` بينما تظل الخانة الفاصلة (sentinel) رقم **${curIn}** فارغة!`
-          : 'الـ buffer ممتلئ بالفعل بـ **9 عناصر** (`(in + 1) % 10 == out`). اضغط Produce لمشاهدة حالة الامتلاء.',
+          ? `اتملى لحد **9 items** (أقصى عدد مع \`BUFFER_SIZE = 10\`). الـ \`(in + 1) % 10 == out\`، والخانة رقم **${curIn}** لسه فاضية!`
+          : 'الـ buffer فيه **9 items** أصلًا (`(in + 1) % 10 == out`). دوس Produce وشوف الـ producer بيستنى.',
     })
   }
 
@@ -75,7 +75,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
     if (empty) {
       setMessage({
         en: `**\`in == out\`** (\`${buffer.in} == ${buffer.out}\`). The consumer waits because the buffer is empty.`,
-        ar: `الشرط \`in == out\` (\`${buffer.in} == ${buffer.out}\`) تحقق — ينتظر الـ consumer لأن الـ buffer فارغ.`,
+        ar: `الشرط \`in == out\` (\`${buffer.in} == ${buffer.out}\`) اتحقق، والـ consumer بيستنى لأن الـ buffer فاضي.`,
       })
       return
     }
@@ -86,7 +86,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
     setBuffer({ ...buffer, slots, out: nextOut })
     setMessage({
       en: `\`next_consumed = buffer[${buffer.out}]\` (item ${item}); \`out = (${buffer.out} + 1) % 10 = ${nextOut}\`.`,
-      ar: `استُهلِك العنصر \`item ${item}\` من \`buffer[${buffer.out}]\`، وأصبح \`out = (${buffer.out} + 1) % 10 = ${nextOut}\`.`,
+      ar: `خدنا \`item ${item}\` من \`buffer[${buffer.out}]\`، والـ \`out = (${buffer.out} + 1) % 10 = ${nextOut}\`.`,
     })
   }
 
@@ -96,7 +96,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
       hint={
         hint ?? {
           en: 'Produce, fill to 9, and consume to watch the circular pointers wrap and spot the reserved sentinel slot.',
-          ar: 'جرّب Produce أو الملء حتى 9 أو Consume لمشاهدة دوران مؤشرَي `in` و`out` والخانة الفارغة المحجوزة.',
+          ar: 'اعمل Produce، أو املاه لحد 9، أو Consume، وشوف `in` و `out` بيلفوا والخانة الفاضية المحجوزة.',
         }
       }
     >
@@ -110,7 +110,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
               <span className="font-arabic font-normal" lang="ar" dir="rtl">
-                الحد الأقصى {BUFFER_SIZE - 1}
+                أقصى عدد {BUFFER_SIZE - 1}
               </span>
             </>
           ) : null}
@@ -175,7 +175,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-50">·</span>
-              <span className="font-arabic font-normal" lang="ar" dir="rtl">إنتاج</span>
+              <span className="font-arabic font-normal" lang="ar" dir="rtl">حط item</span>
             </>
           ) : null}
         </button>
@@ -200,7 +200,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic font-normal" lang="ar" dir="rtl">استهلاك</span>
+              <span className="font-arabic font-normal" lang="ar" dir="rtl">خد item</span>
             </>
           ) : null}
         </button>
@@ -209,7 +209,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
           className="btn btn-ghost btn-sm inline-flex items-center gap-1.5"
           onClick={() => {
             setBuffer(initial)
-            setMessage({ en: 'Reset: `in = out = 0`.', ar: 'تمت إعادة الضبط: `in = out = 0`.' })
+            setMessage({ en: 'Reset: `in = out = 0`.', ar: 'من الأول: `in = out = 0`.' })
           }}
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -217,7 +217,7 @@ export function BoundedBufferVisual({ title, hint }: { title: LText; hint?: LTex
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic font-normal" lang="ar" dir="rtl">إعادة</span>
+              <span className="font-arabic font-normal" lang="ar" dir="rtl">من الأول</span>
             </>
           ) : null}
         </button>

@@ -8,10 +8,7 @@ export const multiprogramming: Section = {
   kicker: 'Lesson 06',
   title: 'Multiprogramming & Time-Sharing',
   shortTitle: 'Multiprogramming',
-  summary: t(
-    'Keeping multiple jobs in memory to maximize CPU utilization, then extending multiprogramming with rapid timer-driven switching so interactive users get sub-second response.',
-    'إبقاء عدة jobs في الـ memory لتعظيم استغلال الـ CPU، ثم توسيع الفكرة بتبديل سريع عبر الـ timer عشان المستخدمين التفاعليين ياخدوا استجابة أقل من ثانية.',
-  ),
+  summary: t('Keeping multiple jobs in memory to maximize CPU utilization, then extending multiprogramming with rapid timer-driven switching so interactive users get sub-second response.', 'نخلّي كذا job في الـ memory عشان الـ CPU يفضل مشغول، وبعدين نبدّل بسرعة بالـ timer عشان كل مستخدم ياخد رد في أقل من ثانية.'),
   tldr: t(
     '==Multiprogramming== keeps multiple jobs resident in memory to ==maximize CPU utilization== (always keep a process running), while ==time-sharing (multitasking)== adds rapid **timer-driven** switching for interactive computing with ==response time < 1 second==.',
     'الـ ==multiprogramming== بيحتفظ بعدة jobs في الـ memory لتحقيق ==أقصى استغلال للـ CPU== (وجود عملية شغّالة طول الوقت)، والـ ==time-sharing (multitasking)== امتداد ليه بيبدّل سريعًا بالـ **timer** للحوسبة التفاعلية بزمن استجابة ==أقل من ثانية==.',
@@ -21,10 +18,7 @@ export const multiprogramming: Section = {
   blocks: [
     part(
       t('Multiprogramming: keeping the CPU busy', 'الـ Multiprogramming: تشغيل الـ CPU بدون توقف'),
-      t(
-        'A single user cannot keep both the CPU and I/O devices busy at all times — **multiprogramming** is needed for efficiency.',
-        'مستخدم واحد ما يقدرش يخلّي الـ CPU وأجهزة الـ I/O مشغولين طول الوقت — وعشان كده الـ **multiprogramming** ضروري للكفاءة.',
-      ),
+      t('A **job** is a program waiting to run or running. Every program sometimes stops to wait for I/O, and with only one program in memory the CPU then does nothing. A single user cannot keep both the CPU and I/O devices busy at all times, so **multiprogramming** keeps several jobs in memory: when one waits, the CPU works on another.', 'الـ **job** هو برنامج مستني يشتغل أو شغّال. كل برنامج بيقف أحيانًا يستنى I/O، ولو هو الوحيد في الـ memory الـ CPU بيقعد فاضي. مستخدم واحد ما يقدرش يخلّي الـ CPU وأجهزة الـ I/O مشغولين طول الوقت، فالـ **multiprogramming** بيخلّي كذا job في الـ memory: لما واحدة تستنى، الـ CPU يشتغل على التانية.'),
     ),
     {
       kind: 'lead',
@@ -61,12 +55,12 @@ export const multiprogramming: Section = {
     {
       kind: 'versus',
       title: t('Uniprogramming vs Multiprogramming', 'الـ Uniprogramming مقابل الـ Multiprogramming'),
-      left: { title: 'Uniprogramming', icon: 'user', tone: 'rose', tagline: t('Allows only ==one process execution at a time==', 'يسمح بتنفيذ ==process واحدة فقط في المرة==') },
-      right: { title: 'Multiprogramming', icon: 'layers', tone: 'teal', tagline: t('==More than one process resides in memory==', '==أكتر من process مقيمة في الـ memory==') },
+      left: { title: 'Uniprogramming', icon: 'user', tone: 'rose', tagline: t('Allows only ==one process execution at a time==', 'بيشغّل ==process واحدة بس في المرة==') },
+      right: { title: 'Multiprogramming', icon: 'layers', tone: 'teal', tagline: t('==More than one process resides in memory==', '==أكتر من process موجودين في الـ memory==') },
       rows: [
-        { aspect: t('In memory', 'في الـ memory'), left: t('One user job (+ the OS)', 'برنامج مستخدم واحد فقط (+ الـ OS)'), right: t('A subset of jobs from the job pool resides in memory', 'مجموعة jobs من الـ job pool مقيمة في الـ memory') },
-        { aspect: t('During I/O wait', 'أثناء انتظار الـ I/O'), left: t('CPU sits idle', 'الـ CPU بيفضل فاضي (idle)'), right: t('OS switches CPU to another ready job', 'الـ OS بيحوّل الـ CPU لـ job تانية جاهزة') },
-        { aspect: t('Objective', 'الهدف'), left: t('Simple single-job execution', 'تنفيذ بسيط لبرنامج واحد'), right: t('==Maximize CPU utilization== — have some process running at all times', '==تعظيم استغلال الـ CPU== — وجود process شغّالة طول الوقت') },
+        { aspect: t('In memory', 'في الـ memory'), left: t('One user job (+ the OS)', 'برنامج مستخدم واحد بس (+ الـ OS)'), right: t('A subset of jobs from the job pool resides in memory', 'مجموعة jobs من الـ job pool مقيمة في الـ memory') },
+        { aspect: t('During I/O wait', 'وقت انتظار الـ I/O'), left: t('CPU sits idle', 'الـ CPU بيفضل فاضي (idle)'), right: t('OS switches CPU to another ready job', 'الـ OS بيحوّل الـ CPU لـ job تانية جاهزة') },
+        { aspect: t('Objective', 'الهدف'), left: t('Simple single-job execution', 'تنفيذ بسيط لبرنامج واحد'), right: t('==Maximize CPU utilization== — have some process running at all times', '==أقصى استغلال للـ CPU==: دايمًا فيه process شغّالة') },
       ],
       trap: t(
         'On a **single CPU**, multiprogramming does **NOT** execute two processes at the exact same instant — multiple processes **reside in memory** and CPU execution switches among them. And the objective is to **maximize** (never minimize!) CPU utilization.',
@@ -77,26 +71,20 @@ export const multiprogramming: Section = {
       kind: 'hook',
       title: t('Core objective of multiprogramming', 'الهدف الأساسي للـ multiprogramming'),
       phrase: 'Maximize CPU utilization — have some process running at all times.',
-      body: t(
-        'Keeping programs queued in memory is the **mechanism**; maximizing CPU utilization so the processor always has work is the **objective**.',
-        'إبقاء البرامج في الـ memory هو **الوسيلة**؛ أما تعظيم استغلال الـ CPU عشان يفضل شغّال دايمًا فهو **الهدف**.',
-      ),
+      body: t('Keeping programs queued in memory is the **mechanism**; maximizing CPU utilization so the processor always has work is the **objective**.', 'إننا نسيب البرامج في الـ memory دي **الوسيلة**، إنما **الهدف** إن الـ CPU يفضل مشغول طول الوقت.'),
     },
 
     part(
       t('Time-sharing (multitasking), scheduling & memory extensions', 'الـ Time-sharing والجدولة وامتدادات الـ memory'),
-      t(
-        '**Time-sharing (multitasking)** is a **logical extension of multiprogramming** in which the CPU switches jobs so frequently — driven by a ==timer interrupt== — that users can interact with each running program (**interactive computing**), keeping ==response time < 1 second==.',
-        'الـ **time-sharing (multitasking)** هو **امتداد منطقي للـ multiprogramming** بيبدّل فيه الـ CPU بين الـ jobs بسرعة عالية — عبر ==timer interrupt== — بحيث المستخدمين يتفاعلوا مع برامجهم مباشرة (**interactive computing**) بزمن استجابة ==أقل من ثانية==.',
-      ),
+      t('Multiprogramming switches only when a job waits, so one long calculation could make everyone else wait. **Time-sharing (multitasking)** is its **logical extension**: a ==timer interrupt== also forces a switch after a short time. The CPU moves between jobs so quickly that users can interact with their programs (**interactive computing**), with ==response time < 1 second==. **Response time** is the wait between your request and the first reaction.', 'الـ multiprogramming بيبدّل بس لما job تستنى، فلو واحدة عندها حسابات طويلة الكل هيستناها. الـ **time-sharing (multitasking)** هو **الامتداد المنطقي** ليه: فيه ==timer interrupt== بيجبر الـ CPU يبدّل بعد وقت قصير. التبديل سريع لدرجة إن كل مستخدم بيتفاعل مع برنامجه (**interactive computing**) والـ ==response time أقل من ثانية==. والـ **response time** هو الوقت من طلبك لحد أول رد.'),
     ),
     {
       kind: 'versus',
       title: t('Multiprogramming vs Time-Sharing (Multitasking)', 'الـ Multiprogramming مقابل الـ Time-Sharing'),
-      left: { title: 'Multiprogramming', icon: 'layers', tone: 'teal', tagline: t('Switches on wait to keep CPU busy', 'تبديل وقت الانتظار لإشغال الـ CPU') },
-      right: { title: 'Time-sharing / Multitasking', icon: 'timer', tone: 'amber', tagline: t('Rapid ==timer-interrupt== switching for interactivity', 'تبديل سريع بـ ==timer interrupt== للاستجابة الفورية') },
+      left: { title: 'Multiprogramming', icon: 'layers', tone: 'teal', tagline: t('Switches on wait to keep CPU busy', 'بيبدّل وقت الانتظار عشان الـ CPU يفضل مشغول') },
+      right: { title: 'Time-sharing / Multitasking', icon: 'timer', tone: 'amber', tagline: t('Rapid ==timer-interrupt== switching for interactivity', 'بيبدّل بسرعة بالـ ==timer interrupt== عشان الرد يبقى سريع') },
       rows: [
-        { aspect: t('Primary goal', 'الهدف الأساسي'), left: t('==Maximize CPU utilization==', '==تعظيم استغلال الـ CPU=='), right: t('Keep ==response time short (< 1 second)== for interactive users', 'إبقاء ==زمن الاستجابة قصيرًا (أقل من ثانية)== للتفاعل المباشر') },
+        { aspect: t('Primary goal', 'الهدف الأساسي'), left: t('==Maximize CPU utilization==', '==أقصى استغلال للـ CPU=='), right: t('Keep ==response time short (< 1 second)== for interactive users', 'الـ ==response time يفضل قصير (أقل من ثانية)== عشان المستخدم يتفاعل') },
         { aspect: t('Switching trigger', 'سبب التبديل'), left: t('Switches among processes when the running one waits (e.g., for I/O)', 'بيبدّل بين العمليات لما العملية الشغالة تضطر تستنى (زي I/O)'), right: t('Switches rapidly among processes using a ==timer interrupt==', 'بيبدّل سريعًا بين العمليات باستخدام ==timer interrupt==') },
         { aspect: t('User model', 'تجربة المستخدم'), left: t('Batch/non-interactive OK; user may not interact live', 'مش شرط تفاعلي أثناء التشغيل'), right: t('Interactive computing — each user has at least one executing program in memory (a **process**)', 'حوسبة تفاعلية — كل مستخدم ليه برنامج شغّال في الـ memory (**process**)') },
       ],
@@ -124,7 +112,7 @@ export const multiprogramming: Section = {
           icon: 'layers',
           tag: 'Partial load',
           title: 'Virtual memory',
-          body: t('Allows execution of processes **not completely in memory**, removing the limit that programs must fit entirely in physical RAM.', 'تسمح بتنفيذ processes **غير موجودة بالكامل في الـ memory**، فينفع تشغيل برامج أكبر من حجم الـ RAM.'),
+          body: t('Allows execution of processes **not completely in memory**, removing the limit that programs must fit entirely in physical RAM.', 'بتخلّي processes تشتغل وهي **مش كلها في الـ memory**، فينفع نشغّل برامج أكبر من الـ RAM.'),
           tone: 'teal',
         },
       ],
@@ -140,11 +128,11 @@ export const multiprogramming: Section = {
     },
   ],
   keyTerms: [
-    { term: 'Multiprogramming', definition: t('Keeping several jobs in memory and switching when one waits to maximize CPU utilization.', 'الاحتفاظ بعدة jobs في الـ memory والتبديل وقت الانتظار لتعظيم استغلال الـ CPU.') },
-    { term: 'Uniprogramming', definition: t('System allowing only one process execution at a time.', 'نظام يسمح بتنفيذ process واحدة فقط في الوقت الواحد.') },
-    { term: 'Job scheduling', definition: t('Selecting which subset of jobs from the disk job pool is loaded into main memory.', 'اختيار مجموعة الـ jobs من الـ job pool لتحميلها في الـ main memory.') },
+    { term: 'Multiprogramming', definition: t('Keeping several jobs in memory and switching when one waits to maximize CPU utilization.', 'كذا job في الـ memory، ونبدّل وقت الانتظار عشان الـ CPU يفضل مشغول.') },
+    { term: 'Uniprogramming', definition: t('System allowing only one process execution at a time.', 'process واحدة بس بتشتغل في المرة.') },
+    { term: 'Job scheduling', definition: t('Selecting which subset of jobs from the disk job pool is loaded into main memory.', 'اختيار الـ jobs اللي تدخل الـ main memory من الـ job pool.') },
     { term: 'CPU scheduling', definition: t('Choosing which ready process in memory executes next on the CPU.', 'اختيار أنهي process جاهزة في الـ memory تتنفّذ على الـ CPU.') },
-    { term: 'Time-sharing (multitasking)', definition: t('Logical extension of multiprogramming using rapid timer-driven switching for < 1 s response time.', 'امتداد للـ multiprogramming بتبديل سريع بالـ timer لزمن استجابة أقل من ثانية.') },
-    { term: 'Virtual memory', definition: t('Technique allowing execution of processes that are not completely in memory.', 'تقنية تسمح بتنفيذ processes غير موجودة بالكامل في الـ memory.') },
+    { term: 'Time-sharing (multitasking)', definition: t('Logical extension of multiprogramming using rapid timer-driven switching for < 1 s response time.', 'امتداد للـ multiprogramming بتبديل سريع بالـ timer، والرد أقل من ثانية.') },
+    { term: 'Virtual memory', definition: t('Technique allowing execution of processes that are not completely in memory.', 'بتشغّل processes مش كلها في الـ memory.') },
   ],
 }

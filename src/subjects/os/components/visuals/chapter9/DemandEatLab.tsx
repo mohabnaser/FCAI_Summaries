@@ -27,7 +27,7 @@ export function DemandEatLabVisual({ title, hint }: { title: LText; hint?: LText
       hint={
         hint ?? {
           en: 'Test how even a tiny page-fault rate p multiplies Effective Access Time because disk reads cost milliseconds.',
-          ar: 'لاحظ كيف يضاعف معدل أخطاء صفحات ضئيل `p` زمن الوصول الفعلي لأن قراءة القرص تُقاس بالمللي ثانية.',
+          ar: 'شوف `p` صغيرة جدًا بتبطّأ الـ EAT قد إيه، لأن الـ disk بالـ milliseconds.',
         }
       }
     >
@@ -84,7 +84,7 @@ export function DemandEatLabVisual({ title, hint }: { title: LText; hint?: LText
         <BilingualProse
           text={{
             en: `With \`p = 1 / ${denom.toLocaleString()}\`, \`EAT = (1 − p) × ${maNs} + p × ${(faultMs * 1_000_000).toLocaleString()} = ${eatNs.toFixed(1)} ns\`. To keep degradation **under 10%** at \`200 ns / 8 ms\`, the system needs **fewer than 1 page fault in 400,000 accesses** (\`p < 0.0000025\`)!`,
-            ar: `عند \`p = 1 / ${denom.toLocaleString()}\` يصبح \`EAT = ${eatNs.toFixed(1)} ns\`. ولإبقاء التباطؤ **أقل من 10%** (عند \`200 ns\` و \`8 ms\`) يجب أن يقل معدل أخطاء الصفحات عن **خطأ واحد لكل 400,000 وصول**!`,
+            ar: `لو \`p = 1 / ${denom.toLocaleString()}\` الـ \`EAT = ${eatNs.toFixed(1)} ns\`. وعشان البطء يبقى **أقل من 10%** (مع \`200 ns\` و \`8 ms\`) لازم أقل من **page fault واحد كل 400,000 access**!`,
           }}
           className="text-[0.88rem]"
         />

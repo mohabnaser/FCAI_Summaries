@@ -21,17 +21,17 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Multiprogramming keeps several jobs in memory and switches the CPU when one waits, so the CPU always has work. Its objective is to maximize CPU utilization.',
-      ar: 'الـ multiprogramming بيبقي عدة jobs في الـ memory ويبدّل الـ CPU وقت الانتظار، والهدف هو تعظيم استغلال الـ CPU (maximize CPU utilization).',
+      ar: 'الـ multiprogramming بيخلّي كذا job في الـ memory، ولما واحدة تستنى الـ CPU يروح لغيرها. والهدف نشغّل الـ CPU أكتر وقت ممكن (maximize CPU utilization).',
     },
     optionNotes: {
       a: { en: 'Part of the mechanism, not the objective.', ar: 'جزء من الآلية مش الهدف.' },
       b: { en: 'Opposite of the goal.', ar: 'عكس الهدف.' },
-      c: { en: 'Correct: maximize CPU utilization.', ar: 'صح: تعظيم استغلال الـ CPU.' },
+      c: { en: 'Correct: maximize CPU utilization.', ar: 'صح: maximize CPU utilization.' },
       d: { en: 'Incorrect because (c) is the exact objective.', ar: 'غلط لأن (c) هي الإجابة الصح.' },
     },
     takeaway: {
       en: 'Multiprogramming maximizes CPU utilization.',
-      ar: 'الـ multiprogramming بيعظّم الـ CPU utilization.',
+      ar: 'الـ multiprogramming بيعلّي الـ CPU utilization.',
     },
   },
   {
@@ -57,17 +57,17 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Multiprogramming keeps more than one process resident in memory at once. On a single CPU, execution is interleaved (one runs at any instant), not simultaneous.',
-      ar: 'الـ multiprogramming معناه إن أكتر من process مقيمة في الـ memory في نفس الوقت؛ وعلى CPU واحد بيتنفّذوا بالتبديل المتداخل مش في نفس اللحظة.',
+      ar: 'الـ multiprogramming معناه إن أكتر من process موجودة في الـ memory في نفس الوقت. وعلى CPU واحد بيتبدّلوا على بعض، مش بيشتغلوا في نفس اللحظة.',
     },
     optionNotes: {
-      a: { en: 'False on a single CPU: execution is interleaved, not simultaneous.', ar: 'غلط على CPU واحد: التنفيذ بالتبديل مش متزامن.' },
+      a: { en: 'False on a single CPU: execution is interleaved, not simultaneous.', ar: 'غلط على CPU واحد: بيتبدّلوا، مش في نفس اللحظة.' },
       b: { en: 'Irrelevant to OS execution.', ar: 'ملوش علاقة بتشغيل النظام.' },
       c: { en: 'Correct: multiple processes reside in memory.', ar: 'صح: أكتر من process في الـ memory.' },
-      d: { en: 'Describes interactive multitasking rather than the core definition.', ar: 'أقرب للـ multitasking مش التعريف الأساسي.' },
+      d: { en: 'Describes interactive multitasking rather than the core definition.', ar: 'أقرب للـ multitasking، مش التعريف الأساسي.' },
     },
     takeaway: {
       en: 'Multiprogramming = more than one process resides in memory.',
-      ar: 'الـ multiprogramming = أكتر من process مقيمة في الـ memory.',
+      ar: 'الـ multiprogramming = أكتر من process موجودة في الـ memory.',
     },
   },
   {
@@ -105,13 +105,13 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Multiprogramming switches among multiple resident processes on a single CPU (when one waits), while time-sharing extends this by switching rapidly via a timer interrupt so each process/user receives fast interactive response.',
-      ar: 'الـ multiprogramming بيبدّل بين عدة processes على CPU واحد، بينما الـ time-sharing بيضيف التبديل السريع باستخدام timer interrupt لتوفير استجابة تفاعلية سريعة.',
+      ar: 'الـ multiprogramming بيبدّل بين كذا process على CPU واحد، والـ time-sharing بيزوّد عليه تبديل سريع بـ timer interrupt عشان المستخدم ياخد رد بسرعة.',
     },
     optionNotes: {
-      a: { en: 'Omits the switching mechanism and timer interrupt.', ar: 'ناقصه آلية التبديل والـ timer interrupt.' },
+      a: { en: 'Omits the switching mechanism and timer interrupt.', ar: 'ناقص هنا التبديل والـ timer interrupt.' },
       b: { en: 'Correct: switching in multiprogramming + timer-interrupt sharing in time-sharing.', ar: 'صح: التبديل في الـ multiprogramming والـ timer interrupt في الـ time-sharing.' },
       c: { en: 'Multiprogramming does not require multiple CPUs.', ar: 'الـ multiprogramming مش محتاج كذا CPU.' },
-      d: { en: 'Swaps the definitions of the two models.', ar: 'بيعكس تعريف المفهومين.' },
+      d: { en: 'Swaps the definitions of the two models.', ar: 'بيعكس التعريفين.' },
     },
     takeaway: {
       en: 'Time-sharing = multiprogramming + rapid timer-interrupt switching.',
@@ -136,11 +136,11 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. The objective is to have some process running at all times to maximize CPU utilization — not minimize it.',
-      ar: 'غلط. الهدف هو تعظيم (maximize) الـ CPU utilization مش تقليله (minimize).',
+      ar: 'غلط. الهدف نعلّي (maximize) الـ CPU utilization مش نقلله (minimize).',
     },
     optionNotes: {
       true: { en: 'Incorrect: “minimize” reverses the objective.', ar: 'غلط: كلمة minimize عكس الهدف.' },
-      false: { en: 'Correct: the goal is to maximize CPU utilization.', ar: 'صح: الهدف هو تعظيم الـ CPU utilization.' },
+      false: { en: 'Correct: the goal is to maximize CPU utilization.', ar: 'صح: الهدف maximize CPU utilization.' },
     },
     takeaway: {
       en: 'Watch the verb: maximize CPU utilization, never minimize.',
@@ -167,17 +167,17 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'By strict textbook terminology, **uniprogramming systems** allow only one program/process in execution at a time (opposite of multiprogramming), while **uniprocessing** refers to having a single CPU (opposite of multiprocessing). Note: the Sanfoundry test bank that this question originated from keys **(b) uniprocessing systems** — be aware of that key discrepancy alongside the textbook definition **(a)**.',
-      ar: 'حسب مصطلحات الكتاب الدقيقة، **uniprogramming systems** معناها تنفيذ process واحدة بس في المرة (عكس multiprogramming)، بينما **uniprocessing** معناها معالج واحد (عكس multiprocessing). ملحوظة: بنك Sanfoundry بيختار **(b)** في السؤال ده بالذات، فخليك عارف الفرق بين التعريف الأكاديمي الدقيق **(a)** ومفتاح البنك **(b)**.',
+      ar: 'حسب تعريف الكتاب بالظبط، **uniprogramming systems** معناها process واحدة بس في المرة (عكس multiprogramming)، أما **uniprocessing** فمعناها processor واحد (عكس multiprocessing). ملحوظة: بنك Sanfoundry بيختار **(b)** في السؤال ده بالذات، فخليك عارف الفرق بين التعريف المظبوط **(a)** ومفتاح البنك **(b)**.',
     },
     optionNotes: {
-      a: { en: 'Textbook term: one process executes at a time (opposite of multiprogramming).', ar: 'المصطلح الأكاديمي الأدق: process واحدة في المرة.' },
-      b: { en: 'Literally means a single CPU, though the online Sanfoundry key marks (b).', ar: 'حرفيًا معالج واحد، مع ملاحظة إن مفتاح Sanfoundry يختار (b).' },
-      c: { en: 'Not the standard course term.', ar: 'مش المصطلح القياسي.' },
+      a: { en: 'Textbook term: one process executes at a time (opposite of multiprogramming).', ar: 'التعريف الأدق: process واحدة في المرة.' },
+      b: { en: 'Literally means a single CPU, though the online Sanfoundry key marks (b).', ar: 'معناها الحرفي processor واحد، بس مفتاح Sanfoundry بيختار (b).' },
+      c: { en: 'Not the standard course term.', ar: 'مش المصطلح المستخدم.' },
       d: { en: 'Incorrect because the answer is listed.', ar: 'غلط لأن الإجابة موجودة.' },
     },
     takeaway: {
       en: 'Uniprogramming = 1 program at a time; uniprocessing = 1 CPU.',
-      ar: 'الـ uniprogramming = برنامج واحد في المرة؛ الـ uniprocessing = معالج واحد.',
+      ar: 'الـ uniprogramming = برنامج واحد في المرة، والـ uniprocessing = processor واحد.',
     },
   },
   {
@@ -200,17 +200,17 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The objective of multiprogramming is to have some process running at all times in order to maximize CPU utilization.',
-      ar: 'هدف الـ multiprogramming إن يفضل فيه process شغّالة طول الوقت لتعظيم استغلال الـ CPU.',
+      ar: 'هدف الـ multiprogramming إن دايمًا فيه process شغّالة، عشان الـ CPU utilization يعلى.',
     },
     optionNotes: {
-      a: { en: 'Correct: keep a process running at all times.', ar: 'صح: وجود process شغّالة طول الوقت.' },
+      a: { en: 'Correct: keep a process running at all times.', ar: 'صح: دايمًا فيه process شغّالة.' },
       b: { en: 'Mechanism, not objective.', ar: 'الوسيلة مش الهدف.' },
       c: { en: 'Opposite of the objective.', ar: 'عكس الهدف.' },
-      d: { en: 'Incorrect because (a) is right.', ar: 'غلط لأن (a) صحيحة.' },
+      d: { en: 'Incorrect because (a) is right.', ar: 'غلط لأن (a) صح.' },
     },
     takeaway: {
       en: '“Have some process running at all times” = “maximize CPU utilization”.',
-      ar: 'وجود process شغّالة طول الوقت = تعظيم الـ CPU utilization.',
+      ar: 'دايمًا فيه process شغّالة = أعلى CPU utilization.',
     },
   },
   {
@@ -227,11 +227,11 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Time-sharing systems target a short response time (typically < 1 second) so interactive users feel immediate feedback from their programs.',
-      ar: 'أنظمة الـ time-sharing بتستهدف response time قصير (أقل من ثانية) عشان المستخدم يحس بتفاعل فوري مع برنامجه.',
+      ar: 'أنظمة الـ time-sharing محتاجة response time قصير (أقل من ثانية) عشان المستخدم يحس إن البرنامج بيرد عليه على طول.',
     },
     takeaway: {
       en: 'Time-sharing requires a short response time (< 1 second).',
-      ar: 'الـ time-sharing يتطلب response time قصير (< 1 second).',
+      ar: 'الـ time-sharing محتاج response time قصير (< 1 second).',
     },
   },
   {
@@ -251,7 +251,7 @@ export const section4Questions: Question[] = [
       ar: 'غلط. الـ response time لازم يكون قصير جدًا (أقل من ثانية) في أنظمة الـ time-sharing مش طويل.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: long response time ruins interactive computing.', ar: 'غلط: الزمن الطويل يبوظ التفاعلية.' },
+      true: { en: 'Incorrect: long response time ruins interactive computing.', ar: 'غلط: لو طويل المستخدم مش هيحس بتفاعل.' },
       false: { en: 'Correct: response time must be short (< 1 second).', ar: 'صح: لازم يكون قصير.' },
     },
     takeaway: {

@@ -46,7 +46,7 @@ function buildSimulation(agingOn: boolean): TickState[] {
         incoming: `${arrival.id} (pri ${arrival.pri})`,
         note: {
           en: `**Aging succeeds!** After waiting, \`P_low\`’s priority has risen to **${lowPri}** (smaller integer = higher priority), beating \`${arrival.id}\` (pri ${arrival.pri}). \`P_low\` finally gets the CPU and completes.`,
-          ar: '**نجح الـ Aging!** بعد الانتظار ارتفعت أولوية `P_low` إلى **' + lowPri + '** (الرقم الأصغر يعني أولوية أعلى)، فتفوّقت على `' + arrival.id + '` (أولوية ' + arrival.pri + ') وحصلت أخيرًا على الـ CPU.',
+          ar: '**الـ aging نفع!** `P_low` استنت لحد ما الـ priority بتاعتها بقت **' + lowPri + '** (الأصغر أعلى)، فسبقت `' + arrival.id + '` (priority ' + arrival.pri + ') وخدت الـ CPU.',
         },
       })
     } else {
@@ -60,16 +60,16 @@ function buildSimulation(agingOn: boolean): TickState[] {
         note: lowDone
           ? {
               en: `\`P_low\` already completed — \`${arrival.id}\` (pri ${arrival.pri}) runs normally.`,
-              ar: 'اكتملت `P_low` بالفعل — وتعمل `' + arrival.id + '` (أولوية ' + arrival.pri + ') بشكل طبيعي.',
+              ar: '`P_low` خلصت خلاص، و `' + arrival.id + '` (priority ' + arrival.pri + ') شغّالة عادي.',
             }
           : agingOn
             ? {
                 en: `\`${arrival.id}\` (pri ${arrival.pri}) runs, while waiting \`P_low\` **ages** to priority **${lowPri}** (climbing toward the front every tick).`,
-                ar: 'تعمل `' + arrival.id + '` (أولوية ' + arrival.pri + ') بينما ترتفع أولوية `P_low` المنتظرة عبر الـ **aging** إلى **' + lowPri + '** مع مرور الوقت.',
+                ar: '`' + arrival.id + '` (priority ' + arrival.pri + ') شغّالة، و `P_low` المستنية الـ priority بتاعتها بقت **' + lowPri + '** بالـ **aging**.',
               }
             : {
                 en: `\`${arrival.id}\` (pri ${arrival.pri}) arrives and runs ahead of \`P_low\` (stuck at pri **8**). Without aging, \`P_low\` faces **indefinite blocking (starvation)**.`,
-                ar: 'تصل `' + arrival.id + '` (أولوية ' + arrival.pri + ') وتسبق `P_low` (الثابتة عند أولوية **8**). بدون aging تواجه `P_low` **حرمانًا دائمًا (starvation)**.',
+                ar: '`' + arrival.id + '` (priority ' + arrival.pri + ') وصلت وسبقت `P_low` (ثابتة عند **8**). من غير aging، `P_low` بيحصلها **starvation**.',
               },
       })
     }
@@ -91,15 +91,15 @@ export function PriorityAgingVisual({ title, hint }: { title: LText; hint?: LTex
       hint={
         hint ?? {
           en: 'Toggle Aging OFF vs ON and step through ticks as high-priority jobs keep arriving.',
-          ar: 'بدّل بين إيقاف وتشغيل الـ Aging وتابع عبر الزمن بينما تستمر العمليات ذات الأولوية العالية في الوصول.',
+          ar: 'شغّل الـ aging أو اقفله، وشوف مع الوقت والـ high-priority processes بتوصل.',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Aging mode">
         {(
           [
-            { on: false, en: 'Aging OFF — Starvation', ar: 'بدون Aging — حدوث Starvation', sub: 'P_low stays at priority 8 forever' },
-            { on: true, en: 'Aging ON — Priority Increases', ar: 'مع Aging — رفع الأولوية تدريجيًا', sub: 'Priority improves by −2 each waiting tick' },
+            { on: false, en: 'Aging OFF — Starvation', ar: 'من غير aging: starvation', sub: 'P_low stays at priority 8 forever' },
+            { on: true, en: 'Aging ON — Priority Increases', ar: 'مع aging: الـ priority بتتحسن', sub: 'Priority improves by −2 each waiting tick' },
           ] as const
         ).map((opt) => (
           <button
@@ -139,7 +139,7 @@ export function PriorityAgingVisual({ title, hint }: { title: LText; hint?: LTex
             lang={isArabic ? 'ar' : undefined}
             dir={isArabic ? 'rtl' : undefined}
           >
-            {isArabic ? 'العملية الجارية الآن' : 'Currently Running'}
+            {isArabic ? 'شغّالة دلوقتي' : 'Currently Running'}
           </p>
           <p
             className={cn(
@@ -164,7 +164,7 @@ export function PriorityAgingVisual({ title, hint }: { title: LText; hint?: LTex
             lang={isArabic ? 'ar' : undefined}
             dir={isArabic ? 'rtl' : undefined}
           >
-            {isArabic ? 'أولوية P_low الحالية' : 'P_low Current Priority'}
+            {isArabic ? 'الـ priority بتاعة P_low' : 'P_low Current Priority'}
           </p>
           <div className="mt-1 flex items-baseline justify-between">
             <span
@@ -234,7 +234,7 @@ export function PriorityAgingVisual({ title, hint }: { title: LText; hint?: LTex
         onPrev={() => setStep((s) => Math.max(0, s - 1))}
         onNext={() => setStep((s) => Math.min(timeline.length - 1, s + 1))}
         onReset={() => setStep(0)}
-        label={isArabic ? 'اللحظة' : 'Tick'}
+        label={isArabic ? 'الوقت' : 'Tick'}
       />
 
       <div className="mt-3 rounded-xl border border-line bg-ink-850 p-3.5" aria-live="polite">

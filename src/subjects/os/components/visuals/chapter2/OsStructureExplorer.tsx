@@ -9,13 +9,13 @@ import { StepControls, VisualFrame } from '../VisualFrame'
 type Tab = 'simple' | 'unix' | 'layered' | 'microkernel' | 'modules' | 'macos' | 'mobile'
 
 const tabs: Array<{ id: Tab; label: string; labelAr: string }> = [
-  { id: 'simple', label: 'Simple · MS-DOS', labelAr: 'بسيط' },
-  { id: 'unix', label: 'UNIX', labelAr: 'يونكس' },
-  { id: 'layered', label: 'Layered', labelAr: 'طبقي' },
-  { id: 'microkernel', label: 'Microkernel', labelAr: 'نواة مصغّرة' },
-  { id: 'modules', label: 'Modules · Solaris', labelAr: 'وحدات' },
-  { id: 'macos', label: 'Hybrid · Mac OS X', labelAr: 'هجين' },
-  { id: 'mobile', label: 'iOS & Android', labelAr: 'الموبايل' },
+  { id: 'simple', label: 'Simple · MS-DOS', labelAr: 'simple' },
+  { id: 'unix', label: 'UNIX', labelAr: 'UNIX' },
+  { id: 'layered', label: 'Layered', labelAr: 'layered' },
+  { id: 'microkernel', label: 'Microkernel', labelAr: 'microkernel' },
+  { id: 'modules', label: 'Modules · Solaris', labelAr: 'modules' },
+  { id: 'macos', label: 'Hybrid · Mac OS X', labelAr: 'hybrid' },
+  { id: 'mobile', label: 'iOS & Android', labelAr: 'موبايل' },
 ]
 
 const band = 'rounded-lg border px-3 py-2 text-center font-display text-[0.86rem] font-semibold text-mist-50'
@@ -64,7 +64,7 @@ function SimpleTab() {
           <>
             <span aria-hidden="true" className="opacity-50">·</span>
             <span className="font-arabic font-normal" lang="ar" dir="rtl">
-              {bypass ? 'عرض الطبقات العادية' : 'إظهار التجاوز المباشر'}
+              {bypass ? 'ارجع للشكل العادي' : 'وريني التخطي المباشر'}
             </span>
           </>
         ) : null}
@@ -74,11 +74,11 @@ function SimpleTab() {
           bypass
             ? {
                 en: 'Nothing stops it: MS-DOS’s **interfaces and levels of functionality are not well separated**, so both applications and resident system programs can call ROM BIOS device drivers directly — a single errant program can crash the entire system.',
-                ar: 'لا شيء يمنع ذلك: المستويات والواجهات في MS-DOS غير مفصولة جيدًا، فيمكن لكل من التطبيقات والـ resident system programs استدعاء ROM BIOS drivers مباشرة — وأي برنامج معيب يوقع النظام كله.',
+                ar: 'مفيش حاجة تمنع ده: المستويات والـ interfaces في MS-DOS مش مفصولة كويس، فالـ applications والـ resident system programs يقدروا ينادوا الـ ROM BIOS drivers مباشرة. وبرنامج واحد غلط ممكن يوقّع النظام كله.',
               }
             : {
                 en: 'Written to provide **the most functionality in the least space**; not divided into modules.',
-                ar: 'صُمم لتوفير أكبر قدر من الوظائف في أقل مساحة ممكنة ولم يُقسَّم إلى modules.',
+                ar: 'معمول عشان يدّي أكبر features في أقل مساحة، ومش متقسم modules.',
               }
         }
         className="text-[0.9rem]"
@@ -93,19 +93,19 @@ type UnixPart = 'programs' | 'syscall' | 'kernel' | 'hardware'
 const unixNotes: Record<UnixPart, LText> = {
   programs: {
     en: '**Systems programs** (shells, compilers, interpreters, system libraries) sit above the system-call interface and form the first separable part of traditional UNIX.',
-    ar: 'برامج النظام (الـ shells والـ compilers والـ libraries) تقع فوق الـ system-call interface وتمثّل الجزء الأول من جزأي UNIX التقليدي.',
+    ar: 'الـ system programs (shells و compilers و libraries) فوق الـ system-call interface، وده الجزء الأول من جزئين الـ UNIX القديم.',
   },
   syscall: {
     en: 'The **system-call interface** separates user programs from the kernel. Everything below this line and above the physical hardware lives inside one monolithic kernel.',
-    ar: 'الـ system-call interface يفصل برامج المستخدم عن الـ kernel؛ وكل ما تحته وفوق الـ hardware يوجد داخل kernel واحد ضخم.',
+    ar: 'الـ system-call interface بيفصل الـ user programs عن الـ kernel. وكل اللي تحته وفوق الـ hardware جوه kernel واحد كبير.',
   },
   kernel: {
     en: '**The monolithic kernel** packs file system, CPU scheduling, virtual memory, I/O systems, and device drivers into **one large level** — fast, yet hard to maintain and extend (“beyond simple, not fully layered”).',
-    ar: 'الـ monolithic kernel يجمع الـ file system والـ CPU scheduling والـ virtual memory والـ drivers في مستوى واحد كبير — سريع لكنه صعب الصيانة والتوسيع (أكتر من بسيط لكنه ليس طبقيًا بالكامل).',
+    ar: 'الـ monolithic kernel فيه الـ file system والـ CPU scheduling والـ virtual memory والـ drivers في مستوى واحد. سريع بس صعب في الصيانة والتوسيع (أحسن من الـ simple ومش layered بالكامل).',
   },
   hardware: {
     en: '**Physical hardware** (terminal, disk, and memory controllers) sits below the kernel-to-hardware interface.',
-    ar: 'الـ hardware الفعلي (controllers الشاشات والقرص والذاكرة) يقع تحت واجهة الـ kernel مع الـ hardware.',
+    ar: 'الـ hardware نفسه (controllers الـ terminals والـ disk والـ memory) تحت الـ kernel.',
   },
 }
 
@@ -204,16 +204,16 @@ function LayeredTab() {
     from === to
       ? {
           en: 'Same layer — pick two different layers to test the rule.',
-          ar: 'نفس الطبقة — اختار طبقتين مختلفتين لتجربة القاعدة.',
+          ar: 'نفس الـ layer. اختار اتنين مختلفين.',
         }
       : allowed
         ? {
             en: `**Allowed:** ${layers[from]!.label} may call services of the lower ${layers[to]!.label}.`,
-            ar: `**مسموح:** ${layers[from]!.label} تقدر تستخدم خدمات الطبقة الأقل منها (${layers[to]!.label}).`,
+            ar: `**مسموح:** ${layers[from]!.label} تقدر تستخدم خدمات layer تحتها (${layers[to]!.label}).`,
           }
         : {
             en: `**Not allowed:** each layer uses only lower-level layers, and ${layers[to]!.label} sits above ${layers[from]!.label}.`,
-            ar: `**غير مسموح:** كل طبقة تستخدم الطبقات الأقل منها فقط، و${layers[to]!.label} أعلى من ${layers[from]!.label}.`,
+            ar: `**مش مسموح:** كل layer بتستخدم اللي تحتها بس، و ${layers[to]!.label} فوق ${layers[from]!.label}.`,
           }
 
   return (
@@ -272,7 +272,7 @@ function LayeredTab() {
             {isArabic ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
-                <span className="font-arabic" lang="ar" dir="rtl">الطالب</span>
+                <span className="font-arabic" lang="ar" dir="rtl">اللي بيطلب</span>
               </>
             ) : null}
           </span>
@@ -293,7 +293,7 @@ function LayeredTab() {
         <BilingualProse
           text={{
             en: 'Can a layer use another layer? Pick caller and target.',
-            ar: 'هل طبقة تقدر تستخدم طبقة تانية؟ اختار الطبقة الطالبة والمطلوبة.',
+            ar: 'هل layer تقدر تستخدم layer تانية؟ اختار مين بيطلب ومين المطلوب.',
           }}
           className="text-[0.86rem] text-mist-300"
         />
@@ -305,7 +305,7 @@ function LayeredTab() {
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic normal-case tracking-normal" lang="ar" dir="rtl">
-                    {role === 'from' ? 'الطبقة الطالبة' : 'تريد استخدام'}
+                    {role === 'from' ? 'اللي بيطلب' : 'عايز يستخدم'}
                   </span>
                 </>
               ) : null}
@@ -361,42 +361,42 @@ const microSteps: Array<{ active: string[]; text: LText }> = [
     active: ['app'],
     text: {
       en: 'The application wants to read a file. The file system runs as a **user-mode** module, outside the minimal kernel.',
-      ar: 'التطبيق يريد قراءة ملف، والـ file system يعمل كـ module في user mode خارج النواة المصغّرة.',
+      ar: 'الـ application عايز يقرا file، والـ file system شغّال كـ user-mode module بره الـ microkernel.',
     },
   },
   {
     active: ['app', 'ipc'],
     text: {
       en: 'Message 1: application sends a message into the microkernel’s **interprocess communication (IPC)** facility.',
-      ar: 'رسالة 1: التطبيق يرسل رسالة إلى وحدة الـ IPC داخل الـ microkernel.',
+      ar: 'الرسالة 1: الـ application بيبعتها للـ IPC جوه الـ microkernel.',
     },
   },
   {
     active: ['ipc', 'fs'],
     text: {
-      en: 'Message 2: the microkernel delivers the message up to the user-mode **File System** service.',
-      ar: 'رسالة 2: الـ microkernel يسلّم الرسالة إلى خدمة الـ File System في user mode.',
+      en: 'The microkernel delivers that same message up to the user-mode **File System** service.',
+      ar: 'الـ microkernel بيوصّل نفس الرسالة للـ File System في الـ user mode.',
     },
   },
   {
     active: ['fs', 'ipc', 'dd'],
     text: {
-      en: 'Messages 3–4: the File System asks the user-mode **Device Driver** — again routed through the microkernel.',
-      ar: 'رسالتان 3–4: الـ File System يطلب البيانات من الـ Device Driver — أيضًا عبر الـ microkernel.',
+      en: 'Message 2: the File System asks the user-mode **Device Driver** — again routed through the microkernel.',
+      ar: 'الرسالة 2: الـ File System بيطلب من الـ Device Driver، وبرضه عن طريق الـ microkernel.',
     },
   },
   {
     active: ['dd', 'ipc', 'hw'],
     text: {
-      en: 'The driver accesses **hardware** through the microkernel, and the read data travels back along the same message path.',
-      ar: 'الـ driver يتعامل مع الـ hardware عبر الـ microkernel، ثم تعود البيانات بنفس مسار الرسائل.',
+      en: 'The driver accesses **hardware** through the microkernel, and the replies travel back as two more messages.',
+      ar: 'الـ driver بيوصل للـ hardware عن طريق الـ microkernel، وبعدين الرد بيرجع في رسالتين كمان.',
     },
   },
   {
     active: ['app', 'ipc', 'fs', 'dd'],
     text: {
-      en: 'Many messages and user↔kernel crossings for one read: this **performance overhead** is the main detriment — traded for extensibility, portability, reliability, and security.',
-      ar: 'رسائل كثيرة وعبور متكرر بين user mode وkernel mode لقراءة واحدة: هذا الـ performance overhead هو العيب الأساسي مقابل المرونة والنقل والموثوقية والأمان.',
+      en: 'Four messages and eight user↔kernel crossings for one read: this **performance overhead** is the main detriment — traded for extensibility, portability, reliability, and security.',
+      ar: '4 رسايل و 8 مرات عبور بين الـ user mode والـ kernel mode عشان read واحدة. الـ performance overhead ده هو العيب الأساسي، والمقابل إنه سهل تزوّد عليه و portable و reliable و secure.',
     },
   },
 ]
@@ -414,7 +414,9 @@ function MicrokernelTab() {
       {label}
     </div>
   )
-  const messages = [0, 1, 2, 4, 4, 8][step]!
+  // Every message enters the microkernel and is delivered out of it: two crossings each.
+  const crossings = [0, 1, 2, 4, 4, 8][step]!
+  const messages = Math.ceil(crossings / 2)
   return (
     <div className="space-y-3" dir="ltr">
       <div className="rounded-xl border border-amber-neon/30 bg-amber-neon/[0.04] p-2">
@@ -460,7 +462,7 @@ function MicrokernelTab() {
           ) : null}
         </span>
         <span className="badge badge-amber">
-          <span>{messages} user↔kernel crossings</span>
+          <span>{crossings} user↔kernel crossings</span>
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
@@ -557,7 +559,7 @@ function ModulesTab() {
         <BilingualProse
           text={{
             en: `${loaded.length} of ${solarisModules.length} loadable kernel modules active — click any module to load or unload it dynamically.`,
-            ar: `${loaded.length} من أصل ${solarisModules.length} kernel modules محمّلة حاليًا — اضغط على أي وحدة لتحميلها أو فصلها ديناميكيًا.`,
+            ar: `${loaded.length} من ${solarisModules.length} kernel modules متحمّلين دلوقتي. دوس على أي module تحمّله أو تشيله.`,
           }}
           className="text-[0.82rem] text-mist-300"
         />
@@ -565,7 +567,7 @@ function ModulesTab() {
       <BilingualProse
         text={{
           en: 'Uses an **object-oriented approach**: each core component is separate, communicates over **known interfaces**, and is **loadable as needed within the kernel** — more flexible than layers and faster than microkernels (no message passing).',
-          ar: 'يتبع نهجًا object-oriented: كل مكون أساسي منفصل ويتواصل عبر interfaces معروفة، وقابل للتحميل وقت الحاجة داخل الـ kernel — أمرن من الطبقات وأسرع من الـ microkernel بدون message passing.',
+          ar: 'بيستخدم object-oriented approach: كل جزء منفصل وبيتكلم من خلال interfaces معروفة، وبيتحمّل جوه الـ kernel لما نحتاجه. أمرن من الـ layers وأسرع من الـ microkernel لأنه من غير message passing.',
         }}
         className="text-[0.9rem]"
       />
@@ -575,7 +577,7 @@ function ModulesTab() {
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic font-normal" lang="ar" dir="rtl">تحميل الكل</span>
+              <span className="font-arabic font-normal" lang="ar" dir="rtl">حمّل الكل</span>
             </>
           ) : null}
         </button>
@@ -585,7 +587,7 @@ function ModulesTab() {
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic font-normal" lang="ar" dir="rtl">تفريغ الكل</span>
+              <span className="font-arabic font-normal" lang="ar" dir="rtl">شيل الكل</span>
             </>
           ) : null}
         </button>
@@ -600,27 +602,27 @@ type MacPart = 'aqua' | 'apps' | 'mach' | 'bsd' | 'iokit' | 'kext'
 const macNotes: Record<MacPart, LText> = {
   aqua: {
     en: '**Aqua:** Mac OS X’s graphical user interface layer sitting above application environments.',
-    ar: '**Aqua:** الواجهة الرسومية لنظام Mac OS X في أعلى المعمارية.',
+    ar: '**Aqua:** الـ GUI بتاعة Mac OS X، فوق خالص.',
   },
   apps: {
     en: '**Application environments & services:** Java, **Cocoa** (Objective-C programming environment), QuickTime, and BSD command-line/POSIX services.',
-    ar: '**بيئات التطبيقات والخدمات:** Java و**Cocoa** (بيئة التطوير الرئيسية) وQuickTime وخدمات BSD.',
+    ar: '**الـ application environments والخدمات:** Java و **Cocoa** (الأساسية للتطوير) و QuickTime وخدمات BSD.',
   },
   mach: {
     en: '**Mach microkernel (Darwin core):** provides memory management, RPC, and IPC — wrapping underneath BSD inside the kernel environment.',
-    ar: '**Mach microkernel (نواة Darwin):** يدير الذاكرة والـ IPC والـ RPC، ويحيط بـ BSD داخل بيئة النواة.',
+    ar: '**الـ Mach microkernel (في Darwin):** بيدير الـ memory والـ IPC والـ RPC، وحواليه BSD جوه الـ kernel.',
   },
   bsd: {
     en: '**BSD UNIX subsystem:** provides POSIX API, networking, file systems, and command-line utilities — linked directly to user-space BSD.',
-    ar: '**نظام BSD UNIX:** يوفّر واجهة POSIX والشبكات ونظام الملفات وأدوات سطر الأوامر، ومتصل مباشرة بطبقة BSD العليا.',
+    ar: '**BSD UNIX:** بيقدّم POSIX والـ networking والـ file systems والـ command line.',
   },
   iokit: {
     en: '**I/O Kit:** object-oriented framework for developing device drivers.',
-    ar: '**I/O Kit:** إطار عمل كائني لتطوير الـ device drivers.',
+    ar: '**I/O Kit:** object-oriented framework لكتابة الـ device drivers.',
   },
   kext: {
     en: '**Kernel extensions (kexts):** dynamically loadable kernel modules added to the running Mac OS X kernel as needed.',
-    ar: '**Kernel extensions:** وحدات قابلة للتحميل ديناميكيًا داخل نواة Mac OS X وقت الحاجة.',
+    ar: '**Kernel extensions:** modules بتتحمّل جوه kernel الـ Mac OS X لما نحتاجها.',
   },
 }
 
@@ -744,35 +746,35 @@ type MobilePart =
 const mobileNotes: Record<MobilePart, LText> = {
   'ios-cocoa': {
     en: '**iOS · Cocoa Touch:** Objective-C API providing multi-touch interface support and high-level UI frameworks.',
-    ar: '**iOS · Cocoa Touch:** واجهة برمجية بلغة Objective-C تدعم شاشات اللمس ومكونات الواجهة.',
+    ar: '**iOS · Cocoa Touch:** الـ API بلغة Objective-C للـ touchscreen وأجزاء الواجهة.',
   },
   'ios-media': {
     en: '**iOS · Media Services:** handles graphics, audio, and video services for iOS apps.',
-    ar: '**iOS · Media Services:** مسؤولة عن خدمات الرسوميات والصوت والفيديو لتطبيقات iOS.',
+    ar: '**iOS · Media Services:** الـ graphics والـ audio والـ video.',
   },
   'ios-core': {
     en: '**iOS · Core Services:** provides cloud computing and database services.',
-    ar: '**iOS · Core Services:** توفّر خدمات الحوسبة السحابية وقواعد البيانات.',
+    ar: '**iOS · Core Services:** الـ cloud والـ databases.',
   },
   'ios-kernel': {
     en: '**iOS · Core OS:** structured on the **Mac OS X kernel**, adapted for mobile ARM hardware (cannot run Intel OS X apps natively).',
-    ar: '**iOS · Core OS:** مبنية على نواة Mac OS X ومعدّلة لمعالجات ARM (لذلك لا تشغّل تطبيقات OS X Intel مباشرة).',
+    ar: '**iOS · Core OS:** مبني على kernel الـ Mac OS X ومعمول لـ ARM (عشان كده مبيشغّلش برامج OS X بتاعة Intel مباشرة).',
   },
   'and-framework': {
     en: '**Android · Application Framework:** apps written in Java + Android API compile to Java bytecode, then translate into executables for the Dalvik VM.',
-    ar: '**Android · Application Framework:** التطبيقات مكتوبة بـ Java + Android API وتُترجم إلى Java bytecode ثم إلى ملف تنفيذي يعمل على Dalvik VM.',
+    ar: '**Android · Application Framework:** الـ apps بـ Java + Android API، وبتتحوّل Java bytecode وبعدين executable بيشتغل على الـ Dalvik VM.',
   },
   'and-libs': {
     en: '**Android · Libraries:** WebKit (web browsers), SQLite (database), OpenGL, surface manager, media framework, and a smaller standard C library (libc).',
-    ar: '**Android · Libraries:** مكتبات WebKit للمتصفحات وSQLite لقواعد البيانات وOpenGL والوسائط وlibc مصغّرة.',
+    ar: '**Android · Libraries:** WebKit للـ browsers و SQLite للـ databases و OpenGL و multimedia و libc صغيرة.',
   },
   'and-runtime': {
     en: '**Android Runtime:** combines **Core Libraries** and the **Dalvik Virtual Machine**, engineered for mobile memory and CPU limits.',
-    ar: '**Android Runtime:** يجمع بين Core Libraries والـ Dalvik Virtual Machine المصممة لموارد الموبايل المحدودة.',
+    ar: '**Android Runtime:** فيه Core Libraries والـ Dalvik Virtual Machine المعمولة لموارد الموبايل القليلة.',
   },
   'and-kernel': {
     en: '**Android · Linux Kernel:** a **modified Linux kernel** adding mobile **power management** alongside process, memory, and device-driver management.',
-    ar: '**Android · Linux Kernel:** نواة Linux معدّلة أُضيف لها إدارة الطاقة (power management) بجانب إدارة العمليات والذاكرة والـ drivers.',
+    ar: '**Android · Linux Kernel:** Linux kernel متعدّل ومتزوّد عليه power management، جنب إدارة الـ processes والـ memory والـ drivers.',
   },
 }
 
@@ -885,7 +887,7 @@ export function OsStructureExplorerVisual({ title, hint }: { title: LText; hint?
       hint={
         hint ?? {
           en: 'Pick an OS structure and click layers or modules to inspect each design.',
-          ar: 'اختار معمارية واضغط على الطبقات أو الوحدات لاستكشاف كل تصميم.',
+          ar: 'اختار structure ودوس على الـ layers أو الـ modules.',
         }
       }
     >
@@ -905,7 +907,7 @@ export function OsStructureExplorerVisual({ title, hint }: { title: LText; hint?
             )}
           >
             <span>{entry.label}</span>
-            {isArabic ? (
+            {isArabic && /[\u0600-\u06FF]/.test(entry.labelAr) ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic text-[0.74rem] font-normal opacity-85" lang="ar" dir="rtl">

@@ -15,6 +15,7 @@ import {
   Trophy,
 } from 'lucide-react'
 import { quizzesById, getSectionQuiz } from '../data/quizzes'
+import { examPapersByQuizId } from '../data/papers'
 import { allSectionsById, chapterOfQuiz, chapters, chaptersById } from '../data/chapters'
 import { useActiveChapter } from '../lib/activeChapter'
 import type { ChapterId } from '../types'
@@ -39,6 +40,8 @@ function quizDestination(quizId: string): { label: string; to: string } {
   if (quizId.startsWith('bookmarked-practice')) {
     return { label: 'Bookmarked practice', to: osPath('/bookmarks/practice') }
   }
+  const paper = examPapersByQuizId.get(quizId)
+  if (paper) return { label: paper.title, to: osPath(`/exams/${paper.slug}`) }
   const quiz = quizzesById.get(quizId)
   if (quiz) {
     const section = allSectionsById.get(quiz.sectionId)

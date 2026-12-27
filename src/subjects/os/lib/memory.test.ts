@@ -155,6 +155,9 @@ describe('Chapter 9 virtual memory & page replacement algorithms', () => {
   it('reproduces Slide 9.48 & Final 2024 Q1.37 proportional allocation and Slide 9.56 working set', () => {
     expect(allocateFramesProportional(64, [10, 127])).toEqual([5, 59])
     expect(allocateFramesProportional(128, [30, 215])).toEqual([16, 112])
+    // Shares never exceed the available frames, even when several fractions would round up.
+    expect(allocateFramesProportional(36, [10, 70])).toEqual([5, 31])
+    expect(allocateFramesProportional(10, [1, 1, 2])).toEqual([3, 2, 5])
 
     const wsRef = [2, 6, 1, 5, 7, 7, 7, 7, 5, 1, 6, 2, 3, 4, 1, 2, 3, 4, 4, 4, 3, 4, 3, 4, 4, 4]
     const t1 = computeWorkingSet(wsRef, 9, 10)

@@ -16,11 +16,11 @@ const regions: Array<{
   tone: string
   ring: string
 }> = [
-  { id: 'stack', label: 'Stack ↓', sub: 'temporary data', subAr: 'بيانات مؤقتة', tone: 'border-cyan-neon/45 text-cyan-neon', ring: 'bg-cyan-neon/[0.07]' },
-  { id: 'heap', label: 'Heap ↑', sub: 'run-time allocation', subAr: 'تخصيص وقت التشغيل', tone: 'border-amber-neon/45 text-amber-neon', ring: 'bg-amber-neon/[0.07]' },
-  { id: 'data', label: 'Data', sub: 'global variables', subAr: 'المتغيرات العامة', tone: 'border-teal-neon/45 text-teal-neon', ring: 'bg-teal-neon/[0.07]' },
-  { id: 'text', label: 'Text', sub: 'program code', subAr: 'كود البرنامج', tone: 'border-rose-neon/45 text-rose-neon', ring: 'bg-rose-neon/[0.07]' },
-  { id: 'pcb', label: 'PCB (OS kernel)', sub: 'not in address space', subAr: 'خارج مساحة العملية', tone: 'border-violet-neon/45 text-violet-neon', ring: 'bg-violet-neon/[0.07]' },
+  { id: 'stack', label: 'Stack ↓', sub: 'temporary data', subAr: 'temporary data', tone: 'border-cyan-neon/45 text-cyan-neon', ring: 'bg-cyan-neon/[0.07]' },
+  { id: 'heap', label: 'Heap ↑', sub: 'run-time allocation', subAr: 'dynamic', tone: 'border-amber-neon/45 text-amber-neon', ring: 'bg-amber-neon/[0.07]' },
+  { id: 'data', label: 'Data', sub: 'global variables', subAr: 'globals', tone: 'border-teal-neon/45 text-teal-neon', ring: 'bg-teal-neon/[0.07]' },
+  { id: 'text', label: 'Text', sub: 'program code', subAr: 'الـ code', tone: 'border-rose-neon/45 text-rose-neon', ring: 'bg-rose-neon/[0.07]' },
+  { id: 'pcb', label: 'PCB (OS kernel)', sub: 'not in address space', subAr: 'بره الـ address space', tone: 'border-violet-neon/45 text-violet-neon', ring: 'bg-violet-neon/[0.07]' },
 ]
 
 const stackRegion = regions.find((r) => r.id === 'stack')!
@@ -34,7 +34,7 @@ const items: Array<{ id: string; label: string; answer: Region; why: LText }> = 
     answer: 'stack',
     why: {
       en: 'The **stack** holds temporary data including function parameters, return addresses, and local variables.',
-      ar: 'الـ stack يخزّن البيانات المؤقتة مثل function parameters و return addresses و local variables.',
+      ar: 'الـ stack فيه temporary data: function parameters و return addresses و local variables.',
     },
   },
   {
@@ -43,7 +43,7 @@ const items: Array<{ id: string; label: string; answer: Region; why: LText }> = 
     answer: 'data',
     why: {
       en: 'A global variable lives in the **data section**, never on the stack.',
-      ar: 'المتغير العام (global variable) مكانه في الـ **data section**، وليس في الـ stack أبدًا.',
+      ar: 'الـ global variable مكانه الـ **data section**، مش الـ stack أبدًا.',
     },
   },
   {
@@ -52,7 +52,7 @@ const items: Array<{ id: string; label: string; answer: Region; why: LText }> = 
     answer: 'stack',
     why: {
       en: 'Return addresses are pushed onto the **stack** on every function call.',
-      ar: 'عناوين الرجوع (return addresses) تُدفع على الـ **stack** عند كل استدعاء دالة.',
+      ar: 'الـ return addresses بتتحط على الـ **stack** مع كل function call.',
     },
   },
   {
@@ -61,7 +61,7 @@ const items: Array<{ id: string; label: string; answer: Region; why: LText }> = 
     answer: 'heap',
     why: {
       en: 'Memory **dynamically allocated during run time** lives in the **heap**.',
-      ar: 'الذاكرة المحجوزة ديناميكيًا وقت التشغيل (dynamically allocated) مكانها في الـ **heap**.',
+      ar: 'الـ memory اللي بتتحجز والبرنامج شغّال مكانها الـ **heap**.',
     },
   },
   {
@@ -70,7 +70,7 @@ const items: Array<{ id: string; label: string; answer: Region; why: LText }> = 
     answer: 'text',
     why: {
       en: 'Executable program code resides in the **text section**.',
-      ar: 'كود البرنامج التنفيذي مكانه في الـ **text section**.',
+      ar: 'الـ code بتاع البرنامج مكانه الـ **text section**.',
     },
   },
   {
@@ -79,7 +79,7 @@ const items: Array<{ id: string; label: string; answer: Region; why: LText }> = 
     answer: 'pcb',
     why: {
       en: 'The process number (`pid`) is stored by the OS inside the **PCB**, not on the process stack.',
-      ar: 'رقم العملية (`pid`) محفوظ لدى نظام التشغيل داخل الـ **PCB**، وليس داخل الـ stack.',
+      ar: 'الـ process number (`pid`) الـ OS شايله في الـ **PCB**، مش في الـ stack.',
     },
   },
   {
@@ -88,7 +88,7 @@ const items: Array<{ id: string; label: string; answer: Region; why: LText }> = 
     answer: 'stack',
     why: {
       en: 'A local variable is temporary data placed on the **stack**.',
-      ar: 'المتغير المحلي (local variable) بيانات مؤقتة مكانها في الـ **stack**.',
+      ar: 'الـ local variable حاجة مؤقتة، مكانها الـ **stack**.',
     },
   },
   {
@@ -97,7 +97,7 @@ const items: Array<{ id: string; label: string; answer: Region; why: LText }> = 
     answer: 'pcb',
     why: {
       en: 'Current CPU activity (program counter and registers) is saved inside the **PCB** during a context switch.',
-      ar: 'الـ program counter والـ registers تُحفَظ داخل الـ **PCB** أثناء تبديل السياق (context switch).',
+      ar: 'الـ program counter والـ registers بيتحفظوا في الـ **PCB** وقت الـ context switch.',
     },
   },
 ]
@@ -120,7 +120,7 @@ export function ProcessMemoryVisual({ title, hint }: { title: LText; hint?: LTex
       ok,
       text: {
         en: `${ok ? 'Correct.' : `Not there — it belongs in **${answerLabel}**.`} ${item.why.en}`,
-        ar: `${ok ? 'صح!' : `مش هنا — مكانه في **${answerLabel}**.`} ${item.why.ar ?? ''}`,
+        ar: `${ok ? 'صح!' : `مش هنا، مكانه **${answerLabel}**.`} ${item.why.ar ?? ''}`,
       },
     })
     const next = items.find((entry) => entry.id !== item.id && !placed[entry.id])
@@ -153,7 +153,7 @@ export function ProcessMemoryVisual({ title, hint }: { title: LText; hint?: LTex
           <span className="font-display text-[0.98rem] font-semibold">{region.label}</span>
           <span className="inline-flex items-center gap-1.5 font-mono text-[0.66rem] text-mist-400">
             <span>{region.sub}</span>
-            {isArabic ? (
+            {isArabic && /[\u0600-\u06FF]/.test(region.subAr) ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic text-[0.72rem]" lang="ar" dir="rtl">
@@ -182,7 +182,7 @@ export function ProcessMemoryVisual({ title, hint }: { title: LText; hint?: LTex
       hint={
         hint ?? {
           en: 'Pick an item, then click the matching memory region or PCB.',
-          ar: 'اختار عنصرًا، ثم اضغط على المنطقة المناسبة له في الذاكرة أو الـ PCB.',
+          ar: 'اختار حاجة، وبعدين دوس على مكانها في الـ memory أو الـ PCB.',
         }
       }
     >
@@ -194,7 +194,7 @@ export function ProcessMemoryVisual({ title, hint }: { title: LText; hint?: LTex
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic normal-case tracking-normal" lang="ar" dir="rtl">
-                  المتبقي {remaining.length}
+                  فاضل {remaining.length}
                 </span>
               </>
             ) : null}
@@ -238,7 +238,7 @@ export function ProcessMemoryVisual({ title, hint }: { title: LText; hint?: LTex
               <BilingualProse
                 text={{
                   en: `**All ${items.length} items placed (${correctCount}/${items.length} on first try).** Stack holds temporary data, Data holds globals, Heap grows dynamically, Text holds code, and the PCB stays in the OS kernel.`,
-                  ar: `**تم تصنيف جميع العناصر الـ ${items.length} (${correctCount}/${items.length} من أول محاولة).** الـ Stack للبيانات المؤقتة، والـ Data للـ globals، والـ Heap للتخصيص الديناميكي، والـ Text للكود، والـ PCB داخل الـ OS kernel.`,
+                  ar: `**خلصت الـ ${items.length} كلهم (${correctCount}/${items.length} صح من أول مرة).** الـ Stack للمؤقت، والـ Data للـ globals، والـ Heap للـ dynamic، والـ Text للـ code، والـ PCB في الـ OS kernel.`,
                 }}
                 className="text-[0.9rem]"
               />
@@ -248,7 +248,7 @@ export function ProcessMemoryVisual({ title, hint }: { title: LText; hint?: LTex
               <BilingualProse
                 text={{
                   en: `Where does \`${item.label}\` live? Choose the matching region.`,
-                  ar: `أين يقع \`${item.label}\`؟ اختار المنطقة الصحيحة في الرسم.`,
+                  ar: `\`${item.label}\` مكانه فين؟ اختار من الرسم.`,
                 }}
                 className="text-[0.88rem] text-mist-300"
               />
@@ -262,7 +262,7 @@ export function ProcessMemoryVisual({ title, hint }: { title: LText; hint?: LTex
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic font-normal" lang="ar" dir="rtl">
-                    صحيح
+                    صح
                   </span>
                 </>
               ) : null}
@@ -274,7 +274,7 @@ export function ProcessMemoryVisual({ title, hint }: { title: LText; hint?: LTex
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic font-normal" lang="ar" dir="rtl">
-                    إعادة
+                    من الأول
                   </span>
                 </>
               ) : null}
@@ -312,7 +312,7 @@ export function ProcessMemoryVisual({ title, hint }: { title: LText; hint?: LTex
               <span>Outside process address space (OS kernel)</span>
               {isArabic ? (
                 <span className="font-arabic text-[0.74rem] normal-case tracking-normal text-mist-400" lang="ar" dir="rtl">
-                  خارج مساحة عناوين العملية
+                  بره الـ address space بتاع الـ process
                 </span>
               ) : null}
             </div>

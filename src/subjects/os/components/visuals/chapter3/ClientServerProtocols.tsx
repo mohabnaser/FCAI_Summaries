@@ -9,10 +9,10 @@ import { StepControls, VisualFrame } from '../VisualFrame'
 type TabId = 'sockets' | 'rpc' | 'pipes' | 'rmi'
 
 const tabs: Array<{ id: TabId; label: string; labelAr: string; icon: typeof Globe }> = [
-  { id: 'sockets', label: 'Sockets', labelAr: 'الـ Sockets', icon: Globe },
-  { id: 'rpc', label: 'RPC + Matchmaker', labelAr: 'استدعاء عن بُعد', icon: Server },
-  { id: 'pipes', label: 'Pipes (Ordinary & Named)', labelAr: 'القنوات', icon: Cable },
-  { id: 'rmi', label: 'Java RMI', labelAr: 'استدعاء كائنات Java', icon: Coffee },
+  { id: 'sockets', label: 'Sockets', labelAr: 'Sockets', icon: Globe },
+  { id: 'rpc', label: 'RPC + Matchmaker', labelAr: 'RPC', icon: Server },
+  { id: 'pipes', label: 'Pipes (Ordinary & Named)', labelAr: 'Pipes', icon: Cable },
+  { id: 'rmi', label: 'Java RMI', labelAr: 'Java RMI', icon: Coffee },
 ]
 
 // ── Tab 1: Sockets (Slides 3.52–3.54) ──
@@ -33,7 +33,7 @@ const socketPresets: Record<
 > = {
   web: {
     label: 'Web Server (HTTP)',
-    labelAr: 'خادم ويب',
+    labelAr: 'web server',
     clientHost: 'host X (146.86.5.20)',
     clientEndpoint: '146.86.5.20:1625',
     serverHost: 'web server (161.25.19.8)',
@@ -41,7 +41,7 @@ const socketPresets: Record<
     badge: 'Port 80 < 1024 (well-known) · Port 1625 > 1024 (ephemeral)',
     text: {
       en: 'A socket is an endpoint identified by **IP address + port**. Communicating processes use a **pair of sockets** — here host X’s ephemeral port `1625` connects to the web server’s well-known port `80` (ports `< 1024` are well-known).',
-      ar: 'الـ socket هو نقطة نهاية تُحدَّد بـ **عنوان IP + رقم port**. العملية المتواصلة تستخدم **زوجًا من الـ sockets** — هنا المنفذ المؤقت `1625` يتصل بالمنفذ المعروف `80` (المنافذ أقل من `1024` هي well-known).',
+      ar: 'الـ socket هو endpoint: **IP address + port number**. وكل اتنين processes بيستخدموا **زوج sockets**. هنا الـ port المؤقت `1625` بيكلّم الـ well-known port `80` (اللي أقل من `1024`).',
     },
   },
   loopback: {
@@ -54,7 +54,7 @@ const socketPresets: Record<
     badge: 'Special IP 127.0.0.1 = loopback (same machine)',
     text: {
       en: 'The special IP address **`127.0.0.1` (loopback)** always refers back to the same computer system the process is running on.',
-      ar: 'العنوان الخاص **`127.0.0.1` (loopback)** يشير دائمًا إلى نفس الجهاز الذي تعمل عليه العملية.',
+      ar: 'الـ **`127.0.0.1` (loopback)** دايمًا بيشاور على نفس الجهاز اللي الـ process عليه.',
     },
   },
   java: {
@@ -67,7 +67,7 @@ const socketPresets: Record<
     badge: 'TCP Socket · UDP DatagramSocket · MulticastSocket',
     text: {
       en: 'Java provides three socket classes: **TCP `Socket`** (connection-oriented), **UDP `DatagramSocket`** (connectionless), and **`MulticastSocket`** (multiple recipients). In `DateServer`, the server listens on port `6013` and sends the current date.',
-      ar: 'توفّر Java ثلاث فئات: **`Socket`** لـ TCP (connection-oriented)، و**`DatagramSocket`** لـ UDP (connectionless)، و**`MulticastSocket`** للإرسال لعدة مستقبلين. وفي مثال `DateServer` يستمع الخادم على المنفذ `6013`.',
+      ar: 'الـ Java فيها 3 classes: **`Socket`** للـ TCP (connection-oriented)، و **`DatagramSocket`** للـ UDP (connectionless)، و **`MulticastSocket`** لكذا receiver. وفي مثال `DateServer` الـ server مستني على port `6013`.',
     },
   },
 }
@@ -94,7 +94,7 @@ function SocketsTab() {
             )}
           >
             <span>{socketPresets[id].label}</span>
-            {isArabic ? (
+            {isArabic && /[\u0600-\u06FF]/.test(socketPresets[id].labelAr) ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">
@@ -157,7 +157,7 @@ const rpcSteps: RpcStep[] = [
     serverBox: 'none',
     text: {
       en: 'The user calls remote procedure **X**. The **client-side stub** hides network details, locates the server, and **marshals** the parameters.',
-      ar: 'يستدعي المستخدم الإجراء البعيد **X**؛ فيتولى الـ client stub إخفاء تفاصيل الشبكة وتحديد موقع الخادم وعمل **marshalling** للـ parameters.',
+      ar: 'الـ user بينادي الـ remote procedure **X**. الـ client stub بيخبّي تفاصيل الـ network، ويعرف مكان الـ server، ويعمل **marshalling** للـ parameters.',
     },
   },
   {
@@ -167,7 +167,7 @@ const rpcSteps: RpcStep[] = [
     serverBox: 'matchmaker',
     text: {
       en: '**Message 1 (Port lookup):** The client kernel sends a query to the server’s **matchmaker** asking which port handles RPC `X`.',
-      ar: '**الرسالة 1 (البحث عن المنفذ):** يرسل الـ kernel استعلامًا إلى **matchmaker** على الخادم لمعرفة رقم المنفذ الخاص بالخدمة `X`.',
+      ar: '**الرسالة 1 (الـ port كام؟):** الـ kernel بيسأل الـ **matchmaker** على الـ server عن الـ port بتاع `X`.',
     },
   },
   {
@@ -177,7 +177,7 @@ const rpcSteps: RpcStep[] = [
     serverBox: 'matchmaker',
     text: {
       en: '**Message 2 (Matchmaker reply):** The matchmaker returns **port `P`**, which the client kernel places into the RPC call message.',
-      ar: '**الرسالة 2 (رد الـ Matchmaker):** يرد الـ matchmaker برقم المنفذ **`P`** فيضعه الـ kernel داخل رسالة الاستدعاء.',
+      ar: '**الرسالة 2 (رد الـ matchmaker):** بيرد بـ port **`P`**، والـ kernel بيحطه في رسالة الـ call.',
     },
   },
   {
@@ -187,7 +187,7 @@ const rpcSteps: RpcStep[] = [
     serverBox: 'daemon',
     text: {
       en: '**Message 3 (RPC call):** The client sends the marshalled request directly to the **daemon listening to port `P`** on the server.',
-      ar: '**الرسالة 3 (إرسال الاستدعاء):** تُرسَل الرسالة مباشرة إلى الـ **daemon** المستمع على المنفذ **`P`** في الخادم.',
+      ar: '**الرسالة 3 (الـ call نفسها):** بتروح للـ **daemon** اللي مستني على port **`P`**.',
     },
   },
   {
@@ -197,7 +197,7 @@ const rpcSteps: RpcStep[] = [
     serverBox: 'daemon',
     text: {
       en: 'The **server-side stub** unpacks the marshalled parameters, runs procedure `X` locally on the server, and prepares `<output>`.',
-      ar: 'يقوم الـ server stub بفك حزم الـ parameters وتنفيذ الإجراء `X` محليًا على الخادم وتجهيز النتيجة `<output>`.',
+      ar: 'الـ server stub بيفكّ الـ parameters وينفّذ `X` على الـ server ويجهّز `<output>`.',
     },
   },
   {
@@ -207,7 +207,7 @@ const rpcSteps: RpcStep[] = [
     serverBox: 'daemon',
     text: {
       en: '**Message 4 (Return value):** The daemon sends `<output>` back to the client kernel, which delivers the result to the calling user process.',
-      ar: '**الرسالة 4 (إرجاع النتيجة):** يعيد الـ daemon النتيجة `<output>` إلى الـ client kernel ليسلّمها للعملية المستدعية.',
+      ar: '**الرسالة 4 (النتيجة):** الـ daemon بيرجّع `<output>` للـ client kernel، وهو يدّيها للـ process اللي نادت.',
     },
   },
 ]
@@ -283,29 +283,29 @@ const pipeModes: Record<
 > = {
   ordinary: {
     label: 'Ordinary Pipe (UNIX)',
-    labelAr: 'قناة عادية',
+    labelAr: 'ordinary pipe',
     issues: ['Unidirectional (2 pipes for 2-way)', 'Half-duplex per pipe', 'Parent–child required', 'Same machine only'],
     text: {
       en: 'Producer writes to **write-end `fd(1)`** and consumer reads from **read-end `fd(0)`**. Unidirectional (two-way needs 2 pipes), requires a **parent–child** relationship, and is accessed as a special UNIX file via `read()` and `write()`.',
-      ar: 'الـ producer يكتب في طرف الكتابة **`fd(1)`** والـ consumer يقرأ من طرف القراءة **`fd(0)`**. أحادية الاتجاه، وتشترط علاقة **أب وابن**، وتُعامل في UNIX كملف خاص عبر `read()` و`write()`.',
+      ar: 'الـ producer بيكتب في **`fd(1)`** والـ consumer بيقرا من **`fd(0)`**. اتجاه واحد، ولازم **parent–child**، وفي UNIX زي file خاص بـ `read()` و `write()`.',
     },
   },
   fifo: {
     label: 'Named Pipe (UNIX FIFO)',
-    labelAr: 'قناة مسمّاة UNIX',
+    labelAr: 'UNIX FIFO',
     issues: ['Bidirectional', 'Half-duplex', 'No parent–child required', 'Same machine only'],
     text: {
       en: 'Named pipes are more powerful than ordinary pipes: **bidirectional**, **no parent–child relationship needed**, and **several processes** can share them. UNIX **FIFOs** are manipulated via `open()`, `read()`, `write()`, and `close()`.',
-      ar: 'القنوات المسمّاة (Named pipes) ثنائية الاتجاه ولا تشترط علاقة أب وابن ويمكن لعدة عمليات استخدامها. في UNIX تُسمى **FIFOs** وتُدار بدوال `open()` و`read()` و`write()` و`close()`.',
+      ar: 'الـ named pipes في الاتجاهين، ومن غير parent–child، وكذا process يستخدموها. في UNIX اسمها **FIFOs** وبتستخدم `open()` و `read()` و `write()` و `close()`.',
     },
   },
   windows: {
     label: 'Named Pipe (Windows)',
-    labelAr: 'قناة مسمّاة Windows',
+    labelAr: 'Windows named pipe',
     issues: ['Bidirectional', 'Full-duplex', 'No parent–child required', 'Same OR different machines'],
     text: {
       en: 'Windows named pipes offer a richer mechanism than UNIX FIFOs: **full-duplex**, communicating processes can sit on the **same or different machines**, and data can be **byte- or message-oriented**.',
-      ar: 'قنوات Windows المسمّاة أغنى من UNIX FIFOs: تدعم **full-duplex**، وتعمل على **نفس الجهاز أو عبر أجهزة مختلفة**، وتدعم نقل البيانات كـ **byte- أو message-oriented**.',
+      ar: 'في Windows أقوى من الـ UNIX FIFOs: **full-duplex**، و**نفس الجهاز أو أجهزة مختلفة**، والـ data **byte- أو message-oriented**.',
     },
   },
 }
@@ -332,7 +332,7 @@ function PipesTab() {
             )}
           >
             <span>{pipeModes[id].label}</span>
-            {isArabic ? (
+            {isArabic && /[\u0600-\u06FF]/.test(pipeModes[id].labelAr) ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">
@@ -407,35 +407,35 @@ const rmiSteps: Array<{
     active: 'client',
     text: {
       en: 'A Java program in one **JVM** invokes `val = server.someMethod(A, B)` as if `server` were a local Java object.',
-      ar: 'يستدعي برنامج Java داخل الـ JVM الأولى الدالة `val = server.someMethod(A, B)` كما لو كان `server` كائنًا محليًا.',
+      ar: 'برنامج Java في أول JVM بينادي `val = server.someMethod(A, B)` كأن `server` object عنده.',
     },
   },
   {
     active: 'stub',
     text: {
       en: 'The client-side **stub** acts as proxy for the remote object and **marshals** parameters `A`, `B`, and method name `someMethod` into a parcel.',
-      ar: 'يعمل الـ **stub** كوكيل (proxy) للكائن البعيد فيحزم المعاملات `A` و`B` واسم الدالة `someMethod` في حزمة قابلة للإرسال.',
+      ar: 'الـ **stub** واقف مكان الـ remote object، وبيجهّز `A` و `B` واسم الـ method `someMethod` في رسالة.',
     },
   },
   {
     active: 'wire-out',
     text: {
       en: 'The parcel `[ A, B, someMethod ]` travels across the network from the client JVM’s **stub** to the server JVM’s **skeleton**.',
-      ar: 'تنتقل الحزمة `[ A, B, someMethod ]` عبر الشبكة من الـ **stub** إلى الـ **skeleton** في الـ JVM الأخرى.',
+      ar: 'الرسالة `[ A, B, someMethod ]` بتروح على الـ network من الـ **stub** للـ **skeleton** في الـ JVM التانية.',
     },
   },
   {
     active: 'skeleton',
     text: {
       en: 'The server-side **skeleton** unmarshals the parameters and calls `boolean someMethod(Object x, Object y)` on the **remote object**.',
-      ar: 'يفك الـ **skeleton** حزم المعاملات ويستدعي الدالة `boolean someMethod(Object x, Object y)` على الكائن البعيد (remote object).',
+      ar: 'الـ **skeleton** بيفكّ الـ parameters وينادي `boolean someMethod(Object x, Object y)` على الـ remote object.',
     },
   },
   {
     active: 'wire-in',
     text: {
       en: 'The skeleton marshals the **`boolean return value`** back to the client stub, which hands it back as `val` in the caller.',
-      ar: 'يحزم الـ skeleton قيمة الرجوع (`boolean return value`) ويعيدها للـ stub ليسلّمها للمستدعي في `val`.',
+      ar: 'الـ skeleton بيجهّز الـ `boolean return value` ويرجّعه للـ stub، وبيوصل في `val`.',
     },
   },
 ]
@@ -505,7 +505,7 @@ export function ClientServerProtocolsVisual({ title, hint }: { title: LText; hin
       hint={
         hint ?? {
           en: 'Inspect all four client–server communication techniques: Sockets, RPC with Matchmaker, Pipes, and Java RMI.',
-          ar: 'استكشف تقنيات اتصال Client–Server الأربع: الـ Sockets، والـ RPC مع Matchmaker، والقنوات العادية والمسمّاة، و Java RMI.',
+          ar: 'اتفرج على الـ 4 طرق: Sockets، و RPC مع الـ matchmaker، و ordinary و named pipes، و Java RMI.',
         }
       }
     >
@@ -529,7 +529,7 @@ export function ClientServerProtocolsVisual({ title, hint }: { title: LText; hin
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{entry.label}</span>
-              {isArabic ? (
+              {isArabic && /[\u0600-\u06FF]/.test(entry.labelAr) ? (
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic text-[0.74rem] font-normal opacity-85" lang="ar" dir="rtl">

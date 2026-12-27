@@ -23,7 +23,7 @@ import type { AnswerValue } from '../../lib/grading'
 import { getQuestion } from '../../data/questions'
 import { allSectionsById, chapterOfQuiz, sectionInChapter } from '../../data/chapters'
 import { useProgress } from '../../context/ProgressContext'
-import { buildQuizResult, answerIsEmpty, type QuizResult } from '../../lib/quiz'
+import { buildQuizResult, answerIsEmpty, countsForScore, isSelfChecked, type QuizResult } from '../../lib/quiz'
 import { formatDate, percent } from '../../lib/progress'
 import { cn } from '../../lib/cn'
 import { TakingQuestion } from './TakingQuestion'
@@ -161,11 +161,13 @@ function scoreHeadline(value: number): { title: string; body: string } {
 
 function QuestionNavigator({
   questions,
+  labels,
   current,
   answers,
   onGo,
 }: {
   questions: Question[]
+  labels?: string[]
   current: number
   answers: Record<string, AnswerValue>
   onGo: (index: number) => void
@@ -191,7 +193,7 @@ function QuestionNavigator({
               type="button"
               onClick={() => onGo(index)}
               aria-current={active ? 'step' : undefined}
-              aria-label={`Question ${index + 1}${answered ? ', answered' : ', unanswered'}${
+              aria-label={`Question ${labels?.[index] ?? index + 1}${answered ? ', answered' : ', unanswered'}${
                 active ? ', current' : ''
               }${question.unscored ? ', review only' : ''}`}
               className={cn(
@@ -203,7 +205,7 @@ function QuestionNavigator({
                     : 'border-line bg-ink-900/55 text-mist-500 hover:border-line-soft hover:text-mist-200',
               )}
             >
-              {index + 1}
+              {labels ? labels[index].slice(1) : index + 1}
               {answered ? (
                 <span
                   className="absolute bottom-0.5 h-0.5 w-2.5 rounded-full bg-teal-neon"
@@ -283,6 +285,7 @@ export function QuizEngine({
   const shouldScrollRef = useRef(false)
 
   const flagged = questions.filter((question) => question.unscored).length
+  const selfChecked = questions.filter(isSelfChecked).length
   const answeredCount = questions.filter((question) => !answerIsEmpty(answers[question.id])).length
   const currentQuestion = questions[current]
   const section = quiz.kind === 'section' ? (allSectionsById.get(quiz.sectionId) ?? null) : null
@@ -382,19 +385,23 @@ export function QuizEngine({
         .filter(({ entry }) => {
           if (reviewFilter === 'all') return true
           if (reviewFilter === 'incorrect') {
-            return !entry.question.unscored && !entry.detail.correct
+            return countsForScore(entry.question) && !entry.detail.correct
           }
           return entry.question.unscored
         })
     : []
 
   const percentScore = result ? percent(result.score, result.total) : 0
-  const headline = result ? scoreHeadline(percentScore) : null
+  const headline = !result
+    ? null
+    : result.total === 0
+      ? { title: 'Self-check', body: 'These answers are not scored. Compare each one with its model answer below.' }
+      : scoreHeadline(percentScore)
   const answeredIncorrect = result
     ? Math.max(0, result.total - result.score - result.unanswered)
     : 0
   const missed = result
-    ? result.graded.filter((entry) => !entry.question.unscored && !entry.detail.correct)
+    ? result.graded.filter((entry) => countsForScore(entry.question) && !entry.detail.correct)
     : []
 
   return (
@@ -404,11 +411,13 @@ export function QuizEngine({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="eyebrow">
-                {quiz.kind === 'final'
-                  ? 'Chapter-wide assessment'
-                  : quiz.kind === 'bookmarks' || quiz.id.startsWith('bookmarked-practice')
-                    ? 'Personalised revision'
-                    : 'Section exam lab'}
+                {quiz.kind === 'exam'
+                  ? 'Full past exam'
+                  : quiz.kind === 'final'
+                    ? 'Chapter-wide assessment'
+                    : quiz.kind === 'bookmarks' || quiz.id.startsWith('bookmarked-practice')
+                      ? 'Personalised revision'
+                      : 'Section exam lab'}
               </p>
               <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-mist-50 sm:text-3xl">
                 {quiz.title}
@@ -441,6 +450,9 @@ export function QuizEngine({
                 {flagged} unscored review
               </span>
             ) : null}
+            {selfChecked > 0 ? (
+              <span className="badge">{selfChecked} self-check, not scored</span>
+            ) : null}
             {section ? (
               <Link to={osPath(`/section/${section.id}`)} className="badge hover:text-mist-100">
                 <BookOpen className="h-2.5 w-2.5" aria-hidden="true" />
@@ -471,6 +483,7 @@ export function QuizEngine({
               question={currentQuestion}
               index={current}
               total={questions.length}
+              label={quiz.questionLabels?.[current]}
               answer={answers[currentQuestion.id]}
               onAnswer={updateAnswer}
             />
@@ -502,6 +515,7 @@ export function QuizEngine({
           <aside className="space-y-3 lg:sticky lg:top-24 lg:self-start">
             <QuestionNavigator
               questions={questions}
+              labels={quiz.questionLabels}
               current={current}
               answers={answers}
               onGo={goTo}
@@ -535,7 +549,7 @@ export function QuizEngine({
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-none text-amber-neon" aria-hidden="true" />
                     {questions.length - answeredCount} question
                     {questions.length - answeredCount === 1 ? '' : 's'} still unanswered. Unanswered
-                    questions count as incorrect in your score.
+                    questions count as incorrect in your score, except self-check answers.
                   </p>
                   <button
                     type="button"
@@ -694,7 +708,7 @@ export function QuizEngine({
                       className="group rounded-lg border border-line-soft bg-ink-950/35 px-2.5 py-2 transition-colors hover:border-rose-neon/25 hover:bg-ink-900/60"
                     >
                       <p className="line-clamp-2 text-[0.8rem] leading-snug text-mist-300 group-hover:text-mist-100">
-                        {question.prompt.replace(/\{\{\d+\}\}/g, '____')}
+                        {question.prompt.replace(/\{\{\d+\}\}/g, '____').replace(/\*\*|`/g, '')}
                       </p>
                       <p className="mt-1 font-mono text-[0.66rem] uppercase tracking-wider text-mist-500">
                         {missedSection?.shortTitle} · {question.concept}
@@ -767,6 +781,7 @@ export function QuizEngine({
                     entry={entry}
                     index={index}
                     total={result.graded.length}
+                    label={quiz.questionLabels?.[index]}
                   />
                 ))
               )}

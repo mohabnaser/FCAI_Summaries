@@ -16,6 +16,8 @@ const SEG_TABLE: SegmentEntry[] = [
 const PRESETS = [
   { label: '(2, 53) · valid', s: 2, d: 53 },
   { label: '(3, 852) · valid', s: 3, d: 852 },
+  { label: '(1, 399) · last byte', s: 1, d: 399 },
+  { label: '(1, 400) · d = limit trap', s: 1, d: 400 },
   { label: '(0, 1222) · d ≥ limit trap', s: 0, d: 1222 },
   { label: '(5, 10) · s ≥ STLR trap', s: 5, d: 10 },
 ] as const
@@ -33,7 +35,7 @@ export function SegmentationTranslatorVisual({ title, hint }: { title: LText; hi
       hint={
         hint ?? {
           en: 'Pick a preset or enter any (s, d) pair to trace STLR check, segment table lookup, and d < limit hardware validation.',
-          ar: 'اختر مثالًا أو أدخل أي زوج `(s, d)` لتتبع فحص `STLR` وجدول المقاطع وشرط `d < limit`.',
+          ar: 'اختار مثال أو اكتب أي `(s, d)`، وتابع مقارنة الـ `STLR` والـ segment table وشرط `d < limit`.',
         }
       }
     >
@@ -243,16 +245,16 @@ export function SegmentationTranslatorVisual({ title, hint }: { title: LText; hi
             res.valid && res.entry
               ? {
                   en: `**Valid translation:** Segment \`${seg}\` (\`${res.entry.label}\`) passes \`s < STLR (${stlr})\`, and offset \`${offset} < limit (${res.entry.limit})\` → physical address \`${res.entry.base} + ${offset} = ${res.physical}\`.`,
-                  ar: `**ترجمة سليمة:** المقطع \`${seg}\` (\`${res.entry.label}\`) يحقق \`s < STLR (${stlr})\`، والإزاحة \`${offset} < limit (${res.entry.limit})\` ← العنوان الفيزيائي \`${res.entry.base} + ${offset} = ${res.physical}\`.`,
+                  ar: `**مسموح:** الـ segment \`${seg}\` (\`${res.entry.label}\`) فيه \`s < STLR (${stlr})\`، والـ offset \`${offset} < limit (${res.entry.limit})\` ← الـ physical address \`${res.entry.base} + ${offset} = ${res.physical}\`.`,
                 }
               : res.trap === 'illegal-segment'
                 ? {
                     en: `**TRAP (Illegal Segment):** Segment number \`s = ${seg}\` fails \`s < STLR (${stlr})\`. The Segment-Table Length Register (STLR) stops invalid segment numbers before reading memory.`,
-                    ar: `**TRAP (مقطع غير قانوني):** رقم المقطع \`s = ${seg}\` يفشل في الشرط \`s < STLR (${stlr})\`، فيمنع سجل \`STLR\` الوصول فورًا.`,
+                    ar: `**TRAP (الـ segment مش موجود):** \`s = ${seg}\` مش أصغر من \`STLR (${stlr})\`، فبنقف قبل ما نقرا الجدول أصلًا.`,
                   }
                 : {
                     en: `**TRAP (Addressing Error):** Segment \`${seg}\` has \`limit = ${res.entry?.limit}\`, so offset \`d = ${offset}\` violates \`d < limit\`.`,
-                    ar: `**TRAP (خطأ عنونة):** حد المقطع \`${seg}\` هو \`${res.entry?.limit}\` فقط، لذا الإزاحة \`d = ${offset}\` تخالف الشرط \`d < limit\`.`,
+                    ar: `**TRAP (addressing error):** طول الـ segment \`${seg}\` هو \`${res.entry?.limit}\` بس، والـ offset \`d = ${offset}\` مش أصغر منه.`,
                   }
           }
           className="text-[0.9rem]"

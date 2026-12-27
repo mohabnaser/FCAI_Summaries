@@ -25,6 +25,16 @@ export interface QuizResult {
   attemptedAt: number
 }
 
+/** Essays are compared with the model answer by the student; keyword matching cannot judge meaning. */
+export function isSelfChecked(question: Question): boolean {
+  return question.type === 'short'
+}
+
+/** Whether a question counts towards the quiz score, misses and accuracy. */
+export function countsForScore(question: Question): boolean {
+  return !question.unscored && !isSelfChecked(question)
+}
+
 /** A blank's display name: its own label, unless it is the generic "Blank N". */
 export function blankLabel(blank: { label: string }, index: number, count: number): string {
   if (blank.label && !/^Blank \d+$/i.test(blank.label)) return blank.label
@@ -104,14 +114,14 @@ export function buildQuizResult(
       correctAnswer: correctAnswerText(question),
     }
   })
-  const scored = graded.filter((entry) => !entry.question.unscored)
+  const scored = graded.filter((entry) => countsForScore(entry.question))
   return {
     graded,
-    results: Object.fromEntries(graded.map((entry) => [entry.question.id, entry.detail.correct])),
+    results: Object.fromEntries(graded.filter((entry) => !isSelfChecked(entry.question)).map((entry) => [entry.question.id, entry.detail.correct])),
     answers,
     score: scored.filter((entry) => entry.detail.correct).length,
     total: scored.length,
-    unanswered: graded.filter((entry) => answerIsEmpty(entry.answer)).length,
+    unanswered: scored.filter((entry) => answerIsEmpty(entry.answer)).length,
     flagged: graded.filter((entry) => entry.question.unscored).length,
     attemptedAt,
   }

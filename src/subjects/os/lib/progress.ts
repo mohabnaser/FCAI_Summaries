@@ -1,3 +1,4 @@
+import { countsForScore } from './quiz'
 import type { Question, ProgressState, Section } from '../types'
 import { questionsById } from '../data/questions'
 import { allQuizzes, allSections, allSectionsById, type ChapterBundle } from '../data/chapters'
@@ -130,7 +131,7 @@ export function getMissedQuestions(progress: ProgressState, chapter?: ChapterBun
   for (const [questionId, result] of latest) {
     if (result.correct) continue
     const question = questionsById.get(questionId)
-    if (!question || question.unscored) continue
+    if (!question || !countsForScore(question)) continue
     // A cross-referenced question belongs to the section whose quiz it was answered in.
     const quiz = quizzesById.get(result.quizId)
     const quizSection =

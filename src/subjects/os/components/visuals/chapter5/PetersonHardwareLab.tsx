@@ -58,7 +58,7 @@ const freshPeterson = (): PetersonState => ({
   spins: [0, 0],
   log: {
     en: 'Both `P0` and `P1` are in their remainder section (`flag = [false, false]`). Step either process or run the **Tie-Break Race** preset.',
-    ar: 'العمليتان `P0` و`P1` في الـ `remainder section` (`flag = [false, false]`). خطّ أي عملية أو جرّب سيناريو **سباق التعادل**.',
+    ar: 'الـ `P0` والـ `P1` في الـ `remainder section` (`flag = [false, false]`). امشي بأي process، أو جرّب لما **الاتنين يوصلوا مع بعض**.',
   },
 })
 
@@ -82,27 +82,27 @@ function stepPeterson(state: PetersonState, i: 0 | 1): PetersonState {
     pc[i] = 1
     log = {
       en: `\`P${i}\` sets \`flag[${i}] = true\` (announces intent to enter the critical section).`,
-      ar: `العملية \`P${i}\` تضبط \`flag[${i}] = true\` (تعلن رغبتها في دخول الـ critical section).`,
+      ar: `الـ \`P${i}\` خلّت \`flag[${i}] = true\` (عايزة تدخل الـ critical section).`,
     }
   } else if (pc[i] === 1) {
     turn = j
     pc[i] = 2
     log = {
       en: `\`P${i}\` politely sets \`turn = ${j}\` (giving priority to \`P${j}\` if it also wants in).`,
-      ar: `العملية \`P${i}\` تضبط \`turn = ${j}\` (تعطي الأولوية لـ \`P${j}\` إذا كانت تريد الدخول أيضًا).`,
+      ar: `الـ \`P${i}\` كتبت \`turn = ${j}\` (يعني \`P${j}\` تدخل الأول لو عايزة).`,
     }
   } else if (pc[i] === 2) {
     if (flag[j] && turn === j) {
       spins[i] += 1
       log = {
         en: `\`P${i}\` checks \`while (flag[${j}] && turn == ${j})\` → **true**! \`P${i}\` **busy-waits (spins #${spins[i]})** on the CPU — Peterson does NOT avoid busy waiting.`,
-        ar: `العملية \`P${i}\` تفحص \`while (flag[${j}] && turn == ${j})\` ← النتيجة **true**! فتدور في **busy waiting (لفة #${spins[i]})** — حل Peterson لا يمنع الـ busy waiting.`,
+        ar: `الـ \`P${i}\` بتشوف \`while (flag[${j}] && turn == ${j})\` ← **true**! فبتلف في **busy waiting (لفة #${spins[i]})**. الـ Peterson مبيمنعش الـ busy waiting.`,
       }
     } else {
       pc[i] = 3
       log = {
         en: `\`P${i}\` passes \`while (flag[${j}] && turn == ${j})\` (${!flag[j] ? `\`flag[${j}] == false\`` : `\`turn == ${i}\``}) and **enters its critical section**.`,
-        ar: `العملية \`P${i}\` تتجاوز شرط الانتظار (${!flag[j] ? `\`flag[${j}] == false\`` : `\`turn == ${i}\``}) وتدخل الـ **critical section**.`,
+        ar: `الـ \`P${i}\` عدّت الشرط (${!flag[j] ? `\`flag[${j}] == false\`` : `\`turn == ${i}\``}) ودخلت الـ **critical section**.`,
       }
     }
   } else {
@@ -111,7 +111,7 @@ function stepPeterson(state: PetersonState, i: 0 | 1): PetersonState {
     spins[i] = 0
     log = {
       en: `\`P${i}\` exits its critical section and sets \`flag[${i}] = false\`, immediately unblocking \`P${j}\` if waiting (at most 1 turn wait).`,
-      ar: `العملية \`P${i}\` تخرج وتضبط \`flag[${i}] = false\`، فتسمح لـ \`P${j}\` بالدخول فورًا (أقصى انتظار دور واحد فقط).`,
+      ar: `الـ \`P${i}\` خرجت وخلّت \`flag[${i}] = false\`، فـ \`P${j}\` تقدر تدخل على طول (استنت دور واحد بالكتير).`,
     }
   }
 
@@ -133,7 +133,7 @@ function PetersonTab({ isArabic }: { isArabic: boolean }) {
       ...s,
       log: {
         en: '**Tie-break proof in action:** Both set `flag = true`, `P0` set `turn = 1`, then `P1` overwrote `turn = 0`. Since `turn` can hold only ONE value, **`P0` enters CS** while **`P1` spins** — proving Mutual Exclusion while still using **busy waiting**.',
-        ar: '**إثبات كسر التعادل عمليًا:** كلتاهما ضبطت `flag = true`، ثم كتبت `P0` قيمة `turn = 1` وغطّت عليها `P1` بـ `turn = 0`. ولأن `turn` يحمل قيمة واحدة فقط، **تدخل `P0`** بينما **تدور `P1` في busy waiting**.',
+        ar: '**الاتنين وصلوا مع بعض:** الاتنين خلّوا `flag = true`. الـ `P0` كتبت `turn = 1`، وبعدين `P1` كتبت `turn = 0` فوقها. الـ `turn` فيه آخر قيمة بس، يبقى **`P0` تدخل** و **`P1` بتلف في busy waiting**.',
       },
     }
     setState(s)
@@ -151,11 +151,11 @@ function PetersonTab({ isArabic }: { isArabic: boolean }) {
         <div className="flex flex-wrap gap-1.5">
           <button type="button" className="btn btn-secondary btn-sm inline-flex items-center gap-1.5" onClick={runTieBreakPreset}>
             <Zap className="h-3.5 w-3.5 text-amber-neon" aria-hidden="true" />
-            <BilingualLabel en="Tie-Break Race" ar="سباق التعادل" isArabic={isArabic} />
+            <BilingualLabel en="Tie-Break Race" ar="الاتنين مع بعض" isArabic={isArabic} />
           </button>
           <button type="button" className="btn btn-ghost btn-sm inline-flex items-center gap-1.5" onClick={() => setState(freshPeterson())}>
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <BilingualLabel en="Reset" ar="إعادة" isArabic={isArabic} />
+            <BilingualLabel en="Reset" ar="من الأول" isArabic={isArabic} />
           </button>
         </div>
       </div>
@@ -261,8 +261,8 @@ const freshAtomic = (kind: AtomicKind): AtomicState => ({
         : '`lock = 0`. `compare_and_swap(&lock, 0, 1)` atomically sets `lock = 1` ONLY if `*value == 0` and returns the old value (`0` enters, `1` spins).',
     ar:
       kind === 'tas'
-        ? 'القيمة الابتدائية `lock = false`. تعليمة `test_and_set(&lock)` تقرأ القيمة القديمة وتضبط `lock = true` بشكل ذري (atomic)؛ أول عملية ترى `false` تدخل.'
-        : 'القيمة الابتدائية `lock = 0`. تعليمة `compare_and_swap(&lock, 0, 1)` تضبط `lock = 1` فقط إذا كانت القيمة `0` وترجع القيمة القديمة.',
+        ? 'البداية `lock = false`. الـ `test_and_set(&lock)` بتقرا القيمة القديمة وتخلّي `lock = true` في خطوة atomic واحدة، وأول process تاخد `false` بتدخل.'
+        : 'البداية `lock = 0`. الـ `compare_and_swap(&lock, 0, 1)` بتخلّي `lock = 1` بس لو كان `0`، وبترجّع القيمة القديمة.',
   },
 })
 
@@ -287,7 +287,7 @@ function AtomicTab({ isArabic }: { isArabic: boolean }) {
           lastReturn: kind === 'tas' ? 'lock = false' : 'lock = 0',
           log: {
             en: `\`P${i}\` exits its critical section and releases the lock (\`${kind === 'tas' ? 'lock = false' : 'lock = 0'}\`). Any spinning process may win the next race.`,
-            ar: `العملية \`P${i}\` تخرج وتفتح القفل (\`${kind === 'tas' ? 'lock = false' : 'lock = 0'}\`). أي عملية منتظرة قد تفوز في السباق التالي دون ضمان للدور.`,
+            ar: `الـ \`P${i}\` خرجت وفتحت الـ lock (\`${kind === 'tas' ? 'lock = false' : 'lock = 0'}\`). أي حد مستني ممكن ياخده، مفيش دور.`,
           },
         }
       }
@@ -302,7 +302,7 @@ function AtomicTab({ isArabic }: { isArabic: boolean }) {
           lastReturn: kind === 'tas' ? 'false → lock=true' : '0 → lock=1',
           log: {
             en: `\`P${i}\` runs atomic \`${kind === 'tas' ? 'test_and_set(&lock)' : 'compare_and_swap(&lock, 0, 1)'}\` → returns \`${kind === 'tas' ? 'false' : '0'}\`, sets lock busy, and **enters CS** (entry #${entries[i]}).`,
-            ar: `العملية \`P${i}\` تنفّذ \`${kind === 'tas' ? 'test_and_set(&lock)' : 'compare_and_swap(&lock, 0, 1)'}\` ← ترجع \`${kind === 'tas' ? 'false' : '0'}\` وتغلق القفل و**تدخل الـ CS** (المرة #${entries[i]}).`,
+            ar: `الـ \`P${i}\` نفّذت \`${kind === 'tas' ? 'test_and_set(&lock)' : 'compare_and_swap(&lock, 0, 1)'}\` ← رجّعت \`${kind === 'tas' ? 'false' : '0'}\`، فقفلت الـ lock و**دخلت الـ CS** (المرة #${entries[i]}).`,
           },
         }
       }
@@ -312,7 +312,7 @@ function AtomicTab({ isArabic }: { isArabic: boolean }) {
         lastReturn: kind === 'tas' ? 'true (spin)' : '1 (spin)',
         log: {
           en: `\`P${i}\` runs atomic \`${kind === 'tas' ? 'test_and_set(&lock)' : 'compare_and_swap(&lock, 0, 1)'}\` → lock is held by \`P${prev.holder}\`, returns \`${kind === 'tas' ? 'true' : '1'}\`, so \`P${i}\` **busy-waits** (attempt #${attempts[i]}).`,
-          ar: `العملية \`P${i}\` تجد القفل مع \`P${prev.holder}\` فترجع \`${kind === 'tas' ? 'true' : '1'}\` وتستمر في **busy waiting** (محاولة #${attempts[i]}).`,
+          ar: `الـ \`P${i}\` لقت الـ lock مع \`P${prev.holder}\`، فرجّعت \`${kind === 'tas' ? 'true' : '1'}\` وفضلت في **busy waiting** (محاولة #${attempts[i]}).`,
         },
       }
     })
@@ -327,7 +327,7 @@ function AtomicTab({ isArabic }: { isArabic: boolean }) {
       lastReturn: kind === 'tas' ? 'true (P2 spins)' : '1 (P2 spins)',
       log: {
         en: '**Bounded Waiting violated!** `P0` entered **3 times** and `P1` entered **2 times**, while `P2` attempted **6 times** and still has **0 entries**. Because simple atomic locking has no waiting queue, `P2` can starve indefinitely.',
-        ar: '**غياب شرط Bounded Waiting:** دخلت `P0` **3 مرات** و`P1` **مرتين** بينما حاولت `P2` **6 مرات** ولم تدخل ولو مرة واحدة! لأن القفل الذري البسيط بلا طابور دور، قد تتعرض `P2` للـ **starvation**.',
+        ar: '**مفيش Bounded Waiting:** الـ `P0` دخلت **3 مرات** والـ `P1` **مرتين**، والـ `P2` حاولت **6 مرات** ومدخلتش ولا مرة! الـ lock البسيط مفيهوش دور، فـ `P2` ممكن يحصلها **starvation**.',
       },
     })
   }
@@ -360,11 +360,11 @@ function AtomicTab({ isArabic }: { isArabic: boolean }) {
         <div className="flex flex-wrap gap-1.5">
           <button type="button" className="btn btn-secondary btn-sm inline-flex items-center gap-1.5" onClick={runStarvationDemo}>
             <AlertTriangle className="h-3.5 w-3.5 text-rose-neon" aria-hidden="true" />
-            <BilingualLabel en="Starvation Demo" ar="تجربة غياب Bounded Waiting" isArabic={isArabic} />
+            <BilingualLabel en="Starvation Demo" ar="شوف الـ starvation" isArabic={isArabic} />
           </button>
           <button type="button" className="btn btn-ghost btn-sm inline-flex items-center gap-1.5" onClick={() => setState(freshAtomic(kind))}>
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <BilingualLabel en="Reset" ar="إعادة" isArabic={isArabic} />
+            <BilingualLabel en="Reset" ar="من الأول" isArabic={isArabic} />
           </button>
         </div>
       </div>
@@ -452,7 +452,7 @@ const freshBounded = (): BoundedState => ({
   lastScan: '—',
   log: {
     en: 'Init: `waiting[0..3] = false`, `lock = false`. Request CS on several processes, then release the holder to watch the cyclic handoff `j = (i + 1) % n`.',
-    ar: 'التهيئة: `waiting[0..3] = false` و`lock = false`. اطلب دخول الـ CS لأكثر من عملية ثم اخرج من العملية الحالية لتشاهد التسليم الدائري `j = (i + 1) % n`.',
+    ar: 'البداية: `waiting[0..3] = false` و `lock = false`. خلّي كذا process تطلب الـ CS، وبعدين خرّج اللي جوه وشوف الدور بيتسلّم إزاي `j = (i + 1) % n`.',
   },
 })
 
@@ -477,7 +477,7 @@ function BoundedTab({ isArabic }: { isArabic: boolean }) {
             lastScan: `scanned ${visited.join(' → ')} → j == i`,
             log: {
               en: `\`P${i}\` exits: cyclic scan wrapped back to \`j == ${i}\` (no process waiting), so \`P${i}\` releases \`lock = false\`.`,
-              ar: `خروج \`P${i}\`: المسح الدائري عاد إلى \`j == ${i}\` (لا أحد ينتظر)، فتفتح القفل \`lock = false\`.`,
+              ar: `\`P${i}\` خرجت: لفينا ورجعنا لـ \`j == ${i}\` (محدش مستني)، فـ \`lock = false\`.`,
             },
           }
         }
@@ -489,7 +489,7 @@ function BoundedTab({ isArabic }: { isArabic: boolean }) {
           lastScan: `j = (${i}+1)%${N} → hit P${j} → waiting[${j}] = false`,
           log: {
             en: `\`P${i}\` exits: cyclic scan hits \`waiting[${j}] == true\`, keeps \`lock = true\`, and sets **\`waiting[${j}] = false\`** — handing CS straight to \`P${j}\` (guaranteed wait ≤ \`n − 1\`).`,
-            ar: `خروج \`P${i}\`: المسح الدائري يجد \`waiting[${j}] == true\`، فيبقي \`lock = true\` ويضبط **\`waiting[${j}] = false\`** لتسليم الـ CS مباشرةً إلى \`P${j}\` (أقصى انتظار \`n − 1\`).`,
+            ar: `\`P${i}\` خرجت: لفينا ولقينا \`waiting[${j}] == true\`، فالـ \`lock\` فضل \`true\` وخلّينا **\`waiting[${j}] = false\`** عشان الـ CS تروح لـ \`P${j}\` على طول (أقصى انتظار \`n − 1\`).`,
           },
         }
       }
@@ -502,7 +502,7 @@ function BoundedTab({ isArabic }: { isArabic: boolean }) {
           lastScan: `test_and_set(&lock) → false`,
           log: {
             en: `\`P${i}\` sets \`waiting[${i}] = true\`, calls \`test_and_set(&lock)\` → gets \`false\`, clears \`waiting[${i}] = false\`, and **enters CS**.`,
-            ar: `العملية \`P${i}\` تنفّذ \`test_and_set(&lock)\` فتحصل على \`false\` وتضبط \`waiting[${i}] = false\` وتدخل الـ **CS**.`,
+            ar: `الـ \`P${i}\` نفّذت \`test_and_set(&lock)\` وخدت \`false\`، فخلّت \`waiting[${i}] = false\` ودخلت الـ **CS**.`,
           },
         }
       }
@@ -513,7 +513,7 @@ function BoundedTab({ isArabic }: { isArabic: boolean }) {
         lastScan: `P${i} waiting (lock == true)`,
         log: {
           en: `\`P${i}\` sets \`waiting[${i}] = true\` and waits in \`while (waiting[${i}] && key)\` until the cyclic scanner hands it the turn.`,
-          ar: `العملية \`P${i}\` تضبط \`waiting[${i}] = true\` وتنتظر حتى يصلها الدور عبر المسح الدائري.`,
+          ar: `الـ \`P${i}\` خلّت \`waiting[${i}] = true\` ومستنية دورها.`,
         },
       }
     })
@@ -527,7 +527,7 @@ function BoundedTab({ isArabic }: { isArabic: boolean }) {
       lastScan: 'P0 in CS · P2, P3 waiting',
       log: {
         en: '`P0` is in CS while `P2` and `P3` are waiting (`waiting = [F, F, T, T]`). Click **Exit P0** now: the scan skips `P1` (`false`) and hands CS directly to **`P2`**!',
-        ar: 'العملية `P0` داخل الـ CS بينما `P2` و`P3` تنتظران (`waiting = [F, F, T, T]`). اضغط **Exit P0** الآن: سيتخطى المسح `P1` ويسلّم الـ CS مباشرةً إلى **`P2`**!',
+        ar: 'الـ `P0` في الـ CS و `P2` و `P3` مستنيين (`waiting = [F, F, T, T]`). دوس **Exit P0**: هنعدّي `P1` ونسلّم الـ CS لـ **`P2`** على طول!',
       },
     })
   }
@@ -543,11 +543,11 @@ function BoundedTab({ isArabic }: { isArabic: boolean }) {
         <div className="flex flex-wrap gap-1.5">
           <button type="button" className="btn btn-secondary btn-sm inline-flex items-center gap-1.5" onClick={runHandoffDemo}>
             <RefreshCw className="h-3.5 w-3.5 text-teal-neon" aria-hidden="true" />
-            <BilingualLabel en="Cyclic Handoff Setup" ar="تجهيز التسليم الدائري" isArabic={isArabic} />
+            <BilingualLabel en="Cyclic Handoff Setup" ar="جهّز الدور" isArabic={isArabic} />
           </button>
           <button type="button" className="btn btn-ghost btn-sm inline-flex items-center gap-1.5" onClick={() => setState(freshBounded())}>
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <BilingualLabel en="Reset" ar="إعادة" isArabic={isArabic} />
+            <BilingualLabel en="Reset" ar="من الأول" isArabic={isArabic} />
           </button>
         </div>
       </div>
@@ -612,7 +612,7 @@ export function PetersonHardwareLabVisual({ title, hint }: { title: LText; hint?
 
   const tabs: Array<{ id: TabId; en: string; ar: string; icon: typeof ShieldCheck }> = [
     { id: 'peterson', en: "Peterson's Solution", ar: 'حل Peterson', icon: ShieldCheck },
-    { id: 'atomic', en: 'TAS / CAS Atomic Lock', ar: 'أقفال TAS و CAS', icon: Cpu },
+    { id: 'atomic', en: 'TAS / CAS Atomic Lock', ar: 'الـ TAS والـ CAS', icon: Cpu },
     { id: 'bounded', en: 'Bounded-Waiting TAS', ar: 'حل Bounded-Waiting', icon: RefreshCw },
   ]
 
@@ -622,7 +622,7 @@ export function PetersonHardwareLabVisual({ title, hint }: { title: LText; hint?
       hint={
         hint ?? {
           en: "Step through Peterson's tie-break, trigger starvation on simple TAS/CAS locks, and trace the cyclic bounded-waiting handoff.",
-          ar: 'تتبّع كسر التعادل في Peterson، وشاهد غياب الـ bounded waiting في TAS/CAS، ثم جرّب التسليم الدائري المضمون.',
+          ar: 'جرّب لما الاتنين يوصلوا مع بعض في Peterson، والـ starvation في TAS/CAS، والدور المضمون بـ `waiting[n]`.',
         }
       }
     >

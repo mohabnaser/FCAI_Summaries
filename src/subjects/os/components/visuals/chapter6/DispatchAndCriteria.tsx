@@ -17,34 +17,34 @@ interface DispatchStep {
 const dispatchSteps: DispatchStep[] = [
   {
     stage: 0,
-    title: { en: '1 · Short-term scheduler picks P1 & stops P0', ar: '1 · الـ Short-term scheduler يختار P1 ويوقف P0' },
+    title: { en: '1 · Short-term scheduler picks P1 & stops P0', ar: '1 · الـ short-term scheduler بيختار P1 ويوقف P0' },
     detail: {
       en: 'P0 leaves the CPU (blocks, yields, or is preempted). The **short-term scheduler** selects P1 from the ready queue and hands over to the **dispatcher**.',
-      ar: 'تترك `P0` المعالج (بطلب I/O أو انتهاء الشريحة أو مقاطعة). يختار **الـ short-term scheduler** العملية `P1` من الـ `ready queue` ويسلّم المهمة إلى **الـ dispatcher**.',
+      ar: 'الـ `P0` سابت الـ CPU (I/O أو الـ quantum خلص أو preemption). الـ **short-term scheduler** بيختار `P1` من الـ ready queue ويسلّم للـ **dispatcher**.',
     },
   },
   {
     stage: 1,
-    title: { en: '2 · Switch context (save PCB0, restore PCB1)', ar: '2 · تبديل السياق (حفظ PCB0 واستعادة PCB1)' },
+    title: { en: '2 · Switch context (save PCB0, restore PCB1)', ar: '2 · الـ context switch (نحفظ PCB0 ونحمّل PCB1)' },
     detail: {
       en: 'First job of the dispatcher: save P0’s registers and program counter into `PCB0`, then reload P1’s saved state from `PCB1`. **No user instructions run during this gap.**',
-      ar: 'أول مهام الـ dispatcher: حفظ سجلات `P0` والـ `PC` داخل `PCB0`، ثم تحميل الحالة المحفوظة لـ `P1` من `PCB1`. **لا تُنفَّذ أي تعليمات للمستخدم خلال هذا الفاصل.**',
+      ar: 'أول شغل للـ dispatcher: يحفظ registers و PC بتوع `P0` في `PCB0`، ويحمّل حالة `P1` من `PCB1`. **مفيش أي user code بيشتغل في الوقت ده.**',
     },
   },
   {
     stage: 2,
-    title: { en: '3 · Switch to user mode', ar: '3 · الانتقال إلى User Mode' },
+    title: { en: '3 · Switch to user mode', ar: '3 · نروح user mode' },
     detail: {
       en: 'Second job of the dispatcher: flip the hardware **mode bit** from kernel mode (`0`) back to **user mode (`1`)** so P1 runs safely without privileged access.',
-      ar: 'ثاني مهام الـ dispatcher: تغيير الـ **mode bit** من وضع النواة (`0`) إلى **user mode (`1`)** لضمان تشغيل `P1` بأمان دون صلاحيات مميزة.',
+      ar: 'تاني شغل: يغيّر الـ **mode bit** من kernel (`0`) لـ **user mode (`1`)** عشان `P1` تشتغل من غير صلاحيات الـ kernel.',
     },
   },
   {
     stage: 3,
-    title: { en: '4 · Jump to user PC → P1 resumes execution', ar: '4 · القفز إلى PC المستخدم ← استئناف تنفيذ P1' },
+    title: { en: '4 · Jump to user PC → P1 resumes execution', ar: '4 · نروح للـ PC ← P1 تكمّل' },
     detail: {
       en: 'Third job of the dispatcher: jump to the proper location in P1’s user program to restart it. The entire gap from stopping P0 to starting P1 is **dispatch latency**.',
-      ar: 'ثالث مهام الـ dispatcher: القفز للموضع الصحيح داخل برنامج `P1` لاستئنافه. إجمالي الزمن من إيقاف `P0` حتى بدء `P1` هو **dispatch latency**.',
+      ar: 'تالت شغل: يروح للمكان الصح في برنامج `P1` عشان يكمّل. وكل الوقت من ما `P0` وقفت لحد ما `P1` بدأت هو الـ **dispatch latency**.',
     },
   },
 ]
@@ -52,35 +52,35 @@ const dispatchSteps: DispatchStep[] = [
 const metricInfo: Record<MetricKey, { title: string; titleAr: string; formula: string; value: string; tone: string; note: LText }> = {
   tat: {
     title: 'Turnaround Time (TAT)',
-    titleAr: 'زمن الدورة الكلي (TAT)',
+    titleAr: 'الـ turnaround (TAT)',
     formula: 'TAT = Finish − Arrival = 16 − 2',
     value: '14 ms',
     tone: 'cyan',
     note: {
       en: '**Turnaround time** spans the entire stay of P1 in the system: from **Arrival (`t = 2`)** all the way to **Finish (`t = 16`)**, combining both ready-queue waiting (`8 ms`) and CPU bursts (`6 ms`).',
-      ar: 'يمتد **الـ Turnaround time** طوال بقاء `P1` في النظام: من **الوصول (`t = 2`)** حتى **الانتهاء (`t = 16`)**، جامعًا وقت الانتظار في الـ ready queue (`8 ms`) ووقت التنفيذ (`6 ms`).',
+      ar: 'الـ **turnaround time** هو كل الوقت اللي `P1` قعدته في النظام: من ما **وصلت (`t = 2`)** لحد ما **خلصت (`t = 16`)**، يعني الانتظار (`8 ms`) + التنفيذ (`6 ms`).',
     },
   },
   wt: {
     title: 'Waiting Time (WT)',
-    titleAr: 'زمن الانتظار (WT)',
+    titleAr: 'الـ waiting (WT)',
     formula: 'WT = Finish − (Arrival + Burst) = 16 − (2 + 6)',
     value: '8 ms',
     tone: 'amber',
     note: {
       en: 'Notice P1 waits **twice** in the ready queue: `2 → 5` (`3 ms`) before starting, and `8 → 13` (`5 ms`) while preempted. Total **WT = 3 + 5 = 8 ms** = `Finish − (Arrival + Burst)`. Using `FirstStart − Arrival` gives `3 ms`, which misses the second wait!',
-      ar: 'لاحظ أن `P1` انتظرت **مرتين** في الـ ready queue: من `2 → 5` (`3 ms`) قبل أول تشغيل، ومن `8 → 13` (`5 ms`) أثناء المقاطعة. المجموع **WT = 3 + 5 = 8 ms** = `Finish − (Arrival + Burst)`. استخدام `FirstStart − Arrival` يعطي `3 ms` فقط ويُغفل الانتظار الثاني!',
+      ar: 'الـ `P1` استنت **مرتين** في الـ ready queue: من `2 → 5` (`3 ms`) قبل أول مرة، ومن `8 → 13` (`5 ms`) بعد ما اتقطعت. **WT = 3 + 5 = 8 ms** = `Finish − (Arrival + Burst)`. لو استخدمت `FirstStart − Arrival` هتطلع `3 ms` بس وتنسى المرة التانية!',
     },
   },
   rt: {
     title: 'Response Time (RT)',
-    titleAr: 'زمن الاستجابة (RT)',
+    titleAr: 'الـ response (RT)',
     formula: 'RT = FirstStart − Arrival = 5 − 2',
     value: '3 ms',
     tone: 'teal',
     note: {
       en: '**Response time** measures only the delay from **Arrival (`t = 2`)** until P1 gets the CPU for the **first time (`t = 5`)** to produce its first response — ignoring later preemptions.',
-      ar: 'يقيس **الـ Response time** فقط المدة من **الوصول (`t = 2`)** حتى حصول `P1` على الـ CPU **لأول مرة (`t = 5`)** لإنتاج أول استجابة — متجاهلًا أي مقاطعات لاحقة.',
+      ar: 'الـ **response time** بس من ما `P1` **وصلت (`t = 2`)** لحد ما خدت الـ CPU **أول مرة (`t = 5`)**، ومبيبصش على أي حاجة بعد كده.',
     },
   },
 }
@@ -103,15 +103,15 @@ export function DispatchAndCriteriaVisual({ title, hint }: { title: LText; hint?
       hint={
         hint ?? {
           en: 'Step through the dispatcher’s 3-step handover, then switch tabs to see why WT ≠ RT on preemptive timelines.',
-          ar: 'تتبّع خطوات تسليم الـ dispatcher الثلاث، ثم بدّل التبويب لترى بصريًا لماذا يختلف WT عن RT عند حدوث مقاطعة.',
+          ar: 'امشي مع الـ 3 خطوات بتوع الـ dispatcher، وبعدين بدّل وشوف ليه الـ WT غير الـ RT لو حصل preemption.',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-2" role="tablist" aria-label="Dispatcher and criteria modes">
         {(
           [
-            { id: 'dispatcher' as const, en: 'Dispatcher & Dispatch Latency', ar: 'الـ Dispatcher وزمن Dispatch Latency' },
-            { id: 'metrics' as const, en: 'Preemptive Timeline: TAT vs WT vs RT', ar: 'المخطط الزمني: TAT مقابل WT مقابل RT' },
+            { id: 'dispatcher' as const, en: 'Dispatcher & Dispatch Latency', ar: 'الـ dispatcher' },
+            { id: 'metrics' as const, en: 'Preemptive Timeline: TAT vs WT vs RT', ar: 'الـ TAT والـ WT والـ RT على الرسم' },
           ] as const
         ).map((item) => (
           <button

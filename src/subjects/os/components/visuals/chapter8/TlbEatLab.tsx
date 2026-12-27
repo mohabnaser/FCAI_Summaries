@@ -24,7 +24,7 @@ export function TlbEatLabVisual({ title, hint }: { title: LText; hint?: LText })
       hint={
         hint ?? {
           en: 'Toggle TLB Hit vs Miss on the hardware diagram, then slide α, m, and ε to compute Effective Access Time.',
-          ar: 'بدّل بين TLB Hit و TLB Miss على الدائرة، ثم حرّك قيم `α` و `m` و `ε` لحساب زمن الوصول الفعلي `EAT`.',
+          ar: 'بدّل بين TLB hit و TLB miss، وبعدين حرّك `α` و `m` و `ε` واحسب الـ `EAT`.',
         }
       }
     >
@@ -34,12 +34,12 @@ export function TlbEatLabVisual({ title, hint }: { title: LText; hint?: LText })
             {
               id: 'hit' as const,
               en: `TLB Hit — 1 Memory Access (${hitTime} ns)`,
-              ar: `TLB Hit — وصول واحد للذاكرة (${hitTime} ns)`,
+              ar: `TLB hit: مرة memory واحدة (${hitTime} ns)`,
             },
             {
               id: 'miss' as const,
               en: `TLB Miss — 2 Memory Accesses (${missTime} ns)`,
-              ar: `TLB Miss — وصولان للذاكرة (${missTime} ns)`,
+              ar: `TLB miss: مرتين memory (${missTime} ns)`,
             },
           ] as const
         ).map((item) => (
@@ -229,7 +229,7 @@ export function TlbEatLabVisual({ title, hint }: { title: LText; hint?: LText })
         <BilingualProse
           text={{
             en: `Without a TLB, every access costs **2 memory accesses** (\`${2 * memNs} ns\`). With TLB hit ratio \`α = ${alphaPct}%\`, \`EAT = (${memNs}+${tlbNs})×${alpha.toFixed(2)} + (${2 * memNs}+${tlbNs})×${(1 - alpha).toFixed(2)} = ${eat.toFixed(1)} ns\`.`,
-            ar: `بدون الـ TLB يحتاج كل وصول **وصولين للذاكرة** (\`${2 * memNs} ns\`). أما مع نسبة إصابة \`α = ${alphaPct}%\` فينخفض زمن الوصول الفعلي إلى **\`${eat.toFixed(1)} ns\`** فقط!`,
+            ar: `من غير TLB كل access محتاج **مرتين memory** (\`${2 * memNs} ns\`). ومع \`α = ${alphaPct}%\` الـ EAT بيبقى **\`${eat.toFixed(1)} ns\`**.`,
           }}
           className="text-[0.88rem]"
         />

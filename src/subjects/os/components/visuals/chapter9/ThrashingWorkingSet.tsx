@@ -47,15 +47,15 @@ export function ThrashingWorkingSetVisual({ title, hint }: { title: LText; hint?
       hint={
         hint ?? {
           en: 'Drag the multiprogramming slider past the peak to trigger Thrashing, or slide the Working-Set window Δ.',
-          ar: 'حرّك مؤشر تعدد البرامج بعد القمة لترى انهيار الـ `Thrashing`، أو حرّك نافذة الـ `Working Set (Δ)`.',
+          ar: 'زوّد الـ degree of multiprogramming بعد القمة وشوف الـ thrashing، أو حرّك الـ working-set window (Δ).',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-2" role="tablist" aria-label="Thrashing and working set tabs">
         {(
           [
-            { id: 'thrashing' as const, en: 'Thrashing Curve & PFF Bounds', ar: 'منحنى الـ Thrashing وحدود PFF' },
-            { id: 'workingset' as const, en: 'Working-Set Window (Δ) Explorer', ar: 'مستكشف نافذة الـ Working Set (Δ)' },
+            { id: 'thrashing' as const, en: 'Thrashing Curve & PFF Bounds', ar: 'الـ thrashing والـ PFF' },
+            { id: 'workingset' as const, en: 'Working-Set Window (Δ) Explorer', ar: 'الـ working set (Δ)' },
           ] as const
         ).map((item) => (
           <button
@@ -130,16 +130,16 @@ export function ThrashingWorkingSetVisual({ title, hint }: { title: LText; hint?
                 pffState === 'high'
                   ? {
                       en: '**Thrashing triggered (`D = Σ WSS_i > m`):** Processes spend more time paging than executing, so CPU utilization plunges! **Fix:** Reduce degree of multiprogramming (suspend/swap out a process) and raise frames for remaining processes (PFF above upper bound → allocate more frames).',
-                      ar: '**حدوث الـ Thrashing (`D > m`):** تقضي العمليات وقتها في تبديل الصفحات بدل التنفيذ فتنهار كفاءة المعالج! **الحل:** تقليل تعدد البرامج عبر تعليق/إخراج عملية (`suspend / swap out`) وإعطاء إطاراتها لباقي العمليات.',
+                      ar: '**Thrashing (`D > m`):** الـ processes بتقضي وقتها في الـ paging بدل التنفيذ والـ CPU utilization بيقع! **الحل:** نقلل الـ multiprogramming، يعني نوقف أو نعمل swap out لـ process وندّي الـ frames بتاعتها للباقي.',
                     }
                   : pffState === 'low'
                     ? {
                         en: '**Low multiprogramming (PFF below lower bound):** Page-fault rate is very low and spare frames sit idle — the OS can remove excess frames from processes and safely admit more processes to raise CPU utilization.',
-                        ar: '**تعدد برامج منخفض (PFF أقل من الحد الأدنى):** معدل أخطاء الصفحات منخفض جدًا وتوجد إطارات فائضة — يمكن تقليل إطارات العملية وإدخال عمليات جديدة لرفع استغلال المعالج.',
+                        ar: '**عدد processes قليل (الـ PFF تحت الحد):** الـ page-fault rate قليل جدًا وفيه frames زيادة، فينفع ناخد frames وندخّل processes جديدة عشان الـ CPU utilization يزيد.',
                       }
                     : {
                         en: '**Optimal operating window (`D ≤ m`):** Every running process holds its active **locality** in RAM, keeping page-fault frequency between the PFF lower and upper bounds with peak CPU utilization.',
-                        ar: '**النطاق المثالي (`D ≤ m`):** تحتفظ كل عملية بمجموعة صفحاتها النشطة (**locality**) في الذاكرة، فيبقى معدل الأخطاء داخل حدود الـ `PFF` مع أقصى استغلال للمعالج.',
+                        ar: '**أحسن وضع (`D ≤ m`):** كل process الـ **locality** بتاعتها في الـ memory، فالـ page-fault rate بين الحدين والـ CPU utilization في أعلاه.',
                       }
               }
               className="text-[0.88rem]"

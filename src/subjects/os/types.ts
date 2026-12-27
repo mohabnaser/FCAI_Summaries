@@ -517,7 +517,7 @@ export type Question =
   | MatrixQuestion
   | GanttBuildQuestion
 
-export type QuizKind = 'section' | 'final' | 'bookmarks'
+export type QuizKind = 'section' | 'final' | 'bookmarks' | 'exam'
 
 export interface Quiz {
   id: string
@@ -527,6 +527,8 @@ export interface Quiz {
   title: string
   description: string
   questionIds: string[]
+  /** Printed question numbers of a full exam paper, parallel to `questionIds`. */
+  questionLabels?: string[]
 }
 
 export interface ExamMeta {

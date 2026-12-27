@@ -22,11 +22,11 @@ export const section2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A trap (or exception) is a software-generated interrupt caused either by an error (such as division by zero or invalid memory access) or by a user request for an OS service (a system call).',
-      ar: 'الـ trap أو الـ exception هو interrupt مولّد من الـ software بسبب خطأ (مثل القسمة على صفر) أو طلب مستخدم لخدمة من الـ OS (system call).',
+      ar: 'الـ trap أو الـ exception هو interrupt جاي من الـ software، بسبب error (زي القسمة على صفر) أو لأن المستخدم طالب خدمة من الـ OS (system call).',
     },
     takeaway: {
       en: 'Hardware interrupt = from device; Trap/exception = software-generated (error or system call).',
-      ar: 'الـ hardware interrupt من جهاز، والـ trap من الـ software بسبب خطأ أو system call.',
+      ar: 'الـ hardware interrupt جاي من جهاز، والـ trap جاي من الـ software بسبب error أو system call.',
     },
   },
   {
@@ -78,13 +78,13 @@ export const section2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The exact textbook term for the initial program loaded at power-up or reboot is bootstrap program (stored in ROM or EPROM firmware).',
-      ar: 'المصطلح الدقيق في الكتاب لأول برنامج بيشتغل عند فتح الجهاز هو bootstrap program.',
+      ar: 'الاسم المظبوط في الكتاب لأول برنامج بيشتغل لما الجهاز يفتح هو bootstrap program.',
     },
     optionNotes: {
-      a: { en: 'Informal wording, not the precise textbook term.', ar: 'صياغة غير دقيقة.' },
-      b: { en: 'Common synonym, but the textbook specifically defines “bootstrap program”.', ar: 'مرادف شائع، لكن الكتاب بيستخدم bootstrap program.' },
-      c: { en: 'Not a standard OS term for this role.', ar: 'مش مصطلح قياسي في الكورس.' },
-      d: { en: 'Correct: bootstrap program is the exact course term.', ar: 'صح: bootstrap program هو المصطلح المعتمد.' },
+      a: { en: 'Informal wording, not the precise textbook term.', ar: 'الاسم مش دقيق.' },
+      b: { en: 'Common synonym, but the textbook specifically defines “bootstrap program”.', ar: 'اسم مشهور ليه، بس الكتاب بيستخدم bootstrap program.' },
+      c: { en: 'Not a standard OS term for this role.', ar: 'مش مصطلح مستخدم في الكورس.' },
+      d: { en: 'Correct: bootstrap program is the exact course term.', ar: 'صح: bootstrap program هو الاسم المستخدم.' },
     },
     takeaway: {
       en: 'Initial program at power-up = bootstrap program.',
@@ -111,17 +111,17 @@ export const section2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A trap/exception is a software-generated interrupt caused by an error (or by a user request such as a system call). Hardware interrupts come from devices.',
-      ar: 'الـ trap أو الـ exception هو interrupt مولّد من الـ software بسبب خطأ أو طلب مستخدم (system call).',
+      ar: 'الـ trap أو الـ exception هو interrupt جاي من الـ software بسبب error أو طلب من المستخدم (system call).',
     },
     optionNotes: {
       a: { en: 'Hardware interrupts come from device controllers, not traps.', ar: 'ده وصف الـ hardware interrupt.' },
-      b: { en: 'Correct: software-generated interrupt.', ar: 'صح: interrupt مولّد من الـ software.' },
+      b: { en: 'Correct: software-generated interrupt.', ar: 'صح: interrupt جاي من الـ software.' },
       c: { en: '“User generated” misses errors and is not the defining category.', ar: 'مش التصنيف الصح لأن الأخطاء كمان بتعمل traps.' },
-      d: { en: 'Incorrect because (b) matches the definition.', ar: 'غلط لأن (b) صحيحة.' },
+      d: { en: 'Incorrect because (b) matches the definition.', ar: 'غلط لأن (b) صح.' },
     },
     takeaway: {
       en: 'Trap/exception = software-generated interrupt.',
-      ar: 'الـ trap = interrupt مولّد من الـ software.',
+      ar: 'الـ trap = interrupt جاي من الـ software.',
     },
   },
   {
@@ -148,13 +148,13 @@ export const section2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'System boot is the process of loading the OS kernel into main memory (via the bootstrap program) and starting its execution.',
-      ar: 'الـ system boot هي عملية تحميل نظام التشغيل في الـ main memory وبدء تشغيله.',
+      ar: 'الـ system boot هو تحميل الـ OS في الـ main memory وتشغيله.',
     },
     optionNotes: {
       a: { en: 'Correct: booting loads the OS into RAM and starts it.', ar: 'صح: الـ system boot هو التحميل والتشغيل.' },
-      b: { en: 'System generation configures/builds an OS for specific hardware (covered in Chapter 2).', ar: 'الـ system generation تخصيص وبناء النظام للعتاد (في شابتر 2).' },
-      c: { en: 'Initialization is only one step inside booting.', ar: 'خطوة واحدة فقط جوه عملية الـ boot.' },
-      d: { en: 'Opposite of starting the OS.', ar: 'عكس التشغيل.' },
+      b: { en: 'System generation configures/builds an OS for specific hardware (covered in Chapter 2).', ar: 'الـ system generation هو بناء OS مناسب للـ hardware (في شابتر 2).' },
+      c: { en: 'Initialization is only one step inside booting.', ar: 'دي خطوة واحدة بس من الـ boot.' },
+      d: { en: 'Opposite of starting the OS.', ar: 'ده عكس التشغيل.' },
     },
     takeaway: {
       en: 'System boot = loading the OS into memory and starting it.',
@@ -178,10 +178,10 @@ export const section2Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'False. RAM is volatile and empty at power-on. The bootstrap program is stored in nonvolatile ROM or EPROM (firmware).',
-      ar: 'غلط. الـ RAM متطايرة وبتكون فاضية أول ما الجهاز يفتح؛ الـ bootstrap program متخزن في ROM أو EPROM (firmware).',
+      ar: 'غلط. الـ RAM volatile وبتكون فاضية أول ما الجهاز يفتح. الـ bootstrap program متخزن في ROM أو EPROM (firmware).',
     },
     optionNotes: {
-      true: { en: 'Incorrect: RAM loses its contents when power turns off.', ar: 'غلط: الـ RAM بتتمسح عند فصل الكهربا.' },
+      true: { en: 'Incorrect: RAM loses its contents when power turns off.', ar: 'غلط: الـ RAM بتتمسح لما الكهربا تقطع.' },
       false: { en: 'Correct: stored in ROM or EPROM (firmware), not RAM.', ar: 'صح: متخزن في ROM/EPROM مش RAM.' },
     },
     takeaway: {
@@ -203,7 +203,7 @@ export const section2Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'True. After initializing hardware registers, device controllers, and memory, the bootstrap program locates the OS kernel and loads it into main memory.',
-      ar: 'صح. بعد تهيئة الـ hardware، الـ bootstrap program بيلاقي الـ kernel ويحمّله في الـ memory.',
+      ar: 'صح. بعد ما يجهّز الـ hardware، الـ bootstrap program بيلاقي الـ kernel ويحمّله في الـ memory.',
     },
     optionNotes: {
       true: { en: 'Correct: locating and loading the kernel is the bootstrap program’s main job.', ar: 'صح: دي المهمة الأساسية للـ bootstrap.' },
@@ -211,7 +211,7 @@ export const section2Questions: Question[] = [
     },
     takeaway: {
       en: 'Bootstrap initializes hardware, then locates and loads the kernel.',
-      ar: 'الـ bootstrap يهيّئ الجهاز ثم يلاقي ويحمّل الـ kernel.',
+      ar: 'الـ bootstrap بيجهّز الجهاز، وبعدين يلاقي الـ kernel ويحمّله.',
     },
   },
   {
@@ -228,15 +228,15 @@ export const section2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. Device controllers operate independently on their local buffers while the CPU executes instructions, competing only for memory cycles over the common bus.',
-      ar: 'صح. أجهزة الـ I/O والـ CPU بيقدروا يشتغلوا بالتوازي (concurrently) لأن كل device controller شغّال على الـ local buffer بتاعه.',
+      ar: 'صح. الـ I/O devices والـ CPU بيقدروا يشتغلوا في نفس الوقت (concurrently)، لأن كل device controller عنده الـ local buffer بتاعه.',
     },
     optionNotes: {
       true: { en: 'Correct: I/O controllers and the CPU execute concurrently.', ar: 'صح: بيشتغلوا في نفس الوقت.' },
-      false: { en: 'Incorrect: concurrency between CPU and I/O devices is a core rule of computer-system operation.', ar: 'غلط: التشغيل المتوازي قاعدة أساسية.' },
+      false: { en: 'Incorrect: concurrency between CPU and I/O devices is a core rule of computer-system operation.', ar: 'غلط: شغلهم مع بعض قاعدة أساسية.' },
     },
     takeaway: {
       en: 'I/O devices and the CPU execute concurrently.',
-      ar: 'أجهزة الـ I/O والـ CPU يعملان بالتوازي.',
+      ar: 'الـ I/O devices والـ CPU بيشتغلوا في نفس الوقت.',
     },
   },
   {
@@ -253,15 +253,15 @@ export const section2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. The CPU moves data in both directions — from/to main memory to/from local buffers (output goes RAM → buffer; input goes buffer → RAM).',
-      ar: 'غلط. الـ CPU بينقل البيانات في الاتجاهين (من وإلى الـ main memory والـ local buffers) — في الإخراج من الـ RAM للـ buffer وفي الإدخال من الـ buffer للـ RAM.',
+      ar: 'غلط. الـ CPU بينقل الـ data في الاتجاهين بين الـ main memory والـ local buffers: في الـ output من الـ RAM للـ buffer، وفي الـ input من الـ buffer للـ RAM.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: “only from ... to ...” ignores input transfers from local buffers back to RAM.', ar: 'غلط: كلمة only تجاهلت الإدخال من الـ buffer للـ RAM.' },
-      false: { en: 'Correct: CPU transfers data both ways (RAM ↔ local buffers).', ar: 'صح: النقل بيتم في الاتجاهين.' },
+      true: { en: 'Incorrect: “only from ... to ...” ignores input transfers from local buffers back to RAM.', ar: 'غلط: كلمة only نسيت الـ input من الـ buffer للـ RAM.' },
+      false: { en: 'Correct: CPU transfers data both ways (RAM ↔ local buffers).', ar: 'صح: النقل في الاتجاهين.' },
     },
     takeaway: {
       en: 'CPU moves data both ways: from/to main memory ↔ local buffers.',
-      ar: 'الـ CPU ينقل البيانات في الاتجاهين بين الـ RAM والـ local buffers.',
+      ar: 'الـ CPU بينقل الـ data في الاتجاهين بين الـ RAM والـ local buffers.',
     },
   },
   {
@@ -282,15 +282,15 @@ export const section2Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'True. Two standard approaches handle multiple interrupts: (1) disable interrupts while an interrupt is being processed (other pending interrupts wait until re-enabled), or (2) define interrupt priorities so higher-priority interrupts can preempt lower-priority ones.',
-      ar: 'صح. أحد الأسلوبين الأساسيين للتعامل مع تعدد الـ interrupts هو تعطيل كل الـ interrupts أثناء معالجة الـ interrupt الحالي (والأسلوب التاني هو الأولويات priorities).',
+      ar: 'صح. لما ييجي كذا interrupt، فيه طريقتين: نقفل كل الـ interrupts لحد ما نخلص الحالي، أو نستخدم priorities.',
     },
     optionNotes: {
-      true: { en: 'Correct: disabling interrupts during ISR execution is one of the two textbook approaches.', ar: 'صح: تعطيل المقاطعات أثناء المعالجة أسلوب قياسي.' },
-      false: { en: 'Incorrect: disabling interrupts is a valid sequential approach to multiple interrupts.', ar: 'غلط: ده فعلًا أحد الأسلوبين المعتمدين.' },
+      true: { en: 'Correct: disabling interrupts during ISR execution is one of the two textbook approaches.', ar: 'صح: قفل الـ interrupts وقت المعالجة طريقة معروفة.' },
+      false: { en: 'Incorrect: disabling interrupts is a valid sequential approach to multiple interrupts.', ar: 'غلط: دي فعلًا واحدة من الطريقتين.' },
     },
     takeaway: {
       en: 'Multiple interrupts: either disable interrupts during handling, or use interrupt priorities.',
-      ar: 'تعدد الـ interrupts: إما تعطيلها أثناء المعالجة أو استخدام الأولويات.',
+      ar: 'لو فيه كذا interrupt: نقفلهم وقت المعالجة، أو نستخدم priorities.',
     },
   },
   {
@@ -319,27 +319,27 @@ export const section2Questions: Question[] = [
         id: 'hw-source',
         partId: 'interrupt',
         required: true,
-        label: { en: 'Interrupt is hardware-generated', ar: 'الـ interrupt صادر من الـ hardware' },
+        label: { en: 'Interrupt is hardware-generated', ar: 'الـ interrupt جاي من الـ hardware' },
         anyOf: ['hardware', 'device', 'controller', 'external'],
       },
       {
         id: 'hw-purpose',
         partId: 'interrupt',
-        label: { en: 'Interrupt calls handler/ISR or signals I/O completion (avoids polling)', ar: 'يستدعي ISR أو يعلن انتهاء الـ I/O بدون polling' },
+        label: { en: 'Interrupt calls handler/ISR or signals I/O completion (avoids polling)', ar: 'بينادي الـ ISR أو بيقول إن الـ I/O خلص، من غير polling' },
         anyOf: ['handler', 'isr', 'i o', 'io', 'polling', 'service routine', 'resume', 'return*'],
       },
       {
         id: 'sw-source',
         partId: 'trap',
         required: true,
-        label: { en: 'Trap is software-generated', ar: 'الـ trap مولّد من الـ software' },
+        label: { en: 'Trap is software-generated', ar: 'الـ trap جاي من الـ software' },
         anyOf: ['software', 'program', 'instruction'],
       },
       {
         id: 'sw-causes',
         partId: 'trap',
         required: true,
-        label: { en: 'Trap caused by an error or a system call / OS request', ar: 'سببه خطأ برمجي أو system call' },
+        label: { en: 'Trap caused by an error or a system call / OS request', ar: 'سببه error أو system call' },
         anyOf: ['error*', 'divide', 'division', 'zero', 'arithmetic', 'system call*', 'syscall*', 'os routine*', 'user request', 'exception'],
       },
     ],
@@ -356,11 +356,11 @@ export const section2Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'Keep it crisp for full marks: state clearly that an interrupt is hardware-generated (e.g., signaling I/O completion via an ISR so the CPU avoids polling), while a trap is software-generated (catching errors like divide-by-zero or calling OS routines via system calls).',
-      ar: 'عشان تاخد الدرجة الكاملة ببساطة: اذكر نقطتين واضحتين — الـ interrupt صادر من الـ hardware (زي انتهاء الـ I/O وبينادي ISR وبيغني عن الـ polling)، أما الـ trap فمولّد من الـ software (بسبب خطأ زي القسمة على صفر أو system call لطلب خدمة من الـ OS).',
+      ar: 'للدرجة الكاملة اكتب نقطتين: الـ interrupt جاي من الـ hardware (زي I/O خلص، وبينادي الـ ISR، وبيوفّر علينا الـ polling). والـ trap جاي من الـ software (بسبب error زي القسمة على صفر، أو system call بيطلب خدمة من الـ OS).',
     },
     takeaway: {
       en: 'Interrupt = hardware signal (I/O, timer). Trap = software interrupt (error or system call).',
-      ar: 'الـ interrupt من الـ hardware، والـ trap من الـ software (خطأ أو system call).',
+      ar: 'الـ interrupt من الـ hardware، والـ trap من الـ software (error أو system call).',
     },
   },
   {
@@ -376,7 +376,7 @@ export const section2Questions: Question[] = [
     parts: [
       {
         id: 'purpose',
-        label: { en: 'Purpose of interrupts', ar: 'الهدف من الـ interrupts' },
+        label: { en: 'Purpose of interrupts', ar: 'الـ interrupts لازمتها إيه' },
       },
       {
         id: 'diff',
@@ -384,7 +384,7 @@ export const section2Questions: Question[] = [
       },
       {
         id: 'purposely',
-        label: { en: 'Can traps be generated purposely by a user program? If so, why?', ar: 'هل يمكن لبرنامج المستخدم توليد trap عمدًا؟ ولماذا؟' },
+        label: { en: 'Can traps be generated purposely by a user program? If so, why?', ar: 'هل الـ user program يقدر يعمل trap بقصد؟ وليه؟' },
       },
     ],
     modelAnswer:
@@ -394,7 +394,7 @@ export const section2Questions: Question[] = [
         id: 'purpose-notify',
         partId: 'purpose',
         required: true,
-        label: { en: 'Purpose: notify CPU of events / I/O completion without polling', ar: 'الهدف: تنبيه الـ CPU بالأحداث/انتهاء الـ I/O وتفادي الـ polling' },
+        label: { en: 'Purpose: notify CPU of events / I/O completion without polling', ar: 'لازمتها: تقول للـ CPU إن فيه حدث أو I/O خلص، من غير polling' },
         anyOf: ['notif*', 'signal*', 'i o', 'io', 'polling', 'event*', 'transfer*', 'handler', 'isr', 'attention', 'overlap', 'concurren*'],
       },
       {
@@ -415,7 +415,7 @@ export const section2Questions: Question[] = [
         id: 'purposely-yes',
         partId: 'purposely',
         required: true,
-        label: { en: 'Yes, user programs can generate traps purposely', ar: 'نعم يمكن للبرنامج توليد trap عمدًا' },
+        label: { en: 'Yes, user programs can generate traps purposely', ar: 'أيوه، البرنامج يقدر يعمل trap بقصد' },
         anyOf: ['yes', 'can', 'true', 'purposely', 'intentionally'],
         forbid: ['no', 'cannot', 'never', 'false'],
       },
@@ -423,7 +423,7 @@ export const section2Questions: Question[] = [
         id: 'purposely-syscall',
         partId: 'purposely',
         required: true,
-        label: { en: 'Purpose: request OS services via system calls', ar: 'السبب: طلب خدمات الـ OS عبر الـ system calls' },
+        label: { en: 'Purpose: request OS services via system calls', ar: 'السبب: يطلب خدمات الـ OS بالـ system calls' },
         anyOf: ['system call*', 'syscall*', 'os service*', 'operating system service*', 'kernel service*', 'os routine*', 'privileged'],
       },
     ],
@@ -437,11 +437,11 @@ export const section2Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Answer each of the three questions directly: (1) interrupts signal the CPU asynchronously (e.g., I/O done) to avoid polling; (2) interrupts are hardware-generated while traps are software-generated; (3) YES — a user program purposely triggers a trap when executing a system call to invoke OS services.',
-      ar: 'جاوب على التلات أجزاء بشكل مباشر ومختصر: (1) الـ interrupts بتنبّه الـ CPU بالأحداث (زي انتهاء الـ I/O) فتغني عن الـ polling؛ (2) الـ interrupt من الـ hardware والـ trap من الـ software؛ (3) نعم، برنامج المستخدم بيولّد trap عمدًا لما ينادي system call لطلب خدمة من الـ OS.',
+      ar: 'جاوب على التلات أجزاء باختصار: (1) الـ interrupts بتنبّه الـ CPU بالأحداث (زي I/O خلص) فمش محتاجين polling. (2) الـ interrupt من الـ hardware والـ trap من الـ software. (3) أيوه، الـ user program بيعمل trap بقصد لما ينادي system call يطلب بيه خدمة من الـ OS.',
     },
     takeaway: {
       en: 'User programs purposely generate traps via system calls to enter the kernel safely.',
-      ar: 'برامج المستخدم بتعمل traps عمدًا عبر الـ system calls لطلب خدمات الـ OS.',
+      ar: 'الـ user programs بتعمل traps بقصد عن طريق الـ system calls عشان تطلب خدمات الـ OS.',
     },
   },
 ]

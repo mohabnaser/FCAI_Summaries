@@ -62,7 +62,7 @@ export function PageReplacementLabVisual({ title, hint }: { title: LText; hint?:
       hint={
         hint ?? {
           en: 'Switch algorithms, toggle frame count (try 3 vs 4 frames on the Belady string!), and watch Faults vs Replacements.',
-          ar: 'بدّل الخوارزميات وعدد الإطارات (جرّب 3 مقابل 4 إطارات على سلسلة Belady!) ولاحظ الفرق بين `Page Faults` و `Page Replacements`.',
+          ar: 'بدّل الـ algorithm وعدد الـ frames (جرّب 3 و 4 على الـ Belady string!) وشوف الفرق بين page faults و page replacements.',
         }
       }
     >
@@ -112,7 +112,7 @@ export function PageReplacementLabVisual({ title, hint }: { title: LText; hint?:
             { id: 'fifo' as const, label: 'FIFO' },
             { id: 'lru' as const, label: 'LRU' },
             { id: 'opt' as const, label: 'Optimal (OPT)' },
-            { id: 'compare' as const, label: isArabic ? 'Compare all · مقارنة الكل' : 'Compare all' },
+            { id: 'compare' as const, label: isArabic ? 'Compare all · قارن الكل' : 'Compare all' },
           ] as const
         ).map((item) => (
           <button
@@ -248,7 +248,7 @@ export function PageReplacementLabVisual({ title, hint }: { title: LText; hint?:
         <BilingualProse
           text={{
             en: '**Crucial distinction:** **Page Faults** count every miss (`F` initial fills + `R` replacements), whereas **Page Replacements** count **only** faults that evict an existing page (`R = Faults − initial empty frames filled`).',
-            ar: '**فرق محوري جدًا:** عدد الـ **Page Faults** يشمل كل أخطاء الصفحات (بما فيها ملء الإطارات الفارغة الأولى `k` + عمليات الاستبدال `R`)، بينما **Page Replacements** تحسب **عمليات الإحلال فقط** (`R = Faults − k`).',
+            ar: '**فرق مهم جدًا:** الـ **page faults** بتعدّ كل مرة الـ page مش موجودة (أول `k` frames فاضية + الـ `R` replacements)، والـ **page replacements** بتعدّ **الطرد بس** (`R = Faults − k`).',
           }}
           className="text-[0.88rem]"
         />

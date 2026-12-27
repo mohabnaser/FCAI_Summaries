@@ -15,11 +15,11 @@ export const section6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A process is a program in execution. A program is a passive entity stored on disk; a process is an active entity with a program counter, registers, and allocated resources.',
-      ar: 'الـ process هي برنامج قيد التنفيذ (program in execution)؛ البرنامج كيان ساكن (passive) أما الـ process فكيان نشط (active).',
+      ar: 'الـ process هي برنامج شغّال (program in execution). الـ program نفسه passive (ملف)، أما الـ process فـ active.',
     },
     takeaway: {
       en: 'Program = passive; process = active program in execution.',
-      ar: 'البرنامج ساكن (passive)، والـ process برنامج قيد التنفيذ (active).',
+      ar: 'الـ program = passive، والـ process = program شغّال (active).',
     },
   },
   {
@@ -37,15 +37,15 @@ export const section6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. A single-threaded process has one program counter (PC), whereas a multi-threaded process has ONE program counter PER THREAD — never a single common PC shared by all threads.',
-      ar: 'غلط. الـ single-threaded process ليها PC واحد، أما الـ multi-threaded process فليها program counter مستقل لكل thread — مش PC واحد مشترك.',
+      ar: 'غلط. الـ single-threaded process عندها PC واحد، أما الـ multi-threaded process فكل thread فيها ليه program counter لوحده، مش واحد مشترك.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: threads execute independently and each needs its own PC.', ar: 'غلط: كل thread بينفّذ مساره ومحتاج PC خاص بيه.' },
+      true: { en: 'Incorrect: threads execute independently and each needs its own PC.', ar: 'غلط: كل thread ماشي في طريقه ومحتاج PC خاص بيه.' },
       false: { en: 'Correct: a multi-threaded process has one program counter per thread.', ar: 'صح: لكل thread الـ PC الخاص بيه.' },
     },
     takeaway: {
       en: 'Multi-threaded process = one program counter per thread (NOT a common PC).',
-      ar: 'في الـ multi-threaded process لكل thread الـ PC الخاص بيه مش مشترك.',
+      ar: 'في الـ multi-threaded process كل thread ليه PC خاص بيه.',
     },
   },
   {
@@ -63,15 +63,15 @@ export const section6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. Creating and deleting both user and system processes is the first listed OS responsibility in process management.',
-      ar: 'صح. إنشاء وحذف كلٍ من الـ user processes والـ system processes من المهام الأساسية لنظام التشغيل في إدارة العمليات.',
+      ar: 'صح. إن الـ OS يعمل ويمسح الـ user processes والـ system processes ده من شغله الأساسي في الـ process management.',
     },
     optionNotes: {
       true: { en: 'Correct: the OS manages both user and system processes.', ar: 'صح: الـ OS مسؤول عن الـ user والـ system processes معًا.' },
-      false: { en: 'Incorrect: process creation and deletion for both user and system processes are core OS duties.', ar: 'غلط: دي من المهام الأساسية للـ OS.' },
+      false: { en: 'Incorrect: process creation and deletion for both user and system processes are core OS duties.', ar: 'غلط: ده من الشغل الأساسي للـ OS.' },
     },
     takeaway: {
       en: 'OS process management creates & deletes both user and system processes.',
-      ar: 'نظام التشغيل ينشئ ويحذف الـ user والـ system processes معًا.',
+      ar: 'الـ OS بيعمل ويمسح الـ user والـ system processes.',
     },
   },
 ]

@@ -26,36 +26,36 @@ export const chapter6Meta: ChapterMeta = {
     'The CPU–I/O burst cycle, preemptive and nonpreemptive scheduling, the dispatcher and scheduling criteria; FCFS, SJF, SRTF, priority, round robin, and multilevel queues; multiprocessor scheduling; and the four algorithm evaluation methods.',
   lede: {
     en: 'Who gets the CPU next, and why: scheduling criteria, seven algorithms with interactive Gantt charts, multiple-processor scheduling, and the four evaluation methods with Little’s formula.',
-    ar: 'من يحصل على المعالج ولماذا: معايير الجدولة ومعادلاتها، 7 خوارزميات بمخططات Gantt تفاعلية، جدولة المعالجات المتعددة، وطرق التقييم الأربع مع قانون Little.',
+    ar: 'مين ياخد الـ CPU وليه: الـ criteria والمعادلات، و7 algorithms بـ Gantt charts، والـ multiple-processor scheduling، و4 طرق تقييم مع Little’s formula.',
   },
   checklist: [
     {
       en: 'Four decision points: (1) `running → waiting` and (4) `terminated` are nonpreemptive; (2) `running → ready` and (3) `waiting → ready` are preemptive. Dispatch latency = time to stop one process and start another.',
-      ar: 'نقاط القرار الأربع: `running → waiting` و `terminated` غير استباقية (`nonpreemptive`)، بينما `running → ready` و `waiting → ready` استباقية (`preemptive`). والـ `dispatch latency` هو زمن إيقاف عملية وتشغيل أخرى.',
+      ar: 'الـ 4 decision points: `running → waiting` و `terminated` هما nonpreemptive، و `running → ready` و `waiting → ready` هما preemptive. والـ dispatch latency هو وقت إيقاف process وتشغيل التانية.',
     },
     {
       en: 'Core formulas: `Turnaround = Finish − Arrival`, `Waiting = Finish − (Arrival + Burst)`, `Response = FirstStart − Arrival`. Never use `FirstStart − Arrival` as Waiting Time in SRTF or RR!',
-      ar: 'المعادلات الأساسية: `Turnaround = Finish − Arrival` و `Waiting = Finish − (Arrival + Burst)` و `Response = FirstStart − Arrival`. ولا تستخدم `FirstStart − Arrival` كـ Waiting Time في SRTF أو RR.',
+      ar: 'المعادلات: `Turnaround = Finish − Arrival` و `Waiting = Finish − (Arrival + Burst)` و `Response = FirstStart − Arrival`. ومتستخدمش `FirstStart − Arrival` كـ waiting time في الـ SRTF أو الـ RR.',
     },
     {
       en: 'Maximize CPU utilization & throughput; minimize turnaround, waiting, and response time (response ends at the FIRST response, not final output).',
-      ar: 'نعظّم الـ CPU utilization والـ throughput، ونقلّل الـ turnaround والـ waiting والـ response time (ينتهي الـ response عند أول استجابة لا اكتمال المخرجات).',
+      ar: 'عايزين الـ CPU utilization والـ throughput يزيدوا، والـ turnaround والـ waiting والـ response يقلّوا (الـ response لحد أول رد مش آخر output).',
     },
     {
       en: 'FCFS causes the convoy effect (never starvation); SJF/SRTF is optimal for minimum average waiting time (SRTF preempts strictly on `<`, never `<=`); Priority suffers starvation cured by Aging.',
-      ar: 'تسبب `FCFS` ظاهرة `convoy effect` لا `starvation`؛ وتُعد `SJF/SRTF` المثلى لأقل متوسط انتظار (`SRTF` تقاطع بشرط `<` الصارم)؛ وتعاني `Priority` من `starvation` ويُعالج بـ `Aging`.',
+      ar: 'الـ FCFS بيعمل convoy effect (مش starvation). والـ SJF/SRTF هو الـ optimal لأقل average waiting time (الـ SRTF بيقطع بشرط `<`). والـ Priority بيعمل starvation وحلها الـ aging.',
     },
     {
       en: 'Round Robin powers time-sharing and best interactive response: `occurrences = ⌈Bi / q⌉`, `q → ∞` becomes FCFS, decreasing `q` too far decreases efficiency via context-switch overhead; state your same-instant tie rule.',
-      ar: 'تُستخدم `Round Robin` للمشاركة الزمنية وأفضل استجابة: عدد الشرائح `⌈Bi / q⌉`، وكِبر `q` يحولها لـ FCFS، وصِغر `q` يخفض الكفاءة بسبب تبديلات السياق؛ واذكر قاعدة التعادل بوضوح.',
+      ar: 'الـ Round Robin للـ time-sharing وأحسن response time: عدد المرات `⌈Bi / q⌉`، و `q` الكبير بيبقى FCFS، والصغير بيقلل الكفاءة. واكتب القاعدة لو حاجتين في نفس اللحظة.',
     },
     {
       en: 'MLQ uses permanent queues (fixed priority can starve; smaller `q` top / larger `q` bottom); MLFQ lets processes move between queues (aging); multiple CPUs enable load sharing, and SMP private queues need load balancing.',
-      ar: 'تستخدم `MLQ` طوابير دائمة (الأولوية الثابتة قد تسبب starvation)؛ وتسمح `MLFQ` بالانتقال بين الطوابير؛ وتتيح المعالجات المتعددة `load sharing` وتحتاج طوابير `SMP` الخاصة إلى `load balancing`.',
+      ar: 'الـ `MLQ` فيها queues ثابتة (والـ fixed priority ممكن starvation)، والـ `MLFQ` فيها انتقال بين الـ queues. ومع كذا CPU فيه load sharing، والـ private queues في الـ `SMP` محتاجة load balancing.',
     },
     {
       en: 'Four evaluation methods: define criteria first, then Deterministic modeling, Queueing models (`n = λ × W` Little’s formula), Simulation (trace tapes), and Implementation — know pros and cons of each.',
-      ar: 'طرق التقييم الأربع: تحديد المعايير أولًا، ثم `Deterministic modeling`، و `Queueing models` (قانون Little `n = λ × W`)، و `Simulation` (`trace tapes`)، و `Implementation` — مع مميزات وعيوب كل طريقة.',
+      ar: 'التقييم: نحدد الـ criteria الأول، وبعدين Deterministic modeling أو Queueing models (`n = λ × W`) أو Simulation (`trace tapes`) أو Implementation، ولكل واحدة مميزات وعيوب.',
     },
   ],
   slideCount: 45,

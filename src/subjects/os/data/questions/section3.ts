@@ -16,7 +16,7 @@ export const section3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. Multiprocessors share the computer bus and usually also share the clock, memory, and peripheral devices — not separate ones.',
-      ar: 'غلط. الـ multiprocessor systems بتشارك الـ computer bus وغالبًا بتشارك كمان الـ clock والـ memory والـ peripheral devices — مش منفصلين.',
+      ar: 'غلط. الـ multiprocessor systems بتشارك الـ computer bus، وغالبًا كمان الـ clock والـ memory والـ peripheral devices، مش كل واحد لوحده.',
     },
     optionNotes: {
       true: { en: 'Incorrect: multiprocessors share bus, clock, memory, and peripherals.', ar: 'غلط: الموارد دي مشتركة مش منفصلة.' },
@@ -41,15 +41,15 @@ export const section3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. The most common multiple-processor systems use symmetric multiprocessing (SMP), where all processors are equal peers performing all OS tasks.',
-      ar: 'غلط. النوع الأكثر شيوعًا في أنظمة المعالجات المتعددة هو Symmetric Multiprocessing (SMP) مش asymmetric.',
+      ar: 'غلط. النوع المنتشر أكتر في الـ multiprocessor systems هو Symmetric Multiprocessing (SMP) مش الـ asymmetric.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: asymmetric (boss–worker) is less common than SMP.', ar: 'غلط: الـ asymmetric أقل شيوعًا.' },
-      false: { en: 'Correct: Symmetric Multiprocessing (SMP) is the most common.', ar: 'صح: الـ SMP هو الأكثر شيوعًا.' },
+      true: { en: 'Incorrect: asymmetric (boss–worker) is less common than SMP.', ar: 'غلط: الـ asymmetric أقل انتشارًا.' },
+      false: { en: 'Correct: Symmetric Multiprocessing (SMP) is the most common.', ar: 'صح: الـ SMP هو المنتشر أكتر.' },
     },
     takeaway: {
       en: 'Most common multiprocessor design = Symmetric Multiprocessing (SMP).',
-      ar: 'النوع الأكثر شيوعًا = Symmetric Multiprocessing (SMP).',
+      ar: 'المنتشر أكتر = Symmetric Multiprocessing (SMP).',
     },
   },
   {
@@ -69,7 +69,7 @@ export const section3Questions: Question[] = [
       },
       {
         id: 'types',
-        label: { en: 'Main types of multiprocessor systems', ar: 'الأنواع الرئيسية لأنظمة الـ multiprocessors' },
+        label: { en: 'Main types of multiprocessor systems', ar: 'أنواع الـ multiprocessor systems' },
       },
       {
         id: 'diff',
@@ -77,7 +77,7 @@ export const section3Questions: Question[] = [
       },
       {
         id: 'efficient',
-        label: { en: 'Which is more efficient and why?', ar: 'أيهما أكثر كفاءة ولماذا؟' },
+        label: { en: 'Which is more efficient and why?', ar: 'مين فيهم أكفأ وليه؟' },
       },
     ],
     modelAnswer:
@@ -87,21 +87,21 @@ export const section3Questions: Question[] = [
         id: 'adv-throughput',
         partId: 'advantages',
         required: true,
-        label: { en: 'Advantage 1: Increased throughput', ar: 'الميزة 1: زيادة الـ throughput' },
+        label: { en: 'Advantage 1: Increased throughput', ar: 'الميزة 1: throughput أعلى' },
         anyOf: ['throughput', 'more work', 'faster'],
       },
       {
         id: 'adv-economy',
         partId: 'advantages',
         required: true,
-        label: { en: 'Advantage 2: Economy of scale (lower cost)', ar: 'الميزة 2: Economy of scale (توفير التكلفة)' },
+        label: { en: 'Advantage 2: Economy of scale (lower cost)', ar: 'الميزة 2: Economy of scale (أوفر)' },
         anyOf: ['economy', 'cost', 'cheap*', 'scale'],
       },
       {
         id: 'adv-reliability',
         partId: 'advantages',
         required: true,
-        label: { en: 'Advantage 3: Increased reliability (graceful degradation / fault tolerance)', ar: 'الميزة 3: زيادة الاعتمادية (reliability)' },
+        label: { en: 'Advantage 3: Increased reliability (graceful degradation / fault tolerance)', ar: 'الميزة 3: reliability أعلى' },
         anyOf: ['reliab*', 'graceful', 'fault toleran*', 'fail*'],
       },
       {
@@ -122,14 +122,14 @@ export const section3Questions: Question[] = [
         id: 'diff-chip',
         partId: 'diff',
         required: true,
-        label: { en: 'Multicore puts multiple cores on a single chip', ar: 'الـ multicore يضع عدة cores على شريحة واحدة' },
+        label: { en: 'Multicore puts multiple cores on a single chip', ar: 'الـ multicore بيحط كذا core على chip واحدة' },
         anyOf: ['single chip', 'one chip', 'same chip', 'on chip'],
       },
       {
         id: 'eff-multicore',
         partId: 'efficient',
         required: true,
-        label: { en: 'Multicore is more efficient (faster on-chip communication)', ar: 'الـ multicore أكفأ لأن التواصل داخل الشريحة أسرع' },
+        label: { en: 'Multicore is more efficient (faster on-chip communication)', ar: 'الـ multicore أكفأ لأن الكلام جوه الـ chip أسرع' },
         allOf: [
           ['multicore', 'multi core'],
           ['on chip', 'same chip', 'faster', 'communication', 'power'],
@@ -147,11 +147,11 @@ export const section3Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'This 8-mark question checks 4 clean points: (1) T·E·R advantages (throughput, economy of scale, reliability); (2) AMP vs SMP; (3) multicore = multiple cores on one chip; (4) multicore is more efficient because on-chip communication is faster than between-chip communication.',
-      ar: 'السؤال ده من 8 درجات وبيتصحح على 4 نقط واضحة: (1) المميزات التلاتة (Throughput، Economy of scale، Reliability)؛ (2) النوعين AMP وSMP؛ (3) الـ multicore يعني عدة cores على شريحة واحدة؛ (4) الـ multicore أكفأ لأن التواصل داخل الشريحة أسرع من التواصل بين الشرائح.',
+      ar: 'السؤال ده من 8 درجات وبيتصحح على 4 نقط: (1) المميزات التلاتة (Throughput، Economy of scale، Reliability). (2) النوعين AMP و SMP. (3) الـ multicore يعني كذا core على chip واحدة. (4) الـ multicore أكفأ لأن التواصل جوه الـ chip أسرع من التواصل بين الـ chips.',
     },
     takeaway: {
       en: 'T·E·R advantages + AMP/SMP + Multicore = single chip (more efficient: faster on-chip communication).',
-      ar: 'المميزات التلاتة + AMP/SMP + الـ multicore على شريحة واحدة وأكفأ بسبب سرعة التواصل داخل الشريحة.',
+      ar: 'المميزات التلاتة + AMP/SMP + الـ multicore على chip واحدة وأكفأ لأن التواصل جوه الـ chip أسرع.',
     },
   },
 ]

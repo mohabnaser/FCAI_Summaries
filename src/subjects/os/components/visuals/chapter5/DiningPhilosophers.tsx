@@ -43,16 +43,16 @@ const fresh = (strategy: Strategy): Table => ({
     strategy === 'asymmetric'
       ? {
           en: '**Asymmetric order:** odd philosophers (`P1`, `P3`) pick **left → right**; even philosophers (`P0`, `P2`, `P4`) pick **right → left**. Circular wait is broken.',
-          ar: '**الترتيب غير المتماثل (Asymmetric):** الفلاسفة الفرديون (`P1`, `P3`) يلتقطون **اليسار ثم اليمين**، والزوجيون (`P0`, `P2`, `P4`) يلتقطون **اليمين ثم اليسار** فتتكسر دائرة الانتظار.',
+          ar: '**Asymmetric:** الفردي (`P1` و `P3`) بياخد **الشمال وبعدين اليمين**، والزوجي (`P0` و `P2` و `P4`) بياخد **اليمين وبعدين الشمال**، فالدايرة بتتكسر.',
         }
       : strategy === 'max4'
         ? {
             en: '**At most 4 philosophers seated:** `P4` waits away from the table while 5 chopsticks remain available — at least one seated philosopher can always acquire both chopsticks.',
-            ar: '**جلوس 4 فلاسفة على الأكثر:** يغادر `P4` الطاولة فتبقى 5 عيدان لـ 4 فلاسفة فقط — وبالتالي يضمن فيلسوف واحد على الأقل الحصول على العودين دون Deadlock.',
+            ar: '**4 بالكتير:** `P4` قام من الترابيزة، فبقى 5 chopsticks لـ 4 philosophers، وأكيد واحد هياخد 2 ومفيش deadlock.',
           }
         : {
             en: 'All 5 philosophers are thinking (`chopstick[0..4] = 1`). Click any philosopher to execute their next `wait()`/`signal()`.',
-            ar: 'الفلاسفة الخمسة في حالة تفكير (`chopstick[0..4] = 1`). اضغط على أي فيلسوف لتنفيذ خطوته التالية.',
+            ar: 'الخمسة بيفكروا (`chopstick[0..4] = 1`). دوس على أي philosopher عشان ياخد خطوته الجاية.',
           },
 })
 
@@ -75,13 +75,13 @@ function stepPhilosopher(table: Table, i: number, strategy: Strategy): LText {
   if (!isSeated(i, strategy)) {
     return {
       en: `\`P${i}\` is waiting away from the table (at most 4 seated simultaneously).`,
-      ar: `الفيلسوف \`P${i}\` منتظر خارج الطاولة (قاعدة 4 فلاسفة على الأكثر).`,
+      ar: `الـ \`P${i}\` مستني بره الترابيزة (قاعدة 4 بالكتير).`,
     }
   }
   if (table.waitingFor[i] !== null) {
     return {
       en: `\`P${i}\` is blocked on \`chopstick[${table.waitingFor[i]}]\`.`,
-      ar: `الفيلسوف \`P${i}\` متوقف (\`blocked\`) بانتظار \`chopstick[${table.waitingFor[i]}]\`.`,
+      ar: `الـ \`P${i}\` واقف (\`blocked\`) ومستني \`chopstick[${table.waitingFor[i]}]\`.`,
     }
   }
   const phase = table.phase[i]
@@ -91,13 +91,13 @@ function stepPhilosopher(table: Table, i: number, strategy: Strategy): LText {
     table.phase[i] = 'thinking'
     return {
       en: `\`P${i}\` signals both chopsticks and returns to thinking.`,
-      ar: `الفيلسوف \`P${i}\` ينفّذ \`signal\` للعودين ويعود للتفكير.`,
+      ar: `الـ \`P${i}\` عمل \`signal\` للاتنين ورجع يفكر.`,
     }
   }
   const pickingFirst = phase === 'thinking'
   const k = pickingFirst ? firstStick(i, strategy) : secondStick(i, strategy)
   const sideEn = k === left(i) ? 'left' : 'right'
-  const sideAr = k === left(i) ? 'الأيسر' : 'الأيمن'
+  const sideAr = k === left(i) ? 'الشمال' : 'اليمين'
 
   if (table.holder[k] === null) {
     table.holder[k] = i
@@ -105,17 +105,17 @@ function stepPhilosopher(table: Table, i: number, strategy: Strategy): LText {
     return table.phase[i] === 'eating'
       ? {
           en: `\`P${i}\` picks up \`chopstick[${k}]\` (${sideEn}) — holds both and **eats**.`,
-          ar: `الفيلسوف \`P${i}\` يلتقط \`chopstick[${k}]\` (${sideAr}) — أصبح يملك العودين و**يأكل**.`,
+          ar: `الـ \`P${i}\` خد \`chopstick[${k}]\` (${sideAr})، بقى معاه الاتنين و**بياكل**.`,
         }
       : {
           en: `\`P${i}\`: \`wait(chopstick[${k}])\` — picks up its ${sideEn} chopstick first.`,
-          ar: `\`P${i}\`: ينفّذ \`wait(chopstick[${k}])\` ويلتقط العود ${sideAr} أولًا.`,
+          ar: `الـ \`P${i}\`: عمل \`wait(chopstick[${k}])\` وخد اللي على ${sideAr} الأول.`,
         }
   }
   table.waitingFor[i] = k
   return {
     en: `\`P${i}\`: \`wait(chopstick[${k}])\` — held by \`P${table.holder[k]}\`, so \`P${i}\` **blocks**.`,
-    ar: `\`P${i}\`: ينفّذ \`wait(chopstick[${k}])\` — محجوز لدى \`P${table.holder[k]}\`، فيتوقف (**blocks**).`,
+    ar: `الـ \`P${i}\`: عمل \`wait(chopstick[${k}])\`، بس هي مع \`P${table.holder[k]}\`، فوقف (**blocks**).`,
   }
 }
 
@@ -154,16 +154,16 @@ export function DiningPhilosophersVisual({ title, hint }: { title: LText; hint?:
         strategy === 'asymmetric'
           ? {
               en: `Odd philosophers picked left→right and even picked right→left. **No deadlock:** ${eaters.map((e) => `\`${e}\``).join(' and ')} acquired both chopsticks and are eating!`,
-              ar: `الفرديون التقطوا يسار←يمين والزوجيون يمين←يسار. **لا يوجد Deadlock:** ${eaters.map((e) => `\`${e}\``).join(' و ')} حصلوا على العودين ويأكلون الآن!`,
+              ar: `الفردي خد شمال←يمين والزوجي يمين←شمال. **مفيش deadlock:** ${eaters.map((e) => `\`${e}\``).join(' و ')} معاهم الاتنين وبياكلوا!`,
             }
           : strategy === 'max4'
             ? {
                 en: `All 4 seated philosophers grabbed their left chopstick, leaving \`chopstick[4]\` free for \`P3\`! **No deadlock:** \`P3\` eats and will release both sticks for its neighbours.`,
-                ar: `الفلاسفة الـ 4 التقطوا العود الأيسر فبقي \`chopstick[4]\` حرًا لـ \`P3\`! **لا يوجد Deadlock:** \`P3\` يأكل الآن وسيحرّر العودين لجاريه.`,
+                ar: `الأربعة خدوا اللي على الشمال، و \`chopstick[4]\` فضلت فاضية لـ \`P3\`! **مفيش deadlock:** \`P3\` بياكل وهيسيب الاتنين لجيرانه.`,
               }
             : {
                 en: 'All five ran `wait(chopstick[i])` first, then `wait(chopstick[(i + 1) % 5])` — every chopstick is held and everyone waits forever.',
-                ar: 'الخمسة نفّذوا `wait(chopstick[i])` أولًا ثم `wait(chopstick[(i + 1) % 5])` — كل عود محجوز والجميع ينتظر للأبد.',
+                ar: 'الخمسة عملوا `wait(chopstick[i])` الأول وبعدين `wait(chopstick[(i + 1) % 5])`. كل chopstick مع حد والكل مستني للأبد.',
               }
       return draft
     })
@@ -185,15 +185,15 @@ export function DiningPhilosophersVisual({ title, hint }: { title: LText; hint?:
       hint={
         hint ?? {
           en: 'Compare the naive semaphore loop (deadlock) against two deadlock-free remedies: Asymmetric (odd L→R, even R→L) and Max 4 Seated.',
-          ar: 'قارن الحل الأساسي (يسبّب Deadlock) بحلَّين آمنين: الترتيب غير المتماثل (فردي L→R وزوجي R→L) أو جلوس 4 فلاسفة فقط.',
+          ar: 'قارن الحل العادي (ممكن deadlock) بحلين آمنين: asymmetric (الفردي L→R والزوجي R→L)، أو 4 بالكتير.',
         }
       }
     >
       <div className="mb-4 flex flex-wrap items-center gap-1.5" role="group" aria-label="Chopstick acquisition strategy" dir="ltr">
         {[
           { id: 'naive' as const, en: 'Naive (all L→R)', ar: 'العادي', icon: Users, activeTone: 'border-rose-neon/55 bg-rose-neon/12 text-rose-neon' },
-          { id: 'asymmetric' as const, en: 'Asymmetric (odd L→R)', ar: 'غير متماثل', icon: ShieldCheck, activeTone: 'border-teal-neon/55 bg-teal-neon/12 text-teal-neon' },
-          { id: 'max4' as const, en: 'Max 4 Seated', ar: '4 فلاسفة كحد أقصى', icon: UserMinus, activeTone: 'border-cyan-neon/55 bg-cyan-neon/12 text-cyan-neon' },
+          { id: 'asymmetric' as const, en: 'Asymmetric (odd L→R)', ar: 'بترتيب مختلف', icon: ShieldCheck, activeTone: 'border-teal-neon/55 bg-teal-neon/12 text-teal-neon' },
+          { id: 'max4' as const, en: 'Max 4 Seated', ar: '4 بالكتير', icon: UserMinus, activeTone: 'border-cyan-neon/55 bg-cyan-neon/12 text-cyan-neon' },
         ].map((item) => {
           const Icon = item.icon
           const active = strategy === item.id
@@ -210,7 +210,7 @@ export function DiningPhilosophersVisual({ title, hint }: { title: LText; hint?:
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{item.en}</span>
-              {isArabic ? (
+              {isArabic && /[\u0600-\u06FF]/.test(item.ar) ? (
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">
@@ -366,7 +366,7 @@ export function DiningPhilosophersVisual({ title, hint }: { title: LText; hint?:
               {isArabic ? (
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
-                  <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">الجميع يلتقط</span>
+                  <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">كله ياخد</span>
                 </>
               ) : null}
             </button>
@@ -376,7 +376,7 @@ export function DiningPhilosophersVisual({ title, hint }: { title: LText; hint?:
               {isArabic ? (
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
-                  <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">إعادة</span>
+                  <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">من الأول</span>
                 </>
               ) : null}
             </button>
@@ -390,7 +390,7 @@ export function DiningPhilosophersVisual({ title, hint }: { title: LText; hint?:
             deadlock
               ? {
                   en: '**Deadlock.** Every philosopher holds its left chopstick and waits forever for the right one held by its neighbour. Switch to **Asymmetric** or **Max 4 Seated** above to break the cycle.',
-                  ar: '**Deadlock.** كل فيلسوف يمسك العود الأيسر وينتظر الأيمن المحجوز لدى جاره إلى الأبد. جرّب التبديل إلى **Asymmetric** أو **Max 4 Seated** لكسر الدائرة.',
+                  ar: '**Deadlock.** كل واحد ماسك اللي على شماله ومستني اللي على يمينه من جاره، للأبد. بدّل لـ **Asymmetric** أو **Max 4 Seated** وشوف الدايرة تتكسر.',
                 }
               : table.log
           }

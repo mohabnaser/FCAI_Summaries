@@ -1,11 +1,13 @@
-import { AlertTriangle, Check, CheckCircle2, Flag, X, XCircle } from 'lucide-react'
+import { useState } from 'react'
+import { AlertTriangle, Check, CheckCircle2, Flag, ListChecks, XCircle } from 'lucide-react'
+import type { LText } from '../../types'
 import type { GradedQuestion } from '../../lib/quiz'
 import type { AnswerValue, GanttUserSlice } from '../../lib/grading'
 import { FeedbackText, ModelAnswerView, RichText, hasDistinctArabic } from '../ui/Text'
 import { useLanguage } from '../../context/LanguageContext'
 import { QuestionBadges, QuestionBookmarkButton, QuestionSources } from './QuestionMeta'
 import { QuestionPrompt } from './QuestionPrompt'
-import { blankLabel } from '../../lib/quiz'
+import { blankLabel, isSelfChecked } from '../../lib/quiz'
 import { cn } from '../../lib/cn'
 
 function filledAnswer(answer: AnswerValue | undefined): string | null {
@@ -277,88 +279,68 @@ function OptionBreakdown({ entry }: { entry: GradedQuestion }) {
   )
 }
 
-function ShortAnswerBreakdown({ entry }: { entry: GradedQuestion }) {
+function SelfCheckList({ entry }: { entry: GradedQuestion }) {
   const { isArabic } = useLanguage()
-  if (entry.question.type !== 'short') return null
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set())
+  const { question } = entry
+  if (question.type !== 'short') return null
 
-  if (entry.detail.criteria && entry.detail.criteria.length > 0) {
-    const criteria = entry.detail.criteria
-    const metCount = criteria.filter((c) => c.matched).length
-    return (
-      <div className="mt-3 rounded-lg border border-line-soft bg-ink-950/35 p-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-mist-400">
-            Marking rubric ({metCount}/{criteria.length} criteria met)
-          </p>
-          <span className="font-mono text-[0.72rem] text-mist-400">
-            Pass threshold: {Math.round(entry.question.passRatio * 100)}%
-            {criteria.some((c) => c.required) ? ' + all required points' : ''}
-          </span>
-        </div>
-        <ul className="mt-2.5 space-y-1.5">
-          {criteria.map((item) => (
-            <li
-              key={item.id}
+  const points: Array<{ id: string; label: LText }> = question.rubric?.length
+    ? question.rubric.map((item) => ({ id: item.id, label: item.label }))
+    : question.keywordGroups.map((group) => ({ id: group.label, label: { en: group.label } }))
+
+  const toggle = (id: string) =>
+    setTicked((previous) => {
+      const next = new Set(previous)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+
+  return (
+    <fieldset className="mt-3 rounded-lg border border-line-soft bg-ink-950/35 p-3.5">
+      <legend className="px-1 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-mist-400">
+        Check your answer ({ticked.size}/{points.length})
+      </legend>
+      <p className="text-[0.84rem] leading-relaxed text-mist-300">
+        Read the model answer, then tick each point your answer explains correctly. Using the right words is not
+        enough: check that each idea is attached to the right term.
+      </p>
+      {isArabic ? (
+        <p className="mt-1 text-[0.84rem] leading-relaxed text-mist-400" lang="ar" dir="rtl">
+          اقرا الـ model answer، وعلّم على كل نقطة إجابتك شرحتها صح. وجود الكلمة لوحده مش كفاية: اتأكد إن كل فكرة
+          مكتوبة مع المصطلح بتاعها.
+        </p>
+      ) : null}
+      <ul className="mt-2.5 space-y-1.5">
+        {points.map((point) => (
+          <li key={point.id}>
+            <label
               className={cn(
-                'flex items-start gap-2 rounded-lg border px-2.5 py-2 text-[0.86rem]',
-                item.matched
-                  ? 'border-teal-neon/30 bg-teal-neon/[0.05] text-mist-100'
-                  : 'border-rose-neon/30 bg-rose-neon/[0.04] text-mist-200',
+                'flex cursor-pointer items-start gap-2.5 rounded-lg border px-2.5 py-2 text-[0.86rem]',
+                ticked.has(point.id)
+                  ? 'border-teal-neon/35 bg-teal-neon/[0.06] text-mist-100'
+                  : 'border-line-soft bg-ink-900/30 text-mist-200',
               )}
             >
-              {item.matched ? (
-                <Check className="mt-0.5 h-4 w-4 flex-none text-teal-neon" aria-hidden="true" />
-              ) : (
-                <X className="mt-0.5 h-4 w-4 flex-none text-rose-neon" aria-hidden="true" />
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span>
-                    <RichText text={item.label.en} />
-                  </span>
-                  {item.required && !item.matched ? (
-                    <span className="badge badge-rose !py-0 !text-[0.64rem]">Required</span>
-                  ) : null}
-                </div>
-                {isArabic && hasDistinctArabic(item.label) ? (
+              <input
+                type="checkbox"
+                className="mt-1 h-4 w-4 flex-none accent-teal-neon"
+                checked={ticked.has(point.id)}
+                onChange={() => toggle(point.id)}
+              />
+              <span className="min-w-0 flex-1">
+                <RichText text={point.label.en} />
+                {isArabic && hasDistinctArabic(point.label) ? (
                   <span className="ar-inline !mt-0.5 !text-[0.82rem]" lang="ar" dir="rtl">
-                    <RichText text={item.label.ar!} rtl />
+                    <RichText text={point.label.ar!} rtl />
                   </span>
                 ) : null}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
-
-  const matched = entry.detail.matchedGroups ?? []
-  const missed = entry.detail.missedGroups ?? []
-  return (
-    <div className="mt-3 rounded-lg border border-line-soft bg-ink-950/30 p-3">
-      <p className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-mist-500">
-        Concept checks
-      </p>
-      <div className="mt-1.5 flex flex-wrap gap-1.5">
-        {matched.map((group) => (
-          <span key={group} className="badge badge-teal">
-            <Check className="h-2.5 w-2.5" aria-hidden="true" />
-            {group}
-          </span>
+              </span>
+            </label>
+          </li>
         ))}
-        {missed.map((group) => (
-          <span key={group} className="badge badge-rose">
-            <X className="h-2.5 w-2.5" aria-hidden="true" />
-            {group}
-          </span>
-        ))}
-      </div>
-      <p className="mt-2 text-[0.78rem] text-mist-500">
-        Short answers pass when they cover at least{' '}
-        {Math.round(entry.question.passRatio * 100)}% of the essential concept groups.
-      </p>
-    </div>
+      </ul>
+    </fieldset>
   )
 }
 
@@ -366,14 +348,18 @@ export function ReviewQuestion({
   entry,
   index,
   total,
+  label,
 }: {
   entry: GradedQuestion
   index: number
   total: number
+  /** Printed number on the exam paper, e.g. `Q2.3a`. */
+  label?: string
 }) {
   const { question, detail, correctAnswer } = entry
-  const scored = !question.unscored
-  const status = scored ? (detail.correct ? 'correct' : 'incorrect') : 'flagged'
+  const selfChecked = isSelfChecked(question)
+  const scored = !question.unscored && !selfChecked
+  const status = scored ? (detail.correct ? 'correct' : 'incorrect') : selfChecked ? 'self-check' : 'flagged'
 
   return (
     <article
@@ -391,7 +377,7 @@ export function ReviewQuestion({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-mist-500">
-              {index + 1} / {total}
+              {label ? `${label} · ` : ''}{index + 1} / {total}
             </span>
             <span
               className={cn(
@@ -407,6 +393,8 @@ export function ReviewQuestion({
                 <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
               ) : status === 'incorrect' ? (
                 <XCircle className="h-3 w-3" aria-hidden="true" />
+              ) : status === 'self-check' ? (
+                <ListChecks className="h-3 w-3" aria-hidden="true" />
               ) : (
                 <Flag className="h-3 w-3" aria-hidden="true" />
               )}
@@ -414,7 +402,9 @@ export function ReviewQuestion({
                 ? 'Correct'
                 : status === 'incorrect'
                   ? 'Incorrect'
-                  : 'Review only'}
+                  : status === 'self-check'
+                    ? 'Self-check'
+                    : 'Review only'}
             </span>
             {detail.earnedRatio !== undefined &&
             !detail.correct &&
@@ -439,7 +429,7 @@ export function ReviewQuestion({
           <QuestionPrompt prompt={question.prompt} />
         </div>
 
-        {!scored ? (
+        {question.unscored ? (
           <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-neon/25 bg-amber-neon/[0.05] p-2.5">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-none text-amber-neon" aria-hidden="true" />
             <p className="text-[0.8rem] leading-relaxed text-mist-300">
@@ -482,7 +472,7 @@ export function ReviewQuestion({
         </div>
 
         <OptionBreakdown entry={entry} />
-        <ShortAnswerBreakdown entry={entry} />
+        <SelfCheckList entry={entry} />
 
         <div className="mt-4 rounded-lg border border-line-soft bg-ink-900/40 p-3.5">
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.13em] text-cyan-neon">

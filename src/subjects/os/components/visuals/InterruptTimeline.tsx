@@ -46,8 +46,8 @@ const steps = [
       ar: 'الجهاز بيخلص النقل ويبعت hardware interrupt فورًا. الـ CPU بيوقف التنفيذ ويحفظ الـ registers والـ PC وينط للـ ISR عبر الـ interrupt vector.',
     },
     note: {
-      en: 'Notice the ISR slice begins at the exact moment the transfer completes.',
-      ar: 'لاحظ إن معالجة الـ ISR بتبدأ في نفس لحظة انتهاء النقل مباشرة.',
+      en: 'Notice the ISR slice begins almost at once after the transfer completes: the CPU first finishes its current instruction.',
+      ar: 'لاحظ إن الـ ISR بيبدأ على طول تقريبًا بعد ما النقل يخلص: الـ CPU بيكمّل الـ instruction اللي في إيده الأول.',
     },
   },
   {

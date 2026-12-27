@@ -16,15 +16,15 @@ export const section8Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. The OS presents a uniform logical view of storage by abstracting physical media into files and managing mass-storage media and their controlling devices.',
-      ar: 'صح. الـ OS يقدّم رؤية منطقية موحّدة للتخزين بتجريد الوسائط الفيزيائية لملفات (files) وإدارة وسائط الـ mass storage والأجهزة المتحكمة فيها.',
+      ar: 'صح. الـ OS بيدّيك شكل واحد بسيط للتخزين: بيحوّل الـ physical media لـ files، وبيدير الـ mass storage والأجهزة اللي بتتحكم فيه.',
     },
     optionNotes: {
-      true: { en: 'Correct: the file abstraction is built over managed mass-storage media and devices.', ar: 'صح: تجريد الـ file مبني فوق إدارة وسائط وأجهزة التخزين.' },
-      false: { en: 'Incorrect: this is the exact role of storage/file-system management.', ar: 'غلط: ده بالظبط دور إدارة التخزين ونظام الملفات.' },
+      true: { en: 'Correct: the file abstraction is built over managed mass-storage media and devices.', ar: 'صح: الـ file فكرة مبنية فوق إدارة أجهزة التخزين.' },
+      false: { en: 'Incorrect: this is the exact role of storage/file-system management.', ar: 'غلط: ده بالظبط دور الـ storage management والـ file system.' },
     },
     takeaway: {
       en: 'File = uniform logical unit abstracting physical mass-storage devices.',
-      ar: 'الـ file وحدة منطقية تجرّد وسائط التخزين الفيزيائية.',
+      ar: 'الـ file هو logical unit بيخبّي تفاصيل أجهزة التخزين.',
     },
   },
 ]

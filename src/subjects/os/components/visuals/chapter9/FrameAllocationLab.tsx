@@ -25,15 +25,15 @@ export function FrameAllocationLabVisual({ title, hint }: { title: LText; hint?:
       hint={
         hint ?? {
           en: 'Calculate proportional frame shares a_i = (s_i / S) × m, or compare Global vs Local page replacement.',
-          ar: 'احسب التخصيص النسبي للإطارات `a_i = (s_i / S) × m`، أو قارن بين الاستبدال العام (`Global`) والمحلي (`Local`).',
+          ar: 'احسب الـ proportional `a_i = (s_i / S) × m`، أو قارن الـ global والـ local.',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-2" role="tablist" aria-label="Frame allocation tabs">
         {(
           [
-            { id: 'proportional' as const, en: 'Proportional & Equal Allocation', ar: 'التخصيص النسبي والمتساوي للإطارات' },
-            { id: 'scope' as const, en: 'Global vs. Local Replacement', ar: 'الاستبدال العام (Global) مقابل المحلي (Local)' },
+            { id: 'proportional' as const, en: 'Proportional & Equal Allocation', ar: 'الـ proportional والـ equal' },
+            { id: 'scope' as const, en: 'Global vs. Local Replacement', ar: 'الـ global والـ local' },
           ] as const
         ).map((item) => (
           <button
@@ -125,8 +125,8 @@ export function FrameAllocationLabVisual({ title, hint }: { title: LText; hint?:
           <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Replacement scope">
             {(
               [
-                { id: 'global' as const, en: 'Global Replacement (All Frames)', ar: 'الاستبدال العام (كل إطارات النظام)' },
-                { id: 'local' as const, en: 'Local Replacement (Own Frames Only)', ar: 'الاستبدال المحلي (إطارات العملية فقط)' },
+                { id: 'global' as const, en: 'Global Replacement (All Frames)', ar: 'global: من كل الـ frames' },
+                { id: 'local' as const, en: 'Local Replacement (Own Frames Only)', ar: 'local: من بتوعها بس' },
               ] as const
             ).map((opt) => (
               <button
@@ -192,11 +192,11 @@ export function FrameAllocationLabVisual({ title, hint }: { title: LText; hint?:
                 policy === 'global'
                   ? {
                       en: '**Global replacement:** P1 selects a victim frame from the **set of ALL frames** (can take `F4` from P2). Gives **greater overall throughput** (more common), but individual process execution time varies widely and one thrashing process can spread faults to others.',
-                      ar: '**الاستبدال العام (`Global`):** تختار العملية الضحية من **جميع إطارات النظام** (يمكنها أخذ إطار من عملية أخرى). يحقق **إنتاجية أعلى** وهو الأكثر شيوعًا، لكن أداء العملية الواحدة يتأثر بغيرها.',
+                      ar: '**Global:** الـ process بتختار الـ victim من **كل الـ frames** (ممكن تاخد من غيرها). **throughput أعلى** والأكثر استخدامًا، بس أداء الـ process بيتأثر بغيرها.',
                     }
                   : {
                       en: '**Local replacement:** P1 selects **only from its own allocated frames** (`F1–F3`). Gives **consistent per-process performance** and contains thrashing, but may underutilize idle frames owned by other processes.',
-                      ar: '**الاستبدال المحلي (`Local`):** تختار العملية الضحية من **إطاراتها المخصصة فقط**. يعطي أداءً أكثر استقرارًا ويحدّ من انتشار الـ thrashing، لكنه قد يترك إطارات أخرى غير مستغلة.',
+                      ar: '**Local:** الـ process بتختار من **الـ frames بتاعتها بس**. أداء أثبت والـ thrashing مبينتقلش لغيرها، بس ممكن frames تانية تفضل مش مستغلة.',
                     }
               }
               className="text-[0.88rem]"

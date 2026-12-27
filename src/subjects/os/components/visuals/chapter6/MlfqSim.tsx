@@ -98,16 +98,16 @@ export function MlfqSimVisual({ title, hint }: { title: LText; hint?: LText }) {
     current.remainingAfter === 0
       ? {
           en: `Job ${JOBS[current.job]} runs ${sliceLen} ms in ${LEVELS[current.level].name} and **finishes** at \`t = ${current.end}\`.`,
-          ar: `تعمل المهمة \`${JOBS[current.job]}\` لمدة ${sliceLen} ms في \`${LEVELS[current.level].name}\` **وتنتهي** عند \`t = ${current.end}\`.`,
+          ar: `الـ \`${JOBS[current.job]}\` اشتغلت ${sliceLen} ms في \`${LEVELS[current.level].name}\` و**خلصت** عند \`t = ${current.end}\`.`,
         }
       : current.level < 2
         ? {
             en: `Job ${JOBS[current.job]} exhausts its quantum (${LEVELS[current.level].quantum} ms) in ${LEVELS[current.level].name}, so it is **demoted** to ${LEVELS[current.level + 1].name} (${current.remainingAfter} ms left).`,
-            ar: `تستنفد المهمة \`${JOBS[current.job]}\` كامل الشريحة (${LEVELS[current.level].quantum} ms) في \`${LEVELS[current.level].name}\`، فتهبط إلى \`${LEVELS[current.level + 1].name}\` (متبقٍ ${current.remainingAfter} ms).`,
+            ar: `الـ \`${JOBS[current.job]}\` استهلكت الـ quantum كله (${LEVELS[current.level].quantum} ms) في \`${LEVELS[current.level].name}\`، فنزلت \`${LEVELS[current.level + 1].name}\` (باقي ${current.remainingAfter} ms).`,
           }
         : {
             en: `Job ${JOBS[current.job]} runs in \`Q2 (FCFS)\` for ${sliceLen} ms.${agingPreview ? ' With **aging**, long-waiting `Q2` jobs can be promoted back to `Q1/Q0` to prevent starvation.' : ''}`,
-            ar: `تعمل المهمة \`${JOBS[current.job]}\` في \`Q2 (FCFS)\` لمدة ${sliceLen} ms.${agingPreview ? ' ومع تفعيل **الـ aging** تُرقّى المهام المنتظرة طويلًا في `Q2` إلى `Q1/Q0` لمنع الـ starvation.' : ''}`,
+            ar: `الـ \`${JOBS[current.job]}\` شغّالة في \`Q2 (FCFS)\` لمدة ${sliceLen} ms.${agingPreview ? ' ومع الـ **aging** اللي استنت كتير في `Q2` بتطلع `Q1/Q0` عشان ميحصلش starvation.' : ''}`,
           }
 
   // Staggered tick layout so tight slices never collide
@@ -130,15 +130,15 @@ export function MlfqSimVisual({ title, hint }: { title: LText; hint?: LText }) {
       hint={
         hint ?? {
           en: 'Compare permanent MLQ (fixed priority vs 80/20 slice) with dynamic MLFQ (Q0 → Q1 → Q2 + aging).',
-          ar: 'قارن بين MLQ الدائمة (أولوية ثابتة مقابل تقسيم 80/20) و MLFQ الديناميكية (`Q0 → Q1 → Q2` مع aging).',
+          ar: 'قارن الـ MLQ (fixed priority أو 80/20) والـ MLFQ (`Q0 → Q1 → Q2` ومعاه aging).',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-2" role="tablist" aria-label="Queue architecture">
         {(
           [
-            { id: 'mlfq' as const, en: 'MLFQ — Dynamic Movement (Q0 → Q1 → Q2)', ar: 'MLFQ — انتقال ديناميكي بين الطوابير' },
-            { id: 'mlq' as const, en: 'MLQ — Fixed Priority vs 80/20 Time Slice', ar: 'MLQ — أولوية ثابتة مقابل تقسيم 80/20' },
+            { id: 'mlfq' as const, en: 'MLFQ — Dynamic Movement (Q0 → Q1 → Q2)', ar: 'MLFQ: فيه انتقال بين الـ queues' },
+            { id: 'mlq' as const, en: 'MLQ — Fixed Priority vs 80/20 Time Slice', ar: 'MLQ: ثابتة، fixed أو 80/20' },
           ] as const
         ).map((tab) => (
           <button
@@ -169,8 +169,8 @@ export function MlfqSimVisual({ title, hint }: { title: LText; hint?: LText }) {
           <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Between-queue policy">
             {(
               [
-                { id: 'fixed' as const, en: 'Fixed Priority (FG before BG)', ar: 'أولوية ثابتة (احتمال Starvation)' },
-                { id: 'slice' as const, en: 'Time Slice (80% FG · 20% BG)', ar: 'تقسيم زمني (80% أمامي · 20% خلفي)' },
+                { id: 'fixed' as const, en: 'Fixed Priority (FG before BG)', ar: 'fixed priority (ممكن starvation)' },
+                { id: 'slice' as const, en: 'Time Slice (80% FG · 20% BG)', ar: 'time slice (80% و 20%)' },
               ] as const
             ).map((p) => (
               <button
@@ -244,11 +244,11 @@ export function MlfqSimVisual({ title, hint }: { title: LText; hint?: LText }) {
                 mlqPolicy === 'fixed'
                   ? {
                       en: 'In plain **MLQ**, processes are **permanently** assigned to queues. Under **fixed priority**, background jobs suffer **starvation** whenever foreground jobs keep arriving.',
-                      ar: 'في **MLQ** العادية تُعيَّن العمليات **بشكل دائم** لطابور واحد. ومع **الأولوية الثابتة** تتعرض عمليات الـ background للـ **starvation** طالما تصل مهام foreground.',
+                      ar: 'في الـ **MLQ** العادية الـ process في queue واحدة **على طول**. ومع الـ **fixed priority** الـ background بيحصلها **starvation** طول ما الـ foreground بتوصل.',
                     }
                   : {
                       en: '**Time slicing between queues** (e.g., **80%** foreground RR, **20%** background FCFS) guarantees progress for lower queues and prevents starvation.',
-                      ar: '**التقسيم الزمني بين الطوابير** (مثل **80%** للأمامي بالـ RR و **20%** للخلفي بالـ FCFS) يضمن تقدم الطوابير السفلى ويمنع الـ starvation.',
+                      ar: 'الـ **time slice بين الـ queues** (زي **80%** foreground بـ RR و **20%** background بـ FCFS) بيضمن إن اللي تحت تمشي ومفيش starvation.',
                     }
               }
               className="text-[0.9rem]"
@@ -406,7 +406,7 @@ export function MlfqSimVisual({ title, hint }: { title: LText; hint?: LText }) {
             </div>
           </div>
 
-          <StepControls step={Math.min(step, runs.length - 1)} total={runs.length} onPrev={() => setStep((s) => Math.max(0, s - 1))} onNext={() => setStep((s) => Math.min(runs.length - 1, s + 1))} onReset={() => setStep(0)} label={isArabic ? 'الشريحة' : 'Run'} />
+          <StepControls step={Math.min(step, runs.length - 1)} total={runs.length} onPrev={() => setStep((s) => Math.max(0, s - 1))} onNext={() => setStep((s) => Math.min(runs.length - 1, s + 1))} onReset={() => setStep(0)} label={isArabic ? 'الخطوة' : 'Run'} />
 
           <div className="mt-3 rounded-xl border border-line bg-ink-850 p-3.5" aria-live="polite">
             <BilingualProse text={note} className="text-[0.92rem]" />

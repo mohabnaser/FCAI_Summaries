@@ -27,40 +27,40 @@ export const chapter3Meta: ChapterMeta = {
     'What a process is, how the OS schedules, creates and ends it, and how processes talk — shared memory, message passing and client–server channels.',
   lede: {
     en: 'The process concept, process scheduling, process creation and termination, interprocess communication through shared memory and message passing, and communication in client–server systems.',
-    ar: 'الـ process في الذاكرة وحالاتها والـ PCB، أنواع الـ schedulers والـ context switch، إنشاء وإنهاء العمليات (`fork` و`exec` و`wait` و`exit`)، التواصل بين العمليات (IPC)، وتقنيات الـ client–server الأربع.',
+    ar: 'الـ process في الـ memory والـ states والـ PCB، والـ schedulers والـ context switch، وإنشاء وإنهاء الـ processes (`fork` و `exec` و `wait` و `exit`)، والـ IPC، و4 طرق للـ client–server.',
   },
   checklist: [
     {
       en: 'Program (passive on disk) vs Process (active in memory): Text (code), Data (globals), Heap ↑ (dynamic), Stack ↓ (parameters, return addresses, local variables — never globals or PID).',
-      ar: 'الـ Program ساكن (passive على القرص) والـ Process نشطة (active): مناطقها Text (الكود)، Data (الـ globals)، Heap ↑ (حجز ديناميكي)، وStack ↓ (parameters وreturn addresses وlocals — مش globals ولا PID).',
+      ar: 'الـ program passive على الـ disk والـ process active: Text (الـ code)، و Data (globals)، و Heap ↑ (dynamic)، و Stack ↓ (parameters و return addresses و locals، مش globals ولا PID).',
     },
     {
       en: 'Five states: New, Ready (waits for CPU), Running (executing), Waiting (waits for event/I/O), Terminated; timer interrupt sends `running → ready`, I/O completion sends `waiting → ready`.',
-      ar: 'الحالات الخمس: New وReady (تنتظر الـ CPU) وRunning وWaiting (تنتظر حدثًا/I/O) وTerminated؛ انتهاء الـ quantum يرجّعها `running → ready` واكتمال الـ I/O ينقلها `waiting → ready`.',
+      ar: '5 states: New و Ready (مستنية CPU) و Running و Waiting (مستنية event/I/O) و Terminated. الـ quantum خلص → `running → ready`، والـ I/O خلص → `waiting → ready`.',
     },
     {
       en: 'PCB is a kernel data structure; a context switch (pure overhead) saves current PC, CPU registers, and memory allocation, reloads the next PCB, and runs cache flushes (hardware TLB need not be saved in PCB).',
-      ar: 'الـ PCB هيكل بيانات في الـ kernel؛ والـ context switch (pure overhead) يحفظ الـ PC والـ registers وتخصيص الذاكرة ويستعيد العملية التالية مع تفريغ الـ caches (والـ TLB لا يلزم حفظه بالـ PCB).',
+      ar: 'الـ PCB هو data structure في الـ kernel. والـ context switch (pure overhead) بيحفظ الـ PC والـ registers والـ memory allocation ويحمّل اللي بعدها (والـ TLB مش لازم يتحفظ في الـ PCB).',
     },
     {
       en: 'Queues & schedulers: Job queue = all processes; Ready queue = in-RAM ready. Short-term (ms, ready→CPU); Long-term (s–min, controls degree of multiprogramming & process mix); Medium-term (swap out/in).',
-      ar: 'الطوابير والمجدولات: Job queue لكل العمليات؛ Ready queue للجاهزة في الرام. Short-term (ms للـ CPU)، وLong-term (ثوانٍ–دقائق للـ degree والخليط)، وMedium-term (للـ swapping).',
+      ar: 'الـ queues والـ schedulers: Job queue لكل الـ processes، و Ready queue للجاهزة في الـ RAM. الـ short-term (ms للـ CPU)، والـ long-term (ثواني–دقايق للـ degree والخليط)، والـ medium-term (الـ swapping).',
     },
     {
       en: 'I/O-bound = many short CPU bursts (all I/O-bound → ready queue almost empty, scheduler has little to do); CPU-bound = few very long CPU bursts.',
-      ar: 'الـ I/O-bound ليها CPU bursts كتير وقصيرة (لو كل العمليات I/O-bound فالـ ready queue فاضية غالبًا)، والـ CPU-bound ليها CPU bursts قليلة وطويلة.',
+      ar: 'الـ I/O-bound عندها CPU bursts كتير وقصيرة (لو الكل كده الـ ready queue غالبًا فاضية)، والـ CPU-bound عندها قليلة وطويلة جدًا.',
     },
     {
       en: 'Process operations: `fork()` creates a duplicate (`2^n` processes after `n` forks), `exec()` replaces the program; creation options (concurrent/wait; all/subset/no resources); termination via `exit()`, fatal error, parent `abort()`, or cascading termination.',
-      ar: 'عمليات الـ process: دالة `fork()` تنشئ نسخة (`2^n` عملية) و`exec()` تبدّل البرنامج؛ خيارات الإنشاء (توازي/انتظار، كل/جزء/بلا موارد)؛ والإنهاء عبر `exit()` أو fatal error أو `abort()` أو cascading termination.',
+      ar: 'الـ `fork()` بتعمل نسخة (`2^n` processes) والـ `exec()` بتغيّر البرنامج. والاختيارات: concurrent أو الـ parent يستنى، وكل أو جزء أو ولا حاجة من الموارد. والانتهاء بـ `exit()` أو fatal error أو `abort()` أو cascading termination.',
     },
     {
       en: 'Cooperating = can affect/be affected by other processes (not just having children). Direct IPC names the process (1 link per pair, exactly 2 processes); indirect uses mailboxes/ports (owner receives & destroys); zero-capacity = no buffering = rendezvous.',
-      ar: 'الـ cooperating تؤثر/تتأثر بعمليات أخرى (مش مجرد وجود أبناء). الـ direct يسمّي العملية (link واحد لزوج واحد)، والـ indirect يستخدم mailboxes؛ والـ zero-capacity = بدون buffering = rendezvous.',
+      ar: 'الـ cooperating process بتأثّر أو تتأثر بغيرها (مش مجرد إن ليها children). الـ direct بيسمّي الـ process (link واحد لاتنين)، والـ indirect بـ mailboxes. والـ zero capacity = من غير buffering = rendezvous.',
     },
     {
       en: 'Client–server quartet: Sockets (pair of `IP:port` endpoints), RPC (client stub + matchmaker port lookup + marshalling across networked systems), Pipes (ordinary `fd(0)/fd(1)` parent–child vs named/FIFO bidirectional), Java RMI (`stub ↔ skeleton`).',
-      ar: 'تقنيات الـ client–server الأربع: Sockets (زوج من نقاط `IP:port`)، وRPC (client stub + matchmaker + marshalling عبر الشبكة)، وPipes (عادية `fd(0)/fd(1)` مقابل named/FIFO ثنائية)، وJava RMI (`stub ↔ skeleton`).',
+      ar: '4 طرق للـ client–server: Sockets (زوج `IP:port`)، و RPC (client stub + matchmaker + marshalling على network)، و Pipes (ordinary `fd(0)/fd(1)` و named/FIFO في الاتجاهين)، و Java RMI (`stub ↔ skeleton`).',
     },
   ],
   slideCount: 51,

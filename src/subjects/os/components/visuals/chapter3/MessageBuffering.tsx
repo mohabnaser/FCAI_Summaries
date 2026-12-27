@@ -15,28 +15,28 @@ const capacities: Array<{ id: Capacity; label: string; labelAr: string; rule: LT
   {
     id: 'zero',
     label: 'Zero capacity',
-    labelAr: 'سعة صفرية',
+    labelAr: 'zero',
     rule: {
       en: '0 messages (no buffering) — sender must wait for receiver (**rendezvous**).',
-      ar: 'صفر رسائل (بدون buffering) — الـ sender ينتظر الـ receiver (**rendezvous**).',
+      ar: '0 رسايل (من غير buffering)، والـ sender يستنى الـ receiver (**rendezvous**).',
     },
   },
   {
     id: 'bounded',
     label: `Bounded (n = ${BOUND})`,
-    labelAr: `محدودة (n = ${BOUND})`,
+    labelAr: `bounded (n = ${BOUND})`,
     rule: {
       en: `Finite length of ${BOUND} messages — sender must wait if the link is full.`,
-      ar: `طول محدود ${BOUND} رسائل — الـ sender ينتظر فقط عندما تمتلئ الـ link.`,
+      ar: `طول محدود ${BOUND} رسايل، والـ sender يستنى بس لو الـ link اتملى.`,
     },
   },
   {
     id: 'unbounded',
     label: 'Unbounded',
-    labelAr: 'غير محدودة',
+    labelAr: 'unbounded',
     rule: {
       en: 'Infinite length — sender **never waits**.',
-      ar: 'طول لا نهائي — الـ sender **لا ينتظر أبدًا**.',
+      ar: 'طول مالوش نهاية، والـ sender **عمره ما يستنى**.',
     },
   },
 ]
@@ -69,7 +69,7 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
     if (link.pending !== null) {
       setLog({
         en: 'The sender is **blocked** — it cannot send again until its pending message is received.',
-        ar: 'الـ sender **متوقف** — لن يتمكن من الإرسال مجددًا حتى تُستلم رسالته المعلّقة.',
+        ar: 'الـ sender **واقف**. مش هيقدر يبعت تاني غير لما رسالته تتستلم.',
       })
       return
     }
@@ -78,7 +78,7 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
       setLink({ ...link, receiverBlocked: false, received: [...link.received, message], next: message + 1 })
       setLog({
         en: `The receiver was blocked in \`receive()\`, so \`m${message}\` is handed over directly and **both continue**.`,
-        ar: `كان الـ receiver منتظرًا في \`receive()\`، فتم تسليم \`m${message}\` مباشرة **واستأنف الاثنان العمل**.`,
+        ar: `الـ receiver كان مستني في \`receive()\`، فـ \`m${message}\` راحتله على طول، **والاتنين كمّلوا**.`,
       })
       return
     }
@@ -86,7 +86,7 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
       setLink({ ...link, queue: [...link.queue, message], next: message + 1 })
       setLog({
         en: `\`send(m${message})\`: queued (${link.queue.length + 1}${limit === Infinity ? '' : `/${limit}`}). The sender **continues**.`,
-        ar: `\`send(m${message})\`: أُضيفت للـ queue (${link.queue.length + 1}${limit === Infinity ? '' : `/${limit}`})، والـ sender **يستمر**.`,
+        ar: `\`send(m${message})\`: دخلت الـ queue (${link.queue.length + 1}${limit === Infinity ? '' : `/${limit}`})، والـ sender **كمّل**.`,
       })
       return
     }
@@ -95,11 +95,11 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
       capacity === 'zero'
         ? {
             en: `\`send(m${message})\`: the queue holds **zero** messages (no buffering), so the sender **blocks until the receiver receives** — a **rendezvous**.`,
-            ar: `\`send(m${message})\`: الـ queue سعتها **صفر** (لا يوجد buffering)، فيتوقف الـ sender حتى يستلم الـ receiver (**rendezvous**).`,
+            ar: `\`send(m${message})\`: الـ queue بتشيل **صفر** (مفيش buffering)، فالـ sender واقف لحد ما الـ receiver ياخدها (**rendezvous**).`,
           }
         : {
             en: `\`send(m${message})\`: the bounded link is **full**, so the sender must wait.`,
-            ar: `\`send(m${message})\`: الـ link المحدودة **ممتلئة**، فيجب أن ينتظر الـ sender.`,
+            ar: `\`send(m${message})\`: الـ link **اتملى**، فالـ sender لازم يستنى.`,
           },
     )
   }
@@ -111,7 +111,7 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
       setLink({ ...link, queue, pending: null, received: [...link.received, first!] })
       setLog({
         en: `\`receive()\` → \`m${first}\`.${link.pending !== null ? ` A slot freed up, so the blocked sender’s \`m${link.pending}\` enters the queue and the sender resumes.` : ''}`,
-        ar: `استلمت \`receive()\` الرسالة \`m${first}\`.${link.pending !== null ? ` تحررت خانة، فدخلت \`m${link.pending}\` للـ queue واستأنف الـ sender عمله.` : ''}`,
+        ar: `الـ \`receive()\` خدت \`m${first}\`.${link.pending !== null ? ` فضيت خانة، فـ \`m${link.pending}\` دخلت الـ queue والـ sender كمّل.` : ''}`,
       })
       return
     }
@@ -119,28 +119,28 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
       setLink({ ...link, pending: null, received: [...link.received, link.pending] })
       setLog({
         en: `\`receive()\` takes \`m${link.pending}\` directly from the sender — **rendezvous**: both were blocked, both now continue.`,
-        ar: `تستلم \`receive()\` الرسالة \`m${link.pending}\` مباشرة من الـ sender — **rendezvous**: استأنف الاثنان العمل معًا.`,
+        ar: `الـ \`receive()\` خدت \`m${link.pending}\` من الـ sender على طول. **Rendezvous**: الاتنين كمّلوا مع بعض.`,
       })
       return
     }
     if (recvMode === 'nonblocking') {
       setLog({
         en: '**Non-blocking `receive()` (asynchronous):** no message is available, so it returns **`null`** immediately without blocking.',
-        ar: '**`receive()` غير حاجز (asynchronous):** لا توجد رسالة جاهزة، فيُرجِع **`null`** فورًا دون توقف.',
+        ar: '**non-blocking `receive()` (asynchronous):** مفيش رسالة، فرجّعت **`null`** على طول من غير ما تقف.',
       })
       return
     }
     if (link.receiverBlocked) {
       setLog({
         en: 'The receiver is **already blocked** in `receive()`, waiting for a message from the sender.',
-        ar: 'الـ receiver **متوقف بالفعل** في `receive()` بانتظار وصول رسالة من الـ sender.',
+        ar: 'الـ receiver **واقف أصلًا** في `receive()` مستني رسالة.',
       })
       return
     }
     setLink({ ...link, receiverBlocked: true })
     setLog({
       en: 'Nothing to receive: a **blocking `receive()` (synchronous)** waits until a message arrives.',
-      ar: 'لا توجد رسائل حاليًا: الـ **blocking `receive()` (synchronous)** ينتظر حتى تصل رسالة.',
+      ar: 'مفيش رسايل: الـ **blocking `receive()` (synchronous)** بتستنى لحد ما رسالة تيجي.',
     })
   }
 
@@ -152,7 +152,7 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
       hint={
         hint ?? {
           en: 'Choose a buffer capacity and receive mode, then press send() and receive().',
-          ar: 'اختار سعة الـ buffer ونمط الاستقبال، ثم جرّب `send()` و`receive()`.',
+          ar: 'اختار الـ capacity ونوع الـ receive، وبعدين جرّب `send()` و `receive()`.',
         }
       }
     >
@@ -172,7 +172,7 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
             )}
           >
             <span>{entry.label}</span>
-            {isArabic ? (
+            {isArabic && /[\u0600-\u06FF]/.test(entry.labelAr) ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">
@@ -263,7 +263,7 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic text-[0.72rem] font-normal" lang="ar" dir="rtl">
-                  {recvMode === 'blocking' ? 'متزامن' : 'غير متزامن'}
+                  {recvMode === 'blocking' ? 'بيستنى' : 'مبيستناش'}
                 </span>
               </>
             ) : null}
@@ -274,7 +274,7 @@ export function MessageBufferingVisual({ title, hint }: { title: LText; hint?: L
             {isArabic ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
-                <span className="font-arabic font-normal" lang="ar" dir="rtl">إعادة</span>
+                <span className="font-arabic font-normal" lang="ar" dir="rtl">من الأول</span>
               </>
             ) : null}
           </button>

@@ -17,16 +17,16 @@ export function TranslationCompareStudioVisual({ title, hint }: { title: LText; 
       hint={
         hint ?? {
           en: 'Switch between Contiguous Allocation, Paging, and Segmentation to compare their exact hardware translation circuits.',
-          ar: 'بدّل بين التخصيص المتصل (`Contiguous`) والـ `Paging` والـ `Segmentation` لمقارنة دوائر ترجمة العناوين بدقة.',
+          ar: 'بدّل بين `Contiguous` و `Paging` و `Segmentation` وقارن دايرة الترجمة في كل واحدة.',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-3" role="tablist" aria-label="Address translation scheme">
         {(
           [
-            { id: 'contiguous' as const, en: 'a. Contiguous Allocation', ar: 'التخصيص المتصل' },
-            { id: 'paging' as const, en: 'b. Paging', ar: 'التصفّح (Paging)' },
-            { id: 'segmentation' as const, en: 'c. Segmentation', ar: 'التقطيع (Segmentation)' },
+            { id: 'contiguous' as const, en: 'a. Contiguous Allocation', ar: 'حتة واحدة متصلة' },
+            { id: 'paging' as const, en: 'b. Paging', ar: 'pages متساوية' },
+            { id: 'segmentation' as const, en: 'c. Segmentation', ar: 'segments بأطوال مختلفة' },
           ] as const
         ).map((item) => (
           <button
@@ -176,16 +176,16 @@ export function TranslationCompareStudioVisual({ title, hint }: { title: LText; 
             scheme === 'contiguous'
               ? {
                   en: '**Contiguous Allocation:** Single-register pair (`limit` + `relocation`). Check `logical < limit` (else trap), then add `relocation + logical` → physical address.',
-                  ar: '**التخصيص المتصل:** زوج سجلّات واحد (`limit` + `relocation`). نفحص `logical < limit` (وإلا `trap`)، ثم نجمع `relocation + logical` للحصول على العنوان الفيزيائي.',
+                  ar: '**Contiguous:** 2 registers بس (`limit` و `relocation`). نتأكد إن `logical < limit` (ولو لأ يبقى `trap`)، وبعدين نجمع `relocation + logical`.',
                 }
               : scheme === 'paging'
                 ? {
                     en: '**Paging:** Split logical address into `(p, d)`. Index `Page Table[p]` to obtain frame `f`, then **concatenate** `(f, d)` directly (no adder needed when page size is a power of 2!).',
-                    ar: '**الـ Paging:** نقسّم العنوان المنطقي إلى `(p, d)`. نبحث بـ `p` في جدول الصفحات لجلب الإطار `f`، ثم **ندمج** `(f, d)` مباشرةً دون الحاجة لدائرة جمع!',
+                    ar: '**Paging:** بنقسم الـ logical address لـ `(p, d)`، وبـ `p` نجيب الـ frame `f` من الـ page table، وبعدين **نلزق** `(f, d)` جنب بعض من غير أي جمع.',
                   }
                 : {
                     en: '**Segmentation:** Split logical address into 2D `(s, d)`. Index `Segment Table[s]` to fetch `(limit, base)`, check `d < limit` (else trap), then add `base + d` → physical address.',
-                    ar: '**الـ Segmentation:** عنوان ثنائي الأبعاد `(s, d)`. نبحث بـ `s` في جدول المقاطع لجلب `(limit, base)`، نفحص `d < limit` (وإلا `trap`)، ثم نجمع `base + d`.',
+                    ar: '**Segmentation:** العنوان جزئين `(s, d)`. بـ `s` نجيب `(limit, base)` من الـ segment table، ونتأكد إن `d < limit` (ولو لأ يبقى `trap`)، وبعدين نجمع `base + d`.',
                   }
           }
           className="text-[0.88rem]"

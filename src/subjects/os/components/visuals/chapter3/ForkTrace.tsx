@@ -48,7 +48,7 @@ const steps: Step[] = [
     output: [],
     note: {
       en: `One process (pid ${PARENT}) starts \`main()\` and declares \`pid_t pid\`.`,
-      ar: `تبدأ عملية واحدة (pid ${PARENT}) تنفيذ \`main()\` وتعرّف المتغير \`pid\`.`,
+      ar: `process واحدة (pid ${PARENT}) بتبدأ \`main()\` وبتعرّف المتغير \`pid\`.`,
     },
   },
   {
@@ -57,7 +57,7 @@ const steps: Step[] = [
     output: [],
     note: {
       en: '`fork()` asks the OS to create a new child process — a **duplicate** of the parent’s address space.',
-      ar: 'دالة `fork()` تطلب من الـ OS إنشاء عملية ابنة جديدة — **نسخة مطابقة** من مساحة عناوين الأب.',
+      ar: 'الـ `fork()` بتطلب من الـ OS child process جديدة، **نسخة** من الـ address space بتاع الـ parent.',
     },
   },
   {
@@ -66,7 +66,7 @@ const steps: Step[] = [
     output: [],
     note: {
       en: `\`fork()\` returns **twice**: **${CHILD}** (child’s pid) to the parent (\`else\` branch) and **0** to the child (\`pid == 0\` branch). Both now exist concurrently.`,
-      ar: `دالة \`fork()\` ترجع **مرتين**: **${CHILD}** (رقم الابن) للأب فيدخل فرع \`else\`، و**0** للابن فيدخل فرع \`pid == 0\`. وتعمل العمليتان بالتوازي.`,
+      ar: `الـ \`fork()\` بترجع **مرتين**: **${CHILD}** (pid الـ child) للـ parent فيدخل الـ \`else\`، و **0** للـ child فيدخل \`pid == 0\`. والاتنين موجودين مع بعض دلوقتي.`,
     },
   },
   {
@@ -75,7 +75,7 @@ const steps: Step[] = [
     output: [],
     note: {
       en: 'The parent calls **`wait(NULL)`** and blocks until the child finishes. The child calls **`execlp()`**, replacing its entire memory space with `/bin/ls`.',
-      ar: 'يستدعي الأب **`wait(NULL)`** فينتظر حتى ينتهي الابن، بينما يستدعي الابن **`execlp()`** فيُستبدَل برنامجه بالكامل بالبرنامج `/bin/ls`.',
+      ar: 'الـ parent بينادي **`wait(NULL)`** ويستنى، والـ child بينادي **`execlp()`** فبرنامجه كله بيتغير لـ `/bin/ls`.',
     },
   },
   {
@@ -84,7 +84,7 @@ const steps: Step[] = [
     output: ['a.out  docs  main.c  notes.txt'],
     note: {
       en: '`/bin/ls` finishes and calls `exit()`. The OS deallocates its resources and returns status to the parent via `wait()`, moving the parent back to **ready**.',
-      ar: 'ينهي `/bin/ls` عمله عبر `exit()`، فيحرّر الـ OS موارده ويرجّع حالة الانتهاء للأب عبر `wait()` فتعود حالة الأب إلى **ready**.',
+      ar: 'الـ `/bin/ls` بيخلص بـ `exit()`، والـ OS بياخد موارده ويرجّع الـ status للـ parent عن طريق `wait()`، والـ parent يبقى **ready**.',
     },
   },
   {
@@ -93,7 +93,7 @@ const steps: Step[] = [
     output: ['a.out  docs  main.c  notes.txt', 'Child Complete'],
     note: {
       en: 'The parent resumes after `wait()` and prints `Child Complete` — guaranteed to appear after the child’s output.',
-      ar: 'يستأنف الأب بعد `wait()` ويطبع `Child Complete` — ومضمون ظهورها بعد انتهاء الابن.',
+      ar: 'الـ parent بيكمّل بعد `wait()` ويطبع `Child Complete`، وأكيد دي بتطلع بعد ما الـ child يخلص.',
     },
   },
   {
@@ -102,7 +102,7 @@ const steps: Step[] = [
     output: ['a.out  docs  main.c  notes.txt', 'Child Complete'],
     note: {
       en: '`return 0` terminates the parent too. Summary: **`fork()`** creates, **`exec()`** replaces, **`wait()`** synchronizes, **`exit()`** terminates.',
-      ar: 'تنهي `return 0` عملية الأب أيضًا. الخلاصة: **`fork()`** تنشئ، و**`exec()`** تستبدل، و**`wait()`** تنتظر، و**`exit()`** تنهي.',
+      ar: 'الـ `return 0` بينهي الـ parent كمان. الخلاصة: **`fork()`** بتعمل، و **`exec()`** بتغيّر البرنامج، و **`wait()`** بتستنى، و **`exit()`** بتنهي.',
     },
   },
 ]
@@ -134,7 +134,7 @@ function LaneCard({
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 font-display text-[0.98rem] font-semibold">
           <span>{who}</span>
-          {isArabic ? (
+          {isArabic && /[\u0600-\u06FF]/.test(whoAr) ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
               <span className="font-arabic text-[0.76rem] font-normal opacity-85" lang="ar" dir="rtl">
@@ -392,7 +392,7 @@ function ForkTreeMode() {
         <BilingualProse
           text={{
             en: `Every sequential \`fork()\` **doubles** the number of living processes because each newly created child resumes right after the \`fork()\` that spawned it and runs all remaining \`fork()\` calls: **${n} calls → 2^${n} = ${total} total processes** (**${children}** new children + 1 parent).`,
-            ar: `كل استدعاء متتالٍ لـ \`fork()\` **يضاعف** عدد العمليات الحية لأن كل عملية ابنة جديدة تستأنف التنفيذ مباشرة بعد الـ \`fork()\` التي أنشأتها وتنفّذ باقي الاستدعاءات: **${n} استدعاءات → \`2^${n} = ${total}\` عملية إجمالًا** (**${children}** أبناء جدد + الأب الأصلي).`,
+            ar: `كل \`fork()\` **بيضاعف** عدد الـ processes، لأن كل child بيكمّل من الـ return بتاع الـ \`fork()\` اللي عملته وينفّذ الباقي: **${n} calls → \`2^${n} = ${total}\` processes في المجموع** (**${children}** children + الـ parent الأصلي).`,
           }}
           className="text-[0.88rem]"
         />
@@ -413,14 +413,14 @@ export function ForkTraceVisual({ title, hint }: { title: LText; hint?: LText })
       hint={
         hint ?? {
           en: 'Step through fork()/execlp()/wait() line by line, or switch to the 2^n Fork Tree Builder.',
-          ar: 'تتبّع `fork()` و`execlp()` و`wait()` سطرًا بسطر، أو بدّل لبناء شجرة `2^n` لعمليات `fork()`.',
+          ar: 'امشي مع `fork()` و `execlp()` و `wait()` سطر سطر، أو بدّل وابني الـ `2^n` tree.',
         }
       }
     >
       <div className="mb-4 flex flex-wrap gap-1.5" role="tablist" aria-label="Fork visual mode" dir="ltr">
         {[
-          { id: 'trace' as const, label: 'fork() / exec() / wait() Trace', labelAr: 'تتبّع الكود', icon: Terminal },
-          { id: 'tree' as const, label: '2^n Fork Tree Builder', labelAr: 'شجرة التفرّع', icon: GitBranch },
+          { id: 'trace' as const, label: 'fork() / exec() / wait() Trace', labelAr: 'امشي مع الـ code', icon: Terminal },
+          { id: 'tree' as const, label: '2^n Fork Tree Builder', labelAr: 'الـ fork tree', icon: GitBranch },
         ].map((entry) => {
           const Icon = entry.icon
           const active = mode === entry.id
@@ -440,7 +440,7 @@ export function ForkTraceVisual({ title, hint }: { title: LText; hint?: LText })
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{entry.label}</span>
-              {isArabic ? (
+              {isArabic && /[\u0600-\u06FF]/.test(entry.labelAr) ? (
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic text-[0.74rem] font-normal opacity-85" lang="ar" dir="rtl">
@@ -481,8 +481,8 @@ export function ForkTraceVisual({ title, hint }: { title: LText; hint?: LText })
               })}
             </pre>
             <div className="flex flex-col gap-2.5">
-              <LaneCard who="Parent" whoAr="الأب" pid={PARENT} lane={current.parent} tone="cyan" isArabic={isArabic} />
-              <LaneCard who="Child" whoAr="الابن" pid={CHILD} lane={current.child} tone="amber" isArabic={isArabic} />
+              <LaneCard who="Parent" whoAr="parent" pid={PARENT} lane={current.parent} tone="cyan" isArabic={isArabic} />
+              <LaneCard who="Child" whoAr="child" pid={CHILD} lane={current.child} tone="amber" isArabic={isArabic} />
               <div className="rounded-xl border border-line-soft bg-ink-950/70 px-3.5 py-2.5">
                 <p className="font-mono text-[0.64rem] uppercase tracking-[0.14em] text-mist-500">Terminal</p>
                 <pre className="mt-1 min-h-[2.6rem] font-mono text-[0.76rem] text-teal-neon">

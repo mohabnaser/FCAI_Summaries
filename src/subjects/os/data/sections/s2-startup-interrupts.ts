@@ -21,10 +21,7 @@ export const startupInterrupts: Section = {
   blocks: [
     part(
       t('Computer startup (System Boot)', 'بدء تشغيل الكمبيوتر (System Boot)'),
-      t(
-        'When power comes on, RAM is empty — a small program stored in nonvolatile firmware must initialize the hardware and load the kernel into memory.',
-        'أول ما الكهربا توصل بتكون الـ RAM فاضية — فلازم برنامج صغير متخزن في firmware ثابت يهيّئ الـ hardware ويحمّل الـ kernel في الـ memory.',
-      ),
+      t('A program must be in RAM to run, but RAM is **volatile**: it loses everything when power is off. So at power-on RAM is empty and the OS is still on the disk. A small program stored in **firmware** (memory that keeps its content without power) must start first, prepare the hardware, and load the kernel into RAM.', 'أي برنامج لازم يبقى في الـ RAM عشان يشتغل، بس الـ RAM **volatile**، يعني بتتمسح لما الكهربا تقطع. فأول ما تفتح الجهاز الـ RAM فاضية والـ OS لسه على الـ disk. فلازم برنامج صغير متخزن في **firmware** (memory بتحتفظ باللي فيها من غير كهربا) يبدأ الأول، ويجهّز الـ hardware، ويحمّل الـ kernel في الـ RAM.'),
     ),
     {
       kind: 'flow',
@@ -33,7 +30,7 @@ export const startupInterrupts: Section = {
         { icon: 'power', label: 'Power on or reboot', detail: t('CPU begins executing at a fixed firmware address.', 'الـ CPU يبدأ التنفيذ من عنوان ثابت في الـ firmware.'), tone: 'amber' },
         { icon: 'chip', label: 'Bootstrap program', detail: t('Stored in **ROM or EPROM** (nonvolatile **firmware**).', 'متخزن في **ROM أو EPROM** (يعني **firmware** ثابت).'), tone: 'violet' },
         { icon: 'settings', label: 'Initialize system', detail: t('Initializes **CPU registers, device controllers, and memory contents**.', 'بيهيّئ **CPU registers والـ device controllers ومحتوى الـ memory**.'), tone: 'cyan' },
-        { icon: 'search', label: 'Locate & load kernel', detail: t('Locates the OS kernel on disk and loads it into main memory.', 'بيلاقي الـ kernel على التخزين ويحمّله في الـ main memory.'), tone: 'teal' },
+        { icon: 'search', label: 'Locate & load kernel', detail: t('Locates the OS kernel on disk and loads it into main memory.', 'بيلاقي الـ kernel على الـ disk ويحمّله في الـ main memory.'), tone: 'teal' },
         { icon: 'play', label: 'Start kernel', detail: t('Transfers control to the kernel — **system boot** is complete.', 'بينقل التحكم للـ kernel — وبكده تكتمل عملية الـ **system boot**.'), tone: 'lime' },
       ],
     },
@@ -52,10 +49,7 @@ export const startupInterrupts: Section = {
 
     part(
       t('Computer-system organization & operation', 'تنظيم وتشغيل نظام الكمبيوتر'),
-      t(
-        'One or more CPUs and device controllers (disk controller, USB controller, graphics adapter) connect via a **common bus** to **shared memory**, executing concurrently and **competing for memory cycles**.',
-        'واحد أو أكتر من الـ CPUs ومعاهم device controllers (مثل disk controller وUSB controller وgraphics adapter) بيتوصلوا عبر **common bus** بـ **memory مشتركة**، وبيشتغلوا بالتوازي **ويتنافسوا على دورات الـ memory**.',
-      ),
+      t('A **device controller** is the small hardware unit that runs one type of device, such as the disk or USB. It has a **local buffer**, a small memory for data on its way in or out. The CPUs and controllers are connected by a **common bus** (shared wires) to **shared memory**. They all work at the same time, so they **compete for memory cycles**.', 'الـ **device controller** وحدة hardware صغيرة بتشغّل نوع واحد من الأجهزة، زي الـ disk أو الـ USB. وعنده **local buffer**، وهو memory صغيرة للبيانات وهي داخلة أو خارجة. الـ CPUs والـ controllers متوصلين بـ **common bus** (أسلاك مشتركة) على **memory مشتركة**. وكلهم شغّالين في نفس الوقت، فـ**بيتنافسوا على دورات الـ memory**.'),
     ),
     {
       kind: 'visual',
@@ -86,28 +80,25 @@ export const startupInterrupts: Section = {
 
     part(
       t('Interrupts, traps & the interrupt vector', 'الـ Interrupts والـ traps والـ interrupt vector'),
-      t(
-        'An **operating system is interrupt driven** — interrupts signal the CPU whenever hardware needs attention or software triggers an event, eliminating wasteful constant device polling.',
-        '**نظام التشغيل interrupt driven** — الـ interrupts بتنبه الـ CPU لما الـ hardware يخلص أو الـ software يحتاج خدمة، وده بيغني عن الـ polling المستمر للأجهزة.',
-      ),
+      t('While a device works, the CPU should not keep asking “are you finished?”. That repeated asking is **polling**, and it wastes time. Instead the device sends a signal when it is done: an **interrupt**. The CPU pauses its program, runs a small function for that event (the **ISR**), then goes back. To return to the right place it saves the **program counter (PC)**, the register holding the address of the next instruction. This is why an **operating system is interrupt driven**.', 'والجهاز شغّال، مش منطقي الـ CPU يفضل يسأله «خلصت؟ خلصت؟». السؤال المتكرر ده اسمه **polling** وبيضيّع وقت. بدل كده الجهاز بيبعت إشارة لما يخلص، ودي الـ **interrupt**. الـ CPU بيوقف البرنامج، ويشغّل function صغيرة للحدث ده (الـ **ISR**)، وبعدين يرجع يكمّل. وعشان يرجع لنفس المكان بيحفظ الـ **program counter (PC)**، وهو register فيه عنوان الـ instruction الجاية. عشان كده بنقول إن **نظام التشغيل interrupt driven**.'),
     ),
     {
       kind: 'definition',
       term: 'Interrupt',
       definition: t(
         'A signal that transfers control to the appropriate **interrupt service routine (ISR)** through the ==interrupt vector== (table of ISR addresses), while **saving the address of the interrupted instruction** so execution resumes cleanly.',
-        'إشارة بتنقل التحكم إلى الـ **interrupt service routine (ISR)** المناسب عبر جدول الـ ==interrupt vector== (اللي بيحفظ عناوين كل الـ ISRs)، مع **حفظ عنوان التعليمة اللي اتقطعت** عشان التنفيذ يكمل بعدها بدون خلل.',
+        'إشارة بتنقل التحكم إلى الـ **interrupt service routine (ISR)** المناسب عبر جدول الـ ==interrupt vector== (اللي بيحفظ عناوين كل الـ ISRs)، مع **حفظ عنوان الـ instruction اللي اتقطعت** عشان البرنامج يكمّل من نفس المكان.',
       ),
     },
     {
       kind: 'versus',
       title: t('Hardware interrupt vs Trap / Exception', 'الـ Hardware interrupt مقابل الـ Trap / Exception'),
-      left: { title: 'Hardware interrupt', icon: 'zap', tone: 'cyan', tagline: t('Hardware-generated change of flow', 'إشارة صادرة من الـ hardware') },
-      right: { title: 'Trap / Exception', icon: 'bug', tone: 'rose', tagline: t('==Software-generated== interrupt', 'Interrupt ==مولّد من الـ software==') },
+      left: { title: 'Hardware interrupt', icon: 'zap', tone: 'cyan', tagline: t('Hardware-generated change of flow', 'إشارة جاية من الـ hardware') },
+      right: { title: 'Trap / Exception', icon: 'bug', tone: 'rose', tagline: t('==Software-generated== interrupt', 'Interrupt ==طالع من الـ software==') },
       rows: [
-        { aspect: t('Source', 'المصدر'), left: t('External hardware / device controller over the bus', 'الـ hardware الخارجي أو الـ device controller عبر الـ bus'), right: t('Executing software instruction', 'التعليمة البرمجية الشغّالة حاليًا (software)') },
+        { aspect: t('Source', 'المصدر'), left: t('External hardware / device controller over the bus', 'الـ hardware الخارجي أو الـ device controller عبر الـ bus'), right: t('Executing software instruction', 'الـ instruction اللي بتتنفّذ دلوقتي (software)') },
         { aspect: t('Cause', 'السبب'), left: t('I/O completion, keystroke, timer tick — avoids polling', 'انتهاء I/O، أو ضغطة مفتاح، أو نبضة timer — لتفادي الـ polling'), right: t('An **error** (e.g., divide by zero, invalid memory) OR a **user request** for an OS service', '**خطأ برمجي** (زي القسمة على صفر) أو **طلب متعمّد من المستخدم** لخدمة من الـ OS') },
-        { aspect: t('Purposely triggered?', 'هل يُولّد عمدًا؟'), left: t('Triggered asynchronously by hardware events', 'بيحصل تلقائيًا بسبب أحداث الـ hardware'), right: t('**Yes** — user programs purposely generate traps via ==system calls== to invoke OS routines', '**نعم** — برامج المستخدم بتولّد traps عمدًا عبر الـ ==system calls== لطلب خدمات الـ OS') },
+        { aspect: t('Purposely triggered?', 'بيحصل عن قصد؟'), left: t('Triggered asynchronously by hardware events', 'بيحصل تلقائيًا بسبب أحداث الـ hardware'), right: t('**Yes** — user programs purposely generate traps via ==system calls== to invoke OS routines', '**أيوه**: برامج المستخدم بتعمل traps عن قصد بالـ ==system calls== عشان تطلب خدمات من الـ OS') },
       ],
       trap: t(
         'A ==trap/exception== is always **software-generated** — caused either by an error or purposely by a user program making a **system call**.',
@@ -118,10 +109,10 @@ export const startupInterrupts: Section = {
       kind: 'flow',
       title: t('Interrupt handling in four steps', 'معالجة الـ interrupt في أربع خطوات'),
       steps: [
-        { icon: 'archive', label: 'Save CPU state', detail: t('Preserve **registers and the program counter (PC)**.', 'حفظ الـ **registers والـ program counter (PC)**.'), tone: 'amber' },
-        { icon: 'search', label: 'Identify source', detail: t('Find which device interrupted via **polling** or a **vectored interrupt system**.', 'تحديد المصدر إما بـ **polling** أو بـ **vectored interrupt system**.'), tone: 'violet' },
-        { icon: 'code', label: 'Run the ISR', detail: t('Execute the dedicated service routine for that interrupt type.', 'تنفيذ كود الـ ISR المخصص لنوع الـ interrupt ده.'), tone: 'cyan' },
-        { icon: 'refresh', label: 'Restore & resume', detail: t('Reload saved registers and PC to resume the interrupted program.', 'استرجاع الـ registers والـ PC عشان البرنامج المقطوع يكمل.'), tone: 'teal' },
+        { icon: 'archive', label: 'Save CPU state', detail: t('Preserve **registers and the program counter (PC)**.', 'نحفظ الـ **registers والـ program counter (PC)**.'), tone: 'amber' },
+        { icon: 'search', label: 'Identify source', detail: t('Find which device interrupted via **polling** or a **vectored interrupt system**.', 'نعرف مين اللي بعت: بالـ **polling** أو بالـ **vectored interrupt system**.'), tone: 'violet' },
+        { icon: 'code', label: 'Run the ISR', detail: t('Execute the dedicated service routine for that interrupt type.', 'نشغّل الـ ISR الخاص بنوع الـ interrupt ده.'), tone: 'cyan' },
+        { icon: 'refresh', label: 'Restore & resume', detail: t('Reload saved registers and PC to resume the interrupted program.', 'نرجّع الـ registers والـ PC، والبرنامج اللي وقف يكمّل.'), tone: 'teal' },
       ],
     },
     {
@@ -154,29 +145,23 @@ export const startupInterrupts: Section = {
     },
     {
       kind: 'table',
-      caption: t(
-        'Example **Interrupt Vector** entries mapping IRQ numbers to service routines.',
-        'مثال عملي لجدول الـ **Interrupt Vector** لربط أرقام الـ IRQ بدوال المعالجة.',
-      ),
+      caption: t('Example **Interrupt Vector** entries mapping IRQ numbers to service routines. The addresses are from a real PC and are only an illustration, not something to memorize.', 'مثال على الـ **Interrupt Vector**: كل IRQ وعنوان الـ ISR بتاعه. الأرقام من PC حقيقي للتوضيح بس، مش للحفظ.'),
       headers: [
         t('IRQ', 'رقم الـ IRQ'),
         t('Device', 'الجهاز'),
-        t('Vector → Handler', 'العنوان والدالة'),
-        t('ISR Action', 'وظيفة الـ ISR'),
+        t('Vector → Handler', 'العنوان والـ handler'),
+        t('ISR Action', 'الـ ISR بيعمل إيه'),
       ],
       rows: [
-        [t('IRQ 0'), t('System Timer', 'مؤقّت النظام'), t('`0x0020 → timer_isr()`'), t('Update clock / decrement time slice', 'تحديث الساعة وتقليل الـ time slice')],
-        [t('IRQ 1'), t('Keyboard Controller', 'متحكم الكيبورد'), t('`0x0024 → kbd_isr()`'), t('Read keystroke from local buffer', 'قراءة المفتاح من الـ local buffer')],
-        [t('IRQ 14'), t('Disk Controller', 'متحكم القرص'), t('`0x0058 → disk_isr()`'), t('Mark I/O complete & wake waiter', 'تسجيل انتهاء الـ I/O وتنبيه المنتظر')],
+        [t('IRQ 0'), t('System Timer', 'الـ system timer'), t('`0x0020 → timer_isr()`'), t('Update clock / decrement time slice', 'يحدّث الساعة ويقلّل الـ time slice')],
+        [t('IRQ 1'), t('Keyboard Controller', 'الـ keyboard controller'), t('`0x0024 → kbd_isr()`'), t('Read keystroke from local buffer', 'يقرا المفتاح من الـ local buffer')],
+        [t('IRQ 14'), t('Disk Controller', 'الـ disk controller'), t('`0x01D8 → disk_isr()`'), t('Mark I/O complete & wake waiter', 'يسجّل إن الـ I/O خلص ويصحّي اللي مستني')],
       ],
     },
 
     part(
       t('The interrupt timeline', 'الخط الزمني للـ Interrupt'),
-      t(
-        'Watch how CPU execution and I/O device transfers overlap in time for a single user process.',
-        'شوف إزاي تنفيذ الـ CPU ونقل بيانات جهاز الـ I/O بيتداخلوا في الزمن لـ user process واحدة.',
-      ),
+      t('The figure has two lines: one for the CPU and one for the I/O device. Read it from left to right as time passes. The CPU starts the I/O and goes back to the user program while the device transfers the data. It stops only for a short moment when the interrupt arrives.', 'الرسمة فيها خطين: واحد للـ CPU وواحد لجهاز الـ I/O، واقراها من الشمال لليمين مع مرور الوقت. الـ CPU بيبدأ الـ I/O ويرجع لبرنامج المستخدم، والجهاز بينقل البيانات في نفس الوقت. والـ CPU بيقف لحظة صغيرة بس لما الـ interrupt يوصل.'),
     ),
     {
       kind: 'visual',
@@ -193,16 +178,16 @@ export const startupInterrupts: Section = {
         t('==Bootstrap program== (in ROM/EPROM firmware, never RAM) initializes hardware and loads the kernel (**system boot**).', 'الـ ==bootstrap program== (في ROM/EPROM مش RAM) بيهيّئ الـ hardware ويحمّل الـ kernel (**system boot**).'),
         t('CPU and I/O devices run **concurrently**; CPU transfers data **both ways** between RAM and local buffers; controller signals finish via an interrupt.', 'الـ CPU وأجهزة الـ I/O بيشتغلوا **بالتوازي**؛ والـ CPU بينقل البيانات في **الاتجاهين** بين الـ RAM والـ buffers؛ والـ controller يعلن الانتهاء بـ interrupt.'),
         t('==Interrupt== = hardware signal (avoids polling); ==Trap / Exception== = software-generated interrupt (error or purposeful **system call**).', 'الـ ==interrupt== إشارة hardware تغني عن الـ polling؛ والـ ==trap== إشارة software بسبب خطأ أو **system call** متعمّد.'),
-        t('Handling: save registers & PC → identify (vectored / polling) → run ISR → restore; multiple interrupts handled by **disabling interrupts** or using priorities.', 'المعالجة: حفظ registers وPC ثم تحديد المصدر وتنفيذ الـ ISR والاسترجاع؛ وتعدد الـ interrupts بيتعالج بتعطيل الـ interrupts مؤقتًا أو بالأولويات.'),
+        t('Handling: save registers & PC → identify (vectored / polling) → run ISR → restore; multiple interrupts handled by **disabling interrupts** or using priorities.', 'المعالجة: نحفظ الـ registers والـ PC، نعرف المصدر، نشغّل الـ ISR، ونرجّع كل حاجة. ولو فيه كذا interrupt: يا نعطّل الباقي مؤقتًا يا نستخدم priorities.'),
       ],
     },
   ],
   keyTerms: [
     { term: 'Bootstrap program', definition: t('Initial firmware program in ROM/EPROM that initializes hardware and loads the OS kernel.', 'أول برنامج في ROM/EPROM بيهيّئ الـ hardware ويحمّل الـ kernel.') },
     { term: 'Firmware', definition: t('Nonvolatile software stored in ROM or EPROM, such as the bootstrap program.', 'برنامج متخزن بشكل دائم في ROM أو EPROM زي الـ bootstrap.') },
-    { term: 'System boot', definition: t('Process of loading the OS into main memory and starting its execution.', 'عملية تحميل نظام التشغيل في الـ main memory وبدء تشغيله.') },
+    { term: 'System boot', definition: t('Process of loading the OS into main memory and starting its execution.', 'تحميل الـ kernel في الـ main memory وتشغيله.') },
     { term: 'Device controller', definition: t('Hardware unit managing one device type, equipped with a local buffer.', 'وحدة hardware مسؤولة عن نوع جهاز واحد وعندها local buffer.') },
-    { term: 'Interrupt vector', definition: t('Table holding the memory addresses of all interrupt service routines (ISRs).', 'جدول بيحفظ عناوين الذاكرة لكل الـ interrupt service routines.') },
-    { term: 'Trap / exception', definition: t('Software-generated interrupt caused by an error or a user request (system call).', 'Interrupt مولّد من الـ software بسبب خطأ أو طلب خدمة (system call).') },
+    { term: 'Interrupt vector', definition: t('Table holding the memory addresses of all interrupt service routines (ISRs).', 'جدول فيه عناوين كل الـ interrupt service routines.') },
+    { term: 'Trap / exception', definition: t('Software-generated interrupt caused by an error or a user request (system call).', 'interrupt طالع من الـ software بسبب خطأ أو طلب خدمة (system call).') },
   ],
 }

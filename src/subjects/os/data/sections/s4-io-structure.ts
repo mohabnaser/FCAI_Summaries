@@ -21,10 +21,7 @@ export const ioStructure: Section = {
   blocks: [
     part(
       t('Device controllers & device drivers', 'الـ Device controllers والـ device drivers'),
-      t(
-        'Operating systems isolate hardware differences by pairing every controller with its own dedicated driver behind one uniform kernel interface.',
-        'نظام التشغيل بيعزل اختلافات الأجهزة بتخصيص driver مستقل لكل controller ورا واجهة واحدة موحّدة للـ kernel.',
-      ),
+      t('Every device works differently, but the kernel should not need to know the details of each one. So two parts stand between them: the **device controller** is hardware that operates the device, and the **device driver** is software that knows how to talk to that controller. All drivers offer the kernel the same commands.', 'كل جهاز بيشتغل بطريقة مختلفة، بس الـ kernel مش المفروض يعرف تفاصيل كل واحد. فبينهم حاجتين: الـ **device controller** وهو hardware بيشغّل الجهاز، والـ **device driver** وهو software عارف يكلّم الـ controller ده. وكل الـ drivers بيقدّموا للـ kernel نفس الأوامر.'),
     ),
     {
       kind: 'layers',
@@ -44,22 +41,16 @@ export const ioStructure: Section = {
 
     part(
       t('Synchronous vs Asynchronous I/O', 'الـ Synchronous مقابل الـ Asynchronous I/O'),
-      t(
-        'The entire difference comes down to **when control returns to the user program** after an I/O request starts.',
-        'الفرق كله في سؤال واحد: **إمتى التحكم بيرجع لبرنامج المستخدم** بعد ما طلب الـ I/O يبدأ؟',
-      ),
+      t('I/O is very slow compared with the CPU. After a program asks for data, it can either wait or continue working. The entire difference comes down to **when control returns to the user program**: after the I/O finishes (**synchronous**) or immediately (**asynchronous**).', 'الـ I/O بطيء جدًا مقارنة بالـ CPU. بعد ما البرنامج يطلب بيانات، يا إما يستنى يا إما يكمّل شغله. والفرق كله في سؤال واحد: **إمتى التحكم بيرجع لبرنامج المستخدم؟** بعد ما الـ I/O يخلص (**synchronous**) ولا على طول (**asynchronous**).'),
     ),
     {
       kind: 'versus',
-      left: { title: 'Synchronous I/O', icon: 'hourglass', tone: 'amber', tagline: t('Control returns ==only upon I/O completion==', 'التحكم بيرجع ==بعد انتهاء الـ I/O فقط==') },
-      right: { title: 'Asynchronous I/O', icon: 'zap', tone: 'cyan', tagline: t('Control returns ==without waiting== for completion', 'التحكم بيرجع ==فورًا بدون انتظار== الانتهاء') },
+      left: { title: 'Synchronous I/O', icon: 'hourglass', tone: 'amber', tagline: t('Control returns ==only upon I/O completion==', 'التحكم بيرجع ==لما الـ I/O يخلص بس==') },
+      right: { title: 'Asynchronous I/O', icon: 'zap', tone: 'cyan', tagline: t('Control returns ==without waiting== for completion', 'التحكم بيرجع ==على طول من غير انتظار==') },
       rows: [
         {
           aspect: t('While I/O runs', 'أثناء نقل الـ I/O'),
-          left: t(
-            'A **wait instruction** idles the CPU until the next interrupt, OR a **wait loop** spins (causing **memory-access contention** over the bus)',
-            'إما **wait instruction** توقف الـ CPU في وضع idle لحد الـ interrupt الجاي، أو **wait loop** يلف باستمرار (فيعمل **تزاحم على الـ memory** مع الـ controller)',
-          ),
+          left: t('A **wait instruction** idles the CPU until the next interrupt, OR a **wait loop** spins (causing **memory-access contention** over the bus)', 'يا **wait instruction** بتوقف الـ CPU لحد الـ interrupt الجاي، يا **wait loop** بيلف طول الوقت (وده بيعمل **زحمة على الـ memory** مع الـ controller)'),
           right: t('User program keeps computing useful work while the device transfers', 'برنامج المستخدم بيكمل شغله عادي والـ CPU بينفّذ حسابات مفيدة أثناء النقل'),
         },
         {
@@ -91,10 +82,7 @@ export const ioStructure: Section = {
 
     part(
       t('The device-status table', 'جدول حالة الأجهزة (Device-Status Table)'),
-      t(
-        'The **device-status table** contains one entry per I/O device recording its **type, address, and state** (idle or busy, plus queued requests). When an interrupt arrives, the OS indexes into this table to check status and update the entry.',
-        'الـ **device-status table** فيه صف لكل جهاز بيسجّل **نوعه (type) وعنوانه (address) وحالته (state)** سواء فاضي أو مشغول مع الطابور بتاعه. ولما يوصل interrupt، الـ OS بيدخل على الجدول يفحص الحالة ويحدّث الصف.',
-      ),
+      t('If programs do not wait, many I/O requests can be open at once, so the OS needs a list to follow them. The **device-status table** has one entry per I/O device with its **type, address, and state** (idle or busy, plus queued requests). When an interrupt arrives, the OS looks in this table to find the device and updates its entry.', 'لو البرامج مبتستناش، هيبقى فيه طلبات I/O كتير مفتوحة في نفس الوقت، فالـ OS محتاج ليستة يتابعهم بيها. الـ **device-status table** فيه صف لكل جهاز فيه **نوعه (type) وعنوانه (address) وحالته (state)**: idle ولا busy، ومعاه الطلبات المستنية. ولما interrupt يوصل، الـ OS بيبص في الجدول يعرف الجهاز ويحدّث الصف بتاعه.'),
     ),
     {
       kind: 'visual',
@@ -108,10 +96,7 @@ export const ioStructure: Section = {
 
     part(
       t('Direct Memory Access (DMA) & modern computer flow', 'الـ Direct Memory Access (DMA) وبنية الكمبيوتر الحديث'),
-      t(
-        'Interrupting the CPU for every single byte bottlenecks fast disks and network cards — DMA lets the controller move entire blocks directly to RAM.',
-        'مقاطعة الـ CPU عند كل byte بتخنق الأداء مع الأقراص وكروت الشبكة السريعة — والـ DMA بيخلّي الـ controller ينقل blocks كاملة مباشرة للـ RAM.',
-      ),
+      t('Normally the CPU itself moves data between the controller’s buffer and RAM, and it is interrupted for each small piece. A slow keyboard is no problem, but a fast disk would interrupt the CPU all the time. With **DMA** the controller moves a whole **block** (a group of bytes) directly to RAM and interrupts once at the end.', 'في العادي الـ CPU هو اللي بينقل البيانات بين الـ buffer بتاع الـ controller والـ RAM، وبيتقاطع مع كل حتة صغيرة. الكيبورد بطيء فمفيش مشكلة، إنما الـ disk السريع هيقاطع الـ CPU طول الوقت. مع الـ **DMA** الـ controller بينقل **block** كاملة (مجموعة bytes) للـ RAM مباشرة، ويبعت interrupt واحد في الآخر.'),
     ),
     {
       kind: 'definition',
@@ -124,10 +109,7 @@ export const ioStructure: Section = {
         'Only ==one interrupt is generated per block==, rather than one interrupt per byte.',
         'بيتولّد ==interrupt واحد بس لكل block== بدل interrupt لكل byte.',
       ),
-      trap: t(
-        'DMA is built for ==high-speed devices== (not slow keyboards) and **saves** CPU cycles rather than consuming them.',
-        'الـ DMA للأجهزة ==عالية السرعة== (مش الكيبورد البطيء)، وهدفه **توفير** وقت الـ CPU مش استهلاك دوراته.',
-      ),
+      trap: t('DMA is built for ==high-speed devices== (not slow keyboards) and **saves** CPU cycles rather than consuming them.', 'الـ DMA للأجهزة ==السريعة== (مش الكيبورد البطيء)، وهدفه إنه **يوفّر** وقت الـ CPU مش يستهلكه.'),
     },
     {
       kind: 'visual',
@@ -147,14 +129,14 @@ export const ioStructure: Section = {
           icon: 'cpu',
           tag: 'CPU (*N)',
           title: 'Thread of execution + cache',
-          body: t('Each CPU runs a **thread of execution** backed by its local cache in a continuous **instruction execution cycle** (fetch → decode → execute) with main memory.', 'كل CPU بيشغّل **thread of execution** مدعوم بـ cache خاص في **instruction execution cycle** مستمرة (جلب وفك وتنفيذ) مع الـ memory.'),
+          body: t('Each CPU runs a **thread of execution** backed by its local cache in a continuous **instruction execution cycle** (fetch → decode → execute) with main memory.', 'كل CPU بيشغّل **thread of execution** وليه cache خاص، وبيلف في **instruction execution cycle** (يجيب الأمر، يفكّه، ينفّذه) مع الـ memory.'),
           tone: 'cyan',
         },
         {
           icon: 'memory',
           tag: 'Shared RAM',
           title: 'Instructions & data together',
-          body: t('Main memory holds both instructions and data; CPU handles **data movement** while DMA controllers stream I/O blocks directly into the same memory.', 'الـ main memory بتحفظ الأوامر والبيانات معًا؛ والـ CPU يتبادل معاها البيانات بينما الـ DMA يضخ blocks الـ I/O مباشرة لنفس الذاكرة.'),
+          body: t('Main memory holds both instructions and data; CPU handles **data movement** while DMA controllers stream I/O blocks directly into the same memory.', 'الـ main memory فيها الأوامر والـ data مع بعض. الـ CPU بيقرا ويكتب فيها، والـ DMA بينقل blocks الـ I/O لنفس الـ memory مباشرة.'),
           tone: 'violet',
         },
         {
@@ -169,10 +151,7 @@ export const ioStructure: Section = {
 
     part(
       t('The I/O subsystem', 'الـ I/O subsystem'),
-      t(
-        'One major purpose of an OS is to **hide the peculiarities of hardware devices** from the user — combining the general driver interface, device-specific drivers, and three I/O memory-management techniques.',
-        'من أهم أهداف الـ OS إنه **يخفي تفاصيل واختلافات أجهزة الـ hardware** عن المستخدم — عبر واجهة الـ drivers الموحّدة والـ drivers الخاصة وتلات تقنيات لإدارة ذاكرة الـ I/O.',
-      ),
+      t('One major purpose of an OS is to **hide the peculiarities of hardware devices** from the user. The part that does this is the I/O subsystem: a general driver interface, drivers for specific devices, and three ways of holding data temporarily. The three names sound similar, so ask **why** the data is held: a difference in speed, repeated use, or waiting for a device.', 'من أهم أهداف الـ OS إنه **يخفي تفاصيل واختلافات الأجهزة** عن المستخدم. الجزء المسؤول عن ده هو الـ I/O subsystem: driver interface عامة، و drivers لأجهزة معيّنة، و3 طرق لتخزين البيانات مؤقتًا. أسماء التلاتة شبه بعض، فاسأل **ليه** بنخزّن: فرق سرعة، ولا استخدام متكرر، ولا مستنيين جهاز يفضى؟'),
     ),
     {
       kind: 'table',
@@ -188,18 +167,18 @@ export const ioStructure: Section = {
       rows: [
         [
           t('**Buffering**', '**الـ Buffering**'),
-          t('Storing data **temporarily while it is being transferred** to absorb speed/size mismatches', 'تخزين البيانات **مؤقتًا أثناء نقلها** لتعويض فرق السرعات أو الأحجام'),
+          t('Storing data **temporarily while it is being transferred** to absorb speed/size mismatches', 'نخزّن الـ data **مؤقتًا وهي بتتنقل** عشان فرق السرعة أو الحجم'),
           t('Disk or network transfer buffer', 'Buffer لحزم الشبكة أو قراءة القرص'),
         ],
         [
           t('**Caching**', '**الـ Caching**'),
-          t('Storing **parts of data in faster storage** for faster repeated access', 'تخزين **أجزاء من البيانات في تخزين أسرع** لتسريع الاستخدام المتكرر'),
+          t('Storing **parts of data in faster storage** for faster repeated access', 'نخزّن **جزء من الـ data في مكان أسرع** عشان بنستخدمه كتير'),
           t('RAM caching hot disk blocks', 'تخزين الـ disk blocks المتكررة في الـ RAM'),
         ],
         [
           t('**Spooling**', '**الـ Spooling**'),
-          t('**Overlapping the output of one job with the input of other jobs**', '**تداخل مخرجات مهمة مع مدخلات مهام أخرى**'),
-          t('Printer queue spooling jobs on disk', 'طابور الطابعة: حفظ مهام الطباعة على القرص'),
+          t('**Overlapping the output of one job with the input of other jobs**', '**output بتاع job بيتداخل مع input بتاع jobs تانية**'),
+          t('Printer queue spooling jobs on disk', 'طابور الطابعة: الـ jobs بتستنى على الـ disk'),
         ],
       ],
     },
@@ -214,11 +193,11 @@ export const ioStructure: Section = {
     },
   ],
   keyTerms: [
-    { term: 'Device driver', definition: t('Device-specific software managing one controller behind a uniform kernel interface.', 'برنامج مخصص لـ device controller واحد ورا واجهة موحّدة للـ kernel.') },
+    { term: 'Device driver', definition: t('Device-specific software managing one controller behind a uniform kernel interface.', 'برنامج خاص بـ device controller واحد، ورا interface واحدة للـ kernel.') },
     { term: 'Synchronous I/O', definition: t('I/O where control returns to the user program only upon completion.', 'طريقة I/O بيرجع فيها التحكم لبرنامج المستخدم بعد الانتهاء بس.') },
-    { term: 'Asynchronous I/O', definition: t('I/O where control returns immediately without waiting for completion.', 'طريقة I/O بيرجع فيها التحكم فورًا بدون انتظار الانتهاء.') },
+    { term: 'Asynchronous I/O', definition: t('I/O where control returns immediately without waiting for completion.', 'التحكم بيرجع للبرنامج على طول من غير ما يستنى الـ I/O يخلص.') },
     { term: 'Device-status table', definition: t('Table recording each I/O device’s type, address, state, and queued requests.', 'جدول بيسجّل نوع وعنوان وحالة وطابور كل جهاز I/O.') },
     { term: 'DMA', definition: t('Direct block transfer between device buffer and RAM for high-speed devices (one interrupt per block).', 'نقل blocks مباشرة بين الـ buffer والـ RAM للأجهزة السريعة بـ interrupt واحد لكل block.') },
-    { term: 'Spooling', definition: t('Overlapping the output of one job with the input of other jobs.', 'تداخل مخرجات مهمة مع مدخلات مهام أخرى.') },
+    { term: 'Spooling', definition: t('Overlapping the output of one job with the input of other jobs.', 'output بتاع job بيتداخل مع input بتاع jobs تانية.') },
   ],
 }

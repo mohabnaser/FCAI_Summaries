@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { findSection } from '../../data/chapters'
+import { examPapersBySlug } from '../../data/papers'
 import { chapterFromPath, rememberChapter, useActiveChapter } from '../../lib/activeChapter'
 import { resolveTheme, useThemePreference } from '../../context/ThemeContext'
 import { Sidebar } from './Sidebar'
@@ -10,6 +11,7 @@ import { useOsPathname } from '../../paths'
 const pageTitles: Record<string, string> = {
   '/': 'OS Atlas · Operating Systems',
   '/cheat-sheet/all': 'Full Final Cheat Sheet · All Chapters · OS Atlas',
+  '/exams': 'Past Exams · OS Atlas',
   '/bookmarks': 'Bookmarks · OS Atlas',
   '/bookmarks/practice': 'Bookmarked Practice · OS Atlas',
   '/progress': 'Progress Dashboard · OS Atlas',
@@ -28,6 +30,8 @@ function titleFor(pathname: string): string {
     const found = findSection(section)
     if (found) return `${found.title} · OS Atlas`
   }
+  const paper = examPapersBySlug.get(pathname.match(/^\/exams\/([^/]+)\/?$/)?.[1] ?? '')
+  if (paper) return `${paper.title} · OS Atlas`
   const chapterMatch = pathname.match(/^\/chapter\/[^/]+(?:\/([^/]+))?\/?$/)
   const chapter = chapterFromPath(pathname)
   if (chapterMatch && chapter) {

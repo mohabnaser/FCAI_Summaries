@@ -71,7 +71,7 @@ export const chapter2ExamAudits: ExamAudit[] = [
       { ids: 'Q5a–Q5c', count: 3, reason: 'Address translation diagrams (Chapter 8).' },
     ],
     notes: [
-      'Undated A is a scanned student-annotated copy of Final 2023; all seven Chapter 2 items share Final 2023 implementations. Q2.37 prints “creat()” instead of “create()” in option a.',
+      'Undated A is a scanned student-annotated copy of Final 2023; all seven Chapter 2 items share Final 2023 implementations.',
       'Q4 carries a handwritten student answer consistent with the lecture (registers; block/table with its address in a register; push/pop on the stack).',
     ],
   },

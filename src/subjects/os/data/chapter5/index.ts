@@ -24,36 +24,36 @@ export const chapter5Meta: ChapterMeta = {
     'Race conditions and the critical-section problem, Peterson’s solution, atomic hardware instructions, mutex locks, semaphores and the classic synchronization problems.',
   lede: {
     en: 'The critical-section problem, Peterson’s solution, synchronization hardware, mutex locks, semaphores, and the classic problems of synchronization.',
-    ar: 'الـ race conditions ومشكلة الـ critical section وشروطها الثلاثة، حل Peterson وتعليمات الـ hardware الذرية، الـ mutex locks والـ semaphores بدون busy waiting، والمسائل الكلاسيكية للتزامن.',
+    ar: 'الـ race conditions والـ critical section والـ 3 شروط، و Peterson والـ atomic instructions، والـ mutex locks والـ semaphores من غير busy waiting، والمسائل المشهورة.',
   },
   checklist: [
     {
       en: 'Concurrent access to shared data causes data inconsistency; when outcome depends on execution order, it is a race condition (illustrated by the producer–consumer `counter`).',
-      ar: 'الوصول المتزامن للبيانات المشتركة يسبّب data inconsistency، وإذا اعتمدت النتيجة على الترتيب فهي race condition (يوضّحها عدّاد producer–consumer).',
+      ar: 'الوصول للـ shared data مع بعض ممكن يعمل data inconsistency، ولو النتيجة بتعتمد على الترتيب تبقى race condition (زي `counter` في الـ producer–consumer).',
     },
     {
       en: 'Process layout: `entry → critical → exit → remainder` (request permission in `entry`). A valid solution MUST satisfy ALL THREE: Mutual Exclusion, Progress, and Bounded Waiting (Priority Inversion is NOT a requirement).',
-      ar: 'هيكل العملية: `entry` ثم `critical` ثم `exit` ثم `remainder` (طلب الإذن في `entry`). الحل الصحيح يحقق الشروط الثلاثة معًا: Mutual Exclusion و Progress و Bounded Waiting (أما Priority Inversion فليس شرطًا).',
+      ar: 'شكل الـ process: `entry` ← `critical` ← `exit` ← `remainder` (الاستئذان في الـ `entry`). والحل الصح بيحقق الـ 3 شروط: Mutual Exclusion و Progress و Bounded Waiting (والـ priority inversion مش شرط).',
     },
     {
       en: 'Synchronization spans hardware and software. Peterson’s 2-process solution proves all 3 requirements but STILL uses busy waiting; simple atomic `test_and_set` / `compare_and_swap` locks satisfy ME & Progress ONLY (add `waiting[n]` for Bounded Waiting).',
-      ar: 'التزامن يعمل على مستويَي الـ hardware والـ software. حل Peterson يثبت الشروط الثلاثة لكنه ما زال يعمل busy waiting؛ وأقفال `test_and_set` و `compare_and_swap` البسيطة تفتقد Bounded Waiting دون `waiting[n]`.',
+      ar: 'الـ synchronization في الـ hardware والـ software. الـ Peterson بيحقق الـ 3 شروط بس لسه فيه busy waiting. والـ `test_and_set` والـ `compare_and_swap` locks البسيطة ناقصها Bounded Waiting من غير `waiting[n]`.',
     },
     {
       en: 'Mutex lock is an OS software tool (NOT hardware support) that uses busy waiting (spinlock → wastes CPU cycles). Real semaphores (`S.value`, `S.list`) avoid busy waiting via `block()` in `wait()` and `wakeup(P)` in `signal()`.',
-      ar: 'الـ mutex lock أداة software في الـ OS (وليست hardware) وتستخدم busy waiting (تهدر CPU cycles). أما الـ semaphore (`S.value` و `S.list`) فيتجنبه عبر `block()` و `wakeup(P)`.',
+      ar: 'الـ mutex lock هو software tool في الـ OS (مش hardware) وبيعمل busy waiting (بيضيّع CPU cycles). والـ semaphore (`S.value` و `S.list`) بيتجنب ده بـ `block()` و `wakeup(P)`.',
     },
     {
       en: 'Four semaphore problems: Incorrect use (`signal…wait` breaks ME; `wait…wait` deadlocks; omitting `wait`/`signal`), Deadlock (`S`/`Q` example), Starvation (indefinite blocking), and Priority Inversion.',
-      ar: 'مشاكل الـ semaphores الأربع: سوء الاستخدام (`signal…wait` يكسر العزل، `wait…wait` يعمل deadlock، أو النسيان)، والـ Deadlock (مثال `S`/`Q`)، والـ Starvation، والـ Priority Inversion.',
+      ar: '4 مشاكل للـ semaphores: استخدام غلط (`signal…wait` بتكسر الـ mutual exclusion، و `wait…wait` بتعمل deadlock، أو نسيان)، و Deadlock (`S`/`Q`)، و Starvation، و Priority Inversion.',
     },
     {
       en: 'Bounded-Buffer uses `mutex = 1`, `empty = n`, `full = 0` — always wait on `empty`/`full` BEFORE `mutex` to avoid deadlock.',
-      ar: 'الـ Bounded Buffer يستخدم `mutex = 1` و `empty = n` و `full = 0` — ويُنفّذ `wait` على `empty`/`full` قبل `mutex` دائمًا لمنع الـ deadlock.',
+      ar: 'الـ Bounded Buffer: `mutex = 1` و `empty = n` و `full = 0`، ودايمًا `wait` على `empty`/`full` قبل `mutex` عشان الـ deadlock.',
     },
     {
       en: 'Readers–Writers (`rw_mutex = 1`, `mutex = 1`, `read_count = 0`): 1st variation favors readers, 2nd favors writers ASAP (both may starve). Dining Philosophers (`chopstick[5] = 1`) deadlocks unless broken by ≤4 seated, atomic pickup in CS, or asymmetric odd (L→R) / even (R→L).',
-      ar: 'في Readers–Writers (`rw_mutex = 1` و `mutex = 1` و `read_count = 0`): النسخة الأولى للقراء والثانية للكتّاب (قد يحدث starvation). وفي Dining Philosophers نكسر الـ deadlock بـ ≤4 فلاسفة أو أخذ العودين في CS أو الترتيب غير المتماثل (فردي L→R وزوجي R→L).',
+      ar: 'الـ Readers–Writers (`rw_mutex = 1` و `mutex = 1` و `read_count = 0`): النسخة الأولى للـ readers والتانية للـ writers (ممكن starvation). والـ Dining Philosophers: بنكسر الـ deadlock بـ ≤4 philosophers، أو ياخد الاتنين في CS، أو asymmetric (الفردي L→R والزوجي R→L).',
     },
   ],
   slideCount: 39,

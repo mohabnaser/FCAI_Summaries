@@ -9,12 +9,12 @@ import { VisualFrame } from '../VisualFrame'
 type Category = 'process' | 'file' | 'device' | 'info' | 'comms' | 'protection'
 
 const categories: Array<{ id: Category; label: string; labelAr: string; tone: string }> = [
-  { id: 'process', label: 'Process control', labelAr: 'التحكم بالعمليات', tone: 'border-cyan-neon/45 text-cyan-neon' },
-  { id: 'file', label: 'File manipulation', labelAr: 'إدارة الملفات', tone: 'border-teal-neon/45 text-teal-neon' },
-  { id: 'device', label: 'Device manipulation', labelAr: 'إدارة الأجهزة', tone: 'border-violet-neon/45 text-violet-neon' },
-  { id: 'info', label: 'Information maintenance', labelAr: 'صيانة المعلومات', tone: 'border-amber-neon/45 text-amber-neon' },
-  { id: 'comms', label: 'Communication', labelAr: 'الاتصالات', tone: 'border-rose-neon/45 text-rose-neon' },
-  { id: 'protection', label: 'Protection', labelAr: 'الحماية', tone: 'border-lime-neon/45 text-lime-neon' },
+  { id: 'process', label: 'Process control', labelAr: 'process control', tone: 'border-cyan-neon/45 text-cyan-neon' },
+  { id: 'file', label: 'File manipulation', labelAr: 'file manipulation', tone: 'border-teal-neon/45 text-teal-neon' },
+  { id: 'device', label: 'Device manipulation', labelAr: 'device manipulation', tone: 'border-violet-neon/45 text-violet-neon' },
+  { id: 'info', label: 'Information maintenance', labelAr: 'information maintenance', tone: 'border-amber-neon/45 text-amber-neon' },
+  { id: 'comms', label: 'Communication', labelAr: 'communication', tone: 'border-rose-neon/45 text-rose-neon' },
+  { id: 'protection', label: 'Protection', labelAr: 'protection', tone: 'border-lime-neon/45 text-lime-neon' },
 ]
 
 /** Windows and UNIX system-call equivalents aligned by category. */
@@ -90,8 +90,8 @@ export function SyscallClassifierVisual({ title, hint }: { title: LText; hint?: 
         en: `${correct ? 'Correct.' : `Not quite — it belongs to ${card.accepted.map(labelEn).join(' / ')}.`} **${card.name}** (${card.os}) ↔ **${partnerText}** (${otherOs}).${
           card.accepted.length > 1 ? ' UNIX uses read() and write() for both files and devices.' : ''
         }`,
-        ar: `${correct ? 'صح!' : `مش بالظبط — تنتمي إلى **${card.accepted.map(labelAr).join(' / ')}**.`} دالة ${card.name} (${card.os}) تقابل ${partnerText} في ${otherOs}.${
-          card.accepted.length > 1 ? ' نظام UNIX يستخدم read() وwrite() للملفات والأجهزة معًا.' : ''
+        ar: `${correct ? 'صح!' : `مش بالظبط، دي من نوع **${card.accepted.map(labelAr).join(' / ')}**.`} الـ ${card.name} (${card.os}) المقابل ليها ${partnerText} في ${otherOs}.${
+          card.accepted.length > 1 ? ' الـ UNIX بيستخدم read() و write() للـ files والـ devices.' : ''
         }`,
       }
     : null
@@ -102,7 +102,7 @@ export function SyscallClassifierVisual({ title, hint }: { title: LText; hint?: 
       hint={
         hint ?? {
           en: 'Match each Windows or UNIX system call to its functional family.',
-          ar: 'صنّف كل system call في Windows أو UNIX إلى فئتها الوظيفية الصحيحة.',
+          ar: 'حدد نوع كل system call في Windows أو UNIX.',
         }
       }
     >
@@ -145,7 +145,7 @@ export function SyscallClassifierVisual({ title, hint }: { title: LText; hint?: 
                 {isWrongPick ? <X className="h-3.5 w-3.5" aria-hidden="true" /> : null}
                 {category.label}
               </span>
-              {isArabic ? (
+              {isArabic && /[\u0600-\u06FF]/.test(category.labelAr) ? (
                 <span className="font-arabic text-[0.72rem] font-normal opacity-80" lang="ar" dir="rtl">
                   {category.labelAr}
                 </span>
@@ -162,7 +162,7 @@ export function SyscallClassifierVisual({ title, hint }: { title: LText; hint?: 
           <BilingualProse
             text={{
               en: 'Which of the six system-call families does this call belong to?',
-              ar: 'تنتمي هذه الـ system call إلى أي فئة من الفئات الستة؟',
+              ar: 'الـ system call دي من أنهي نوع من الستة؟',
             }}
             className="text-[0.88rem] text-mist-300"
           />

@@ -30,7 +30,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: 'open()',
         text: {
           en: 'The user application invokes `open()` through the high-level API in user mode (`mode bit = 1`).',
-          ar: 'تطبيق المستخدم ينادي `open()` عبر الـ API في user mode (`mode bit = 1`).',
+          ar: 'الـ user application بينادي `open()` من الـ API في الـ user mode (`mode bit = 1`).',
         },
       },
       {
@@ -40,7 +40,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: 'trap ↓ (mode 1 → 0)',
         text: {
           en: 'A software trap enters the **system-call interface**, flipping the hardware mode bit from `1` to `0` (kernel mode).',
-          ar: 'الـ trap ينقل التحكم إلى الـ system-call interface ويحوّل الـ mode bit من `1` إلى `0` (kernel mode).',
+          ar: 'الـ trap بينقل التحكم للـ system-call interface، والـ mode bit بيبقى `0` بدل `1` (kernel mode).',
         },
       },
       {
@@ -50,7 +50,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: 'index i',
         text: {
           en: 'The interface looks up the call’s **unique number i** in its indexed **system-call table**.',
-          ar: 'الـ interface يستخدم الرقم المميز `i` للوصول إلى الخانة المقابلة في جدول الـ system calls.',
+          ar: 'الـ interface بيستخدم الرقم `i` عشان يوصل للخانة بتاعته في جدول الـ system calls.',
         },
       },
       {
@@ -60,7 +60,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: '→ kernel code',
         text: {
           en: 'Table entry `i` points directly to the **implementation of `open()`**, which executes inside the OS kernel.',
-          ar: 'خانة الجدول `i` تشاور مباشرة على كود تنفيذ `open()` الذي يعمل داخل الـ kernel.',
+          ar: 'الخانة `i` بتشاور على الـ code بتاع `open()` اللي بيشتغل جوه الـ kernel.',
         },
       },
       {
@@ -70,7 +70,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: 'status + value',
         text: {
           en: 'The kernel handler completes and returns **status and any return values** back to the system-call interface.',
-          ar: 'كود الـ kernel ينتهي ويرجّع حالة التنفيذ وأي قيم راجعة إلى الـ system-call interface.',
+          ar: 'الـ kernel بيخلص ويرجّع الـ status وأي return values للـ system-call interface.',
         },
       },
       {
@@ -80,7 +80,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: 'return ↑ (mode 0 → 1)',
         text: {
           en: 'Control returns to user mode (`mode bit = 1`). The caller never needed to know how `open()` is implemented internally.',
-          ar: 'يرجع التحكم لـ user mode (`mode bit = 1`) — والمبرمج لم يحتج أبدًا معرفة تفاصيل تنفيذ `open()` الداخلية.',
+          ar: 'رجعنا الـ user mode (`mode bit = 1`)، والمبرمج محتاجش يعرف `open()` متنفّذة إزاي.',
         },
       },
     ],
@@ -97,7 +97,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: 'printf("Greetings")',
         text: {
           en: 'The C program calls `printf("Greetings")` — a **standard C library function**, NOT a system call.',
-          ar: 'برنامج الـ C ينادي `printf("Greetings")` — وهي دالة في مكتبة C القياسية، وليست system call.',
+          ar: 'برنامج C بينادي `printf("Greetings")`، ودي function في الـ C library مش system call.',
         },
       },
       {
@@ -107,7 +107,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: '→ C library',
         text: {
           en: 'The **standard C library** formats the output string — still running completely in **user mode** (`mode bit = 1`).',
-          ar: 'مكتبة C القياسية تنسّق النص المطلوب طباعته — وكل ذلك ما زال في user mode (`mode bit = 1`).',
+          ar: 'الـ C library بتجهّز النص، ولسه إحنا في الـ user mode (`mode bit = 1`).',
         },
       },
       {
@@ -117,7 +117,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: 'write() ↓ (mode 1 → 0)',
         text: {
           en: 'The library invokes the **`write()` system call**, trapping across the boundary into kernel mode (`mode bit = 0`).',
-          ar: 'المكتبة تنادي الـ system call المسؤولة عن الكتابة `write()` فينتقل التنفيذ إلى kernel mode (`mode bit = 0`).',
+          ar: 'الـ library بتنادي الـ system call اللي اسمها `write()`، وندخل الـ kernel mode (`mode bit = 0`).',
         },
       },
       {
@@ -127,7 +127,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: '→ kernel write()',
         text: {
           en: 'The system-call table dispatches to the kernel’s `write()` implementation to send the characters to the output device.',
-          ar: 'جدول الـ system calls يوجّه التنفيذ إلى دالة `write()` داخل الـ kernel لإخراج النص على الشاشة.',
+          ar: 'جدول الـ system calls بيوصّلنا لـ `write()` جوه الـ kernel عشان النص يطلع على الشاشة.',
         },
       },
       {
@@ -137,7 +137,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: 'return ↑ (mode 0 → 1)',
         text: {
           en: '`write()` returns status back to the standard C library in user mode.',
-          ar: 'ترجع دالة `write()` بالنتيجة إلى مكتبة C في user mode.',
+          ar: 'الـ `write()` بترجع بالنتيجة للـ C library في الـ user mode.',
         },
       },
       {
@@ -147,7 +147,7 @@ const paths: Record<Path, { label: string; tableIndex: number; impl: string; ste
         arrow: 'return to main()',
         text: {
           en: '`printf()` returns to `main()`, hiding all low-level system-call details from the programmer.',
-          ar: 'وترجع `printf()` إلى `main()` بعد أن أخفت كل تفاصيل الـ system call عن المبرمج.',
+          ar: 'والـ `printf()` بترجع لـ `main()` بعد ما خبّت كل تفاصيل الـ system call.',
         },
       },
     ],
@@ -176,7 +176,7 @@ export function SystemCallFlowVisual({ title, hint }: { title: LText; hint?: LTe
       hint={
         hint ?? {
           en: 'Compare open() and printf() crossing the user/kernel boundary.',
-          ar: 'قارن بين مسار open() ومسار printf() عند عبور الحد بين user mode وkernel mode.',
+          ar: 'قارن open() و printf() وهما بيعدّوا من الـ user mode للـ kernel mode.',
         }
       }
     >

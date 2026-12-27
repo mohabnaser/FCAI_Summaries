@@ -43,11 +43,11 @@ const fresh = (mode: OrderMode): SimState => ({
     mode === 'correct'
       ? {
           en: 'Init: `mutex = 1`, `empty = 4`, `full = 0`. Producer waits on **`empty`** before **`mutex`**; consumer waits on **`full`** before **`mutex`**.',
-          ar: 'التهيئة: `mutex = 1`، `empty = 4`، `full = 0`. الـ Producer ينفّذ `wait(empty)` قبل `wait(mutex)`، والـ Consumer ينفّذ `wait(full)` قبل `wait(mutex)`.',
+          ar: 'البداية: `mutex = 1` و `empty = 4` و `full = 0`. الـ producer بيعمل `wait(empty)` قبل `wait(mutex)`، والـ consumer بيعمل `wait(full)` قبل `wait(mutex)`.',
         }
       : {
           en: '**Swapped order mode:** Both grab **`wait(mutex)` FIRST** before checking `empty` / `full`. Fill the buffer or trigger the deadlock preset to watch both lock up permanently.',
-          ar: '**وضع الترتيب المعكوس:** الاثنان يأخذان **`wait(mutex)` أولًا** قبل فحص `empty` أو `full`. جرّب زر الـ Deadlock لتشاهد التجمّد الكامل.',
+          ar: '**الترتيب المعكوس:** الاتنين بياخدوا **`wait(mutex)` الأول** قبل `empty` أو `full`. دوس على زرار الـ deadlock وشوف كله يقف.',
         },
 })
 
@@ -107,13 +107,13 @@ function applyActorStep(prev: SimState, who: 'producer' | 'consumer', mode: Orde
       actor.blockedOn = op.sem
       s.log = {
         en: `\`${tag}\`: \`wait(${op.sem})\` → \`${op.sem}.value = ${sem.value} < 0\`, so \`${tag}\` **blocks** on \`${op.sem}\`.`,
-        ar: `الـ \`${tag}\` ينفّذ \`wait(${op.sem})\` فتصبح القيمة \`${sem.value} < 0\`، فيتوقف (**block**) في طابور \`${op.sem}\`.`,
+        ar: `الـ \`${tag}\` عمل \`wait(${op.sem})\` فبقت \`${sem.value} < 0\`، فوقف (**block**) في queue الـ \`${op.sem}\`.`,
       }
     } else {
       actor.pc = (actor.pc + 1) % ops.length
       s.log = {
         en: `\`${tag}\`: \`wait(${op.sem})\` → \`${op.sem}.value = ${sem.value}\`, proceeds.`,
-        ar: `الـ \`${tag}\` ينفّذ \`wait(${op.sem})\` فتصبح القيمة \`${sem.value}\`، ويكمل.`,
+        ar: `الـ \`${tag}\` عمل \`wait(${op.sem})\` فبقت \`${sem.value}\`، وكمّل.`,
       }
     }
   } else if (op.kind === 'buf') {
@@ -124,7 +124,7 @@ function applyActorStep(prev: SimState, who: 'producer' | 'consumer', mode: Orde
       actor.pc = (actor.pc + 1) % ops.length
       s.log = {
         en: `\`Producer\` inserts **\`${item}\`** into the buffer inside the \`mutex\` critical section.`,
-        ar: `الـ \`Producer\` يضيف العنصر **\`${item}\`** إلى الـ buffer داخل منطقة \`mutex\`.`,
+        ar: `الـ \`Producer\` حط **\`${item}\`** في الـ buffer وهو ماسك \`mutex\`.`,
       }
     } else {
       const removed = s.buffer[s.outIdx] ?? '—'
@@ -133,7 +133,7 @@ function applyActorStep(prev: SimState, who: 'producer' | 'consumer', mode: Orde
       actor.pc = (actor.pc + 1) % ops.length
       s.log = {
         en: `\`Consumer\` removes **\`${removed}\`** from the buffer inside the \`mutex\` critical section.`,
-        ar: `الـ \`Consumer\` يسحب العنصر **\`${removed}\`** من الـ buffer داخل منطقة \`mutex\`.`,
+        ar: `الـ \`Consumer\` خد **\`${removed}\`** من الـ buffer وهو ماسك \`mutex\`.`,
       }
     }
   } else if (op.kind === 'signal' && op.sem) {
@@ -152,11 +152,11 @@ function applyActorStep(prev: SimState, who: 'producer' | 'consumer', mode: Orde
     s.log = woke
       ? {
           en: `\`${tag}\`: \`signal(${op.sem})\` → \`${op.sem}.value = ${sem.value} ≤ 0\`, wakes **\`${woke}\`**.`,
-          ar: `الـ \`${tag}\` ينفّذ \`signal(${op.sem})\` فتصبح القيمة \`${sem.value} ≤ 0\`، فيوقظ **\`${woke}\`**.`,
+          ar: `الـ \`${tag}\` عمل \`signal(${op.sem})\` فبقت \`${sem.value} ≤ 0\`، فصحّى **\`${woke}\`**.`,
         }
       : {
           en: `\`${tag}\`: \`signal(${op.sem})\` → \`${op.sem}.value = ${sem.value}\`.`,
-          ar: `الـ \`${tag}\` ينفّذ \`signal(${op.sem})\` فتصبح القيمة \`${sem.value}\`.`,
+          ar: `الـ \`${tag}\` عمل \`signal(${op.sem})\` فبقت \`${sem.value}\`.`,
         }
   }
 
@@ -193,7 +193,7 @@ export function BoundedBufferSyncVisual({ title, hint }: { title: LText; hint?: 
     s = applyActorStep(s, 'consumer', 'swapped') // wait(mutex) -> -1 (blocked waiting on Producer's mutex!)
     s.log = {
       en: '**DEADLOCK!** Buffer is full (`empty = 0`). Producer acquired `mutex` FIRST and blocked on `wait(empty)`. Now Consumer tries `wait(mutex)` to free a slot — and blocks on `mutex` forever!',
-      ar: '**حالة DEADLOCK كاملة!** الـ buffer ممتلئ (`empty = 0`). أخذ الـ Producer القفل `mutex` أولًا ثم توقف عند `wait(empty)`، وعندما حاول الـ Consumer الدخول لتفريغ خانة توقف على `mutex` للأبد!',
+      ar: '**DEADLOCK!** الـ buffer مليان (`empty = 0`). الـ producer خد `mutex` الأول وبعدين وقف عند `wait(empty)`. والـ consumer جه يفضّي مكان فوقف على `mutex` للأبد!',
     }
     setState(s)
   }
@@ -208,7 +208,7 @@ export function BoundedBufferSyncVisual({ title, hint }: { title: LText; hint?: 
       hint={
         hint ?? {
           en: 'Step Producer and Consumer with 3 semaphores (`mutex`, `empty`, `full`), or swap wait order to trigger deadlock.',
-          ar: 'تتبّع الـ Producer والـ Consumer مع الـ 3 semaphores، أو اعكس ترتيب الـ wait لتشاهد سبب حدوث الـ Deadlock.',
+          ar: 'امشي مع الـ producer والـ consumer والـ 3 semaphores، أو اعكس ترتيب الـ wait وشوف الـ deadlock بيحصل ليه.',
         }
       }
     >
@@ -231,7 +231,7 @@ export function BoundedBufferSyncVisual({ title, hint }: { title: LText; hint?: 
             {isArabic ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
-                <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">الترتيب الصحيح</span>
+                <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">الترتيب الصح</span>
               </>
             ) : null}
           </button>
@@ -265,7 +265,7 @@ export function BoundedBufferSyncVisual({ title, hint }: { title: LText; hint?: 
             {isArabic ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
-                <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">تشغيل الـ Deadlock</span>
+                <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">شغّل الـ deadlock</span>
               </>
             ) : null}
           </button>
@@ -275,7 +275,7 @@ export function BoundedBufferSyncVisual({ title, hint }: { title: LText; hint?: 
             {isArabic ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
-                <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">إعادة</span>
+                <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">من الأول</span>
               </>
             ) : null}
           </button>

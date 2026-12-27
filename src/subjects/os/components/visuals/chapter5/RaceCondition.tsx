@@ -36,31 +36,31 @@ const modes: Array<{ id: string; label: string; labelAr: string; ops: Op[]; verd
   {
     id: 'race',
     label: 'Interleaved (S0–S5)',
-    labelAr: 'تداخل S0–S5',
+    labelAr: 'S0–S5 متداخلين',
     ops: [load1, add1, load2, sub2, store1, store2],
     verdict: {
       en: 'Final `counter = 4` (should be **5**). Both processes read `5` before either wrote — at `S5` the consumer overwrote the producer’s `6` with `4` (**lost update / race condition**).',
-      ar: 'النتيجة `counter = 4` بدلًا من **5**. العمليتان قرأتا `5` قبل أن تكتب إحداهما، وفي `S5` مسحت كتابة الـ consumer قيمة `6` وكتبت `4` (**race condition**).',
+      ar: 'الـ `counter = 4` بدل **5**. الاتنين قروا `5` قبل ما حد يكتب، وفي `S5` كتابة الـ consumer (`4`) مسحت الـ `6` (**race condition**).',
     },
   },
   {
     id: 'race6',
     label: 'Swap S4 and S5',
-    labelAr: 'عكس S4 و S5',
+    labelAr: 'S4 و S5 معكوسين',
     ops: [load1, add1, load2, sub2, store2, store1],
     verdict: {
       en: 'Final `counter = 6` — wrong in the opposite direction. The exact same six instructions in a different interleaving yield a different value: a classic **race condition**.',
-      ar: 'النتيجة `counter = 6` — خطأ في الاتجاه المعاكس. نفس الست تعليمات بترتيب مختلف أعطت نتيجة مختلفة: هذا هو تعريف **race condition**.',
+      ar: 'الـ `counter = 6`، غلط برضه بس الناحية التانية. نفس الـ 6 instructions بترتيب مختلف طلّعوا نتيجة مختلفة، وده معنى **race condition**.',
     },
   },
   {
     id: 'serial',
     label: 'Atomic (no interleaving)',
-    labelAr: 'تنفيذ متسلسل آمن',
+    labelAr: 'واحد ورا التاني',
     ops: [load1, add1, store1, load2, sub2, store2],
     verdict: {
       en: 'Final `counter = 5` — **consistent**. Executing each update atomically inside a **critical section** prevents data inconsistency.',
-      ar: 'النتيجة `counter = 5` — **سليمة تمامًا**. تنفيذ كل تحديث كوحدة كاملة داخل **critical section** يمنع تضارب البيانات.',
+      ar: 'الـ `counter = 5`، **صح**. كل update اتنفّذ كله على بعضه في **critical section**، فمفيش data inconsistency.',
     },
   },
 ]
@@ -97,7 +97,7 @@ export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LTex
       hint={
         hint ?? {
           en: 'Pick an interleaving order, then step through S0–S5 or press Play.',
-          ar: 'اختر ترتيب التداخل، ثم تتبّع التعليمات S0–S5 خطوة بخطوة أو اضغط Play.',
+          ar: 'اختار الترتيب، وبعدين امشي مع S0–S5 خطوة بخطوة أو دوس Play.',
         }
       }
     >
@@ -121,7 +121,7 @@ export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LTex
             )}
           >
             <span>{entry.label}</span>
-            {isArabic ? (
+            {isArabic && /[\u0600-\u06FF]/.test(entry.labelAr) ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">
@@ -207,7 +207,7 @@ export function RaceConditionVisual({ title, hint }: { title: LText; hint?: LTex
           <BilingualProse
             text={{
               en: `Start: \`counter = 5\`. Next instruction (\`S${step}\`): \`${mode.ops[step].text}\`.`,
-              ar: `البداية: \`counter = 5\`. التعليمة التالية (\`S${step}\`): \`${mode.ops[step].text}\`.`,
+              ar: `البداية: \`counter = 5\`. الـ instruction الجاية (\`S${step}\`): \`${mode.ops[step].text}\`.`,
             }}
             className="text-[0.9rem] text-mist-300"
           />

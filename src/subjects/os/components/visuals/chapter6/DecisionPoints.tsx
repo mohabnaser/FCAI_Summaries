@@ -42,10 +42,10 @@ const points: Point[] = [
     path: 'M 430 175 L 352 238',
     badge: [418, 214],
     kind: 'nonpreemptive',
-    example: { en: 'It requests I/O, or invokes `wait()` for a child process to terminate.', ar: 'تطلب العملية I/O، أو تستدعي `wait()` لانتظار انتهاء عملية ابنة.' },
+    example: { en: 'It requests I/O, or invokes `wait()` for a child process to terminate.', ar: 'طلبت I/O، أو نادت `wait()` تستنى child يخلص.' },
     why: {
       en: 'The running process gives up the CPU **voluntarily**, so the CPU is free and the scheduler **must** choose a new process. No process is forced off the CPU: a **nonpreemptive** decision point.',
-      ar: 'تترك العملية الشغالة الـ CPU **طوعيًا**، فيصبح المعالج فارغًا ويجب على الـ scheduler اختيار عملية جديدة. لا توجد مقاطعة قسرية: هذه نقطة قرار **nonpreemptive**.',
+      ar: 'الـ process سابت الـ CPU **لوحدها**، فالـ CPU فضي والـ scheduler لازم يختار غيرها. محدش اتقطع: ده **nonpreemptive**.',
     },
   },
   {
@@ -58,10 +58,10 @@ const points: Point[] = [
     path: 'M 362 164 Q 300 190 238 164',
     badge: [300, 200],
     kind: 'preemptive',
-    example: { en: 'A timer interrupt occurs because the process’s time quantum expired.', ar: 'حدوث `timer interrupt` بسبب انتهاء الـ `time quantum` المخصص للعملية.' },
+    example: { en: 'A timer interrupt occurs because the process’s time quantum expired.', ar: 'حصل timer interrupt لأن الـ time quantum خلص.' },
     why: {
       en: 'The process **could keep running**, yet the OS takes the CPU away and returns it to the ready queue. Taking the CPU from a runnable process is **preemption**.',
-      ar: 'كانت العملية **قادرة على الاستمرار**، لكن نظام التشغيل سحب منها الـ CPU وأعادها إلى `ready queue`. سحب المعالج من عملية قابلة للتشغيل هو **preemption**.',
+      ar: 'الـ process **كانت تقدر تكمّل**، بس الـ OS خد منها الـ CPU ورجّعها الـ ready queue. إنك تاخد الـ CPU من واحدة تقدر تكمّل ده الـ **preemption**.',
     },
   },
   {
@@ -74,10 +74,10 @@ const points: Point[] = [
     path: 'M 248 238 L 170 175',
     badge: [182, 214],
     kind: 'preemptive',
-    example: { en: 'Its I/O operation completed — and it may be shorter or higher priority than the running process.', ar: 'اكتملت عملية الـ I/O الخاصة بها — وقد تكون أقصر أو أعلى أولوية من العملية الجارية حاليًا.' },
+    example: { en: 'Its I/O operation completed — and it may be shorter or higher priority than the running process.', ar: 'الـ I/O بتاعها خلص، وممكن تكون أقصر أو أعلى priority من اللي شغّالة.' },
     why: {
       en: 'A process becomes ready while another is executing. A preemptive scheduler **may** decide the newly ready process is better (shorter remaining burst or higher priority) and preempt the running one.',
-      ar: 'أصبحت عملية جاهزة أثناء تنفيذ أخرى؛ فيمكن للـ scheduler الاستباقي أن يقرر أن الوافدة أولى (وقت متبقٍ أقل أو أولوية أعلى) فيقاطع العملية الجارية.',
+      ar: 'واحدة بقت ready والتانية شغّالة. الـ preemptive scheduler ممكن يشوف إن الجديدة أحق (وقت باقي أقل أو priority أعلى) فيقطع اللي شغّالة.',
     },
   },
   {
@@ -90,10 +90,10 @@ const points: Point[] = [
     path: 'M 452 126 L 492 72',
     badge: [500, 104],
     kind: 'nonpreemptive',
-    example: { en: 'The process executed its final statement and called `exit()`.', ar: 'نفّذت العملية آخر تعليمة واستدعت `exit()`.' },
+    example: { en: 'The process executed its final statement and called `exit()`.', ar: 'نفّذت آخر سطر ونادت `exit()`.' },
     why: {
       en: 'The process terminates, leaving the CPU free so the scheduler **must** select another process. Nothing is preempted: a **nonpreemptive** decision point.',
-      ar: 'انتهت العملية وأصبح الـ CPU فارغًا، فلا بد من اختيار عملية جديدة دون مقاطعة أحد: نقطة قرار **nonpreemptive**.',
+      ar: 'الـ process خلصت والـ CPU فضي، فلازم نختار غيرها من غير ما نقطع حد: **nonpreemptive**.',
     },
   },
 ]
@@ -116,7 +116,7 @@ export function DecisionPointsVisual({ title, hint }: { title: LText; hint?: LTe
       hint={
         hint ?? {
           en: 'Pick nonpreemptive or preemptive mode, then click any numbered transition.',
-          ar: 'اختر وضع `nonpreemptive` أو `preemptive`، ثم اضغط على أي انتقال مرقّم.',
+          ar: 'اختار nonpreemptive أو preemptive، ودوس على أي انتقال.',
         }
       }
     >
@@ -137,10 +137,10 @@ export function DecisionPointsVisual({ title, hint }: { title: LText; hint?: LTe
             <span className="block text-[0.76rem] text-mist-400">
               {entry === 'nonpreemptive'
                 ? isArabic
-                  ? 'يقرر عند الحالتين 1 و 4 فقط · Decides at 1 and 4 only'
+                  ? 'بيقرر عند 1 و 4 بس · Decides at 1 and 4 only'
                   : 'Decides only at 1 and 4'
                 : isArabic
-                  ? 'يقرر عند كل الحالات 1، 2، 3، 4 · Decides at 1, 2, 3 and 4'
+                  ? 'بيقرر عند 1 و 2 و 3 و 4 · Decides at 1, 2, 3 and 4'
                   : 'Decides at 1, 2, 3 and 4'}
             </span>
           </button>
@@ -268,11 +268,11 @@ export function DecisionPointsVisual({ title, hint }: { title: LText; hint?: LTe
                 active(point)
                   ? {
                       en: 'This scheduler runs at this transition.',
-                      ar: 'يعمل الـ scheduler عند هذا الانتقال.',
+                      ar: 'الـ scheduler بيشتغل هنا.',
                     }
                   : {
                       en: 'A nonpreemptive scheduler does nothing here: the running process keeps the CPU.',
-                      ar: 'لا يتدخل الـ `nonpreemptive scheduler` هنا: تحتفظ العملية الجارية بالمعالج.',
+                      ar: 'الـ nonpreemptive scheduler مبيعملش حاجة هنا: اللي شغّالة بتفضل ماسكة الـ CPU.',
                     }
               }
               className="mt-1 text-[0.82rem] text-mist-300"
@@ -289,7 +289,7 @@ export function DecisionPointsVisual({ title, hint }: { title: LText; hint?: LTe
             <BilingualProse
               text={{
                 en: '**Preemption design hazards:** requires synchronizing **access to shared data**, handling preemption **while in kernel mode**, and guarding **interrupts during crucial OS activities**.',
-                ar: '**اعتبارات تصميم الـ preemption:** يتطلب حماية **الوصول للبيانات المشتركة**، والتعامل مع المقاطعة **أثناء kernel mode**، وتأمين **الـ interrupts خلال العمليات الحرجة لنظام التشغيل**.',
+                ar: '**خد بالك في الـ preemption:** الـ **shared data**، والقطع **في الـ kernel mode**، والـ **interrupts وقت الشغل المهم بتاع الـ OS**.',
               }}
               className="text-[0.84rem]"
             />

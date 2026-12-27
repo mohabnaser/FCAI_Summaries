@@ -126,6 +126,12 @@ describe('getMissedQuestions', () => {
     expect(missed[0]?.section.id).toBe('startup-interrupts')
   })
 
+  it('never reports self-checked essays as misses, even from attempts saved before the change', () => {
+    const progress = baseProgress()
+    progress.quizzes = { old: attempt({ 'c8-logical-vs-phys-essay': false }, 100) }
+    expect(getMissedQuestions(progress)).toEqual([])
+  })
+
   it('clears a miss when a later attempt answers correctly', () => {
     const progress = baseProgress()
     progress.quizzes = {

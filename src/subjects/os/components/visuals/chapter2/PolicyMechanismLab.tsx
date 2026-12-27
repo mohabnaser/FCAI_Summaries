@@ -31,12 +31,12 @@ const domains: DomainSpec[] = [
   {
     id: 'timer',
     label: 'CPU Timer',
-    labelAr: 'مؤقّت المعالج',
+    labelAr: 'الـ CPU timer',
     icon: Timer,
     mechanismTitle: 'Hardware countdown timer + interrupt circuit',
     mechanismDetail: {
       en: 'Counts down every clock tick and raises a hardware interrupt at 0 to return control to the OS. Built once in hardware/kernel.',
-      ar: 'عدّاد هاردوير ينقص مع كل نبضة ساعة ويرسل interrupt عند الصفر لإرجاع التحكم للـ OS — يُبنى مرة واحدة ولا يتغير.',
+      ar: 'counter في الـ hardware بيقل مع كل clock tick، ولما يوصل صفر بيعمل interrupt ويرجّع التحكم للـ OS. بيتبني مرة ومبيتغيرش.',
     },
     mechanismCode: 'set_timer(quantum); // privileged kernel mechanism',
     policies: [
@@ -47,7 +47,7 @@ const domains: DomainSpec[] = [
         setting: 'quantum = 10 ms',
         effect: {
           en: 'Snappy response for desktop/time-sharing users — swapped by changing one policy parameter without touching the timer hardware.',
-          ar: 'استجابة سريعة للمستخدم التفاعلي — تم تغيير السياسة بتعديل رقم واحد فقط من غير المساس بدائرة الـ timer.',
+          ar: 'رد سريع للمستخدم. غيّرنا الـ policy برقم واحد، ومحدش لمس الـ timer.',
         },
       },
       {
@@ -57,17 +57,17 @@ const domains: DomainSpec[] = [
         setting: 'quantum = 50 ms',
         effect: {
           en: 'Balances user responsiveness against context-switch overhead — same underlying timer mechanism.',
-          ar: 'توازن بين سرعة الاستجابة وتكلفة التبديل — بنفس آلية الـ timer كما هي بدون أي إعادة بناء.',
+          ar: 'توازن بين سرعة الرد وتكلفة التبديل، وبنفس الـ timer.',
         },
       },
       {
         id: 'batch',
         label: '200 ms (Batch)',
-        labelAr: '200 ms (دُفعات)',
+        labelAr: '200 ms (batch)',
         setting: 'quantum = 200 ms',
         effect: {
           en: 'Favors long compute throughput on a server — policy changed completely while the timer mechanism stayed 100% identical.',
-          ar: 'أفضل لإنجاز المهام الحسابية الطويلة على السيرفر — السياسة اتغيّرت تمامًا والآلية (mechanism) فضلت ثابتة 100%.',
+          ar: 'أحسن للـ jobs الطويلة على الـ server. الـ policy اتغيرت والـ mechanism زي ما هو.',
         },
       },
     ],
@@ -75,43 +75,43 @@ const domains: DomainSpec[] = [
   {
     id: 'scheduling',
     label: 'CPU Priority',
-    labelAr: 'أولوية الجدولة',
+    labelAr: 'الـ scheduling priority',
     icon: Sliders,
     mechanismTitle: 'Kernel dispatcher + priority queue structure',
     mechanismDetail: {
       en: 'Maintains ready queues and switches CPU context to whichever process carries the selected priority score.',
-      ar: 'الـ kernel يحتفظ بطوابير الجاهزية ويبدّل الـ CPU للعملية صاحبة الأولوية المختارة — آلية عامة ثابتة.',
+      ar: 'الـ kernel عنده ready queues وبيدّي الـ CPU لصاحب الأولوية. mechanism عام ومبيتغيرش.',
     },
     mechanismCode: 'dispatch(next_by_priority()); // fixed kernel mechanism',
     policies: [
       {
         id: 'io-first',
         label: 'Favor I/O-interactive jobs',
-        labelAr: 'تفضيل مهام الـ I/O',
+        labelAr: 'الـ I/O-bound الأول',
         setting: 'priority = high(interactive)',
         effect: {
           en: 'Prioritizes I/O-heavy interactive tasks so keyboards and screens feel instant.',
-          ar: 'يعطي أولوية للمهام التفاعلية حتى تكون الاستجابة فورية للمستخدم.',
+          ar: 'الأولوية للـ jobs التفاعلية عشان المستخدم ياخد رد على طول.',
         },
       },
       {
         id: 'fair',
         label: 'Equal share for all users',
-        labelAr: 'توزيع متساوٍ للجميع',
+        labelAr: 'الكل زي بعض',
         setting: 'priority = equal(all_users)',
         effect: {
           en: 'Treats every user equally on a university multiuser server — zero changes to the dispatcher mechanism.',
-          ar: 'مساواة كاملة بين المستخدمين على سيرفر مشترك — بدون أي تعديل في كود الـ dispatcher نفسه.',
+          ar: 'كل الـ users متساويين على server مشترك، من غير أي تعديل في الـ dispatcher.',
         },
       },
       {
         id: 'deadline',
         label: 'Favor real-time tasks',
-        labelAr: 'تفضيل مهام الوقت الحقيقي',
+        labelAr: 'الـ real-time الأول',
         setting: 'priority = strict(realtime)',
         effect: {
           en: 'Guarantees critical audio/control jobs run first — purely a policy change over the same queue mechanism.',
-          ar: 'يضمن تشغيل المهام الحساسة للوقت أولًا — مجرد تغيير في الـ policy فوق نفس الـ mechanism.',
+          ar: 'الـ jobs اللي وقتها مهم بتشتغل الأول. غيّرنا الـ policy بس فوق نفس الـ mechanism.',
         },
       },
     ],
@@ -119,43 +119,43 @@ const domains: DomainSpec[] = [
   {
     id: 'access',
     label: 'Access Control',
-    labelAr: 'التحكم في الوصول',
+    labelAr: 'الـ access control',
     icon: ShieldCheck,
     mechanismTitle: 'Kernel permission-check gate (UID / GID / ACL)',
     mechanismDetail: {
       en: 'Checks the calling user ID against resource permission bits on every open/read/write system call.',
-      ar: 'بوابة داخل الـ kernel تتحقق من صلاحيات المستخدم ومالك الملف عند كل عملية فتح أو قراءة أو كتابة.',
+      ar: 'الـ kernel بيراجع صلاحيات الـ user وصاحب الـ file مع كل open أو read أو write.',
     },
     mechanismCode: 'if (!check_perm(uid, file_acl)) return -EACCES;',
     policies: [
       {
         id: 'private',
         label: 'Owner-only (Private)',
-        labelAr: 'المالك فقط (خاص)',
+        labelAr: 'صاحبه بس (private)',
         setting: 'chmod 600 (rw-------)',
         effect: {
           en: 'Only the file owner can read or write — ideal for exams or personal credentials.',
-          ar: 'المالك فقط يقرأ ويكتب — مناسب للملفات السرية دون تغيير آلية فحص الصلاحيات.',
+          ar: 'صاحب الـ file بس يقرا ويكتب. مناسبة للـ files السرية، والـ mechanism زي ما هو.',
         },
       },
       {
         id: 'team',
         label: 'Team read-only',
-        labelAr: 'قراءة للفريق',
+        labelAr: 'الـ group تقرا',
         setting: 'chmod 640 (rw-r-----)',
         effect: {
           en: 'Group members can read while only the owner edits — same kernel check gate enforces it.',
-          ar: 'أعضاء المجموعة يقرؤون والمالك فقط يعدّل — نفس بوابة الـ kernel تنفّذ السياسة الجديدة فورًا.',
+          ar: 'الـ group بتقرا وصاحب الـ file بس يعدّل، ونفس الـ mechanism بينفّذ الـ policy الجديدة.',
         },
       },
       {
         id: 'public',
         label: 'Public read',
-        labelAr: 'قراءة للجميع',
+        labelAr: 'الكل يقرا',
         setting: 'chmod 644 (rw-r--r--)',
         effect: {
           en: 'Every user on the system can read the file — maximum flexibility with zero kernel recompilation.',
-          ar: 'كل المستخدمين يقدروا يقرأوا الملف — أقصى مرونة بدون إعادة كتابة الـ kernel.',
+          ar: 'كل الـ users يقدروا يقروا الـ file، من غير ما نكتب الـ kernel من جديد.',
         },
       },
     ],
@@ -203,7 +203,7 @@ export function PolicyMechanismLabVisual({ title, hint }: { title: LText; hint?:
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{entry.label}</span>
-              {isArabic ? (
+              {isArabic && /[\u0600-\u06FF]/.test(entry.labelAr) ? (
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic text-[0.74rem] font-normal opacity-85" lang="ar" dir="rtl">
@@ -227,7 +227,7 @@ export function PolicyMechanismLabVisual({ title, hint }: { title: LText; hint?:
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic normal-case tracking-normal" lang="ar" dir="rtl">
-                    السياسة — قابلة للتغيير بسهولة
+                    الـ policy: سهل تتغير
                   </span>
                 </>
               ) : null}
@@ -255,7 +255,7 @@ export function PolicyMechanismLabVisual({ title, hint }: { title: LText; hint?:
                   )}
                 >
                   <span className="block text-[0.8rem] font-semibold">{option.label}</span>
-                  {isArabic ? (
+                  {isArabic && /[\u0600-\u06FF]/.test(option.labelAr) ? (
                     <span className="mt-0.5 block font-arabic text-[0.74rem] text-mist-400" lang="ar" dir="rtl">
                       {option.labelAr}
                     </span>
@@ -280,7 +280,7 @@ export function PolicyMechanismLabVisual({ title, hint }: { title: LText; hint?:
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic normal-case tracking-normal" lang="ar" dir="rtl">
-                  أقصى مرونة عند التغيير
+                  أقصى مرونة لو غيّرنا
                 </span>
               </>
             ) : null}
@@ -298,7 +298,7 @@ export function PolicyMechanismLabVisual({ title, hint }: { title: LText; hint?:
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic normal-case tracking-normal" lang="ar" dir="rtl">
-                    الآلية التنفيذية
+                    الـ mechanism
                   </span>
                 </>
               ) : null}
@@ -310,7 +310,7 @@ export function PolicyMechanismLabVisual({ title, hint }: { title: LText; hint?:
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic font-normal" lang="ar" dir="rtl">
-                    ثابتة بدون تعديل
+                    مبيتغيرش
                   </span>
                 </>
               ) : null}

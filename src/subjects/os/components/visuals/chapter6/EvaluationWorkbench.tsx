@@ -51,15 +51,15 @@ export function EvaluationWorkbenchVisual({ title, hint }: { title: LText; hint?
       hint={
         hint ?? {
           en: 'Experiment with Little’s Formula (n = λ × W) in steady state, or inspect trace-tape simulation and the 4-method spectrum.',
-          ar: 'جرّب قانون Little (`n = λ × W`) في حالة الاستقرار، أو استعرض إعادة تشغيل الـ trace tape ومقارنة طرق التقييم الأربع.',
+          ar: 'جرّب `n = λ × W` في الـ steady state، أو شغّل الـ trace tape وقارن الـ 4 طرق.',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-2" role="tablist" aria-label="Evaluation tools">
         {(
           [
-            { id: 'little' as const, en: 'Little’s Formula Simulator (n = λ × W)', ar: 'محاكي قانون Little (`n = λ × W`)' },
-            { id: 'trace' as const, en: 'Trace-Tape Simulation & 4-Method Spectrum', ar: 'محاكاة الـ Trace Tape ومقياس الطرق الأربع' },
+            { id: 'little' as const, en: 'Little’s Formula Simulator (n = λ × W)', ar: 'جرّب `n = λ × W`' },
+            { id: 'trace' as const, en: 'Trace-Tape Simulation & 4-Method Spectrum', ar: 'الـ trace tape ومقارنة الـ 4 طرق' },
           ] as const
         ).map((item) => (
           <button
@@ -89,7 +89,7 @@ export function EvaluationWorkbenchVisual({ title, hint }: { title: LText; hint?
         <div className="mt-4 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-mist-500">
-              {isArabic ? 'احسب قيمة:' : 'Solve for:'}
+              {isArabic ? 'احسب:' : 'Solve for:'}
             </span>
             {(
               [
@@ -230,7 +230,7 @@ export function EvaluationWorkbenchVisual({ title, hint }: { title: LText; hint?
             <BilingualProse
               text={{
                 en: 'In steady state, arrival rate equals departure rate, so **`n = λ × W`** holds for **any scheduling algorithm** and **any arrival distribution**.',
-                ar: 'في حالة الاستقرار (`steady state`) يتساوى معدل الوصول مع معدل المغادرة، ولذلك يصح قانون **`n = λ × W`** مع **أي خوارزمية جدولة** ومع **أي توزيع وصول**.',
+                ar: 'في الـ steady state الـ arrival rate = الـ departure rate، عشان كده **`n = λ × W`** صح مع **أي scheduling algorithm** و **أي arrival distribution**.',
               }}
               className="text-[0.9rem]"
             />
@@ -284,7 +284,7 @@ export function EvaluationWorkbenchVisual({ title, hint }: { title: LText; hint?
           {/* 4-Method Accuracy vs Cost Spectrum */}
           <div className="space-y-2.5">
             <p className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-mist-400">
-              {isArabic ? 'مقارنة الدقة مقابل التكلفة للطرق الأربع' : 'Accuracy vs Cost across the 4 Evaluation Methods'}
+              {isArabic ? 'الدقة والتكلفة للـ 4 طرق (الترتيب بس، مش أرقام حقيقية)' : 'Accuracy vs cost of the 4 methods (relative order only, not measured values)'}
             </p>
             {METHODS.map((m) => (
               <div key={m.name} className="rounded-xl border border-line bg-ink-950/40 p-3">
@@ -296,7 +296,7 @@ export function EvaluationWorkbenchVisual({ title, hint }: { title: LText; hint?
                   <div>
                     <div className="flex justify-between font-mono text-[0.68rem] text-teal-neon">
                       <span>Accuracy</span>
-                      <span>{m.accuracy}%</span>
+                      <span aria-hidden="true">{'●'.repeat(Math.max(1, Math.round(m.accuracy / 25)))}</span>
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-900">
                       <div className="h-full rounded-full bg-teal-neon" style={{ width: `${m.accuracy}%` }} />
@@ -305,7 +305,7 @@ export function EvaluationWorkbenchVisual({ title, hint }: { title: LText; hint?
                   <div>
                     <div className="flex justify-between font-mono text-[0.68rem] text-amber-neon">
                       <span>Cost & Risk</span>
-                      <span>{m.cost}%</span>
+                      <span aria-hidden="true">{'●'.repeat(Math.max(1, Math.round(m.cost / 25)))}</span>
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-900">
                       <div className="h-full rounded-full bg-amber-neon" style={{ width: `${m.cost}%` }} />

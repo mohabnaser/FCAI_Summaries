@@ -10,10 +10,10 @@ type Mode = 'correct' | 'signal-wait' | 'wait-wait' | 'two-sem'
 type Op = 'wait' | 'signal'
 
 const modes: Array<{ id: Mode; label: string; labelAr: string; entry: Op; exit: Op }> = [
-  { id: 'correct', label: 'wait … signal', labelAr: 'الاستخدام الصحيح', entry: 'wait', exit: 'signal' },
-  { id: 'signal-wait', label: 'signal … wait', labelAr: 'عكس العمليات', entry: 'signal', exit: 'wait' },
-  { id: 'wait-wait', label: 'wait … wait', labelAr: 'تكرار wait', entry: 'wait', exit: 'wait' },
-  { id: 'two-sem', label: 'S & Q Deadlock', labelAr: 'Deadlock بقفلين', entry: 'wait', exit: 'signal' },
+  { id: 'correct', label: 'wait … signal', labelAr: 'الصح', entry: 'wait', exit: 'signal' },
+  { id: 'signal-wait', label: 'signal … wait', labelAr: 'معكوس', entry: 'signal', exit: 'wait' },
+  { id: 'wait-wait', label: 'wait … wait', labelAr: 'wait مرتين', entry: 'wait', exit: 'wait' },
+  { id: 'two-sem', label: 'S & Q Deadlock', labelAr: '2 semaphores', entry: 'wait', exit: 'signal' },
 ]
 
 const NAMES = ['P1', 'P2', 'P3']
@@ -39,7 +39,7 @@ const fresh = (): Lab => ({
   lastAction: 'none',
   log: {
     en: '`mutex.value = 1`, `mutex.list = empty`. Step any process through its entry/exit calls.',
-    ar: 'البداية: `mutex.value = 1` وقائمة الانتظار `mutex.list` فارغة. خطّ أي عملية لمتابعة `wait()` و `signal()`.',
+    ar: 'البداية: `mutex.value = 1` والـ `mutex.list` فاضية. امشي بأي process وشوف `wait()` و `signal()`.',
   },
 })
 
@@ -62,14 +62,14 @@ function applyStep(state: Lab, index: number, modeConfig: { entry: Op; exit: Op 
       lastAction = 'wait-block'
       log = {
         en: `\`${name}\`: \`wait(mutex)\` → \`S.value = ${value} < 0\` → add \`${name}\` to \`S.list\` and call **\`block()\`** (no busy waiting).`,
-        ar: `العملية \`${name}\` تنفّذ \`wait(mutex)\` فتصبح \`S.value = ${value} < 0\` ← تُضاف إلى \`S.list\` وتستدعي **\`block()\`** بدون busy waiting.`,
+        ar: `الـ \`${name}\` عملت \`wait(mutex)\` فبقت \`S.value = ${value} < 0\` ← دخلت \`S.list\` ونادت **\`block()\`** من غير busy waiting.`,
       }
     } else {
       proc.pc = proc.pc === 0 ? 1 : 0
       lastAction = 'wait-pass'
       log = {
         en: `\`${name}\`: \`wait(mutex)\` → \`S.value = ${value}\`, enters without blocking.`,
-        ar: `العملية \`${name}\` تنفّذ \`wait(mutex)\` فتصبح \`S.value = ${value}\`، وتواصل التنفيذ مباشرةً.`,
+        ar: `الـ \`${name}\` عملت \`wait(mutex)\` فبقت \`S.value = ${value}\`، وكمّلت على طول.`,
       }
     }
   } else {
@@ -83,13 +83,13 @@ function applyStep(state: Lab, index: number, modeConfig: { entry: Op; exit: Op 
       lastAction = 'signal-wake'
       log = {
         en: `\`${name}\`: \`signal(mutex)\` → \`S.value = ${value} <= 0\` → remove \`${NAMES[woken]}\` from \`S.list\` and call **\`wakeup(${NAMES[woken]})\`**.`,
-        ar: `العملية \`${name}\` تنفّذ \`signal(mutex)\` فتصبح \`S.value = ${value} <= 0\` ← تُخرج \`${NAMES[woken]}\` من \`S.list\` وتستدعي **\`wakeup(${NAMES[woken]})\`**.`,
+        ar: `الـ \`${name}\` عملت \`signal(mutex)\` فبقت \`S.value = ${value} <= 0\` ← طلّعت \`${NAMES[woken]}\` من \`S.list\` ونادت **\`wakeup(${NAMES[woken]})\`**.`,
       }
     } else {
       lastAction = 'signal-pass'
       log = {
         en: `\`${name}\`: \`signal(mutex)\` → \`S.value = ${value}\` (waiting list is empty).`,
-        ar: `العملية \`${name}\` تنفّذ \`signal(mutex)\` فتصبح \`S.value = ${value}\` (قائمة الانتظار فارغة).`,
+        ar: `الـ \`${name}\` عملت \`signal(mutex)\` فبقت \`S.value = ${value}\` (محدش مستني).`,
       }
     }
   }
@@ -112,7 +112,7 @@ const freshTwoSem = (): TwoSemState => ({
   p1: { pc: 0, blockedOn: null },
   log: {
     en: 'Two semaphores `S = 1`, `Q = 1`. `P0` locks `S` then `Q`; `P1` locks `Q` then `S`. Step both once each to trigger classic circular deadlock.',
-    ar: 'قفلان `S = 1` و `Q = 1`. العملية `P0` تطلب `S` ثم `Q`، والعملية `P1` تطلب `Q` ثم `S`. خطّ كليهما لتشاهد حدوث الـ Deadlock.',
+    ar: 'عندنا `S = 1` و `Q = 1`. الـ `P0` عايزة `S` وبعدين `Q`، والـ `P1` عايزة `Q` وبعدين `S`. امشي بالاتنين وشوف الـ deadlock.',
   },
 })
 
@@ -151,13 +151,13 @@ function stepTwoSem(prev: TwoSemState, who: 'p0' | 'p1'): TwoSemState {
       actor.blockedOn = stepOp.sem
       s.log = {
         en: `\`${label}\` runs \`wait(${stepOp.sem})\` → \`${stepOp.sem}.value = ${sem.value} < 0\`, so \`${label}\` **blocks** waiting for \`${stepOp.sem}\`.`,
-        ar: `العملية \`${label}\` تنفّذ \`wait(${stepOp.sem})\` فتصبح القيمة \`${sem.value} < 0\`، فتتوقف بانتظار \`${stepOp.sem}\`.`,
+        ar: `الـ \`${label}\` عملت \`wait(${stepOp.sem})\` فبقت \`${sem.value} < 0\`، فوقفت مستنية \`${stepOp.sem}\`.`,
       }
     } else {
       actor.pc = (actor.pc + 1) % ops.length
       s.log = {
         en: `\`${label}\` acquires \`${stepOp.sem}\` (\`${stepOp.sem}.value = ${sem.value}\`).`,
-        ar: `العملية \`${label}\` تحجز \`${stepOp.sem}\` (\`${stepOp.sem}.value = ${sem.value}\`).`,
+        ar: `الـ \`${label}\` خدت \`${stepOp.sem}\` (\`${stepOp.sem}.value = ${sem.value}\`).`,
       }
     }
   } else {
@@ -171,7 +171,7 @@ function stepTwoSem(prev: TwoSemState, who: 'p0' | 'p1'): TwoSemState {
     }
     s.log = {
       en: `\`${label}\` signals \`${stepOp.sem}\` (\`${stepOp.sem}.value = ${sem.value}\`).`,
-      ar: `العملية \`${label}\` تحرّر \`${stepOp.sem}\` (\`${stepOp.sem}.value = ${sem.value}\`).`,
+      ar: `الـ \`${label}\` سابت \`${stepOp.sem}\` (\`${stepOp.sem}.value = ${sem.value}\`).`,
     }
   }
   return s
@@ -214,7 +214,7 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
     s = stepTwoSem(s, 'p1') // wait(S) -> blocked on S
     s.log = {
       en: '**Two-Semaphore Deadlock!** `P0` holds `S` and waits for `Q`; `P1` holds `Q` and waits for `S`. Neither can ever execute `signal()` to wake the other.',
-      ar: '**Deadlock بين قفلين!** العملية `P0` تمسك `S` وتنتظر `Q`، والعملية `P1` تمسك `Q` وتنتظر `S`؛ فلا تستطيع أي منهما تنفيذ `signal()` لإيقاظ الأخرى.',
+      ar: '**Deadlock!** الـ `P0` ماسكة `S` ومستنية `Q`، والـ `P1` ماسكة `Q` ومستنية `S`، ومفيش واحدة تقدر تعمل `signal()` للتانية.',
     }
     setTwoSem(s)
   }
@@ -229,7 +229,7 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
         tone: 'border-rose-neon bg-rose-neon/12',
         text: {
           en: '**Deadlock.** The blocked process is the one that needed to call `signal(mutex)` — nobody can ever wake it, and every later `wait(mutex)` blocks forever.',
-          ar: '**`Deadlock`.** العملية المتوقفة هي نفسها التي كان عليها استدعاء `signal(mutex)` — فلا أحد يوقظها، وكل `wait(mutex)` بعدها تتوقف للأبد.',
+          ar: '**`Deadlock`.** اللي وقفت هي نفسها اللي كانت هتعمل `signal(mutex)`، فمحدش هيصحّيها، وأي `wait(mutex)` بعدها هتقف للأبد.',
         },
       }
     : violation
@@ -237,7 +237,7 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
           tone: 'border-amber-neon bg-amber-neon/12',
           text: {
             en: `**Mutual exclusion violated:** ${inside.map(({ index }) => NAMES[index]).join(', ')} are executing in their critical sections simultaneously.`,
-            ar: `**انتهاك للـ Mutual exclusion:** العمليات ${inside.map(({ index }) => `\`${NAMES[index]}\``).join(' و ')} موجودة داخل الـ critical section في الوقت نفسه.`,
+            ar: `**الـ mutual exclusion اتكسر:** ${inside.map(({ index }) => `\`${NAMES[index]}\``).join(' و ')} جوه الـ critical section مع بعض.`,
           },
         }
       : null
@@ -248,7 +248,7 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
       hint={
         hint ?? {
           en: 'Inspect sleeping semaphores (`S.value`, `S.list`, `block()`, `wakeup()`), misuse bugs, and 2-semaphore deadlock.',
-          ar: 'استكشف الـ semaphores بدون busy waiting (`S.value` و `S.list`)، وأخطاء الاستخدام، والـ Deadlock بقفلين.',
+          ar: 'جرّب الـ semaphores من غير busy waiting (`S.value` و `S.list`)، والأخطاء، والـ deadlock بـ 2 semaphores.',
         }
       }
     >
@@ -272,7 +272,7 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
             )}
           >
             <span className="font-mono">{entry.label}</span>
-            {isArabic ? (
+            {isArabic && /[\u0600-\u06FF]/.test(entry.labelAr) ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic text-[0.7rem] font-normal opacity-85" lang="ar" dir="rtl">
@@ -468,7 +468,7 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">كسر العزل</span>
+              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">اكسر الـ mutual exclusion</span>
             </>
           ) : null}
         </button>
@@ -478,7 +478,7 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">تجمّد ذاتي</span>
+              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">توقّف نفسها</span>
             </>
           ) : null}
         </button>
@@ -488,7 +488,7 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">تجمّد بقفلين</span>
+              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">deadlock بين اتنين</span>
             </>
           ) : null}
         </button>
@@ -505,7 +505,7 @@ export function SemaphoreLabVisual({ title, hint }: { title: LText; hint?: LText
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">إعادة</span>
+              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">من الأول</span>
             </>
           ) : null}
         </button>

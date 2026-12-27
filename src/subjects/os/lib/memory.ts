@@ -378,11 +378,24 @@ export function simulatePageReplacement<T extends string | number>(
   }
 }
 
-/** Proportional frame allocation (Ch 9 Slide 9.48): a_i = round((s_i / S) * m). */
+/**
+ * Proportional frame allocation (Ch 9 Slide 9.48): a_i = (s_i / S) * m, rounded so the shares
+ * always total m. Spare frames go to the largest fractions; equal fractions go in listing order.
+ */
 export function allocateFramesProportional(totalFrames: number, sizes: readonly number[]): number[] {
   const totalSize = sizes.reduce((sum, s) => sum + s, 0)
   if (totalSize <= 0) return sizes.map(() => 0)
-  return sizes.map((s) => Math.round((s / totalSize) * totalFrames))
+  const exact = sizes.map((s) => (s / totalSize) * totalFrames)
+  const shares = exact.map(Math.floor)
+  const spare = totalFrames - shares.reduce((sum, share) => sum + share, 0)
+  exact
+    .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+    .sort((a, b) => b.fraction - a.fraction || a.index - b.index)
+    .slice(0, spare)
+    .forEach(({ index }) => {
+      shares[index]! += 1
+    })
+  return shares
 }
 
 /** Working-set window WSS at 0-based reference index `endIndex` with window size `delta`. */

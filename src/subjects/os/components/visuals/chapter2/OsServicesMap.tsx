@@ -20,7 +20,7 @@ const uiService: ServiceEntry = {
   family: 'user',
   text: {
     en: 'Almost all operating systems have a user interface — varying between Command-Line Interface (CLI), Batch, and Graphics User Interface (GUI).',
-    ar: 'تقريبًا كل أنظمة التشغيل لها واجهة مستخدم تتنوع بين سطر الأوامر (CLI) والـ Batch والواجهة الرسومية (GUI).',
+    ar: 'تقريبًا كل OS فيه user interface: CLI أو Batch أو GUI.',
   },
 }
 
@@ -31,7 +31,7 @@ const primaryServices: ServiceEntry[] = [
     family: 'user',
     text: {
       en: 'Load a program into memory, run it, and end execution normally or abnormally (indicating error).',
-      ar: 'تحميل البرنامج في الـ memory وتشغيله وإنهاؤه بشكل طبيعي (normally) أو غير طبيعي (abnormally) عند حدوث خطأ.',
+      ar: 'يحمّل البرنامج في الـ memory، ويشغّله، وينهيه عادي (normally) أو بسبب خطأ (abnormally).',
     },
   },
   {
@@ -40,7 +40,7 @@ const primaryServices: ServiceEntry[] = [
     family: 'user',
     text: {
       en: 'A running program may require I/O, which may involve a file or an I/O device.',
-      ar: 'البرنامج الشغّال ممكن يحتاج عمليات I/O للتعامل مع ملف أو جهاز I/O.',
+      ar: 'البرنامج وهو شغّال ممكن يحتاج I/O، سواء file أو I/O device.',
     },
   },
   {
@@ -49,7 +49,7 @@ const primaryServices: ServiceEntry[] = [
     family: 'user',
     text: {
       en: 'Read, write, create, delete, search, and list files and directories; manage access permissions.',
-      ar: 'قراءة وكتابة وإنشاء وحذف وبحث وعرض الملفات والمجلدات، مع إدارة الصلاحيات.',
+      ar: 'قراءة وكتابة وإنشاء ومسح وبحث وعرض للـ files والـ directories، وإدارة الـ permissions.',
     },
   },
   {
@@ -58,7 +58,7 @@ const primaryServices: ServiceEntry[] = [
     family: 'user',
     text: {
       en: 'Processes exchange information on the same computer or over a network — via shared memory or message passing (packets moved by the OS).',
-      ar: 'تبادل المعلومات بين الـ processes على نفس الجهاز أو عبر الشبكة — عبر shared memory أو message passing (حزم ينقلها الـ OS).',
+      ar: 'الـ processes بتتبادل معلومات على نفس الجهاز أو على network، بالـ shared memory أو الـ message passing (packets الـ OS بينقلها).',
     },
   },
   {
@@ -67,7 +67,7 @@ const primaryServices: ServiceEntry[] = [
     family: 'system',
     text: {
       en: 'Allocate CPU cycles, main memory, file storage (special allocation code) and I/O devices (general request/release code) among concurrent users and jobs.',
-      ar: 'توزيع الـ CPU cycles والـ main memory والـ file storage وأجهزة الـ I/O بين المستخدمين والـ jobs المتزامنة.',
+      ar: 'توزيع الـ CPU cycles والـ main memory والـ file storage والـ I/O devices على الـ users والـ jobs.',
     },
   },
   {
@@ -76,7 +76,7 @@ const primaryServices: ServiceEntry[] = [
     family: 'system',
     text: {
       en: 'Keep track of which users use how much and what kinds of computer resources.',
-      ar: 'متابعة وتسجيل أي مستخدم يستخدم كمًا ونوعًا من موارد الكمبيوتر.',
+      ar: 'بيسجّل أنهي user استخدم قد إيه ومن أنهي نوع موارد.',
     },
   },
 ]
@@ -88,7 +88,7 @@ const bottomServices: ServiceEntry[] = [
     family: 'user',
     text: {
       en: 'Constant awareness of errors in CPU/memory hardware, I/O devices, or user programs; takes appropriate action and offers debugging facilities.',
-      ar: 'مراقبة مستمرة لأخطاء الـ CPU والـ memory وأجهزة الـ I/O وبرامج المستخدم واتخاذ الإجراء المناسب مع أدوات الـ debugging.',
+      ar: 'دايمًا بيراقب أخطاء الـ CPU والـ memory والـ I/O devices وبرامج المستخدم ويتصرف، ومعاه debugging tools.',
     },
   },
   {
@@ -97,7 +97,7 @@ const bottomServices: ServiceEntry[] = [
     family: 'system',
     text: {
       en: 'Protection controls all access to system resources; security from outsiders requires user authentication and defends external I/O devices from invalid access.',
-      ar: 'الـ Protection تتحكم في كل وصول لموارد النظام، أما الـ Security فتتطلب التحقق من هوية المستخدم وحماية أجهزة الـ I/O من الوصول غير المصرح به.',
+      ar: 'الـ protection: كل وصول للموارد تحت السيطرة. والـ security: user authentication وحماية الـ I/O devices من أي وصول مش مسموح.',
     },
   },
 ]
@@ -108,10 +108,10 @@ const familyStyle: Record<Family, { chip: string; label: string; labelAr: string
   user: {
     chip: 'border-teal-neon/50 bg-teal-neon/[0.1] text-teal-neon',
     label: 'Helpful to the user (6)',
-    labelAr: 'تساعد المستخدم (6)',
+    labelAr: 'بتساعد المستخدم (6)',
     text: {
       en: '6 user-helpful services: UI, program execution, I/O operations, file systems, communication, and error detection.',
-      ar: '6 خدمات تساعد المستخدم: واجهة المستخدم، تنفيذ البرامج، الـ I/O، الملفات، التواصل، واكتشاف الأخطاء.',
+      ar: '6 خدمات بتساعد المستخدم: UI وتنفيذ البرامج و I/O و files و communications و error detection.',
     },
   },
   system: {
@@ -120,7 +120,7 @@ const familyStyle: Record<Family, { chip: string; label: string; labelAr: string
     labelAr: 'كفاءة النظام (3)',
     text: {
       en: '3 system-efficiency services via resource sharing: resource allocation, accounting, and protection & security.',
-      ar: '3 خدمات لكفاءة النظام عبر مشاركة الموارد: توزيع الموارد، المحاسبة، والحماية والأمان.',
+      ar: '3 خدمات لكفاءة النظام عن طريق الـ resource sharing: resource allocation و accounting و protection & security.',
     },
   },
 }
@@ -158,7 +158,7 @@ export function OsServicesMapVisual({ title, hint }: { title: LText; hint?: LTex
       hint={
         hint ?? {
           en: 'Click any of the 9 services (including user interfaces) to inspect it, or colour by family.',
-          ar: 'اضغط على أي خدمة من الـ 9 (بما فيها واجهات المستخدم) لعرض دورها، أو لوّنها حسب العيلتين.',
+          ar: 'دوس على أي خدمة من الـ 9 عشان تعرف دورها، أو لوّنهم حسب المجموعتين.',
         }
       }
     >
@@ -174,7 +174,7 @@ export function OsServicesMapVisual({ title, hint }: { title: LText; hint?: LTex
             <>
               <span aria-hidden="true" className="opacity-50">·</span>
               <span className="font-arabic font-normal" lang="ar" dir="rtl">
-                {showFamilies ? 'إخفاء الألوان' : 'تلوين العيلتين'}
+                {showFamilies ? 'شيل الألوان' : 'لوّن المجموعتين'}
               </span>
             </>
           ) : null}
@@ -302,7 +302,7 @@ export function OsServicesMapVisual({ title, hint }: { title: LText; hint?: LTex
           <BilingualProse
             text={{
               en: 'Read top to bottom: user programs enter the operating system via a user interface, cross the system-call layer into OS services, and the OS drives the underlying hardware.',
-              ar: 'اقرأ من فوق لتحت: البرامج تدخل إلى نظام التشغيل عبر واجهة المستخدم، ثم تعبر طبقة الـ system calls إلى خدمات النظام التي تدير الـ hardware.',
+              ar: 'اقرا من فوق لتحت: البرامج بتدخل من الـ user interface، وتعدّي على الـ system calls، وتوصل لخدمات الـ OS اللي بتدير الـ hardware.',
             }}
             className="text-[0.92rem]"
           />

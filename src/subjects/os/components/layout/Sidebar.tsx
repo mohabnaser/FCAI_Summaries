@@ -4,6 +4,7 @@ import {
   BookOpen,
   BookOpenCheck,
   ClipboardList,
+  FileCheck2,
   FileSearch,
   GraduationCap,
   Layers,
@@ -31,6 +32,7 @@ interface SidebarProps {
 
 function toolLinksFor(base: string) {
   return [
+    { to: osPath('/exams'), label: 'Past exams', icon: FileCheck2 },
     { to: `${base}/review`, label: 'Final review', icon: GraduationCap },
     { to: `${base}/assessment`, label: 'Final assessment', icon: Target },
     { to: `${base}/cheat-sheet`, label: 'Cheat sheet', icon: ScrollText },

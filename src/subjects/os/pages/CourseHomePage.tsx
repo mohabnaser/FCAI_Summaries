@@ -4,6 +4,7 @@ import {
   BookMarked,
   BookOpen,
   Clock3,
+  FileCheck2,
   GraduationCap,
   LayoutDashboard,
   Layers,
@@ -14,6 +15,7 @@ import {
 import { chapters } from '../data/chapters'
 import { useProgress } from '../context/ProgressContext'
 import { getProgressOverview, formatDuration } from '../lib/progress'
+import { ExamPaperList } from '../components/study/ExamPaperList'
 import { ProgressRing } from '../components/ui/ProgressRing'
 import { BilingualProse } from '../components/ui/Text'
 import { osPath } from '../paths'
@@ -46,6 +48,10 @@ export function CourseHomePage() {
             <Link to={osPath('/cheat-sheet/all')} className="btn btn-primary">
               <ScrollText className="h-4 w-4" aria-hidden="true" />
               Full-course master cheat sheet
+            </Link>
+            <Link to={osPath('/exams')} className="btn btn-secondary">
+              <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+              Past exams
             </Link>
             <Link to={osPath('/progress')} className="btn btn-secondary">
               <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
@@ -140,6 +146,16 @@ export function CourseHomePage() {
               </article>
             )
           })}
+        </div>
+      </section>
+
+      <section className="mt-10" aria-labelledby="exams-heading">
+        <p className="eyebrow">Exam preparation</p>
+        <h2 id="exams-heading" className="mt-2 font-display text-[1.8rem] font-semibold tracking-tight text-mist-50">
+          Past exams
+        </h2>
+        <div className="mt-6">
+          <ExamPaperList />
         </div>
       </section>
 

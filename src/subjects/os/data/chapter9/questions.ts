@@ -31,11 +31,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'When a process references a page whose valid–invalid bit is `i` (not in physical memory), the MMU triggers a **page fault** trap to the OS so the missing page can be fetched from backing store.',
-      ar: 'عندما تطلب العملية صفحة غير موجودة في الذاكرة الفيزيائية (بت `valid–invalid` يساوي `i`)، تطلق الـ MMU **page fault** ليحضرها نظام التشغيل من القرص.',
+      ar: 'لما الـ process تطلب page مش موجودة في الـ RAM (الـ `valid–invalid` bit بـ `i`)، الـ MMU بتعمل **page fault** عشان الـ OS يجيبها من الـ disk.',
     },
     takeaway: {
       en: 'Referenced page not in RAM (`i`) → page fault trap.',
-      ar: 'صفحة غير موجودة في RAM (`i`) ← يحدث `page fault`.',
+      ar: 'الـ page مش في الـ RAM (`i`) ← `page fault`.',
     },
   },
   {
@@ -59,11 +59,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Copy-on-Write makes process creation (`fork()`) far more memory- and time-efficient because parent and child initially share physical pages and **only modified pages are copied**.',
-      ar: 'تُحقّق تقنية `Copy-on-Write` استغلالًا كفؤًا للذاكرة وسرعةً عند إنشاء العمليات (`fork()`) لأنها تشارك الصفحات ولا تنسخ إلا الصفحات التي يُكتب عليها فقط.',
+      ar: 'الـ `Copy-on-Write` بيوفّر memory وبيسرّع إنشاء الـ process (`fork()`)، لأن الـ parent والـ child بيشتركوا في الـ pages، واللي بتتنسخ هي الـ page اللي حد كتب فيها بس.',
     },
     takeaway: {
       en: 'COW = efficient memory usage & faster process creation.',
-      ar: '`COW` = استغلال كفؤ للذاكرة أثناء إنشاء العمليات.',
+      ar: 'الـ `COW` = توفير memory وقت إنشاء الـ processes.',
     },
   },
   {
@@ -87,11 +87,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Swap space is the dedicated backing-store area on disk used to hold virtual memory pages (including anonymous memory like heap/stack) that are not currently resident in physical main memory.',
-      ar: 'مساحة `swap space` هي الجزء المخصص على القرص لحفظ صفحات الذاكرة الافتراضية غير الموجودة حاليًا في الذاكرة الرئيسية.',
+      ar: 'الـ `swap space` هي المساحة المحجوزة على الـ disk للـ pages اللي مش موجودة دلوقتي في الـ main memory.',
     },
     takeaway: {
       en: 'Swap space holds pages not currently in main memory.',
-      ar: 'وظيفة `swap space`: حفظ الصفحات غير الموجودة في الذاكرة الرئيسية.',
+      ar: 'الـ `swap space` بتشيل الـ pages اللي مش في الـ main memory.',
     },
   },
   {
@@ -115,11 +115,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A **lazy swapper** (called a **pager** when operating on individual pages) never swaps a page into physical memory unless that page will actually be needed.',
-      ar: 'المبدّل الكسول (`lazy swapper / pager`) لا يجلب أي صفحة إلى الذاكرة إلا عند الحاجة الفعلية إليها فقط.',
+      ar: 'الـ `lazy swapper / pager` مابيجيبش أي page للـ memory غير لما نحتاجها فعلًا.',
     },
     takeaway: {
       en: 'Lazy swapper = brings pages into RAM ONLY when needed.',
-      ar: '`Lazy swapper` = يجلب الصفحات للذاكرة عند الحاجة فقط.',
+      ar: 'الـ `lazy swapper` = يجيب الـ page وقت الحاجة بس.',
     },
   },
   {
@@ -143,11 +143,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Effective Access Time (`EAT = (1 − p) × ma + p × pageFaultTime`) computes the weighted **average time to access memory considering page faults**.',
-      ar: 'زمن الوصول الفعلي (`EAT`) هو **متوسط زمن الوصول للذاكرة مع أخذ أخطاء الصفحات (`page faults`) في الحسبان**.',
+      ar: 'الـ `EAT` هو **متوسط وقت الوصول للـ memory بعد ما نحسب معاه تأثير الـ `page faults`**.',
     },
     takeaway: {
       en: 'EAT = average memory access time factoring in page-fault probability p.',
-      ar: '`EAT` = متوسط زمن الوصول للذاكرة مع احتساب أخطاء الصفحات.',
+      ar: 'الـ `EAT` = متوسط وقت الوصول للـ memory ومعاه الـ page faults.',
     },
   },
   {
@@ -171,11 +171,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'COW lets parent and child **share the same physical pages initially** and creates a private copy **only when either process writes** to a shared page. Sharing forever (`c`) would break process isolation on writes.',
-      ar: 'تسمح COW للأب والابن بمشاركة نفس الصفحات مبدئيًا، ولا تُنسخ الصفحة **إلا عند حدوث كتابة** (فالمشاركة الدائمة دون نسخ عند الكتابة تفسد عزل العمليات).',
+      ar: 'الـ COW بيخلّي الـ parent والـ child يشتركوا في نفس الـ pages في الأول، والـ page بتتنسخ **أول ما حد يكتب فيها بس**. لو فضلت مشتركة على طول، كتابة واحدة منهم هتبوّظ بيانات التانية.',
     },
     takeaway: {
       en: 'COW shares pages between parent and child UNTIL a write occurs.',
-      ar: 'تقنية `COW` تشارك الصفحات **حتى حدوث كتابة** فقط.',
+      ar: 'الـ `COW` بيشارك الـ pages **لحد أول كتابة** بس.',
     },
   },
   {
@@ -196,11 +196,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**True.** Because each running process needs fewer physical frames in RAM, more programs run concurrently, directly increasing CPU utilization and **system throughput**.',
-      ar: '**صح.** لأن كل عملية تستهلك RAM أقل، يمكن تشغيل برامج أكثر بالتزامن مما يرفع استغلال المعالج و**إنتاجية النظام (`throughput`)**.',
+      ar: '**صح.** كل process بتاخد RAM أقل، فنقدر نشغّل برامج أكتر مع بعض، وده بيعلّي الـ CPU utilization والـ **`throughput`**.',
     },
     takeaway: {
       en: 'Partial loading → more concurrent processes → higher CPU util & throughput.',
-      ar: 'التحميل الجزئي ← عمليات أكثر معًا ← ارتفاع الإنتاجية (`throughput`).',
+      ar: 'تحميل جزء بس ← processes أكتر مع بعض ← `throughput` أعلى.',
     },
   },
   {
@@ -221,11 +221,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**False.** If the page is already **memory resident** (`valid–invalid bit = v`), translation proceeds normally at full RAM speed. A page fault fires only when the page is **not** memory resident (`bit = i`).',
-      ar: '**خطأ.** إذا كانت الصفحة مقيمة في الذاكرة (`v`) تتم الترجمة طبيعيًا؛ ولا يعمل روتين الـ `page fault` إلا عندما تكون الصفحة **غير موجودة** في RAM (`i`).',
+      ar: '**غلط.** لو الـ page موجودة في الـ memory (`v`) الترجمة بتمشي عادي. الـ `page fault` بيحصل بس لما الـ page **مش موجودة** في الـ RAM (`i`).',
     },
     takeaway: {
       en: 'Resident (`v`) = normal RAM hit; Not resident (`i`) = page fault.',
-      ar: 'مقيمة (`v`) = وصول عادي؛ غير مقيمة (`i`) = `page fault`.',
+      ar: 'موجودة (`v`) = وصول عادي، ومش موجودة (`i`) = `page fault`.',
     },
   },
   {
@@ -246,11 +246,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**True.** Referencing an invalid (`i`) page-table entry raises a **trap** (a synchronous software interrupt/exception) to the OS, which invokes the page-fault service routine.',
-      ar: '**صح.** الوصول لصفحة غير مقيمة يطلق **`trap`** (مقاطعة برمجية / `software interrupt`) لينفّذ نظام التشغيل روتين معالجة الـ `page fault`.',
+      ar: '**صح.** لما نطلب page مش في الـ memory بيحصل **`trap`** (يعني `software interrupt`)، فالـ OS يشغّل الـ routine بتاعة الـ `page fault`.',
     },
     takeaway: {
       en: 'Page fault = trap (software interrupt) to the OS.',
-      ar: 'الـ `page fault` يُنفَّذ عبر `trap` (`software interrupt`).',
+      ar: 'الـ `page fault` بيوصل للـ OS عن طريق `trap` (`software interrupt`).',
     },
   },
   {
@@ -271,11 +271,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**False.** Servicing a page fault requires slow disk I/O (~8 ms), so the OS saves the faulting process’s state and **performs a context switch** to allocate the CPU to another ready process while the disk fetches the page.',
-      ar: '**خطأ.** أثناء انتظار القراءة البطيئة من القرص، يحفظ النظام حالة العملية و**يُجري `context switch`** لتشغيل عملية أخرى على المعالج.',
+      ar: '**غلط.** القراية من الـ disk بطيئة، فالـ OS بيحفظ حالة الـ process و**بيعمل `context switch`** ويشغّل process تانية على الـ CPU.',
     },
     takeaway: {
       en: 'Page fault disk wait → OS saves state & context-switches to another process.',
-      ar: 'أثناء قراءة الصفحة من القرص يُجري النظام **`context switch`** لعملية أخرى.',
+      ar: 'وإحنا مستنيين الـ page من الـ disk، الـ OS بيعمل **`context switch`** لـ process تانية.',
     },
   },
   {
@@ -296,11 +296,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**True.** Effective Access Time (`EAT = (1 − p)·ma + p·pageFaultTime`) is the standard quantitative metric for evaluating how fast a demand-paging system performs.',
-      ar: '**صح.** يُستخدم زمن الوصول الفعلي (`EAT`) كالمقياس الأساسي لتقييم كفاءة تطبيق `Demand Paging`.',
+      ar: '**صح.** الـ `EAT` هو المقياس الأساسي اللي بنقيس بيه أداء الـ `Demand Paging`.',
     },
     takeaway: {
       en: 'EAT measures demand-paging efficiency.',
-      ar: '`EAT` هو مقياس تقييم أداء `Demand Paging`.',
+      ar: 'الـ `EAT` هو مقياس أداء الـ `Demand Paging`.',
     },
   },
   {
@@ -321,11 +321,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**False.** Subtle single-word trap! Zero-fill-on-demand pages are zeroed out **BEFORE** being allocated (not *while* being allocated) so previous contents are already erased before the frame is handed to a process.',
-      ar: '**خطأ.** فخ كلمة واحدة دقيق جدًا! تُصفَّر صفحات `zero-fill-on-demand` **قبل (`before`)** تخصيصها (وليس *أثناء / while* تخصيصها) لمحو أي بيانات سابقة مسبقًا.',
+      ar: '**غلط.** الفخ هنا في كلمة واحدة! الـ `zero-fill-on-demand` pages بتتصفّر **قبل (`before`)** ما تتخصص، مش *أثناء (while)* التخصيص، عشان أي بيانات قديمة تتمسح الأول.',
     },
     takeaway: {
       en: 'Zero-fill-on-demand = zeroed out BEFORE allocation (not while!).',
-      ar: 'صفحات `zero-fill-on-demand` تُصفَّر **قبل (`before`)** التخصيص وليس أثناءه.',
+      ar: 'الـ `zero-fill-on-demand` pages بتتصفّر **قبل (`before`)** التخصيص، مش أثناءه.',
     },
   },
   {
@@ -352,11 +352,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Virtual memory decouples logical address space from physical RAM, enabling **programs to be larger than physical memory** (whereas contiguous allocation requires the entire program to fit in one physical block).',
-      ar: 'الميزة الجوهرية للذاكرة الافتراضية على التخصيص المتصل أنها **تسمح للبرامج بأن تكون أكبر من حجم الذاكرة الفيزيائية**.',
+      ar: 'الميزة الأساسية للـ virtual memory عن الـ contiguous allocation إن **البرنامج ممكن يبقى أكبر من الـ physical memory**.',
     },
     takeaway: {
       en: 'Main win of virtual memory: logical space > physical RAM.',
-      ar: 'أهم ميزة للذاكرة الافتراضية: تشغيل برامج أكبر من الذاكرة الفيزيائية.',
+      ar: 'أهم ميزة للـ virtual memory: نشغّل برامج أكبر من الـ physical memory.',
     },
   },
   {
@@ -383,11 +383,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Demand paging avoids loading an entire process at startup; instead, it **brings a page into memory only when it is needed** (referenced) by the process.',
-      ar: 'الفكرة الأساسية للـ `Demand Paging` هي **جلب الصفحة إلى الذاكرة فقط عند حاجة العملية إليها**.',
+      ar: 'الفكرة الأساسية في الـ `Demand Paging` إننا **نجيب الـ page للـ memory لما الـ process تحتاجها بس**.',
     },
     takeaway: {
       en: 'Demand paging = bring a page into memory only on demand.',
-      ar: '`Demand paging` = جلب الصفحة للذاكرة عند الحاجة فقط.',
+      ar: 'الـ `Demand paging` = نجيب الـ page وقت الحاجة بس.',
     },
   },
   {
@@ -408,11 +408,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: '**True** (verified against the official Final 2019 Fall answer key). Virtual memory is literally defined as the separation of user logical memory from physical memory.',
-      ar: '**صح** (مطابق لمفتاح الحل الرسمي). هذا هو التعريف الحرفي للذاكرة الافتراضية: فصل الذاكرة المنطقية كما يراها المستخدم عن الذاكرة الفيزيائية.',
+      ar: '**صح** (زي مفتاح الحل الرسمي). ده تعريف الـ virtual memory بالنص: فصل الـ logical memory اللي الـ user شايفها عن الـ physical memory.',
     },
     takeaway: {
       en: 'Virtual memory = separation of logical memory from physical memory.',
-      ar: 'الذاكرة الافتراضية = فصل الذاكرة المنطقية عن الفيزيائية.',
+      ar: 'الـ virtual memory = فصل الـ logical memory عن الـ physical memory.',
     },
   },
   {
@@ -430,11 +430,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**True.** By definition, a lazy swapper (pager) brings a page into physical memory only when that specific page is actually needed.',
-      ar: '**صح.** هذا هو التعريف الحرفي للـ `lazy swapper`: لا يجلب صفحة للذاكرة أبدًا ما لم تكن مطلوبة فعليًا.',
+      ar: '**صح.** ده تعريف الـ `lazy swapper` بالنص: عمره ما يجيب page للـ memory غير لو هنحتاجها.',
     },
     takeaway: {
       en: 'Lazy swapper = never swaps a page in unless needed.',
-      ar: '`Lazy swapper` لا يحضّر صفحة للذاكرة إلا عند الحاجة.',
+      ar: 'الـ `lazy swapper` مابيجيبش الـ page غير لما نحتاجها.',
     },
   },
 
@@ -462,11 +462,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**FIFO** is the classic page-replacement algorithm that suffers from **Belady’s Anomaly** (e.g., `1,2,3,4,1,2,5,1,2,3,4,5` jumps from `9` faults at 3 frames to `10` faults at 4 frames). Note that mathematically **Second-Chance (Clock)** can also suffer Belady’s Anomaly (so distractor `d` is cleaned here from Clock to LFU for unambiguous scoring; both FIFO & Second-Chance are explicitly tested together in the ranking matrix).',
-      ar: 'خوارزمية **FIFO** هي المثال الكلاسيكي على **Belady’s Anomaly** (زيادة الإطارات من `3` إلى `4` ترفع الأخطاء من `9` إلى `10`). وتذكّر أيضًا أن `Second-Chance (Clock)` قد تُصاب بها رياضيًا بينما `LRU` و `Optimal` محصّنتان تمامًا.',
+      ar: 'الـ **FIFO** هو المثال المشهور على **Belady’s Anomaly**: لما زوّدنا الـ frames من `3` لـ `4`، الـ faults زادت من `9` لـ `10`. وخد بالك إن الـ `Second-Chance (Clock)` ممكن يحصل فيه كمان، لكن `LRU` و `Optimal` مستحيل.',
     },
     takeaway: {
       en: 'FIFO (and Second-Chance/Clock) suffer Belady’s Anomaly; LRU & OPT never do.',
-      ar: '`FIFO` (وكذلك `Second-Chance`) تصاب بـ `Belady`؛ بينما `LRU` و `OPT` لا تصابان أبدًا.',
+      ar: 'الـ `Belady` بيحصل في `FIFO` (و `Second-Chance` كمان)، وعمره ما يحصل في `LRU` و `OPT`.',
     },
   },
   {
@@ -499,11 +499,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'All 3 frames start empty (first 3 refs `7, 0, 1` fault for every algorithm; the middle `0, 3, 0, 3, 2` are all hits on resident `{0, 2, 3}`):\n• **i. LRU = `12` page faults** (9 replacements): faults on `7, 0, 1, 2, 3, 4, 2, 3, 0, 1, 0, 7`.\n• **ii. FIFO = `15` page faults** (12 replacements): faults on `7, 0, 1, 2, 3, 0, 4, 2, 3, 0, 1, 2, 7, 0, 1`.\n• **iii. Optimal = `9` page faults** (6 replacements): faults on `7, 0, 1, 2, 3, 4, 0, 1, 7`.',
-      ar: 'تبدأ الإطارات الثلاثة فارغة (والأرقام المتكررة بالمنتصف `0, 3, 0, 3, 2` كلها Hits):\n• **LRU = `12` page faults** (9 replacements).\n• **FIFO = `15` page faults** (12 replacements).\n• **Optimal = `9` page faults** (6 replacements).',
+      ar: 'الـ 3 frames بتبدأ فاضية (وبعد ما الـ `0` ترجع في النص، `3, 0, 3, 2` اللي وراها كلها hits):\n• **LRU = `12` page faults** (9 replacements).\n• **FIFO = `15` page faults** (12 replacements).\n• **Optimal = `9` page faults** (6 replacements).',
     },
     takeaway: {
       en: 'Classic 3-frame benchmark numbers: OPT = 9, LRU = 12, FIFO = 15.',
-      ar: 'أرقام المثال الكلاسيكي بـ 3 إطارات: `OPT = 9` · `LRU = 12` · `FIFO = 15`.',
+      ar: 'المثال المشهور بـ 3 frames: `OPT = 9` · `LRU = 12` · `FIFO = 15`.',
     },
   },
   {
@@ -524,11 +524,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**True.** With a modify (dirty) bit, only modified pages (`dirty = 1`) must be written back to disk upon eviction; unmodified clean pages are simply overwritten, cutting disk transfer overhead.',
-      ar: '**صح.** يقلّل بت التعديل (`dirty bit`) عبء نقل الصفحات لأن الصفحات المُعدَّلة فقط تُكتب للقرص عند الإخلاء، بينما النظيفة يُكتب فوقها مباشرةً.',
+      ar: '**صح.** الـ `dirty bit` بيقلل نقل الـ pages: اللي اتعدّلت بس هي اللي بتتكتب على الـ disk لما نطردها، والنضيفة بنكتب فوقها على طول.',
     },
     takeaway: {
       en: 'Dirty bit = write victim to disk ONLY if modified.',
-      ar: '`Dirty bit` = لا تكتب الضحية للقرص إلا إذا كانت معدَّلة.',
+      ar: 'الـ `Dirty bit` = الـ victim تتكتب على الـ disk لو اتعدّلت بس.',
     },
   },
   {
@@ -555,11 +555,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The **valid bit** (`v`/`i`) indicates whether the page is currently **in physical memory**, whereas the **dirty (modify) bit** indicates whether the page **has been modified** since it was loaded into RAM.',
-      ar: 'بت **`Valid`** يحدّد هل الصفحة موجودة في الذاكرة أم لا، بينما بت **`Dirty`** يحدّد هل تم تعديل محتواها أم لا.',
+      ar: 'الـ **`Valid`** bit بيقول الـ page في الـ memory ولا لأ، والـ **`Dirty`** bit بيقول محتواها اتعدّل ولا لأ.',
     },
     takeaway: {
       en: 'Valid = in memory; Dirty = modified.',
-      ar: '`Valid` = في الذاكرة؛ `Dirty` = معدَّلة.',
+      ar: 'الـ `Valid` = في الـ memory، والـ `Dirty` = اتعدّلت.',
     },
   },
   {
@@ -586,11 +586,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**FIFO** suffers from Belady’s anomaly: giving it more physical frames can increase the number of page faults. Neither LRU nor OPT ever exhibits Belady’s anomaly.',
-      ar: 'خوارزمية **FIFO** تعاني من ظاهرة `Belady’s anomaly`، حيث قد تؤدي زيادة عدد الإطارات إلى زيادة أخطاء الصفحات.',
+      ar: 'الـ **FIFO** بيحصل فيه `Belady’s anomaly`: ممكن نزوّد الـ frames فالـ page faults تزيد بدل ما تقل.',
     },
     takeaway: {
       en: 'Among LRU, LFU, OPT, and FIFO → FIFO suffers Belady’s Anomaly.',
-      ar: 'بين الخيارات المعطاة، **FIFO** هي المصابة بـ `Belady’s anomaly`.',
+      ar: 'من الاختيارات دي، **FIFO** هو اللي فيه `Belady’s anomaly`.',
     },
   },
   {
@@ -618,11 +618,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Tracing **LRU** with 3 initially empty frames produces exactly **`12` page faults** (3 initial fills + 9 replacements).',
-      ar: 'تتبّع **LRU** مع 3 إطارات فارغة يعطي بالضبط **`12` page faults** (3 تعبئة أولية + 9 استبدالات).',
+      ar: 'لو مشينا بالـ **LRU** على 3 frames فاضية هيطلع **`12` page faults** (أول 3 بيملوا الفاضي + 9 replacements).',
     },
     takeaway: {
       en: 'LRU on 7,0,1,...,7,0,1 (3 frames) = 12 page faults.',
-      ar: '`LRU` على السلسلة الكلاسيكية (3 إطارات) = `12` خطأ صفحة.',
+      ar: 'الـ `LRU` على المثال المشهور (3 frames) = `12` page faults.',
     },
   },
   {
@@ -650,11 +650,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**Watch the wording!** FIFO causes `15` **page faults**, of which the first `3` fill initially empty frames (no victim evicted). Therefore **page replacements** = `15 − 3 = 12`!',
-      ar: '**انتبه للفظ المطلوب!** تسبّب `FIFO` عدد `15` **page faults**، لكن أول `3` منها تملأ إطارات فارغة بدون طرد أي صفحة؛ إذن عدد **page replacements** = `15 − 3 = 12`!',
+      ar: '**ركّز في المطلوب!** الـ `FIFO` بيعمل `15` **page faults**، بس أول `3` بيملوا frames فاضية ومابيطردوش حد. يبقى الـ **page replacements** = `15 − 3 = 12`!',
     },
     takeaway: {
       en: 'FIFO 3f = 15 faults, but 15 − 3 = 12 page REPLACEMENTS!',
-      ar: '`FIFO` بـ 3 إطارات = `15` خطأ، لكن `12` استبدالًا فقط!',
+      ar: 'الـ `FIFO` بـ 3 frames = `15` faults، بس `12` replacements!',
     },
   },
   {
@@ -682,11 +682,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Tracing **Optimal (OPT)** with 3 initially empty frames yields **`9` page faults** (3 initial fills + 6 replacements).',
-      ar: 'تتبّع **Optimal** مع 3 إطارات فارغة يعطي **`9` page faults** (3 تعبئة أولية + 6 استبدالات).',
+      ar: 'لو مشينا بالـ **Optimal** على 3 frames فاضية هيطلع **`9` page faults** (أول 3 بيملوا الفاضي + 6 replacements).',
     },
     takeaway: {
       en: 'Optimal on 7,0,1,...,7,0,1 (3 frames) = 9 page faults.',
-      ar: '`Optimal` على السلسلة الكلاسيكية (3 إطارات) = `9` أخطاء صفحة.',
+      ar: 'الـ `Optimal` على المثال المشهور (3 frames) = `9` page faults.',
     },
   },
   {
@@ -704,11 +704,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**True.** That is the exact definition of **Belady’s Anomaly**: on `1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`, FIFO produces `9` faults with 3 frames but `10` faults with 4 frames.',
-      ar: '**صح.** هذا هو التعريف المباشر لظاهرة **Belady’s Anomaly** في خوارزمية FIFO.',
+      ar: '**صح.** ده تعريف **Belady’s Anomaly** في الـ FIFO بالظبط.',
     },
     takeaway: {
       en: 'FIFO + more frames can increase page faults (Belady’s Anomaly).',
-      ar: 'مع `FIFO` قد تزيد زيادة الإطارات أخطاء الصفحات (`Belady`).',
+      ar: 'في الـ `FIFO`، زيادة الـ frames ممكن تزوّد الـ page faults (`Belady`).',
     },
   },
   {
@@ -733,11 +733,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'FIFO (3 frames): `A[A] B[A,B] C[A,B,C] D[D,B,C] A[D,A,C] B[D,A,B] E[E,A,B] A(H) B(H) C[E,C,B] D[E,C,D] E(H)` → **`9` page faults** (3 hits, 6 replacements).',
-      ar: 'بتتبّع FIFO على 3 إطارات تحدث `3` Hits فقط عند `A, B, E` الأخيرة، فيكون إجمالي الأخطاء `12 − 3 = 9` **page faults**.',
+      ar: 'لو مشينا بالـ FIFO على 3 frames هنلاقي `3` hits بس (`A, B, E` اللي قرب الآخر)، يبقى الـ faults = `12 − 3 = 9` **page faults**.',
     },
     takeaway: {
       en: 'Belady string with 3 frames: FIFO = 9 page faults.',
-      ar: 'سلسلة Belady بـ 3 إطارات: `FIFO = 9` page faults.',
+      ar: 'مثال Belady بـ 3 frames: `FIFO = 9` page faults.',
     },
   },
   {
@@ -762,11 +762,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'LRU (3 frames): `A, B, C, D, A, B, E` all fault (7), then `A(H), B(H)`, then `C(ev E), D(ev A), E(ev B)` all fault → `10` total page faults. Subtract the `3` initially empty frames: `10 − 3 = 7` **page replacements**!',
-      ar: 'في LRU بـ 3 إطارات يحدث `10` page faults (فقط `A, B` في المنتصف Hits). لكن المطلوب **page replacements**: إذن `10 − 3 = 7` استبدالات!',
+      ar: 'الـ LRU بـ 3 frames بيعمل `10` page faults (الـ hits هي `A, B` اللي في النص بس). لكن المطلوب **page replacements**، يبقى `10 − 3 = 7`!',
     },
     takeaway: {
       en: 'LRU 3f on A..E = 10 faults → 10 − 3 = 7 page replacements!',
-      ar: '`LRU` بـ 3 إطارات = `10` أخطاء ← `7` استبدالات فقط!',
+      ar: 'الـ `LRU` بـ 3 frames = `10` faults ← `7` replacements بس!',
     },
   },
   {
@@ -791,11 +791,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'OPT (3 frames): `A[A] B[A,B] C[A,B,C] D(ev C)[A,B,D] A(H) B(H) E(ev D)[A,B,E] A(H) B(H) C(ev A)[C,B,E] D(ev C)[D,B,E] E(H)` → **`7` page faults** (5 hits, 4 replacements).',
-      ar: 'بتتبّع `Optimal` بـ 3 إطارات تحدث `5` Hits فينتج **`7` page faults** (و4 استبدالات).',
+      ar: 'لو مشينا بالـ `Optimal` على 3 frames هنلاقي `5` hits، يبقى **`7` page faults** (و 4 replacements).',
     },
     takeaway: {
       en: 'Optimal 3f on A..E = 7 page faults.',
-      ar: '`Optimal` بـ 3 إطارات على `A..E` = `7` أخطاء صفحة.',
+      ar: 'الـ `Optimal` بـ 3 frames على `A..E` = `7` page faults.',
     },
   },
   {
@@ -820,11 +820,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'FIFO (4 frames): `A, B, C, D` fill the 4 empty frames (4 faults), `A(H), B(H)`, then EVERY remaining reference `E, A, B, C, D, E` faults and evicts the oldest (`10` total faults — Belady’s Anomaly vs `9` at 3 frames!). Subtract the `4` initial empty frames: `10 − 4 = 6` **page replacements**!',
-      ar: 'في `FIFO` بـ 4 إطارات تحدث `10` أخطاء صفحة (ظاهرة Belady مقارنة بـ `9` عند 3 إطارات!). لكن المطلوب **page replacements**: إذن `10 − 4 = 6` استبدالات!',
+      ar: 'الـ `FIFO` بـ 4 frames بيعمل `10` faults (ده Belady، لأنها كانت `9` بس مع 3 frames!). لكن المطلوب **page replacements**، يبقى `10 − 4 = 6`!',
     },
     takeaway: {
       en: 'FIFO 4f on A..E = 10 faults (Belady!) → 10 − 4 = 6 page replacements!',
-      ar: '`FIFO` بـ 4 إطارات = `10` أخطاء (`Belady`!) ← `6` استبدالات فقط!',
+      ar: 'الـ `FIFO` بـ 4 frames = `10` faults (`Belady`!) ← `6` replacements بس!',
     },
   },
   {
@@ -861,11 +861,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'Verified against the official Final 2019 Spring answer key:\n• **LRU = `12` page faults** (`9` replacements).\n• **FIFO = `15` page faults** (`12` replacements).\n• **Optimal = `9` page faults** (`6` replacements).\n*(Remember: initial fills of the 3 empty frames each cost 1 page fault.)*',
-      ar: 'مطابق لمفتاح الحل الرسمي (`Final 2019 Spring Q8`):\n• **LRU = `12` page faults** (`9` replacements).\n• **FIFO = `15` page faults** (`12` replacements).\n• **Optimal = `9` page faults** (`6` replacements).',
+      ar: 'زي مفتاح الحل الرسمي (`Final 2019 Spring Q8`):\n• **LRU = `12` page faults** (`9` replacements).\n• **FIFO = `15` page faults** (`12` replacements).\n• **Optimal = `9` page faults** (`6` replacements).',
     },
     takeaway: {
       en: 'Classic 20-ref string (3 frames): OPT = 9, LRU = 12, FIFO = 15.',
-      ar: 'السلسلة الكلاسيكية (3 إطارات): `OPT = 9` · `LRU = 12` · `FIFO = 15`.',
+      ar: 'المثال المشهور (3 frames): `OPT = 9` · `LRU = 12` · `FIFO = 15`.',
     },
   },
   {
@@ -907,11 +907,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'Verified against the official Final 2019 Fall answer key (first 4 refs `1, 2, 3, 4` fill the 4 empty frames → `Replacements = Faults − 4`):\n• **a. FIFO:** `14` faults, `10` replacements (hits at `3, 2, 6, 2, 1, 2`).\n• **b. LRU:** `10` faults, `6` replacements (only evicts on `7, 6, 2, 1, 5, 3`).\n• **c. Optimal:** `8` faults, `4` replacements (evicts on `7, 6, 5, 3`).',
-      ar: 'مطابق لمفتاح الحل الرسمي (`Final 2019 Fall Q8`)؛ أول `4` مراجع `1,2,3,4` تملأ الإطارات الفارغة فيكون `Replacements = Faults − 4`:\n• **FIFO:** `14` خطأ و `10` استبدالات.\n• **LRU:** `10` أخطاء و `6` استبدالات.\n• **Optimal:** `8` أخطاء و `4` استبدالات.',
+      ar: 'زي مفتاح الحل الرسمي (`Final 2019 Fall Q8`). أول `4` pages `1,2,3,4` بيملوا الـ frames الفاضية، يبقى `Replacements = Faults − 4`:\n• **FIFO:** `14` faults و `10` replacements.\n• **LRU:** `10` faults و `6` replacements.\n• **Optimal:** `8` faults و `4` replacements.',
     },
     takeaway: {
       en: 'With 4 empty frames, every algorithm satisfies Replacements = Faults − 4.',
-      ar: 'مع 4 إطارات فارغة تتحقق دائمًا معادلة `Replacements = Faults − 4`.',
+      ar: 'مع 4 frames فاضية، دايمًا `Replacements = Faults − 4`.',
     },
   },
   {
@@ -944,11 +944,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The 5 empty frames fill on `1, 2, 3, 4, 5` (first 5 faults), and the final 7 references (`6, 3, 2, 1, 2, 3, 6`) are all hits once `{6, 1, 2, 3, 7}` are resident:\n• **a. FIFO = `10` page faults** (`5` replacements: `6, 1, 2, 3, 7`).\n• **b. Optimal = `7` page faults** (`2` replacements: `6` evicts `4`, `7` evicts `5` — neither `4` nor `5` ever returns!).\n• **c. LRU = `8` page faults** (`3` replacements: `6` evicts `3`, `3` evicts `4`, `7` evicts `5`).',
-      ar: 'تمتلئ الإطارات الخمسة عند `1, 2, 3, 4, 5`، وكل المراجع السبع الأخيرة تصبح Hits:\n• **FIFO = `10` page faults** (5 استبدالات).\n• **Optimal = `7` page faults** (استبدالان فقط لأن `4` و `5` لا يعودان أبدًا!).\n• **LRU = `8` page faults** (3 استبدالات).',
+      ar: 'الـ 5 frames بيتملوا عند `1, 2, 3, 4, 5`. وآخر 7 طلبات كلهم hits:\n• **FIFO = `10` page faults** (5 replacements).\n• **Optimal = `7` page faults** (2 replacements بس، لأن `4` و `5` مش بيرجعوا تاني!).\n• **LRU = `8` page faults** (3 replacements).',
     },
     takeaway: {
       en: '5-frame trace: OPT = 7, LRU = 8, FIFO = 10 (spot pages 4 & 5 never returning!).',
-      ar: 'تتبّع 5 إطارات: `OPT = 7` · `LRU = 8` · `FIFO = 10` (الصفحتان `4` و `5` لا تعودان أبدًا).',
+      ar: 'بـ 5 frames: `OPT = 7` · `LRU = 8` · `FIFO = 10` (الـ pages `4` و `5` مش بيرجعوا تاني).',
     },
   },
 
@@ -976,7 +976,7 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Second-Chance augments FIFO with a **reference bit**: if the oldest candidate has `ref = 1`, it gets a second chance (`ref` cleared to `0` and kept in memory); if `ref = 0`, it is replaced.',
-      ar: 'تضيف `Second-Chance` بت مرجع (`reference bit`) فوق FIFO لتقرير ما إذا كانت الصفحة تحصل على فرصة ثانية (`ref = 1 → 0`) أم تُستبدل (`ref = 0`).',
+      ar: 'الـ `Second-Chance` بيزوّد `reference bit` على الـ FIFO، وبيه بنقرر: الـ page تاخد فرصة تانية (`ref = 1 → 0`) ولا تتشال (`ref = 0`).',
     },
     takeaway: {
       en: 'Second-Chance = FIFO + reference bit.',
@@ -1004,11 +1004,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The **Enhanced Second-Chance** algorithm uses the ordered pair `(reference bit, modify bit)` in concert across 4 classes: `(0,0) < (0,1) < (1,0) < (1,1)` to prefer clean, unused victims.',
-      ar: 'خوارزمية **Enhanced Second-Chance** تجمع بت المرجع وبت التعديل `(ref, mod)` معًا في 4 فئات لتفضيل الضحايا النظيفة غير المستخدمة.',
+      ar: 'الـ **Enhanced Second-Chance** بيستخدم الـ reference bit والـ modify bit مع بعض `(ref, mod)` في 4 classes، عشان يفضّل يطرد page نضيفة ومش مستخدمة.',
     },
     takeaway: {
       en: 'Reference bit + Modify bit in concert = Enhanced Second-Chance.',
-      ar: 'جمع `reference bit` + `modify bit` معًا = `Enhanced Second-Chance`.',
+      ar: 'الـ `reference bit` + الـ `modify bit` مع بعض = `Enhanced Second-Chance`.',
     },
   },
   {
@@ -1032,11 +1032,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The **Clock** algorithm (also called **Second-Chance**) arranges resident pages in a **circular buffer (queue)** with a pointer sweeping like a clock hand, checking reference bits to approximate LRU cleanly.',
-      ar: 'خوارزمية **Clock** (المعروفة أيضًا باسم `Second-Chance`) ترتّب الإطارات في **طابور دائري (`circular buffer`)** بمؤشر يشبه عقرب الساعة لتقريب LRU.',
+      ar: 'الـ **Clock** (اسمه كمان `Second-Chance`) بيرتّب الـ frames في **دايرة (`circular buffer`)**، والـ pointer بيلف عليها زي عقرب الساعة. وده تقريب للـ LRU.',
     },
     takeaway: {
       en: 'Circular buffer LRU approximation = Clock (Second-Chance).',
-      ar: 'تقريب LRU بطابور دائري = `Clock` (`Second-Chance`).',
+      ar: 'تقريب LRU بـ circular queue = `Clock` (`Second-Chance`).',
     },
   },
   {
@@ -1057,11 +1057,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**True.** When the clock pointer encounters `ref = 1`, it gives the page a second chance by clearing `ref` to `0`, leaving the page in memory, and advancing to the next candidate.',
-      ar: '**صح.** عند وجود `ref = 1` تُمنَح الصفحة فرصة ثانية فتبقى في الذاكرة ويُصفَّر بت المرجع إلى `0` ويتحرك المؤشر.',
+      ar: '**صح.** لو `ref = 1` الـ page بتاخد فرصة تانية: بتفضل في الـ memory، والـ reference bit يبقى `0`، والـ pointer يتحرك للي بعدها.',
     },
     takeaway: {
       en: 'Second-Chance: ref = 1 → set to 0 & keep in RAM; ref = 0 → evict.',
-      ar: 'في `Second-Chance`: عند `ref = 1` صفّره وأبقِ الصفحة في الذاكرة.',
+      ar: 'في الـ `Second-Chance`: لو `ref = 1` صفّره وسيب الـ page في الـ memory.',
     },
   },
   {
@@ -1110,11 +1110,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '• **Fault-rate ranking (best → worst):** **1. Optimal** → **2. LRU** → **3. Second-chance** → **4. FIFO**.\n• **Belady’s Anomaly:** **Both FIFO AND Second-chance** suffer from Belady’s Anomaly (neither is a stack algorithm). **Optimal** and **LRU** are stack algorithms and NEVER suffer Belady’s Anomaly.',
-      ar: '• **الترتيب من الأفضل للأسوأ:** **1. Optimal** ← **2. LRU** ← **3. Second-chance** ← **4. FIFO**.\n• **ظاهرة Belady:** **كلٌّ من FIFO و Second-chance** يُصابان بها، بينما **Optimal** و **LRU** لا تصابان بها أبدًا.',
+      ar: '• **الترتيب من الأحسن للأوحش:** **1. Optimal** ← **2. LRU** ← **3. Second-chance** ← **4. FIFO**.\n• **Belady’s anomaly:** ممكن يحصل في **FIFO و Second-chance**، وعمره ما يحصل في **Optimal** و **LRU**.',
     },
     takeaway: {
       en: 'Order: OPT (1) → LRU (2) → Second-Chance (3) → FIFO (4). Belady = FIFO + Second-Chance!',
-      ar: 'الترتيب: `OPT → LRU → Second-Chance → FIFO`، وظاهرة Belady تصيب `FIFO` و `Second-Chance`.',
+      ar: 'الترتيب: `OPT → LRU → Second-Chance → FIFO`، والـ Belady بيحصل في `FIFO` و `Second-Chance`.',
     },
   },
 
@@ -1142,11 +1142,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**Global replacement** lets a faulting process pick a victim frame from the set of **all frames** in the system (taking a frame from another process if needed); **local replacement** restricts the choice to the **process’s own allocated frames**.',
-      ar: 'في **Global** تُختار الضحية من **كل إطارات النظام**، بينما في **Local** تُختار **من إطارات العملية نفسها فقط**.',
+      ar: 'في الـ **Global** بنختار الـ victim من **كل الـ frames في الـ system**، وفي الـ **Local** من **frames الـ process نفسها بس**.',
     },
     takeaway: {
       en: 'Global = all frames; Local = own allocated frames only.',
-      ar: '`Global` = كل الإطارات؛ `Local` = إطارات العملية فقط.',
+      ar: 'الـ `Global` = كل الـ frames، والـ `Local` = frames الـ process بس.',
     },
   },
   {
@@ -1171,11 +1171,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Total virtual size `S = s1 + s2 = 30 + 215 = 245`.\n• `a1 = (30 / 245) × 128 = 15.67 ≈ 16` frames.\n• `a2 = (215 / 245) × 128 = 112.33 ≈ 112` frames.\nCheck: `16 + 112 = 128 = m` (note all other options even sum > 128!).',
-      ar: 'إجمالي الأحجام `S = 30 + 215 = 245`:\n• `a1 = (30 / 245) × 128 = 15.67 ≈ 16` إطارًا.\n• `a2 = (215 / 245) × 128 = 112.33 ≈ 112` إطارًا (`16 + 112 = 128`).',
+      ar: 'مجموع الأحجام `S = 30 + 215 = 245`:\n• `a1 = (30 / 245) × 128 = 15.67 ≈ 16` frame.\n• `a2 = (215 / 245) × 128 = 112.33 ≈ 112` frame (`16 + 112 = 128`).',
     },
     takeaway: {
       en: 'Proportional: a_i = (s_i / S) × m — and verify that a1 + a2 = m!',
-      ar: 'التخصيص النسبي: `a_i = (s_i / S) × m` وتأكد أن مجموعها يساوي `m`.',
+      ar: 'الـ proportional allocation: `a_i = (s_i / S) × m`، واتأكد إن المجموع بيساوي `m`.',
     },
   },
   {
@@ -1196,11 +1196,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**True.** Frame-allocation algorithms determine **how many frames** each process receives, whereas page-replacement algorithms determine **which frames** to evict.',
-      ar: '**صح.** خوارزمية تخصيص الإطارات تحدّد **كم إطارًا** يُعطى لكل عملية (بينما الاستبدال يحدّد *أي* إطار يُطرَد).',
+      ar: '**صح.** الـ frame allocation بيحدد **كام frame** لكل process، أما الـ page replacement فبيحدد *أنهي* frame يتطرد.',
     },
     takeaway: {
       en: 'Frame allocation = HOW MANY frames; Page replacement = WHICH frame.',
-      ar: 'تخصيص الإطارات = **كم** إطارًا؛ الاستبدال = **أي** إطار.',
+      ar: 'الـ frame allocation = **كام** frame، والـ replacement = **أنهي** frame.',
     },
   },
   {
@@ -1221,11 +1221,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**True.** Under fixed equal allocation, `m / n = 100 / 5 = 20` frames per process. *(Note: Fixed allocation also includes proportional allocation, which scales shares by process size rather than splitting equally.)*',
-      ar: '**صح.** في التخصيص الثابت المتساوي: `100 / 5 = 20` إطارًا لكل عملية.',
+      ar: '**صح.** في الـ equal allocation: `100 / 5 = 20` frame لكل process.',
     },
     takeaway: {
       en: 'Equal allocation = m / n (100 / 5 = 20 frames each).',
-      ar: 'التخصيص المتساوي = `m / n` (`100 / 5 = 20`).',
+      ar: 'الـ equal allocation = `m / n` (`100 / 5 = 20`).',
     },
   },
   {
@@ -1264,11 +1264,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**Global replacement** selects a victim frame from the set of **all frames** in the system; **local replacement** selects a victim frame only from the **set of frames allocated to the faulting process**. *(Printing note: the original paper accidentally duplicated option `b` verbatim into `c`; option `c` is replaced with a distinct distractor here for clean scoring.)*',
-      ar: 'سياسة **Global** تختار الضحية من **مجموعة كل الإطارات**، بينما **Local** تختارها من **إطارات العملية التي سبّبت الخطأ فقط**.',
+      ar: 'الـ **Global** بيختار الـ victim من **كل الـ frames**، والـ **Local** بيختارها من **frames الـ process اللي عملت الـ fault بس**.',
     },
     takeaway: {
       en: 'Global = victim from all frames; Local = victim from faulting process’s own frames.',
-      ar: '`Global` = من كل الإطارات؛ `Local` = من إطارات العملية نفسها فقط.',
+      ar: 'الـ `Global` = من كل الـ frames، والـ `Local` = من frames الـ process نفسها بس.',
     },
   },
   {
@@ -1286,11 +1286,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: '**True** (verified against the official Final 2019 Fall answer key). Local replacement isolates each process’s frame pool so it can only evict from its own allocated frames.',
-      ar: '**صح** (مطابق لمفتاح الحل الرسمي). يقيّد الاستبدال المحلي كل عملية باختيار الضحية من إطاراتها المخصَّصة لها فقط.',
+      ar: '**صح** (زي مفتاح الحل الرسمي). في الـ local replacement كل process بتختار الـ victim من الـ frames بتاعتها بس.',
     },
     takeaway: {
       en: 'Local replacement = select ONLY from own set of allocated frames.',
-      ar: 'الاستبدال المحلي (`Local`) = الاختيار من إطارات العملية نفسها فقط.',
+      ar: 'الـ `Local` replacement = الاختيار من frames الـ process نفسها بس.',
     },
   },
   {
@@ -1314,11 +1314,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**Local** page replacement requires each process to choose replacement victims exclusively from its own allocated frames.',
-      ar: 'الاستبدال **المحلي (`Local`)** يلزم كل عملية باختيار الضحية من إطاراتها المخصَّصة لها فقط.',
+      ar: 'الـ **`Local`** replacement بيخلّي كل process تختار الـ victim من الـ frames بتاعتها بس.',
     },
     takeaway: {
       en: 'Own allocated frames only = Local page replacement.',
-      ar: 'إطارات العملية فقط = `Local`.',
+      ar: 'frames الـ process بس = `Local`.',
     },
   },
 
@@ -1346,11 +1346,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Based on the locality model, a process’s **working set** approximates its active locality — the **set of pages actively/frequently used** within the most recent `Δ` page references.',
-      ar: 'الـ **working set** يمثّل مجموعة الصفحات التي تستخدمها العملية بشكل نشط/متكرر حاليًا داخل النافذة الزمنية `Δ`.',
+      ar: 'الـ **working set** هي الـ pages اللي الـ process بتستخدمها فعلًا دلوقتي، جوه الـ window `Δ`.',
     },
     takeaway: {
       en: 'Working set = active set of pages currently used by a process.',
-      ar: '`Working set` = الصفحات النشطة التي تستخدمها العملية حاليًا.',
+      ar: 'الـ `Working set` = الـ pages اللي الـ process شغّالة عليها دلوقتي.',
     },
   },
   {
@@ -1374,11 +1374,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**Thrashing** occurs when processes lack enough frames, causing **excessive page faults** and **low CPU utilization** because the system spends more time paging than executing. (Option `a` describes process swapping.)',
-      ar: 'الـ **Thrashing** هو **انخفاض استغلال المعالج بسبب أخطاء الصفحات المفرطة**، بينما الخيار `a` يصف الـ `swapping` على مستوى العمليات.',
+      ar: 'الـ **Thrashing** هو إن **الـ CPU utilization يقع بسبب page faults كتير جدًا**. أما الاختيار `a` فبيوصف الـ `swapping` بتاع processes كاملة.',
     },
     takeaway: {
       en: 'Thrashing = low CPU utilization due to excessive page faults.',
-      ar: '`Thrashing` = هبوط استغلال المعالج بسبب كثرة أخطاء الصفحات.',
+      ar: 'الـ `Thrashing` = الـ CPU utilization يقع بسبب كتر الـ page faults.',
     },
   },
   {
@@ -1399,11 +1399,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**False.** Thrashing occurs when a process has **fewer** frames than its active locality needs (`D = Σ WSS_i > m`), NOT more frames.',
-      ar: '**خطأ.** يحدث الـ `thrashing` عندما تملك العملية إطارات **أقل** مما تحتاجه (`D > m`)، وليس أكثر.',
+      ar: '**غلط.** الـ `thrashing` بيحصل لما الـ process يبقى معاها frames **أقل** من اللي محتاجاه (`D > m`)، مش أكتر.',
     },
     takeaway: {
       en: 'Thrashing = TOO FEW frames (never too many!).',
-      ar: '`Thrashing` يحدث عند **نقص** الإطارات وليس زيادتها.',
+      ar: 'الـ `Thrashing` سببه **نقص** الـ frames، مش زيادتها.',
     },
   },
   {
@@ -1430,11 +1430,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**Thrashing** is the failure phenomenon of **excessive page faults** caused by insufficient memory, whereas **swapping** is the intentional OS technique of **moving whole processes in and out of memory** to control multiprogramming.',
-      ar: 'الـ **Thrashing** ظاهرة أخطاء صفحات مفرطة لنقص الذاكرة، أما **Swapping** فتقنية نقل عمليات كاملة من وإلى الذاكرة للتحكم بدرجة التعدد.',
+      ar: 'الـ **Thrashing** مشكلة: page faults كتير جدًا لأن الـ memory مش مكفية. أما الـ **Swapping** فطريقة: بننقل processes كاملة من وإلى الـ memory عشان نتحكم في الـ degree of multiprogramming.',
     },
     takeaway: {
       en: 'Thrashing = excessive page faults; Swapping = moving whole processes in/out.',
-      ar: '`Thrashing` = أخطاء صفحات مفرطة؛ `Swapping` = نقل عمليات كاملة.',
+      ar: 'الـ `Thrashing` = page faults كتير جدًا، والـ `Swapping` = نقل processes كاملة.',
     },
   },
   {
@@ -1461,11 +1461,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The **working set** of a process is the set of pages that the process is **currently using actively** (its active locality within window `Δ`).',
-      ar: 'الـ `working set` هو مجموعة الصفحات التي **تستخدمها العملية حاليًا** (محليتها النشطة).',
+      ar: 'الـ `working set` هي الـ pages اللي **الـ process بتستخدمها دلوقتي** (الـ locality بتاعتها).',
     },
     takeaway: {
       en: 'Working set = pages the process is currently using.',
-      ar: '`Working set` = الصفحات التي تستخدمها العملية حاليًا.',
+      ar: 'الـ `Working set` = الـ pages اللي الـ process بتستخدمها دلوقتي.',
     },
   },
   {
@@ -1489,11 +1489,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'By classic definition, a process is **thrashing** when it is busy swapping pages in and out — **spending more time paging than executing**.',
-      ar: 'تكون العملية في حالة `thrashing` عندما تقضي **وقتًا في تبديل الصفحات (`paging`) أكثر من التنفيذ**.',
+      ar: 'الـ process بتبقى في `thrashing` لما تقضي **وقت في الـ `paging` أكتر من التنفيذ نفسه**.',
     },
     takeaway: {
       en: 'Thrashing = spending MORE time paging than executing.',
-      ar: '`Thrashing` = قضاء وقت في الـ `paging` أكثر من التنفيذ.',
+      ar: 'الـ `Thrashing` = وقت الـ `paging` أكتر من وقت التنفيذ.',
     },
   },
   {
@@ -1511,11 +1511,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: '**True** (verified against the official Final 2019 Fall answer key). Pushing the degree of multiprogramming past RAM’s working-set capacity triggers thrashing, causing CPU utilization to plunge sharply.',
-      ar: '**صح** (مطابق لمفتاح الحل الرسمي). زيادة درجة التعدد فوق قدرة الذاكرة تُدخل النظام في `thrashing` فتنخفض نسبة استغلال المعالج بشدة.',
+      ar: '**صح** (زي مفتاح الحل الرسمي). لو زوّدنا الـ multiprogramming أكتر من اللي الـ memory تستحمله، الـ system يدخل في `thrashing` والـ CPU utilization يقع جامد.',
     },
     takeaway: {
       en: 'Thrashing DECREASES CPU utilization when multiprogramming grows too high.',
-      ar: 'الـ `thrashing` **يُخفض** استغلال المعالج عند زيادة التعدد فوق الحد.',
+      ar: 'الـ `thrashing` **بيوقّع** الـ CPU utilization لما الـ multiprogramming يزيد عن الحد.',
     },
   },
   {
@@ -1533,11 +1533,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: '**False.** Thrashing **decreases** CPU utilization drastically because processes spend their time blocked on paging disk I/O rather than executing on the CPU.',
-      ar: '**خطأ.** العكس تمامًا — الـ `thrashing` **يُخفض** استغلال المعالج لأن العمليات تتوقف باستمرار في انتظار القرص.',
+      ar: '**غلط.** العكس بالظبط: الـ `thrashing` **بيوقّع** الـ CPU utilization، لأن الـ processes طول الوقت واقفة مستنية الـ disk.',
     },
     takeaway: {
       en: 'Thrashing collapses (decreases) CPU utilization — never increases it.',
-      ar: 'الـ `thrashing` يهوي باستغلال المعالج ولا يرفعه أبدًا.',
+      ar: 'الـ `thrashing` بيوقّع الـ CPU utilization وعمره ما يعلّيه.',
     },
   },
   {
@@ -1556,19 +1556,19 @@ export const chapter9Questions: Question[] = [
     rubric: [
       {
         id: 'cause',
-        label: { en: 'Cause: insufficient frames for active pages/localities (Σ localities > RAM) → excessive faults', ar: 'السبب: نقص الإطارات عن المحليات النشطة (`Σ localities > RAM`) ← أخطاء صفحات متواصلة' },
+        label: { en: 'Cause: insufficient frames for active pages/localities (Σ localities > RAM) → excessive faults', ar: 'السبب: الـ frames مش مكفية الـ pages اللي شغّالين عليها (`Σ localities > RAM`) ← page faults ورا بعض' },
         anyOf: ['enough frame*', 'insufficient*', 'not enough*', 'localit*', 'few frame*', 'more time paging*', 'too few*', 'lack* frame*'],
         required: true,
       },
       {
         id: 'detect',
-        label: { en: 'Detection: low CPU util + high paging/fault rate, D = Σ WSS > m, or high PFF', ar: 'الكشف: هبوط استغلال الـ CPU مع ارتفاع الـ paging/faults أو `D > m` أو تجاوز حد PFF' },
+        label: { en: 'Detection: low CPU util + high paging/fault rate, D = Σ WSS > m, or high PFF', ar: 'إزاي نعرف: الـ CPU utilization واقع والـ paging عالي، أو `D > m`، أو الـ PFF عدّى الحد' },
         anyOf: ['detect*', 'monitor*', 'compare*', 'working set*', 'wss*', 'pff*', 'fault rate*', 'frequency*', 'upper bound*', 'disk*'],
         required: true,
       },
       {
         id: 'eliminate',
-        label: { en: 'Elimination: reduce multiprogramming by suspending/swapping out processes (+ local/priority replacement)', ar: 'العلاج: تقليل درجة التعدد بتعليق/إخراج عملية (`suspend / swap out`) وإعادة توزيع إطاراتها' },
+        label: { en: 'Elimination: reduce multiprogramming by suspending/swapping out processes (+ local/priority replacement)', ar: 'الحل: نقلل الـ multiprogramming بإننا نوقف/نطلّع process (`suspend / swap out`) ونوزّع الـ frames بتاعتها' },
         anyOf: ['suspend*', 'swap out*', 'degree of multiprogramming*', 'reduce*', 'remove*', 'local replacement*', 'priority replacement*', 'terminate*'],
         required: true,
       },
@@ -1583,11 +1583,11 @@ export const chapter9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Three crisp points earn full marks: (1) **Cause:** too few frames for active localities (`Σ localities > RAM`); (2) **Detection:** low CPU utilization paired with high paging-disk I/O / fault rate (or `D = Σ WSS_i > m` or PFF > upper bound); (3) **Elimination:** reduce the degree of multiprogramming by **suspending/swapping out** processes and freeing their frames (plus using local/priority replacement).',
-      ar: 'ثلاث نقاط واضحة للدرجة الكاملة: (1) **السبب:** نقص الإطارات عن المحليات النشطة (`Σ localities > RAM`)؛ (2) **الكشف:** انخفاض استغلال الـ CPU مع ارتفاع نشاط القرص أو `D > m` أو PFF؛ (3) **العلاج:** تقليل درجة التعدد بتعليق/إخراج عمليات (`suspend / swap out`) مع الاستبدال المحلي.',
+      ar: 'تلات نقط للدرجة الكاملة: (1) **السبب:** الـ frames مش مكفية الـ pages اللي شغّالين عليها (`Σ localities > RAM`). (2) **إزاي نعرف:** الـ CPU utilization واقع والـ disk شغّال كتير، أو `D > m`، أو الـ PFF. (3) **الحل:** نقلل الـ multiprogramming بإننا نوقف/نطلّع processes (`suspend / swap out`)، ومعاه local replacement.',
     },
     takeaway: {
       en: 'Cause = too few frames; Detect = ↓CPU + ↑paging / D > m / PFF; Cure = suspend/swap out processes.',
-      ar: 'السبب: نقص إطارات؛ الكشف: هبوط CPU وارتفاع القرص/`D>m`؛ العلاج: تعليق/إخراج عمليات.',
+      ar: 'السبب: frames قليلة. نعرفه من: CPU واقع و disk شغّال كتير أو `D>m`. الحل: نوقف/نطلّع processes.',
     },
   },
 ]

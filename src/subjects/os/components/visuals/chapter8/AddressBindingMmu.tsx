@@ -22,37 +22,37 @@ const stages: Array<{
   {
     id: 'compile',
     title: '1. Compile time',
-    ar: 'وقت الترجمة (Compile time)',
+    ar: 'وقت الـ compile',
     codeType: 'Absolute code',
     sameAddr: true,
     canMove: false,
     summary: {
       en: '**Compile-time binding:** Memory location is known in advance, so the compiler generates **absolute code**. Logical and physical addresses are **identical**; if the starting address changes, you must recompile.',
-      ar: '**الربط وقت الترجمة:** موقع الذاكرة معروف مسبقًا، فيولّد المترجم **كودًا مطلقًا (`absolute code`)**. العنوان المنطقي والفيزيائي **متطابقان**، وإذا تغيّر موقع البداية يجب إعادة الترجمة.',
+      ar: '**Compile-time binding:** مكان البرنامج معروف من الأول، فالـ compiler بيطلّع **absolute code**. الـ logical والـ physical **نفس الرقم**، ولو البداية اتغيرت لازم recompile.',
     },
   },
   {
     id: 'load',
     title: '2. Load time',
-    ar: 'وقت التحميل (Load time)',
+    ar: 'وقت الـ load',
     codeType: 'Relocatable code',
     sameAddr: true,
     canMove: false,
     summary: {
       en: '**Load-time binding:** Starting location is unknown at compile time, so the compiler generates **relocatable code** and final binding happens when loaded. Logical and physical addresses are still **identical**; moving later requires reloading.',
-      ar: '**الربط وقت التحميل:** موقع البداية غير معروف عند الترجمة، فيُنتَج **كود قابل للنقل (`relocatable code`)** ويتم الربط النهائي عند التحميل. العنوانان ما زالا **متطابقين**، ولا يمكن نقل العملية أثناء التشغيل.',
+      ar: '**Load-time binding:** البداية مش معروفة وقت الـ compile، فبيطلع **relocatable code** والعناوين بتتثبت وقت الـ load. الـ logical والـ physical لسه **نفس الرقم**، والـ process متقدرش تتنقل وهي شغالة.',
     },
   },
   {
     id: 'execution',
     title: '3. Execution time',
-    ar: 'وقت التنفيذ (Execution time)',
+    ar: 'وقت الـ execution',
     codeType: 'MMU hardware mapping',
     sameAddr: false,
     canMove: true,
     summary: {
       en: '**Execution-time binding:** Binding is delayed until run time via **MMU hardware** (relocation + limit registers). Logical and physical addresses **differ**, enabling **swapping** to new addresses and **compaction**!',
-      ar: '**الربط وقت التنفيذ:** يتأجل الربط للحظة التشغيل عبر عتاد الـ **MMU** (سجلّي الـ `relocation` و الـ `limit`). هنا **يختلف** العنوان المنطقي عن الفيزيائي، وهو ما يتيح **الـ swapping** لموقع مختلف و**الـ compaction**!',
+      ar: '**Execution-time binding:** الترجمة بتحصل وقت التشغيل في الـ **MMU** (بالـ `relocation` والـ `limit` registers). هنا الـ logical **غير** الـ physical، وده اللي بيسمح بالـ **swapping** لمكان تاني وبالـ **compaction**.',
     },
   },
 ]
@@ -81,15 +81,15 @@ export function AddressBindingMmuVisual({ title, hint }: { title: LText; hint?: 
       hint={
         hint ?? {
           en: 'Test live MMU address translation and traps, or compare the 3 binding stages.',
-          ar: 'جرّب ترجمة العناوين وفحص الحدود عبر الـ MMU، أو قارن مراحل ربط العناوين الثلاث.',
+          ar: 'جرّب ترجمة العناوين والـ traps، أو قارن الـ 3 binding stages.',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-2" role="tablist" aria-label="Address binding and MMU tabs">
         {(
           [
-            { id: 'mmu' as const, en: 'Hardware MMU & Protection Gate', ar: 'بوابة الحماية وترجمة الـ MMU' },
-            { id: 'binding' as const, en: '3 Address-Binding Stages', ar: 'مراحل ربط العناوين الثلاث' },
+            { id: 'mmu' as const, en: 'Hardware MMU & Protection Gate', ar: 'الحماية وترجمة الـ MMU' },
+            { id: 'binding' as const, en: '3 Address-Binding Stages', ar: 'الـ 3 binding stages' },
           ] as const
         ).map((item) => (
           <button
@@ -120,8 +120,8 @@ export function AddressBindingMmuVisual({ title, hint }: { title: LText; hint?: 
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
-                { id: 'relocation' as const, label: 'Logical → Relocation + Limit (MMU)' },
-                { id: 'base-limit' as const, label: 'Physical Base ≤ addr < Base + Limit' },
+                { id: 'relocation' as const, label: 'Model B: MMU, logical < limit, then + relocation' },
+                { id: 'base-limit' as const, label: 'Model A: protection only, base ≤ addr < base + limit' },
               ] as const
             ).map((opt) => (
               <button
@@ -308,11 +308,11 @@ export function AddressBindingMmuVisual({ title, hint }: { title: LText; hint?: 
                     relocRes.valid
                       ? {
                           en: `**Legal access:** Logical \`${logical} < ${relocLimit}\` passes the limit check; the MMU adds the relocation register \`${reloc}\` → physical address **\`${relocRes.physical}\`**.`,
-                          ar: `**وصول سليم:** العنوان المنطقي \`${logical} < ${relocLimit}\` يجتاز فحص الحد؛ ويضيف الـ MMU قيمة سجل الـ \`relocation\` (\`${reloc}\`) ليعطي العنوان الفيزيائي **\`${relocRes.physical}\`**.`,
+                          ar: `**مسموح:** \`${logical} < ${relocLimit}\`، فالـ MMU بتجمع الـ relocation register (\`${reloc}\`) ويطلع الـ physical address **\`${relocRes.physical}\`**.`,
                         }
                       : {
                           en: `**TRAP (Addressing Error):** Logical \`${logical} ≥ ${relocLimit}\` fails the strict \`< limit\` check (remember valid range is \`0 .. limit − 1\`). CPU traps to the OS immediately!`,
-                          ar: `**خطأ عنونة (TRAP):** العنوان المنطقي \`${logical} ≥ ${relocLimit}\` يفشل في شرط \`< limit\` الصارم (النطاق المسموح هو \`0 .. limit − 1\`)، فيقاطع المعالج فورًا نحو نظام التشغيل!`,
+                          ar: `**TRAP (addressing error):** \`${logical} ≥ ${relocLimit}\`، والمسموح من \`0\` لـ \`limit − 1\` بس. مفيش جمع بيحصل، والتنفيذ بيروح للـ OS على طول.`,
                         }
                   }
                   className="text-[0.9rem]"
@@ -323,7 +323,7 @@ export function AddressBindingMmuVisual({ title, hint }: { title: LText; hint?: 
             <>
               <div className="flex flex-wrap items-center gap-2 text-[0.8rem]" dir="ltr">
                 <span className="font-mono text-mist-400">CPU address probe:</span>
-                {[280000, 300040, 350000, 420939, 420940].map((v) => (
+                {[300039, 300040, 350000, 420939, 420940].map((v) => (
                   <button
                     key={v}
                     type="button"
@@ -365,16 +365,16 @@ export function AddressBindingMmuVisual({ title, hint }: { title: LText; hint?: 
                     baseRes.valid
                       ? {
                           en: `**Granted:** \`${physProbe} ≥ ${base}\` AND \`${physProbe} < ${end}\` — both hardware comparators succeed.`,
-                          ar: `**مسموح:** العنوان \`${physProbe}\` يحقق \`≥ ${base}\` و \`< ${end}\` معًا، فتسمح الدائرة بالوصول للذاكرة.`,
+                          ar: `**مسموح:** \`${physProbe} ≥ ${base}\` وكمان \`${physProbe} < ${end}\`، فالاتنين عدّوا.`,
                         }
                       : baseRes.reason === 'below-base'
                         ? {
                             en: `**Immediate TRAP (\`${physProbe} < base ${base}\`):** Hardware traps right at the first comparator — it NEVER proceeds to check the limit register!`,
-                            ar: `**TRAP فوري (\`${physProbe} < base ${base}\`):** تفشل المقارنة الأولى فورًا وتطلق \`trap\` — ولا ينتقل المعالج أبدًا لفحص الـ \`limit register\`!`,
+                            ar: `**TRAP على طول (\`${physProbe} < base ${base}\`):** المقارنة الأولى فشلت، فالـ hardware مبيكملش للـ \`limit register\` أصلًا.`,
                           }
                         : {
                             en: `**TRAP (\`${physProbe} ≥ base + limit = ${end}\`):** Passed \`≥ base\`, but failed the strict upper bound \`< base + limit\`.`,
-                            ar: `**TRAP (\`${physProbe} ≥ base + limit = ${end}\`):** اجتاز فحص الـ \`base\` لكنه فشل في الحد الأعلى الصارم \`< base + limit\`.`,
+                            ar: `**TRAP (\`${physProbe} ≥ base + limit = ${end}\`):** عدّى من الـ \`base\` بس فشل في \`< base + limit\`.`,
                           }
                   }
                   className="text-[0.9rem]"

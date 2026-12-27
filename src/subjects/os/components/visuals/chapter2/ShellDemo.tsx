@@ -26,7 +26,7 @@ const baseCommands: Command[] = [
       'USER   TTY    FROM   LOGIN@  IDLE WHAT',
       'pbg    console -      14:34   50  -',
     ],
-    what: { en: 'Shows who is logged in and the current system load.', ar: 'يعرض المستخدمين المسجّلين حاليًا وحِمل النظام.' },
+    what: { en: 'Shows who is logged in and the current system load.', ar: 'بيوريك مين عامل log in والـ system load.' },
   },
   {
     line: 'iostat 5',
@@ -37,14 +37,14 @@ const baseCommands: Command[] = [
       '    KB/t tps  MB/s   KB/t tps MB/s  us sy id',
       '   33.75 343 11.30  64.31 14  0.88  11  5 84',
     ],
-    what: { en: 'Monitors disk and CPU I/O statistics every 5 seconds.', ar: 'يراقب إحصائيات الـ disk والـ CPU كل 5 ثوانٍ.' },
+    what: { en: 'Monitors disk and CPU I/O statistics every 5 seconds.', ar: 'بيراقب الـ disk والـ CPU كل 5 ثواني.' },
   },
   {
     line: 'ls',
     kind: 'program',
     program: '/bin/ls',
     output: ['Applications  Desktop  Documents  Downloads  Library  Movies  Music  Pictures'],
-    what: { en: 'Lists the files and directories in the current folder.', ar: 'يعرض الملفات والمجلدات الموجودة في المجلد الحالي.' },
+    what: { en: 'Lists the files and directories in the current folder.', ar: 'بيعرض الـ files والـ directories اللي في الـ folder ده.' },
   },
   {
     line: 'pwd',
@@ -52,7 +52,7 @@ const baseCommands: Command[] = [
     output: ['/Users/pbg'],
     what: {
       en: 'Prints the working directory. Here the shell contains the command code itself (a built-in) — the first implementation style.',
-      ar: 'يطبع مسار المجلد الحالي؛ وهنا الـ shell نفسه يحتوي على كود الأمر (built-in) — وهو الأسلوب الأول لتنفيذ الأوامر.',
+      ar: 'بيطبع مسار الـ folder اللي إنت فيه. الـ code بتاعه جوه الـ shell نفسه (built-in)، ودي الطريقة الأولى.',
     },
   },
   {
@@ -64,7 +64,7 @@ const baseCommands: Command[] = [
       '64 bytes from 192.168.1.1: icmp_seq=0 ttl=64 time=2.257 ms',
       '--- 192.168.1.1 ping statistics --- 1 packets transmitted, 1 received',
     ],
-    what: { en: 'Tests network reachability to a host.', ar: 'يختبر الاتصال بالشبكة مع جهاز آخر.' },
+    what: { en: 'Tests network reachability to a host.', ar: 'بيجرّب الـ network توصل لجهاز تاني ولا لأ.' },
   },
 ]
 
@@ -75,7 +75,7 @@ const hello: Command = {
   output: ['Hello from a brand-new command!'],
   what: {
     en: 'A new feature added purely by installing a program named hello. The shell itself did not need modification — it simply located and ran the program.',
-    ar: 'ميزة جديدة أُضيفت بتثبيت برنامج باسم hello فقط؛ والـ shell لم يحتج أي تعديل — مجرد بحث عن البرنامج وشغّله.',
+    ar: 'command جديد، وكل اللي عملناه إننا نزّلنا برنامج اسمه hello. الـ shell متعدّلش، لقى البرنامج وشغّله.',
   },
 }
 
@@ -94,7 +94,7 @@ export function ShellDemoVisual({ title, hint }: { title: LText; hint?: LText })
       hint={
         hint ?? {
           en: 'Click any command to run it, or install a new program without modifying the shell.',
-          ar: 'اضغط على أي أمر لتشغيله، أو ثبّت برنامجًا جديدًا لتشاهد كيف يشغّله الـ shell بدون تعديل.',
+          ar: 'دوس على أي command تشغّله، أو نزّل برنامج جديد وشوف الـ shell بيشغّله من غير تعديل.',
         }
       }
     >
@@ -118,7 +118,7 @@ export function ShellDemoVisual({ title, hint }: { title: LText; hint?: LText })
               output: ['-bash: frobnicate: command not found'],
               what: {
                 en: 'No built-in or external program with that name exists, so the shell reports command not found.',
-                ar: 'لا يوجد أمر مدمج أو برنامج خارجي بهذا الاسم، فيعرض الـ shell رسالة عدم العثور على الأمر.',
+                ar: 'مفيش built-in ولا برنامج بالاسم ده، فالـ shell بيقول command not found.',
               },
             })
           }
@@ -179,7 +179,7 @@ export function ShellDemoVisual({ title, hint }: { title: LText; hint?: LText })
               text={
                 last?.what ?? {
                   en: 'The command interpreter primarily obtains the next user-specified command and executes it.',
-                  ar: 'الوظيفة الأساسية للـ command interpreter هي استقبال الأمر التالي من المستخدم وتنفيذه.',
+                  ar: 'الوظيفة الأساسية للـ command interpreter: ياخد الـ command اللي بعده من المستخدم وينفّذه.',
                 }
               }
               className="text-[0.88rem]"
@@ -198,7 +198,7 @@ export function ShellDemoVisual({ title, hint }: { title: LText; hint?: LText })
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic font-normal" lang="ar" dir="rtl">
-                    {installed ? 'تم التثبيت' : 'تثبيت برنامج hello'}
+                    {installed ? 'نزل خلاص' : 'نزّل برنامج hello'}
                   </span>
                 </>
               ) : null}
@@ -217,7 +217,7 @@ export function ShellDemoVisual({ title, hint }: { title: LText; hint?: LText })
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic font-normal" lang="ar" dir="rtl">
-                    إعادة
+                    من الأول
                   </span>
                 </>
               ) : null}

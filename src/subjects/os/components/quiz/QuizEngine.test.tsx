@@ -140,7 +140,7 @@ describe('QuizEngine', () => {
       fireEvent.change(textareas[2]!, { target: { value: 'Yes, via system calls to request OS services.' } })
       fireEvent.click(screen.getByRole('button', { name: /submit quiz/i }))
 
-      expect(await screen.findByRole('heading', { name: 'Exam-ready' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Self-check' })).toBeInTheDocument()
       expect(container.textContent).toMatch(/[\u0600-\u06FF]/)
     } finally {
       window.localStorage.removeItem('os-atlas:language:v1')

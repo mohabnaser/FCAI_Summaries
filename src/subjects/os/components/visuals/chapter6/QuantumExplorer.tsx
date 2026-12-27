@@ -38,16 +38,16 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
   const verdict: LText = behavesLikeFcfs
     ? {
         en: `\`q = ${q}\` is at least as long as every burst (\`max = 7\`), so no process is preempted: RR degenerates into **FCFS** (flat plateau).`,
-        ar: `قيمة \`q = ${q}\` أكبر من أو تساوي كل الـ bursts (\`max = 7\`)، فلا تحدث أي مقاطعة ويتحول \`RR\` إلى **\`FCFS\`** تمامًا.`,
+        ar: `الـ \`q = ${q}\` أكبر من أو يساوي كل الـ bursts (\`max = 7\`)، فمفيش preemption والـ \`RR\` بقى **\`FCFS\`** بالظبط.`,
       }
     : q <= 1
       ? {
           en: '`q = 1`: very responsive, but the CPU switches after **every** time unit. With non-zero context-switch time (`CS = 1`), overhead cuts CPU utilization dramatically.',
-          ar: 'عند `q = 1`: استجابة فورية، لكن المعالج يبدّل بعد **كل** وحدة زمن. ومع إضافة زمن تبديل السياق (`CS = 1`) يهبط استغلال الـ CPU بحدة.',
+          ar: 'لو `q = 1`: الرد سريع جدًا، بس الـ CPU بيبدّل بعد **كل** وحدة وقت. ولو زوّدت `CS = 1` الـ CPU utilization بيقع.',
         }
       : {
           en: `\`q = ${q}\`: **${shorter} of 4 bursts (${shorterPct}%)** finish within one quantum. Rule of thumb: about **80% of CPU bursts should be shorter than \`q\`**.`,
-          ar: `عند \`q = ${q}\`: ينتهي **${shorter} من 4 عمليات (${shorterPct}%)** داخل شريحة واحدة. القاعدة العملية: يجب أن تكون **80% من الـ CPU bursts أقصر من \`q\`**.`,
+          ar: `لو \`q = ${q}\`: **${shorter} من 4 processes (${shorterPct}%)** بيخلصوا في مرة واحدة. القاعدة: **80% من الـ CPU bursts يبقوا أقصر من \`q\`**.`,
         }
 
   return (
@@ -56,7 +56,7 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
       hint={
         hint ?? {
           en: 'Adjust q (1–12), toggle context-switch overhead (CS = 0 or 1), or click any point on the curve.',
-          ar: 'عدّل `q` (من 1 إلى 12)، أو فعّل تكلفة تبديل السياق (`CS = 1`)، أو اضغط على أي نقطة في المنحنى.',
+          ar: 'غيّر `q` (من 1 لـ 12)، أو شغّل `CS = 1`، أو دوس على أي نقطة في الرسم.',
         }
       }
     >
@@ -121,7 +121,7 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
             lang={isArabic ? 'ar' : undefined}
             dir={isArabic ? 'rtl' : undefined}
           >
-            {isArabic ? 'متوسط الـ Turnaround مقابل q (من 1 إلى 12)' : 'Average turnaround vs q (1–12)'}
+            {isArabic ? 'الـ average turnaround مع q (1–12)' : 'Average turnaround vs q (1–12)'}
           </p>
           <svg viewBox="0 0 560 180" className="mx-auto block w-full max-w-[31rem]" role="group" aria-label={`Average turnaround for q = 1 to 12: ${curve.map((v) => fmt(v)).join(', ')}`}>
             {yTicks.map((v, idx) => (
@@ -159,7 +159,7 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
           <BilingualProse
             text={{
               en: 'Turnaround does not improve monotonically with `q` — it zig-zags before flattening at FCFS (`q ≥ max burst`).',
-              ar: 'لا يتحسن متوسط الـ `turnaround` تدريجيًا بزيادة `q` — بل يتذبذب قبل أن يثبت عند مستوى `FCFS` (`q ≥ max burst`).',
+              ar: 'الـ average turnaround مش بيتحسن بانتظام كل ما `q` يزيد. بيطلع وينزل قبل ما يثبت عند الـ FCFS.',
             }}
             className="mt-1 text-[0.78rem] text-mist-400"
           />
@@ -171,7 +171,7 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
             lang={isArabic ? 'ar' : undefined}
             dir={isArabic ? 'rtl' : undefined}
           >
-            {isArabic ? 'عملية واحدة طولها 10 وحدات' : 'One process of 10 time units'}
+            {isArabic ? 'process واحدة طولها 10' : 'One process of 10 time units'}
           </p>
           <div className="flex h-10 overflow-hidden rounded-lg border border-line" role="img" aria-label={`${pieces} pieces, ${switches} context switches`}>
             {Array.from({ length: pieces }, (_, i) => {
@@ -193,7 +193,7 @@ export function QuantumExplorerVisual({ title, hint }: { title: LText; hint?: LT
           <BilingualProse
             text={{
               en: `\`q = ${q}\`: a 10-unit process splits into \`⌈10/${q}⌉ = ${pieces}\` slice${pieces === 1 ? '' : 's'} → **${switches}** context switch${switches === 1 ? '' : 'es'}.`,
-              ar: `عند \`q = ${q}\`: تنقسم العملية ذات الـ 10 وحدات إلى \`⌈10/${q}⌉ = ${pieces}\` شرائح، أي **${switches}** تبديل سياق (\`context switches\`).`,
+              ar: `لو \`q = ${q}\`: الـ process اللي طولها 10 بتتقسم \`⌈10/${q}⌉ = ${pieces}\` مرات، يعني **${switches}** context switches.`,
             }}
             className="mt-2 text-[0.82rem] text-mist-300"
           />

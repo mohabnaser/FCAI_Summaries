@@ -119,7 +119,7 @@ function explain(decision: Decision, algorithm: Algorithm, quantum: number, prio
   if (decision.cause === 'idle' || !decision.chosen) {
     return {
       en: `${t} · No process has arrived yet, so the CPU remains **idle** until the next arrival.`,
-      ar: `\`${t}\` · لم تصل أي عملية بعد، فيبقى الـ CPU **خاملًا (\`idle\`)** حتى الوصول التالي.`,
+      ar: `\`${t}\` · لسه محدش وصل، فالـ CPU **\`idle\`** لحد ما حد يوصل.`,
     }
   }
   const chosen = decision.chosen
@@ -127,53 +127,53 @@ function explain(decision: Decision, algorithm: Algorithm, quantum: number, prio
   if (decision.keptRunning) {
     return {
       en: `${t} · A new arrival entered the ready pool, but **no candidate strictly beats \`${chosen}\`** (remember strict \`<\` — ties never preempt). **\`${chosen}\`** keeps the CPU.`,
-      ar: `\`${t}\` · وصلت عملية جديدة إلى طابور الجاهزين، لكن **لا يوجد مرشح يتفوّق صراحةً على \`${chosen}\`** (شرط \`<\` الصارم — التساوي لا يسبب مقاطعة). تستمر **\`${chosen}\`** على المعالج.`,
+      ar: `\`${t}\` · process جديدة دخلت الـ ready queue، بس **مفيش حد أحسن من \`${chosen}\`** (الشرط \`<\`، والمتساوي مبيقطعش). فـ **\`${chosen}\`** بتكمّل.`,
     }
   }
   const why: Record<string, LText> = {
-    start: { en: 'The CPU is free.', ar: 'المعالج متاح.' },
+    start: { en: 'The CPU is free.', ar: 'الـ CPU فاضي.' },
     complete: {
       en: `${prev ?? 'The running process'} has **completed**.`,
-      ar: `انتهت ${prev ? `\`${prev}\`` : 'العملية الجارية'}.`,
+      ar: `${prev ? `\`${prev}\`` : 'اللي كانت شغّالة'} خلصت.`,
     },
     quantum: {
       en: `${prev}’s quantum (\`${quantum}\`) **expired** — it moves to the **tail** of the ready queue.`,
-      ar: `انتهى الـ quantum الخاص بـ \`${prev}\` (\`${quantum}\`) — فتعود إلى **نهاية** طابور الجاهزين.`,
+      ar: `الـ quantum بتاع \`${prev}\` (\`${quantum}\`) خلص، فراحت **آخر** الـ ready queue.`,
     },
     arrival: prev
-      ? { en: `A new process arrived while \`${prev}\` was running.`, ar: `وصلت عملية جديدة أثناء تشغيل \`${prev}\`.` }
-      : { en: 'A process arrived.', ar: 'وصلت عملية جديدة.' },
+      ? { en: `A new process arrived while \`${prev}\` was running.`, ar: `process جديدة وصلت و \`${prev}\` شغّالة.` }
+      : { en: 'A process arrived.', ar: 'process وصلت.' },
   }
   const reason = why[decision.cause] ?? why.start
   const prioHint = priorityOrder === 'higher-is-higher' ? 'largest integer' : 'smallest integer'
   const prioHintAr = priorityOrder === 'higher-is-higher' ? 'أكبر رقم' : 'أصغر رقم'
   const rule: Record<Algorithm, LText> = {
-    fcfs: { en: `**${chosen}** arrived first and runs to completion.`, ar: `وصلت **\`${chosen}\`** أولًا فتعمل حتى الانتهاء.` },
+    fcfs: { en: `**${chosen}** arrived first and runs to completion.`, ar: `الـ **\`${chosen}\`** وصلت الأول، فهتكمّل للآخر.` },
     sjf: {
       en: `**${chosen}** has the shortest next CPU burst; nonpreemptive, so it runs to completion.`,
-      ar: `تمتلك **\`${chosen}\`** أقصر CPU burst قادم؛ وبلا مقاطعة تستمر حتى الانتهاء.`,
+      ar: `الـ **\`${chosen}\`** عندها أقصر next CPU burst، ومفيش preemption فهتكمّل للآخر.`,
     },
     srtf:
       prev && decision.cause === 'arrival'
         ? {
             en: `**${chosen}** has strictly less burst than \`${prev}\`’s remaining time, so it **preempts** \`${prev}\`.`,
-            ar: `تحتاج **\`${chosen}\`** زمنًا أقل صراحةً من المتبقي لـ \`${prev}\`، فتعمل لها **preempt**.`,
+            ar: `الـ **\`${chosen}\`** محتاجة وقت أقل من الباقي لـ \`${prev}\`، فـ**قطعتها (preempt)**.`,
           }
-        : { en: `**${chosen}** has the shortest remaining time.`, ar: `تمتلك **\`${chosen}\`** أقصر وقت متبقٍ.` },
+        : { en: `**${chosen}** has the shortest remaining time.`, ar: `الـ **\`${chosen}\`** عندها أقل وقت باقي.` },
     priority: {
       en: `**${chosen}** has the highest priority (${prioHint}) and runs to completion.`,
-      ar: `تمتلك **\`${chosen}\`** أعلى أولوية (${prioHintAr}) وتعمل حتى الانتهاء.`,
+      ar: `الـ **\`${chosen}\`** عندها أعلى priority (${prioHintAr}) وهتكمّل للآخر.`,
     },
     'priority-p':
       prev && decision.cause === 'arrival'
         ? {
             en: `**${chosen}** has strictly higher priority (${prioHint}) than \`${prev}\`, so it **preempts** it.`,
-            ar: `تمتلك **\`${chosen}\`** أولوية أعلى صراحةً (${prioHintAr}) من \`${prev}\`، فتقاطعها فورًا.`,
+            ar: `الـ **\`${chosen}\`** الـ priority بتاعتها أعلى (${prioHintAr}) من \`${prev}\`، فقطعتها.`,
           }
-        : { en: `**${chosen}** has the highest priority (${prioHint}).`, ar: `تمتلك **\`${chosen}\`** أعلى أولوية (${prioHintAr}).` },
+        : { en: `**${chosen}** has the highest priority (${prioHint}).`, ar: `الـ **\`${chosen}\`** عندها أعلى priority (${prioHintAr}).` },
     rr: {
       en: `**${chosen}** sits at the head of the FIFO queue and receives up to **${quantum}** time units.`,
-      ar: `تقف **\`${chosen}\`** في مقدمة الطابور وتأخذ شريحة تصل إلى **${quantum}** وحدة زمن.`,
+      ar: `الـ **\`${chosen}\`** في أول الـ queue وهتاخد لحد **${quantum}** وحدة وقت.`,
     },
   }
   return {
@@ -381,7 +381,7 @@ export function SchedulingLab({
       hint={
         hint ?? {
           en: 'Pick a workload and an algorithm, then step through every decision and ready-queue snapshot.',
-          ar: 'اختر مجموعة عمليات وخوارزمية، ثم تتبّع كل قرار جدولة وحالة طابور الجاهزين خطوة بخطوة.',
+          ar: 'اختار processes و algorithm، وامشي مع كل قرار والـ ready queue خطوة بخطوة.',
         }
       }
     >
@@ -389,7 +389,7 @@ export function SchedulingLab({
         <div className="space-y-3">
           <div>
             <label htmlFor={`${initial}-preset`} className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-mist-500">
-              {isArabic ? 'مجموعة العمليات · Workload' : 'Workload preset'}
+              {isArabic ? 'الـ processes · Workload' : 'Workload preset'}
             </label>
             <select
               id={`${initial}-preset`}
@@ -527,7 +527,7 @@ export function SchedulingLab({
                   compare ? 'border-amber-neon bg-amber-neon/15 text-mist-50' : 'border-dashed border-amber-neon/50 bg-ink-850 text-amber-neon hover:bg-amber-neon/10',
                 )}
               >
-                {isArabic ? 'مقارنة الكل · Compare all' : 'Compare all'}
+                {isArabic ? 'قارن الكل · Compare all' : 'Compare all'}
               </button>
             ) : null}
           </div>
@@ -620,7 +620,7 @@ export function SchedulingLab({
             className="text-[0.86rem]"
             text={{
               en: 'This is **deterministic modeling**: one predetermined workload evaluated exactly across algorithms (`★` marks the minimum). SJF minimizes average waiting time when processes arrive together; with staggered arrivals, SRTF usually wins.',
-              ar: 'هذا هو **الـ `deterministic modeling`**: تقييم تحليلي دقيق لنفس الـ workload الثابتة عبر الخوارزميات (`★` تشير للأقل). تحقق `SJF` أقل متوسط انتظار عند الوصول المتزامن، ومع تفاوت أوقات الوصول تتفوق `SRTF` عادةً.',
+              ar: 'ده الـ **deterministic modeling**: حساب بالظبط لنفس الـ workload على كل الـ algorithms (`★` = الأقل). لو كلهم وصلوا مع بعض الـ `SJF` بيدّي أقل average waiting، ولو في أوقات مختلفة الـ `SRTF` غالبًا أحسن.',
             }}
           />
         </div>
@@ -637,7 +637,7 @@ export function SchedulingLab({
             extra={
               nextDecision ? (
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => setStep(Number.MAX_SAFE_INTEGER)}>
-                  <SkipForward className="h-3.5 w-3.5" aria-hidden="true" /> {isArabic ? 'إظهار الحل كاملًا' : 'Show full solution'}
+                  <SkipForward className="h-3.5 w-3.5" aria-hidden="true" /> {isArabic ? 'وريني الحل كله' : 'Show full solution'}
                 </button>
               ) : null
             }
@@ -657,7 +657,7 @@ export function SchedulingLab({
               {showResponse ? '✓ Showing Response Time' : 'Show Response Time'}
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => choosePreset(presetId === 'custom' ? initial : presetId)}>
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> {isArabic ? 'إعادة الضبط' : 'Reset workload'}
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> {isArabic ? 'من الأول' : 'Reset workload'}
             </button>
           </div>
           <ResultsTable schedule={result} showArrival={showArrival} showPriority={usesPriority} showResponse={showResponse} finishedBy={finishedBy} />

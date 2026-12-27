@@ -46,7 +46,7 @@ export function ClockSecondChanceVisual({ title, hint }: { title: LText; hint?: 
   const [ptr, setPtr] = useState(0)
   const [log, setLog] = useState<LText>({
     en: 'Clock hand points to **P1 (`ref = 1`)**. Click **Step clock hand** to watch Second-Chance clear `1 → 0` and advance until it hits a `0`.',
-    ar: 'يشير عقرب الساعة إلى **P1 (`ref = 1`)**. اضغط **Step clock hand** لترى الخوارزمية تصفّر `1 → 0` وتتقدم حتى تجد أول `0`.',
+    ar: 'العقرب على **P1 (`ref = 1`)**. دوس **Step clock hand** وشوفه بيخلّي `1 → 0` ويتحرك لحد ما يلاقي أول `0`.',
   })
   const [evictedIdx, setEvictedIdx] = useState<number | null>(null)
 
@@ -62,13 +62,13 @@ export function ClockSecondChanceVisual({ title, hint }: { title: LText; hint?: 
       setEvictedIdx(null)
       setLog({
         en: `**Second chance granted to ${cur.page}:** \`ref = 1\` is cleared to **\`0\`**, page stays in memory, and clock hand advances to **${nextSlots[nextPtr]!.page}**.`,
-        ar: `**فرصة ثانية لـ ${cur.page}:** يُغيَّر بت المرجع من \`1\` إلى \`0\` وتبقى الصفحة في الذاكرة، ثم ينتقل العقرب إلى **${nextSlots[nextPtr]!.page}**.`,
+        ar: `**فرصة تانية لـ ${cur.page}:** الـ reference bit بقت \`0\` بدل \`1\` والـ page فضلت في الـ memory، والعقرب راح لـ **${nextSlots[nextPtr]!.page}**.`,
       })
     } else {
       setEvictedIdx(ptr)
       setLog({
         en: `**Victim selected — ${cur.page} (\`ref = 0\`):** Replaced immediately with the incoming page (which enters with \`ref = 1\`).`,
-        ar: `**اختيار الضحية — ${cur.page} (\`ref = 0\`):** تُستبدل فورًا بالصفحة القادمة (التي تدخل بـ \`ref = 1\`).`,
+        ar: `**الـ victim هي ${cur.page} (\`ref = 0\`):** بنطردها وتدخل الجديدة مكانها (بـ \`ref = 1\`).`,
       })
     }
   }
@@ -79,7 +79,7 @@ export function ClockSecondChanceVisual({ title, hint }: { title: LText; hint?: 
     setEvictedIdx(null)
     setLog({
       en: 'Reset: Clock hand points to **P1 (`ref = 1`)**. Step forward to trace Second-Chance.',
-      ar: 'تمت الإعادة: يشير العقرب إلى **P1 (`ref = 1`)**. تقدّم خطوة بخطوة لتتبع الخوارزمية.',
+      ar: 'من الأول: العقرب على **P1 (`ref = 1`)**. امشي خطوة بخطوة.',
     })
   }
 
@@ -99,15 +99,15 @@ export function ClockSecondChanceVisual({ title, hint }: { title: LText; hint?: 
       hint={
         hint ?? {
           en: 'Step the circular Second-Chance (Clock) pointer, or toggle (ref, mod) bits to test Enhanced Second-Chance.',
-          ar: 'حرّك عقرب الـ Second-Chance (Clock) الدائري، أو بدّل بتّات `(ref, mod)` لاختبار `Enhanced Second-Chance`.',
+          ar: 'حرّك العقرب، أو غيّر الـ `(ref, mod)` وجرّب الـ Enhanced Second-Chance.',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-2" role="tablist" aria-label="LRU approximation tabs">
         {(
           [
-            { id: 'clock' as const, en: 'Second-Chance (Clock) Circular Queue', ar: 'خوارزمية Second-Chance (الساعة الدائرية)' },
-            { id: 'enhanced' as const, en: 'Enhanced Second-Chance (ref, mod)', ar: 'الـ Enhanced Second-Chance ببتّي (ref, mod)' },
+            { id: 'clock' as const, en: 'Second-Chance (Clock) Circular Queue', ar: 'الـ Clock' },
+            { id: 'enhanced' as const, en: 'Enhanced Second-Chance (ref, mod)', ar: 'الـ Enhanced (ref, mod)' },
           ] as const
         ).map((item) => (
           <button
@@ -267,7 +267,7 @@ export function ClockSecondChanceVisual({ title, hint }: { title: LText; hint?: 
             <BilingualProse
               text={{
                 en: `**Enhanced Second-Chance** evaluates ordered pair \`(reference, modify)\` and evicts the first page in the **lowest non-empty class**: \`(0,0) < (0,1) < (1,0) < (1,1)\`. Currently **${enhanced[enhancedVictimIdx]!.page}** \`(${enhanced[enhancedVictimIdx]!.ref}, ${enhanced[enhancedVictimIdx]!.mod})\` is replaced first!`,
-                ar: `تعتمد **Enhanced Second-Chance** على الزوج \`(reference, modify)\` وتستبدل أول صفحة في **أدنى فئة غير فارغة**: \`(0,0) < (0,1) < (1,0) < (1,1)\`. حاليًا الضحية هي **${enhanced[enhancedVictimIdx]!.page}**!`,
+                ar: `الـ **Enhanced Second-Chance** بيبص على \`(reference, modify)\` وبيطرد أول page في **أقل class فيه حد**: \`(0,0) < (0,1) < (1,0) < (1,1)\`. دلوقتي الـ victim هي **${enhanced[enhancedVictimIdx]!.page}**!`,
               }}
               className="text-[0.88rem]"
             />

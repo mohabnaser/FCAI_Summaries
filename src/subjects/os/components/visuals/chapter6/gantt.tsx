@@ -169,7 +169,7 @@ export function ResultsTable({
         <thead>
           <tr className="border-b border-line bg-ink-800/80 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-mist-300">
             <th scope="col" className="px-3 py-2.5">
-              Process{isArabic ? <span className="block font-sans text-[0.66rem] normal-case text-mist-500">العملية</span> : null}
+              Process{isArabic ? <span className="block font-sans text-[0.66rem] normal-case text-mist-500">الـ process</span> : null}
             </th>
             {showArrival ? (
               <th scope="col" className="px-3 py-2.5">
@@ -177,11 +177,11 @@ export function ResultsTable({
               </th>
             ) : null}
             <th scope="col" className="px-3 py-2.5">
-              Burst{isArabic ? <span className="block font-sans text-[0.66rem] normal-case text-mist-500">التنفيذ</span> : null}
+              Burst{isArabic ? <span className="block font-sans text-[0.66rem] normal-case text-mist-500">الـ burst</span> : null}
             </th>
             {showPriority ? (
               <th scope="col" className="px-3 py-2.5">
-                Priority{isArabic ? <span className="block font-sans text-[0.66rem] normal-case text-mist-500">الأولوية</span> : null}
+                Priority{isArabic ? <span className="block font-sans text-[0.66rem] normal-case text-mist-500">الـ priority</span> : null}
               </th>
             ) : null}
             {showOcc ? (
@@ -190,7 +190,7 @@ export function ResultsTable({
               </th>
             ) : null}
             <th scope="col" className="px-3 py-2.5">
-              Finish{isArabic ? <span className="block font-sans text-[0.66rem] normal-case text-mist-500">الانتهاء</span> : null}
+              Finish{isArabic ? <span className="block font-sans text-[0.66rem] normal-case text-mist-500">خلصت</span> : null}
             </th>
             <th scope="col" className="px-3 py-2.5">
               Turnaround <span className="normal-case text-mist-500">= F − A</span>

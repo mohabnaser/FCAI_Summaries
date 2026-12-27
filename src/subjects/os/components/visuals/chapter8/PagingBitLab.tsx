@@ -46,15 +46,15 @@ export function PagingBitLabVisual({ title, hint }: { title: LText; hint?: LText
       hint={
         hint ?? {
           en: 'Compute logical/physical bit widths and max user pages, or step through byte-level paging translation.',
-          ar: 'احسب عدد بتّات العنوان المنطقي والفيزيائي وأقصى عدد صفحات، أو تتبّع ترجمة البايت عبر جدول الصفحات.',
+          ar: 'احسب الـ logical والـ physical bits وأقصى عدد pages، أو امشي ورا byte واحدة جوه الـ page table.',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-2" role="tablist" aria-label="Paging lab tabs">
         {(
           [
-            { id: 'bits' as const, en: 'Address Bit-Splitter & Space Calculator', ar: 'حاسبة بتّات العناوين وحجم الصفحات' },
-            { id: 'bytes' as const, en: '32-Byte Paging Hardware Translator', ar: 'مترجم الـ Paging التفاعلي (4-Byte Pages)' },
+            { id: 'bits' as const, en: 'Address Bit-Splitter & Space Calculator', ar: 'حساب الـ bits وأحجام الـ pages' },
+            { id: 'bytes' as const, en: '32-Byte Paging Hardware Translator', ar: 'ترجمة العناوين (4-byte pages)' },
           ] as const
         ).map((item) => (
           <button
@@ -203,7 +203,7 @@ export function PagingBitLabVisual({ title, hint }: { title: LText; hint?: LText
             <BilingualProse
               text={{
                 en: `**Power-of-2 payoff:** Page size = \`${pageSizeKb} KB = 2^${analysis.offsetBits}\`, so the low **${analysis.offsetBits} bits** pass straight through as offset \`d\` with zero division hardware! Only the high bits translate \`p (${analysis.pageNumberBits}b) → f (${analysis.frameNumberBits}b)\`. *(Internal fragmentation example: \`72,766 B\` on \`2,048 B\` pages uses \`${frag.framesNeeded}\` frames and wastes \`${frag.wastedBytes} B\` in the last frame.)*`,
-                ar: `**لماذا حجم الصفحة قوة للعدد 2؟** لأن \`${pageSizeKb} KB = 2^${analysis.offsetBits}\`، فتمر أقل **${analysis.offsetBits} بت** مباشرةً كإزاحة \`d\` بدون أي عمليات قسمة! وتُترجم البتّات العليا فقط من \`p (${analysis.pageNumberBits}b)\` إلى \`f (${analysis.frameNumberBits}b)\`. *(مثال التجزئة الداخلية: عملية بحجم \`72,766 B\` مع صفحة \`2,048 B\` تحجز \`${frag.framesNeeded}\` إطارات وتُهدر \`${frag.wastedBytes} B\` في الإطار الأخير.)*`,
+                ar: `**ليه حجم الـ page power of 2؟** لأن \`${pageSizeKb} KB = 2^${analysis.offsetBits}\`، فآخر **${analysis.offsetBits} bits** بيعدّوا زي ما هم كـ offset \`d\` من غير أي قسمة. اللي بيتترجم الـ bits اللي فوق بس: من \`p (${analysis.pageNumberBits}b)\` لـ \`f (${analysis.frameNumberBits}b)\`. *(مثال على الـ internal fragmentation: process حجمها \`72,766 B\` مع pages حجمها \`2,048 B\` بتاخد \`${frag.framesNeeded}\` frame وبتضيّع \`${frag.wastedBytes} B\` في آخر واحد.)*`,
               }}
               className="text-[0.88rem]"
             />

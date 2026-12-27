@@ -35,6 +35,8 @@ const BookmarksPage = lazy(async () => ({
 const BookmarkedPracticePage = lazy(async () => ({
   default: (await import('./pages/BookmarkedPracticePage')).BookmarkedPracticePage,
 }))
+const ExamsPage = lazy(async () => ({ default: (await import('./pages/ExamsPage')).ExamsPage }))
+const ExamPage = lazy(async () => ({ default: (await import('./pages/ExamPage')).ExamPage }))
 const ProgressPage = lazy(async () => ({
   default: (await import('./pages/ProgressPage')).ProgressPage,
 }))
@@ -87,6 +89,8 @@ export default function OsApp() {
                   />
                 ))}
                 <Route path="section/:sectionId" element={<SectionPage />} />
+                <Route path="exams" element={<ExamsPage />} />
+                <Route path="exams/:examSlug" element={<ExamPage />} />
                 <Route path="bookmarks" element={<BookmarksPage />} />
                 <Route path="bookmarks/practice" element={<BookmarkedPracticePage />} />
                 <Route path="progress" element={<ProgressPage />} />

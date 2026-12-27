@@ -75,7 +75,7 @@ export const chapter6Questions: Question[] = [
       b: { en: 'A valid criterion, but not the main objective.', ar: 'معيار صحيح، بس مش الهدف الأساسي.' },
       d: { en: 'Turnaround time should be minimized.', ar: 'الـ turnaround time المفروض يقل.' },
     },
-    takeaway: { en: 'Main goal: maximize CPU utilization.', ar: 'الهدف الأساسي: تعظيم الـ CPU utilization.' },
+    takeaway: { en: 'Main goal: maximize CPU utilization.', ar: 'الهدف الأساسي: نشغّل الـ CPU أكتر وقت ممكن (maximize CPU utilization).' },
   },
   {
     id: 'c6-objective-2023',
@@ -157,9 +157,9 @@ export const chapter6Questions: Question[] = [
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
-      false: { en: 'Only the wording “dispatcher” vs “dispatch” differs; the definition is correct.', ar: 'الفرق في اللفظ فقط؛ التعريف نفسه صحيح.' },
+      false: { en: 'Only the wording “dispatcher” vs “dispatch” differs; the definition is correct.', ar: 'الفرق في اللفظ بس، والتعريف نفسه صح.' },
     },
-    takeaway: { en: 'Dispatch latency = stop one process, start another.', ar: 'الـ dispatch latency = وقت إيقاف process وتشغيل أخرى.' },
+    takeaway: { en: 'Dispatch latency = stop one process, start another.', ar: 'الـ dispatch latency = وقت إيقاف process وتشغيل واحدة تانية.' },
   },
   {
     id: 'c6-preemptive-difference',
@@ -185,7 +185,7 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'All three statements hold. (a) is the definition: a preemptive scheduler can take the CPU from a running process; a nonpreemptive one lets it run until it waits or terminates. (b) To take the CPU back the OS needs control even when the process does not give it up — the **timer interrupt** (round robin interrupts every q time units). (c) Preemption lets an urgent or short process run sooner (better response); nonpreemptive runs are easier to predict. The scanned copy circles (a) in ink but marks (d) in red.',
-      ar: 'التلات جمل صح: (a) هي التعريف: الـ preemptive يقدر يسحب الـ CPU من process شغّالة، بينما الـ nonpreemptive بيسيبها لحد ما تستنى أو تخلص. (b) عشان الـ OS يرجّع السيطرة حتى لو الـ process مسابتش الـ CPU محتاج **timer interrupt** (زي الـ round robin كل q وحدة زمن). (c) الـ preemption بيدّي استجابة أسرع للعمليات المهمة أو القصيرة، والـ nonpreemptive أسهل في التوقع. النسخة المتصورة معلّمة (d) بالأحمر.',
+      ar: 'التلات جمل صح: (a) هي التعريف: الـ preemptive يقدر يسحب الـ CPU من process شغّالة، والـ nonpreemptive بيسيبها لحد ما تستنى أو تخلص. (b) عشان الـ OS يرجّع السيطرة حتى لو الـ process مسابتش الـ CPU محتاج **timer interrupt** (زي الـ round robin كل q وحدة زمن). (c) الـ preemption بيدّي استجابة أسرع للـ processes المهمة أو القصيرة، والـ nonpreemptive أسهل في التوقع. النسخة المتصورة معلّمة (d) بالأحمر.',
     },
     optionNotes: {
       a: { en: 'True, but (b) and (c) are true as well.', ar: 'صح، لكن (b) و (c) صح كمان.' },
@@ -303,13 +303,13 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'False. **Throughput** is the **number of processes that complete their execution per time unit**. The time from submitting a request until the first user response/interaction is **response time**.',
-      ar: 'غلط. الـ **Throughput** هو **عدد العمليات التي تكمل تنفيذها في وحدة الزمن**، أما الزمن اللازم لأول تفاعل أو استجابة للمستخدم فهو **response time**.',
+      ar: 'غلط. الـ **Throughput** هو **عدد الـ processes اللي بتخلص في وحدة الزمن**. أما الوقت لحد أول رد للمستخدم فده الـ **response time**.',
     },
     optionNotes: {
-      true: { en: 'Interacting with the user describes response time, not throughput.', ar: 'زمن التفاعل مع المستخدم يخص الـ response time لا الـ throughput.' },
+      true: { en: 'Interacting with the user describes response time, not throughput.', ar: 'سرعة الرد على المستخدم هي الـ response time، مش الـ throughput.' },
       false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
     },
-    takeaway: { en: 'Throughput = completed processes / time unit (NOT interaction time).', ar: 'الـ Throughput = عدد العمليات المكتملة لكل وحدة زمن.' },
+    takeaway: { en: 'Throughput = completed processes / time unit (NOT interaction time).', ar: 'الـ Throughput = عدد الـ processes اللي بتخلص في وحدة الزمن.' },
   },
   {
     id: 'c6-preemptive-interrupt-tf',
@@ -329,13 +329,13 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'True. That is the exact definition of **preemptive scheduling**: interrupting a running process mid-burst and reassigning the CPU to another process (e.g., on a timer interrupt or higher-priority/shorter arrival).',
-      ar: 'صح. هذا هو التعريف الدقيق للـ **preemptive scheduling**: مقاطعة العملية أثناء تنفيذها وسحب المعالج منها لتخصيصه لعملية أخرى.',
+      ar: 'صح. ده تعريف الـ **preemptive scheduling** بالظبط: نقطع الـ process وهي شغّالة وناخد منها الـ CPU ونديه لواحدة تانية.',
     },
     optionNotes: {
       true: { en: 'Correct (official key: T).', ar: 'صح (الإجابة الرسمية: T).' },
-      false: { en: 'Nonpreemptive scheduling forbids interrupting mid-burst; preemptive explicitly allows it.', ar: 'الجدولة الاستباقية تسمح صراحةً بالمقاطعة أثناء التنفيذ.' },
+      false: { en: 'Nonpreemptive scheduling forbids interrupting mid-burst; preemptive explicitly allows it.', ar: 'الـ preemptive scheduling معناه أصلًا إننا نقدر نقطع الـ process وهي شغّالة.' },
     },
-    takeaway: { en: 'Preemptive = can interrupt a running process mid-execution.', ar: 'الـ Preemptive يسمح بمقاطعة العملية أثناء التنفيذ وسحب المعالج.' },
+    takeaway: { en: 'Preemptive = can interrupt a running process mid-execution.', ar: 'الـ Preemptive = نقدر نقطع الـ process وهي شغّالة وناخد منها الـ CPU.' },
   },
   {
     id: 'c6-burst-cycle-tf',
@@ -352,13 +352,13 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True — verbatim definition of the **CPU–I/O burst cycle**: every process alternates between a CPU burst (execution) and an I/O burst (I/O wait) until it terminates.',
-      ar: 'صح — هذا نص تعريف **دورة CPU–I/O burst**: يتناوب تنفيذ كل عملية بين التنفيذ على المعالج (`CPU execution`) وانتظار الإدخال والإخراج (`I/O wait`).',
+      ar: 'صح. ده تعريف الـ **CPU–I/O burst cycle** بالنص: كل process بتشتغل شوية على الـ CPU (`CPU execution`)، وبعدين تستنى الـ I/O (`I/O wait`)، وهكذا.',
     },
     optionNotes: {
-      true: { en: 'Correct: alternating CPU bursts and I/O waits.', ar: 'صح: تناوب بين CPU bursts و I/O waits.' },
-      false: { en: 'Matches the textbook definition of the CPU–I/O burst cycle verbatim.', ar: 'يطابق تعريف دورة CPU–I/O burst نصًا.' },
+      true: { en: 'Correct: alternating CPU bursts and I/O waits.', ar: 'صح: CPU burst وبعده I/O wait وهكذا.' },
+      false: { en: 'Matches the textbook definition of the CPU–I/O burst cycle verbatim.', ar: 'ده تعريف الـ CPU–I/O burst cycle بالنص.' },
     },
-    takeaway: { en: 'CPU–I/O burst cycle = alternating CPU execution and I/O wait.', ar: 'دورة CPU–I/O = تناوب بين تنفيذ المعالج وانتظار I/O.' },
+    takeaway: { en: 'CPU–I/O burst cycle = alternating CPU execution and I/O wait.', ar: 'الـ CPU–I/O burst cycle = شوية CPU، شوية انتظار I/O، وتتكرر.' },
   },
   {
     id: 'c6-decision-waiting-ready-tf',
@@ -375,13 +375,13 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. Switching from **waiting to ready** (on I/O or event completion) is circumstance **#3** of the four CPU-scheduling decision points (a preemptive decision point).',
-      ar: 'صح. الانتقال من حالة **waiting إلى ready** (عند اكتمال I/O أو حدث) هو النقطة **رقم 3** من نقاط اتخاذ قرار جدولة المعالج الأربع (وهو انتقال استباقي).',
+      ar: 'صح. الانتقال من **waiting لـ ready** (لما الـ I/O أو الحدث يخلص) هو الحالة **رقم 3** من الـ 4 حالات اللي الـ scheduler بياخد فيها قرار، وهي preemptive.',
     },
     optionNotes: {
-      true: { en: 'Correct: circumstance #3 (preemptive decision point).', ar: 'صح: النقطة رقم 3 في نقاط القرار الأربع.' },
-      false: { en: 'Waiting → ready is explicitly one of the four CPU-scheduling decision points.', ar: 'الانتقال `waiting → ready` أحد نقاط القرار الأربع صراحةً.' },
+      true: { en: 'Correct: circumstance #3 (preemptive decision point).', ar: 'صح: الحالة رقم 3 من الـ 4.' },
+      false: { en: 'Waiting → ready is explicitly one of the four CPU-scheduling decision points.', ar: 'الـ `waiting → ready` واحدة من الـ 4 حالات.' },
     },
-    takeaway: { en: '4 decision points: run→wait (1), run→ready (2), wait→ready (3), terminate (4).', ar: 'نقاط القرار الأربع: `run→wait` (1) و `run→ready` (2) و `wait→ready` (3) و `terminate` (4).' },
+    takeaway: { en: '4 decision points: run→wait (1), run→ready (2), wait→ready (3), terminate (4).', ar: 'الـ 4 حالات: `run→wait` (1) و `run→ready` (2) و `wait→ready` (3) و `terminate` (4).' },
   },
 
   // ───────────────────── Lesson 2 · FCFS, SJF and SRTF ─────────────────────
@@ -406,9 +406,9 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The **convoy effect** is FCFS’s weakness: short processes queue up behind one long process, like cars behind a slow truck. With bursts 24, 3, 3 the average wait is 17 in that order but only 3 when the short ones go first. SJF and RR exist precisely to avoid it.',
-      ar: '**الـ convoy effect** هو العيب الأشهر للـ FCFS: عمليات قصيرة بتتكدّس ورا عملية واحدة طويلة جدًا. في مثال المحاضرة (bursts 24 و 3 و 3) متوسط الانتظار 17 بالترتيب ده، وبينزل لـ 3 بس لو القصيرين بدأوا الأول. والـ SJF والـ RR بيتجنّبوا المشكلة دي.',
+      ar: '**الـ convoy effect** هو أشهر عيب في الـ FCFS: processes قصيرة بتتكدّس ورا process واحدة طويلة جدًا. في مثال المحاضرة (bursts 24 و 3 و 3) متوسط الانتظار 17 بالترتيب ده، وبينزل لـ 3 بس لو القصيرين بدأوا الأول. الـ RR والـ SRTF بيتجنّبوا المشكلة لأنهم بيقطعوا الطويلة، والـ SJF العادي بيقللها بس.',
     },
-    takeaway: { en: 'Convoy effect → FCFS.', ar: 'ظاهرة الـ convoy effect مرتبطة بخوارزمية FCFS.' },
+    takeaway: { en: 'Convoy effect → FCFS.', ar: 'الـ convoy effect مشكلة الـ FCFS.' },
   },
   {
     id: 'c6-fcfs-disadvantage',
@@ -434,7 +434,7 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'FCFS suffers from the **convoy effect**. It does not starve anyone — every process eventually reaches the head of the queue — and starvation of low-priority processes is the problem of **priority** scheduling. Thrashing is a virtual-memory phenomenon (excessive paging), not a scheduling one.',
-      ar: 'عيب الـ FCFS الأساسي هو **الـ convoy effect**. هو مبيعملش starvation لأي process لأن كل عملية هتوصل لمقدمة الـ queue في النهاية؛ الـ starvation مشكلة **الـ priority scheduling**. أما الـ thrashing فظاهرة خاصة بالـ virtual memory (كثرة الـ paging) مش بالـ CPU scheduling.',
+      ar: 'عيب الـ FCFS الأساسي هو **الـ convoy effect**. مفيش فيه starvation، لأن كل process هتوصل لأول الـ queue في الآخر. الـ starvation مشكلة **الـ priority scheduling**. أما الـ thrashing فده موضوع تاني في الـ virtual memory (paging كتير جدًا) مش في الـ CPU scheduling.',
     },
     optionNotes: {
       a: { en: 'Starvation belongs to priority scheduling.', ar: 'الـ starvation مشكلة الـ priority scheduling.' },
@@ -457,9 +457,9 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The **convoy effect**: short processes stuck behind a long one, which makes the average waiting time large and sensitive to arrival order.',
-      ar: '**الـ convoy effect**: عمليات قصيرة متعطّلة ورا عملية طويلة، وده بيخلّي متوسط وقت الانتظار كبير وحساس جدًا لترتيب الوصول.',
+      ar: '**الـ convoy effect**: processes قصيرة متعطّلة ورا process طويلة، وده بيخلّي متوسط وقت الانتظار كبير وبيفرق جدًا حسب ترتيب الوصول.',
     },
-    takeaway: { en: 'Fill-in: convoy effect.', ar: 'الإجابة المباشرة: convoy effect.' },
+    takeaway: { en: 'Fill-in: convoy effect.', ar: 'الإجابة على طول: convoy effect.' },
   },
   {
     id: 'c6-fcfs-starvation-tf',
@@ -476,7 +476,7 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. FCFS serves processes strictly in arrival order, so each one is reached after a finite wait — no starvation. Its major problem is the **convoy effect**. Starvation is the problem of priority (and SJF) scheduling, solved by aging.',
-      ar: 'غلط. الـ FCFS بيخدم الـ processes بترتيب الوصول بالظبط، فكل عملية بتوصل لدورها بعد وقت محدود ومفيش starvation. مشكلته الرئيسية هي **الـ convoy effect**؛ أما الـ starvation فمشكلة الـ priority (والـ SJF)، وحلها الـ aging.',
+      ar: 'غلط. الـ FCFS بيشغّل الـ processes بترتيب الوصول بالظبط، فكل process دورها جاي ومفيش starvation. مشكلته الأساسية هي **الـ convoy effect**. أما الـ starvation فمشكلة الـ priority (والـ SJF)، وحلها الـ aging.',
     },
     optionNotes: {
       true: { en: 'Starvation is not FCFS’s problem.', ar: 'الـ starvation مش مشكلة الـ FCFS.' },
@@ -505,7 +505,7 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'SJF is **optimal**: it gives the **minimum average waiting time** for a given set of processes. Running a short job first delays the others only a little, while running a long job first delays everyone a lot. It is not simple to implement (the next burst length is unknown) and it hurts long processes rather than helping them.',
-      ar: 'خوارزمية SJF مثالية (**optimal**) لأنها بتدّي **أقل متوسط waiting time** لأي مجموعة processes. تشغيل العملية القصيرة الأول بيأخّر الباقيين وقت صغير جدًا، عكس تشغيل الطويلة الأول. لكن تنفيذها مش سهل لأن طول الـ CPU burst الجاي مش معروف مسبقًا، وبتأخّر العمليات الطويلة.',
+      ar: 'الـ SJF **optimal** لأنه بيدّي **أقل متوسط waiting time** لأي مجموعة processes موجودة مع بعض. لما القصيرة تشتغل الأول بتأخّر الباقيين وقت صغير، عكس الطويلة. لكن تنفيذه مش سهل، لأننا مش عارفين طول الـ CPU burst الجاي، وكمان بيأخّر الـ processes الطويلة.',
     },
     takeaway: { en: 'SJF = minimum average waiting time.', ar: 'الـ SJF بيدّي أقل متوسط waiting time.' },
   },
@@ -527,13 +527,13 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True — the lecture’s own words: “SJF is optimal — gives minimum average waiting time for a given set of processes.” Its catch is that the length of the next CPU request is hard to know.',
-      ar: 'صح — الـ SJF مثالي (optimal) لأنه بيحقق أقل متوسط waiting time لمجموعة معينة من الـ processes. العيب العملي الوحيد إننا صعب نعرف طول الـ CPU burst الجاي بالظبط.',
+      ar: 'صح. الـ SJF optimal لأنه بيدّي أقل متوسط waiting time لمجموعة processes معينة. الصعوبة في التطبيق إننا مش عارفين طول الـ CPU burst الجاي بالظبط.',
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
-      false: { en: 'SJF is provably optimal for average waiting time.', ar: 'الـ SJF مُثبت إنه الأمثل لتقليل متوسط الـ waiting time.' },
+      false: { en: 'SJF is provably optimal for average waiting time.', ar: 'مُثبت إن الـ SJF بيدّي أقل متوسط waiting time.' },
     },
-    takeaway: { en: 'SJF is optimal for average waiting time.', ar: 'الـ SJF هو الأمثل لمتوسط الـ waiting time.' },
+    takeaway: { en: 'SJF is optimal for average waiting time.', ar: 'الـ SJF = أقل متوسط waiting time.' },
   },
   {
     id: 'c6-sjf-optimal-tf-2020',
@@ -550,13 +550,13 @@ export const chapter6Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. For any fixed set of processes, ordering them shortest-first minimizes the average waiting time (moving a short job ahead of a long one always lowers the total). In practice the next burst must be predicted, but the optimality statement is exactly as taught.',
-      ar: 'صح. لأي مجموعة processes ثابتة، ترتيبها من الأقصر للأطول دايمًا بيدّي أقل متوسط waiting time (تقديم عملية قصيرة قبل طويلة بيقلل مجموع الانتظار دايمًا). عمليًا بنحتاج نتوقع الـ burst الجاي، لكن قاعدة المثالية نفسها صحيحة تمامًا.',
+      ar: 'صح. لأي مجموعة processes موجودة مع بعض، الترتيب من الأقصر للأطول دايمًا بيدّي أقل متوسط waiting time، لأن القصيرة لما تسبق الطويلة مجموع الانتظار بيقل. في الواقع بنحتاج نتوقع الـ burst الجاي، بس القاعدة نفسها صح.',
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
-      false: { en: 'This is the lecture’s optimality statement.', ar: 'دي قاعدة المثالية المذكورة في المحاضرة.' },
+      false: { en: 'This is the lecture’s optimality statement.', ar: 'دي القاعدة المذكورة في المحاضرة.' },
     },
-    takeaway: { en: 'Shortest first → minimum average waiting.', ar: 'الأقصر أولًا بيحقق أقل متوسط waiting time.' },
+    takeaway: { en: 'Shortest first → minimum average waiting.', ar: 'الأقصر الأول = أقل متوسط waiting time.' },
   },
   {
     id: 'c6-min-avg-waiting',
@@ -609,9 +609,9 @@ What is the average waiting time for the process set if the first-come, first-se
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Gantt: P1 0–5 · P2 5–8 · P3 8–16 · P4 16–22. Waiting = finish − arrival − burst: P1 = 5 − 0 − 5 = 0, P2 = 8 − 1 − 3 = 4, P3 = 16 − 2 − 8 = 6, P4 = 22 − 3 − 6 = 13. Average = (0 + 4 + 6 + 13) / 4 = **5.75**. Priorities are ignored by FCFS.',
-      ar: 'مخطط Gantt: P1 0–5 · P2 5–8 · P3 8–16 · P4 16–22. وقت الانتظار (`WT = F − A − B`): P1 = 0، P2 = 4، P3 = 6، P4 = 13. المتوسط = (0 + 4 + 6 + 13) / 4 = **5.75**. ولاحظ إن الـ FCFS بيتجاهل عمود الأولوية تمامًا.',
+      ar: 'الـ Gantt chart: P1 0–5 · P2 5–8 · P3 8–16 · P4 16–22. وقت الانتظار (`WT = F − A − B`): P1 = 0، P2 = 4، P3 = 6، P4 = 13. المتوسط = (0 + 4 + 6 + 13) / 4 = **5.75**. وخد بالك إن الـ FCFS مابيبصش على عمود الـ priority خالص.',
     },
-    takeaway: { en: 'With arrivals, subtract the arrival time: WT = start − arrival for FCFS.', ar: 'مع وجود arrival times، لا تنسَ طرح وقت الوصول: في FCFS يكون `WT = start − arrival`.' },
+    takeaway: { en: 'With arrivals, subtract the arrival time: WT = start − arrival for FCFS.', ar: 'لو فيه arrival times، ماتنساش تطرح وقت الوصول: في الـ FCFS يبقى `WT = start − arrival`.' },
   },
   {
     id: 'c6-calc-srtf',
@@ -641,7 +641,7 @@ What is the average waiting time for the process set if the preemptive shortest-
       en: 't = 0: only P1 (5). t = 1: P2 arrives with 3 < P1’s remaining 4 → **preempt**, P2 runs 1–4. t = 4: P1 (4), P3 (8), P4 (6) → P1 4–8, then P4 8–14, then P3 14–22. Waiting: P1 = 8 − 0 − 5 = 3, P2 = 4 − 1 − 3 = 0, P3 = 22 − 2 − 8 = 12, P4 = 14 − 3 − 6 = 5. Average = (3 + 0 + 12 + 5) / 4 = **5**.',
       ar: 'عند t = 0: P1 بس موجودة (5). عند t = 1: وصلت P2 بـ 3 أقل من المتبقي لـ P1 (4) فبيحصل **preempt** وتشتغل P2 (1–4). عند t = 4 المتاحين P1 (4) و P3 (8) و P4 (6)، فتشتغل P1 (4–8)، ثم P4 (8–14)، ثم P3 (14–22). الـ Waiting: P1 = 3، P2 = 0، P3 = 12، P4 = 5. المتوسط = (3 + 0 + 12 + 5) / 4 = **5**.',
     },
-    takeaway: { en: 'SRTF: re-check at every arrival; compare with the remaining time.', ar: 'في SRTF: افحص عند كل لحظة وصول وقارن بالوقت المتبقي فقط.' },
+    takeaway: { en: 'SRTF: re-check at every arrival; compare with the remaining time.', ar: 'في الـ SRTF: عند كل وصول، قارن الجديد بالوقت الباقي للي شغّالة.' },
   },
   {
     id: 'c6-srtf-convoy-tf',
@@ -660,13 +660,13 @@ What is the average waiting time for the process set if the preemptive shortest-
     answerStatus: 'official-key',
     explanation: {
       en: 'False. The **convoy effect** is the major problem of **FCFS** (where short processes wait behind one long process). **SRTF** preempts a long process whenever a shorter job arrives, eliminating the convoy effect (SRTF’s real risk is **starvation** of long processes).',
-      ar: 'غلط. ظاهرة **convoy effect** هي المشكلة الأساسية في **FCFS**، أما **SRTF** فتقاطع العملية الطويلة فور وصول عملية أقصر، وخطرها الحقيقي هو **starvation** للعمليات الطويلة.',
+      ar: 'غلط. الـ **convoy effect** هو مشكلة **FCFS**. أما الـ **SRTF** فبيقطع الـ process الطويلة أول ما توصل واحدة أقصر، والخطر الحقيقي فيه هو **starvation** للـ processes الطويلة.',
     },
     optionNotes: {
-      true: { en: 'Convoy effect is FCFS’s problem; SRTF preempts long jobs.', ar: 'الـ convoy effect مشكلة FCFS وليس SRTF.' },
+      true: { en: 'Convoy effect is FCFS’s problem; SRTF preempts long jobs.', ar: 'الـ convoy effect مشكلة الـ FCFS مش الـ SRTF.' },
       false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
     },
-    takeaway: { en: 'Convoy effect → FCFS (NEVER SRTF). SRTF risk → starvation.', ar: 'الـ convoy effect يخص FCFS فقط؛ أما SRTF فمخاطرته الـ starvation.' },
+    takeaway: { en: 'Convoy effect → FCFS (NEVER SRTF). SRTF risk → starvation.', ar: 'الـ convoy effect في الـ FCFS، أما الـ SRTF فالخطر فيه الـ starvation.' },
   },
 
   // ───────────────────── Lesson 3 · Priority and round robin ─────────────────────
@@ -691,7 +691,7 @@ What is the average waiting time for the process set if the preemptive shortest-
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Problem: **starvation** — low-priority processes may never execute. Solution: **aging** — as time progresses, increase the priority of the waiting process until it eventually runs.',
-      ar: 'المشكلة في الـ priority scheduling هي **starvation** (العمليات قليلة الأولوية ممكن عمرها ما تشتغل)، والحل هو **aging**: كل ما الوقت يعدّي بنرفع أولوية الـ process المستنية تدريجيًا لحد ما يجي دورها.',
+      ar: 'المشكلة في الـ priority scheduling هي **starvation** (الـ processes اللي الـ priority بتاعتها قليلة ممكن عمرها ما تشتغل)، والحل هو **aging**: كل ما الوقت يعدّي بنرفع الـ priority بتاعة اللي مستنية شوية شوية لحد ما يجي دورها.',
     },
     takeaway: { en: 'Starvation → aging.', ar: 'حل مشكلة الـ starvation هو الـ aging.' },
   },
@@ -716,7 +716,7 @@ What is the average waiting time for the process set if the preemptive shortest-
     answerStatus: 'independently-verified',
     explanation: {
       en: '“Indefinite blockage of low-priority processes” is **starvation** — the problem, not the solution (the trap in (a)). The solution is **aging**: raise the priority of a process the longer it waits.',
-      ar: 'تعطل العمليات قليلة الأولوية إلى ما لا نهاية ده تعريف **الـ starvation** — يعني المشكلة نفسها مش الحل (وده الفخ في (a)). أما الحل فهو **الـ aging**: رفع أولوية الـ process تدريجيًا كل ما تستنى أكتر.',
+      ar: 'إن الـ processes القليلة الـ priority تفضل متعطّلة للأبد ده تعريف **الـ starvation**، يعني المشكلة نفسها مش الحل (وده الفخ في (a)). الحل هو **الـ aging**: نرفع الـ priority كل ما الـ process تستنى أكتر.',
     },
     optionNotes: {
       a: { en: 'Starvation is the problem itself.', ar: 'الـ starvation هي المشكلة نفسها مش الحل.' },
@@ -744,12 +744,12 @@ What is the average waiting time for the process set if the preemptive shortest-
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The lecture: “SJF is priority scheduling where priority is the **inverse of predicted next CPU burst time**.” The shorter the predicted burst, the higher the priority. (Some books phrase it as “the priority number is the predicted burst”, because a smaller number means higher priority — but as a priority it is the inverse, which is what the lecture states.)',
-      ar: 'الـ SJF حالة خاصة من الـ priority scheduling بتكون فيها الأولوية هي **معكوس طول الـ CPU burst القادم المتوقّع (inverse of predicted next CPU burst)** — كل ما الـ burst المتوقّع يقصر، الأولوية تعلى. الإجابة (b).',
+      ar: 'الـ SJF حالة خاصة من الـ priority scheduling، الـ priority فيها هي **مقلوب طول الـ CPU burst الجاي المتوقّع (inverse of predicted next CPU burst)**: كل ما الـ burst المتوقّع يقصر، الـ priority تعلى. الإجابة (b).',
     },
     optionNotes: {
-      a: { en: 'That is the priority number, not the priority; the lecture says inverse.', ar: 'ده رقم الأولوية مش الأولوية نفسها؛ المحاضرة بتقول المعكوس (inverse).' },
+      a: { en: 'That is the priority number, not the priority; the lecture says inverse.', ar: 'ده رقم الـ priority مش الـ priority نفسها، والمحاضرة بتقول المقلوب (inverse).' },
     },
-    takeaway: { en: 'SJF = priority ∝ 1 / predicted next burst.', ar: 'في SJF، الأولوية تتناسب عكسيًا مع الـ burst القادم المتوقّع.' },
+    takeaway: { en: 'SJF = priority ∝ 1 / predicted next burst.', ar: 'في الـ SJF: الـ burst المتوقّع أقصر ← priority أعلى.' },
   },
   {
     id: 'c6-timesharing-rr',
@@ -772,9 +772,9 @@ What is the average waiting time for the process set if the preemptive shortest-
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Time-sharing switches the CPU among users so frequently that each can interact with their program. That is **round robin**: every process gets a small time quantum in turn, enforced by a timer interrupt.',
-      ar: 'أنظمة الـ time-sharing بتبدّل الـ CPU بين المستخدمين بسرعة عشان كل مستخدم يتفاعل مع برنامجه، وده بيتم بخوارزمية **Round Robin** حيث كل process بتاخد time quantum صغير بالدور عن طريق الـ timer interrupt.',
+      ar: 'أنظمة الـ time-sharing بتبدّل الـ CPU بين المستخدمين بسرعة عشان كل واحد يتفاعل مع برنامجه. وده بيتعمل بالـ **Round Robin**: كل process بتاخد time quantum صغير بالدور عن طريق الـ timer interrupt.',
     },
-    takeaway: { en: 'Time-sharing → RR.', ar: 'أنظمة الـ time-sharing بتعتمد على خوارزمية Round Robin.' },
+    takeaway: { en: 'Time-sharing → RR.', ar: 'أنظمة الـ time-sharing بتستخدم Round Robin.' },
   },
   {
     id: 'c6-rr-large-quantum-2024',
@@ -799,7 +799,7 @@ What is the average waiting time for the process set if the preemptive shortest-
       en: '“q large ⇒ FIFO”: if the quantum is longer than every burst, no process is ever preempted, so RR serves them in queue order — FCFS. (A too **small** q is the other extreme: too many context switches.)',
       ar: 'لو الـ time quantum (`q`) كبير جدًا وأطول من كل الـ bursts، مفيش ولا process هيتعملها preempt، فـ Round Robin هيتصرف زي **FCFS (FIFO)** بالظبط. أما الـ `q` **الصغير** جدًا فبيسبب context switches كتيرة جدًا.',
     },
-    takeaway: { en: 'q → ∞: RR = FCFS.', ar: 'عندما يكون `q → ∞` تتحول Round Robin إلى FCFS.' },
+    takeaway: { en: 'q → ∞: RR = FCFS.', ar: 'لما `q → ∞` الـ Round Robin بيبقى FCFS.' },
   },
   {
     id: 'c6-rr-large-slices-2020',
@@ -822,13 +822,13 @@ What is the average waiting time for the process set if the preemptive shortest-
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Very **large** slices → no preemption → FCFS. Very small slices do not turn RR into anything else; they cause so many context switches that overhead hurts performance — q must be large compared with the context-switch time.',
-      ar: 'استخدام شرائح زمنية (time slices) **كبيرة جدًا** بيلغي الـ preemption ويحوّل Round Robin لـ **FCFS**. أما الشرائح الصغيرة جدًا فبتزوّد الـ context switches والـ overhead وبتضعف الأداء، عشان كده لازم `q` يكون أكبر بكتير من وقت الـ context switch.',
+      ar: 'لو الـ time slices **كبيرة جدًا** مفيش preemption، والـ Round Robin يبقى **FCFS**. ولو صغيرة جدًا الـ context switches والـ overhead بيزيدوا والأداء يقل، عشان كده لازم `q` يكون أكبر بكتير من وقت الـ context switch.',
     },
     optionNotes: {
-      b: { en: 'Small slices = more switching, not FCFS.', ar: 'الشرائح الصغيرة بتزوّد التبديل، مش بتحوّله لـ FCFS.' },
-      c: { en: 'Extremely small slices waste time on context switches.', ar: 'الشرائح الصغيرة جدًا بتضيّع الوقت في الـ context switches.' },
+      b: { en: 'Small slices = more switching, not FCFS.', ar: 'الـ slices الصغيرة بتزوّد التبديل، مش بتحوّله لـ FCFS.' },
+      c: { en: 'Extremely small slices waste time on context switches.', ar: 'الـ slices الصغيرة جدًا بتضيّع الوقت في الـ context switches.' },
     },
-    takeaway: { en: 'Large q → FCFS; tiny q → overhead.', ar: 'الـ `q` الكبير يحوّله لـ FCFS، والـ `q` الصغير جدًا يسبب overhead عالي.' },
+    takeaway: { en: 'Large q → FCFS; tiny q → overhead.', ar: 'الـ `q` الكبير بيخلّيه FCFS، والـ `q` الصغير جدًا بيعمل overhead عالي.' },
   },
   {
     id: 'c6-fcfs-rr-infinite-tf',
@@ -848,13 +848,13 @@ What is the average waiting time for the process set if the preemptive shortest-
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. With an infinite quantum the timer never preempts anyone; each process runs its whole burst in queue (arrival) order — exactly FCFS.',
-      ar: 'صح. مع quantum لا نهائي الـ timer مش هيقاطع أي process، فكل عملية بتكمل الـ burst بتاعها بترتيب وصولها في الـ queue — وده بالظبط الـ FCFS.',
+      ar: 'صح. لو الـ quantum لا نهائي الـ timer مش هيقطع حد، فكل process بتكمل الـ burst بتاعها بترتيب وصولها، وده الـ FCFS بالظبط.',
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
-      false: { en: 'An infinite quantum removes all preemption, leaving FCFS.', ar: 'الـ quantum اللانهائي بيلغي الـ preemption تمامًا فيبقى FCFS.' },
+      false: { en: 'An infinite quantum removes all preemption, leaving FCFS.', ar: 'الـ quantum اللا نهائي بيلغي الـ preemption خالص، فيبقى FCFS.' },
     },
-    takeaway: { en: 'RR(q = ∞) = FCFS.', ar: 'خوارزمية `RR(q = ∞)` مطابقة تمامًا لـ FCFS.' },
+    takeaway: { en: 'RR(q = ∞) = FCFS.', ar: 'الـ `RR(q = ∞)` هو هو الـ FCFS.' },
   },
   {
     id: 'c6-response-interactive',
@@ -877,7 +877,7 @@ What is the average waiting time for the process set if the preemptive shortest-
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The lecture: RR typically has a **higher average turnaround than SJF, but better response**. Every ready process gets the CPU within (n − 1)·q time units, so an interactive user never waits behind a long job. SJF minimizes average **waiting**, not response.',
-      ar: 'الـ Round Robin عادةً ليه **average turnaround أعلى من الـ SJF لكن response time أحسن**. كل process جاهزة بتاخد الـ CPU خلال `(n − 1)·q` بالكتير، فالمستخدم التفاعلي عمره ما يتحبس ورا عملية طويلة. أما الـ SJF فبيقلل متوسط **الـ waiting time** مش الـ response time.',
+      ar: 'الـ Round Robin غالبًا **الـ average turnaround بتاعه أعلى من الـ SJF، بس الـ response time أحسن**. كل process جاهزة بتاخد الـ CPU خلال `(n − 1)·q` بالكتير، فالمستخدم مش بيتحبس ورا process طويلة. أما الـ SJF فبيقلل متوسط **الـ waiting time** مش الـ response time.',
     },
     optionNotes: {
       a: { en: 'SJF minimizes average waiting time, not response time.', ar: 'الـ SJF بيقلل متوسط الـ waiting time مش الـ response time.' },
@@ -911,7 +911,7 @@ What is the average waiting time for the process set if the round-robin (RR) sch
     unscored: true,
     explanation: {
       en: 'None of the printed options is right. Gantt (new arrivals join the queue before the preempted process): P1 0–2 · P2 2–4 · P3 4–6 · P1 6–8 · P4 8–10 · P2 10–11 (done) · P3 11–13 · P1 13–14 (done) · P4 14–16 · P3 16–18 · P4 18–20 (done) · P3 20–22 (done). Waiting: P1 = 14 − 0 − 5 = 9, P2 = 11 − 1 − 3 = 7, P3 = 22 − 2 − 8 = 12, P4 = 20 − 3 − 6 = 11 → (9 + 7 + 12 + 11) / 4 = **9.75**, matching the handwritten note on the scan. With the other tie rule (P1 re-queued ahead of P3 at t = 2) the average is 9.25 — still not an option. In the exam pick the nearest option and write the computed value beside it.',
-      ar: 'ولا اختيار من المطبوعين مطابق للناتج. مخطط Gantt (الواصل الجديد يدخل الـ queue قبل اللي اتعمله preempt): P1 0–2 · P2 2–4 · P3 4–6 · P1 6–8 · P4 8–10 · P2 10–11 (خلصت) · P3 11–13 · P1 13–14 (خلصت) · P4 14–16 · P3 16–18 · P4 18–20 (خلصت) · P3 20–22 (خلصت). الـ Waiting: P1 = 9، P2 = 7، P3 = 12، P4 = 11، والمتوسط = (9 + 7 + 12 + 11) / 4 = **9.75** (مطابق لملاحظة الطالب المكتوبة على النسخة المتصورة). وبقاعدة التعادل التانية المتوسط = 9.25 وبرضه مش موجود. في الامتحان اختار الأقرب واكتب الرقم المحسوب جنبه.',
+      ar: 'ولا اختيار من المطبوعين زي الناتج. الـ Gantt chart (الواصل الجديد يدخل الـ queue قبل اللي اتعمله preempt): P1 0–2 · P2 2–4 · P3 4–6 · P1 6–8 · P4 8–10 · P2 10–11 (خلصت) · P3 11–13 · P1 13–14 (خلصت) · P4 14–16 · P3 16–18 · P4 18–20 (خلصت) · P3 20–22 (خلصت). الـ Waiting: P1 = 9، P2 = 7، P3 = 12، P4 = 11، والمتوسط = (9 + 7 + 12 + 11) / 4 = **9.75** (زي ملاحظة الطالب المكتوبة على النسخة المتصورة). وبقاعدة التعادل التانية المتوسط = 9.25 وبرضه مش موجود. في الامتحان اختار الأقرب واكتب الرقم اللي حسبته جنبه.',
     },
     takeaway: { en: 'RR q = 2 on this set: 9.75 (not among the options).', ar: 'ناتج `RR (q = 2)` للمسألة دي هو 9.75 (مش موجود بين الاختيارات المطبوعة).' },
   },
@@ -969,10 +969,10 @@ The waiting time for process P1 is ______`,
     answerStatus: 'needs-review',
     unscored: true,
     explanation: {
-      en: 'No printed option matches. The paper’s other options (Q3.64 = 21, Q3.66 = 15) only work if a process whose quantum expires is re-queued **before** a process arriving at the same instant. Then: P1 0–2 · P1 2–4 · P2 4–6 · P1 6–8 (done) · P3 8–10 · P2 10–12 · P4 12–14 · P3 14–16 · P2 16–18 · P4 18–19 (done) · P3 19–21 · P2 21–23 (done) · P3 23–24 (done), so P1 waits 8 − 0 − 6 = **2 ms**. With new arrivals first, P1 waits 6 ms. 13 ms is the waiting time of **P2**, which suggests the item meant another process or a table cell is misread.',
-      ar: 'ولا اختيار مطبوع مطابق. باقي اختيارات الورقة (Q3.64 = 21 و Q3.66 = 15) بتتحقق فقط لو الـ process اللي الـ quantum بتاعها خلص رجعت الـ queue **قبل** اللي واصلة في نفس اللحظة. ساعتها: P1 0–2 · P1 2–4 · P2 4–6 · P1 6–8 (خلصت) · P3 8–10 · P2 10–12 · P4 12–14 · P3 14–16 · P2 16–18 · P4 18–19 (خلصت) · P3 19–21 · P2 21–23 (خلصت) · P3 23–24 (خلصت)، ويكون انتظار P1 = `8 − 0 − 6 = 2 ms` (أو 6 ms بقاعدة الجديد أولًا). و 13 ms هو انتظار **P2**، فغالبًا فيه رقم مقصوص أو مقري غلط في الورقة المتصورة.',
+      en: 'No printed option matches with the printed `q = 2`. When P2 arrives at 2 exactly as P1’s quantum ends: if P1 returns to the queue first, P1 finishes at 8 and waits 8 − 0 − 6 = **2 ms**; if P2 enters first, P1 waits 6 ms. A clue about the paper: with `q = 3` and the processes taken in table order as if all were present at 0, then subtracting the real arrival times, P1 waits 15 − 0 − 6 = **9** (option a), and the options of the next three items (21, 2, 15) also come out. So the options were probably made with `q = 3`; this is our inference, not something the paper says.',
+      ar: 'ولا اختيار مطبوع مطابق مع `q = 2` اللي في الورقة. الـ P2 بتوصل عند 2 في نفس لحظة ما الـ quantum بتاع P1 بيخلص: لو P1 رجعت الـ queue الأول، بتخلص عند 8 وانتظارها `8 − 0 − 6 = 2 ms`، ولو P2 دخلت الأول P1 بتستنى 6 ms. وفيه حاجة بتفسّر الورقة: لو `q = 3` ومشينا بترتيب الجدول كأنهم كلهم موجودين من 0، وبعدين طرحنا أوقات الوصول الحقيقية، انتظار P1 = `15 − 0 − 6 = 9` (اختيار a)، واختيارات الـ 3 أسئلة اللي بعده (21 و 2 و 15) بتطلع برضه. فغالبًا الاختيارات معمولة على `q = 3`، بس ده استنتاج مننا مش مكتوب في الورقة.',
     },
-    takeaway: { en: 'P1 waits 2 ms (paper’s tie rule) — not among the options.', ar: 'انتظار P1 بقاعدة الورقة هو 2 ms (مش بين الاختيارات المطبوعة).' },
+    takeaway: { en: 'With the printed q = 2, P1 waits 2 or 6 ms, and neither is an option.', ar: 'مع `q = 2` انتظار P1 هو 2 أو 6 ms، ومفيش واحد فيهم في الاختيارات.' },
   },
   {
     id: 'c6-rr2-p2-turnaround',
@@ -997,10 +997,10 @@ The turnaround time for process P2 is ______`,
     sourceRefs: [{ examId: 'final_2020', question: 'Q3.64' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'At t = 2 P1’s quantum expires exactly when P2 arrives; the options fit the rule “the preempted process re-enters the queue first”. Gantt: P1 0–2 · P1 2–4 · P2 4–6 · P1 6–8 · P3 8–10 · P2 10–12 · P4 12–14 · P3 14–16 · P2 16–18 · P4 18–19 · P3 19–21 · P2 21–23 · P3 23–24. P2 finishes at 23, so turnaround = 23 − 2 = **21 ms**. (With “new arrival first”, P2 finishes at 21 and the turnaround is 19 — not an option, which is how you can tell the paper’s rule.)',
+      en: 'At t = 2 P1’s quantum expires exactly when P2 arrives; the options fit the rule “the preempted process re-enters the queue first”. Gantt: P1 0–2 · P1 2–4 · P2 4–6 · P1 6–8 · P3 8–10 · P2 10–12 · P4 12–14 · P3 14–16 · P2 16–18 · P4 18–19 · P3 19–21 · P2 21–23 · P3 23–24. P2 finishes at 23, so turnaround = 23 − 2 = **21 ms**. (With “new arrival first”, P2 finishes at 21 and the turnaround is 19 — not an option.)',
       ar: 'عند t = 2 بيخلص الـ quantum بتاع P1 في نفس لحظة وصول P2؛ والاختيارات مبنية على قاعدة “الـ process اللي اتعملها preempt ترجع الـ queue أولًا”. مخطط Gantt: P1 0–2 · P1 2–4 · P2 4–6 · P1 6–8 · P3 8–10 · P2 10–12 · P4 12–14 · P3 14–16 · P2 16–18 · P4 18–19 · P3 19–21 · P2 21–23 · P3 23–24. تخلص P2 عند 23، فالـ turnaround = `23 − 2 = 21 ms` (ولو الجديد أولًا بيطلع 19 وهو مش في الاختيارات).',
     },
-    takeaway: { en: 'Turnaround = finish − arrival = 23 − 2 = 21.', ar: 'زمن الدوران (Turnaround) = وقت الانتهاء − وقت الوصول = `23 − 2 = 21 ms`.' },
+    takeaway: { en: 'Turnaround = finish − arrival = 23 − 2 = 21.', ar: 'الـ Turnaround = وقت الانتهاء − وقت الوصول = `23 − 2 = 21 ms`.' },
   },
   {
     id: 'c6-rr2-p4-waiting',
@@ -1026,8 +1026,8 @@ The waiting time for process P4 is ______`,
     answerStatus: 'needs-review',
     unscored: true,
     explanation: {
-      en: 'No printed option matches. P4 arrives at 7 and runs 12–14 and 18–19, finishing at 19 under either tie rule, so its waiting time is 19 − 7 − 3 = **9 ms**. The printed 2 and 12 are the waiting times of **P1** (2) and **P3** (12) under the paper’s tie rule — the options seem to belong to other processes.',
-      ar: 'ولا اختيار مطبوع مطابق. P4 بتوصل عند 7 وبتشتغل 12–14 و 18–19 وتخلص عند 19 تحت أي قاعدة تعادل، فانتظارها = `19 − 7 − 3 = 9 ms`. أما 2 و 12 المطبوعين فهما انتظار **P1** (2) و **P3** (12) بقاعدة الورقة — واضح إن الاختيارات اختلطت بين العمليات.',
+      en: 'No printed option matches. P4 arrives at 7 and runs 12–14 and 18–19, finishing at 19 under either tie rule, so its waiting time is 19 − 7 − 3 = **9 ms**. With `q = 3` in table order as if all were present at 0, P4 finishes at 12 and waits 12 − 7 − 3 = 2 (option a), so the options were probably made that way (our inference; see the P1 item above).',
+      ar: 'ولا اختيار مطبوع مطابق. P4 بتوصل عند 7 وبتشتغل 12–14 و 18–19 وتخلص عند 19 تحت أي قاعدة تعادل، فانتظارها = `19 − 7 − 3 = 9 ms`. ولو `q = 3` بترتيب الجدول كأنهم كلهم موجودين من 0، الـ P4 بتخلص عند 12 وانتظارها `12 − 7 − 3 = 2` (اختيار a). فغالبًا الاختيارات معمولة كده (استنتاج مننا، بص على سؤال P1 اللي فوق).',
     },
     takeaway: { en: 'P4 waits 9 ms — not among the options.', ar: 'انتظار P4 هو 9 ms (مش موجود بين الاختيارات المطبوعة).' },
   },
@@ -1078,13 +1078,13 @@ The average turnaround time is ______`,
     answerStatus: 'official-key',
     explanation: {
       en: 'False. Decreasing the time quantum `q` causes **more context switches** (dispatch latency overhead), which **decreases** CPU efficiency (`q` must be large with respect to context-switch time, otherwise overhead is too high).',
-      ar: 'غلط. تقليل الـ time quantum (`q`) يزيد عدد **تبديلات السياق (context switches)** والـ overhead، مما **يخفض** كفاءة النظام بدلًا من زيادتها.',
+      ar: 'غلط. لما نصغّر الـ time quantum (`q`) عدد الـ **context switches** والـ overhead بيزيدوا، فكفاءة النظام **بتقل** مش بتزيد.',
     },
     optionNotes: {
-      true: { en: 'Smaller q creates excessive context-switch overhead, hurting efficiency.', ar: 'تقليل `q` يرفع تكلفة الـ context switches ويُضعف الكفاءة.' },
+      true: { en: 'Smaller q creates excessive context-switch overhead, hurting efficiency.', ar: 'لما `q` يصغر، الـ context switches تزيد والكفاءة تقل.' },
       false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
     },
-    takeaway: { en: 'Smaller q → more context switches → LOWER system efficiency.', ar: 'تقليل `q` ← تبديلات سياق أكثر ← كفاءة أقل.' },
+    takeaway: { en: 'Smaller q → more context switches → LOWER system efficiency.', ar: 'الـ `q` أصغر ← context switches أكتر ← كفاءة أقل.' },
   },
   {
     id: 'c6-rr3-calc',
@@ -1122,9 +1122,9 @@ Assume the time quantum for Round Robin scheduling is 3 units. Calculate average
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Gantt (`arrival-first` at `t = 3`): `P1 0–3 · P2 3–6 (done) · P3 6–9 · P4 9–12 · P1 12–15 (done) · P3 15–18 · P4 18–19 (done) · P3 19–21 (done)`. Turnaround (`F − A`): `P1 = 15, P2 = 5, P3 = 19, P4 = 16` → avg **13.75**. Waiting (`TAT − B`): `P1 = 9, P2 = 2, P3 = 11, P4 = 12` → avg **8.5**. Under `preempted-first` at `t = 3` (`P1` runs `9–12`, `P4` `12–15`), `P1` becomes `WT = 6, TAT = 12` and averages become `7.75` and `13` — both consistent tables are accepted atomically.',
-      ar: 'مخطط Gantt بقاعدة `arrival-first` عند `t = 3`: `P1 0–3 · P2 3–6 · P3 6–9 · P4 9–12 · P1 12–15 · P3 15–18 · P4 18–19 · P3 19–21`. الـ `TAT (F − A)`: `15, 5, 19, 16` (المتوسط **13.75**). الـ `WT (TAT − B)`: `9, 2, 11, 12` (المتوسط **8.5**). وبقاعدة `preempted-first` عند `t = 3` تصبح `P1 = 6 / 12` والمتوسطات `7.75 / 13` — ويُقبل أي من الجدولين المتسقين بالكامل.',
+      ar: 'الـ Gantt chart بقاعدة `arrival-first` عند `t = 3`: `P1 0–3 · P2 3–6 · P3 6–9 · P4 9–12 · P1 12–15 · P3 15–18 · P4 18–19 · P3 19–21`. الـ `TAT (F − A)`: `15, 5, 19, 16` (المتوسط **13.75**). الـ `WT (TAT − B)`: `9, 2, 11, 12` (المتوسط **8.5**). ولو مشيت بقاعدة `preempted-first` عند `t = 3` هتطلع `P1 = 6 / 12` والمتوسطات `7.75 / 13`. الحلين مقبولين طالما ماشي بقاعدة واحدة في الجدول كله.',
     },
-    takeaway: { en: 'TAT = F − A; WT = F − (A + B); keep one consistent tie rule across the entire table.', ar: 'احسب `TAT = F − A` و `WT = F − (A + B)`، والتزم بقاعدة تعادل واحدة متسقة لكل الجدول.' },
+    takeaway: { en: 'TAT = F − A; WT = F − (A + B); keep one consistent tie rule across the entire table.', ar: 'احسب `TAT = F − A` و `WT = F − (A + B)`، وامشي بقاعدة تعادل واحدة في الجدول كله.' },
   },
   {
     id: 'c6-calc-cs-overhead',
@@ -1175,9 +1175,9 @@ Assume no context switch overhead for the first process.`,
     answerStatus: 'independently-verified',
     explanation: {
       en: '**I. RR (`q = 2, CS = 1`, arrival-first):** `P1 0–2 | CS 2–3 | P2 3–5 | CS 5–6 | P1 6–8 | CS 8–9 | P3 9–11 | CS 11–12 | P4 12–13 | CS 13–14 | P1 14–16 | CS 16–17 | P3 17–19 | CS 19–20 | P1 20–22 | CS 22–23 | P3 23–24` (`8` switches, ends at `24`). Finish: `P1 = 22, P2 = 5, P3 = 24, P4 = 13` → **TAT (`F − A`)**: `22, 3, 21, 8`, **Avg = 13.5**. *(Preempted-first at `t = 2` gives `21, 5, 20, 10 → Avg 14`, also accepted atomically.)* **II. Nonpreemptive SJF (`CS = 1`):** `P1 0–8 | CS 8–9 | P4 9–10 | CS 10–11 | P2 11–13 | CS 13–14 | P3 14–19` (`3` switches, ends at `19`). Finish: `P1 = 8, P2 = 13, P3 = 19, P4 = 10` → **TAT**: `8, 11, 16, 5`, **Avg = 10**.',
-      ar: '**أولًا: RR (`q = 2, CS = 1`، وصول جديد أولًا):** `P1 0–2 | CS 2–3 | P2 3–5 | CS 5–6 | P1 6–8 | CS 8–9 | P3 9–11 | CS 11–12 | P4 12–13 | CS 13–14 | P1 14–16 | CS 16–17 | P3 17–19 | CS 19–20 | P1 20–22 | CS 22–23 | P3 23–24` (`8` تبديلات ← ينتهي عند `24`). أزمنة الـ `TAT (F − A)`: `22, 3, 21, 8` والمتوسط **13.5**. **ثانيًا: SJF غير استباقي (`CS = 1`):** `P1 0–8 | CS 8–9 | P4 9–10 | CS 10–11 | P2 11–13 | CS 13–14 | P3 14–19` (`3` تبديلات ← ينتهي عند `19`). الـ `TAT`: `8, 11, 16, 5` والمتوسط **10**.',
+      ar: '**أولًا: RR (`q = 2, CS = 1`، الواصل الجديد الأول):** `P1 0–2 | CS 2–3 | P2 3–5 | CS 5–6 | P1 6–8 | CS 8–9 | P3 9–11 | CS 11–12 | P4 12–13 | CS 13–14 | P1 14–16 | CS 16–17 | P3 17–19 | CS 19–20 | P1 20–22 | CS 22–23 | P3 23–24` (`8` context switches ← بيخلص عند `24`). الـ `TAT (F − A)`: `22, 3, 21, 8` والمتوسط **13.5**. **ثانيًا: nonpreemptive SJF (`CS = 1`):** `P1 0–8 | CS 8–9 | P4 9–10 | CS 10–11 | P2 11–13 | CS 13–14 | P3 14–19` (`3` context switches ← بيخلص عند `19`). الـ `TAT`: `8, 11, 16, 5` والمتوسط **10**.',
     },
-    takeaway: { en: 'Insert 1-unit CS gaps between distinct processes (0 before P1): RR (8 switches) avg TAT 13.5 vs SJF (3 switches) avg TAT 10.', ar: 'أدرج فاصل `CS = 1` بين كل عمليتين مختلفتين (دون CS قبل الأولى): متوسط RR هو `13.5` مقابل `10` في SJF.' },
+    takeaway: { en: 'Insert 1-unit CS gaps between distinct processes (0 before P1): RR (8 switches) avg TAT 13.5 vs SJF (3 switches) avg TAT 10.', ar: 'حط `CS = 1` بين كل اتنين processes مختلفين (ومفيش CS قبل الأولى): متوسط الـ RR هو `13.5` والـ SJF هو `10`.' },
   },
 
   // ───────────────────── Lesson 4 · Multilevel queues and multiprocessors ─────────────────────
@@ -1199,13 +1199,13 @@ Assume no context switch overhead for the first process.`,
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. With **fixed-priority** scheduling between the queues (serve all foreground, then background) there is a **possibility of starvation**: as long as foreground work keeps arriving, background processes never run. Time slicing between queues (e.g. 80% / 20%) avoids it.',
-      ar: 'غلط. مع الجدولة بـ **fixed priority** بين الـ queues (خدمة الـ foreground بالكامل قبل الـ background) فيه **احتمال starvation**: طول ما فيه عمليات foreground واصلة، عمليات الـ background مش هتشتغل أبدًا. والـ time slicing بين الـ queues (زي 80% / 20%) بيحل المشكلة.',
+      ar: 'غلط. لو الـ scheduling بين الـ queues بـ **fixed priority** (الـ foreground كلها قبل الـ background) فيه **احتمال starvation**: طول ما فيه foreground processes بتوصل، الـ background مش هتشتغل. والـ time slicing بين الـ queues (زي 80% / 20%) بيحل المشكلة.',
     },
     optionNotes: {
       true: { en: 'Fixed priority between queues can starve the lower queues.', ar: 'الـ fixed priority بين الـ queues ممكن يعمل starvation للـ queues الأقل أولوية.' },
       false: { en: 'Correct.', ar: 'صح.' },
     },
-    takeaway: { en: 'MLQ with fixed priority → possible starvation.', ar: 'الـ MLQ بـ fixed priority معرّض لحدوث starvation.' },
+    takeaway: { en: 'MLQ with fixed priority → possible starvation.', ar: 'الـ MLQ بـ fixed priority ممكن يحصل فيه starvation.' },
   },
   {
     id: 'c6-mlq-reason',
@@ -1232,14 +1232,14 @@ Assume no context switch overhead for the first process.`,
     unscored: true,
     explanation: {
       en: 'Two options describe a multilevel queue correctly. The lecture stresses (d): “each queue has its own scheduling algorithm — foreground RR, background FCFS.” The textbook definition supports (a): processes are permanently assigned to a queue “based on some property of the process, such as memory size, process priority, or process type” — and the scanned copy marks (a). (b) describes the multilevel **feedback** queue. Because two answers are defensible the item is shown for review and not scored; (d) is the reason the lecture highlights.',
-      ar: 'فيه اختيارين بيوصفوا الـ multilevel queue صح. المحاضرة بتركز على (d): إن كل queue ليها خوارزمية scheduling مستقلة (الـ foreground بـ RR والـ background بـ FCFS). وتعريف الكتاب بيدعم (a): تقسيم الـ processes بشكل ثابت على queues حسب خصائص زي حجم الذاكرة أو الأولوية أو نوع العملية — والنسخة المتصورة معلّمة (a). أما (b) فده وصف الـ multilevel **feedback** queue. وبسبب وجود إجابتين مقنعتين، السؤال معروض للمراجعة ومش محسوب؛ و (d) هو السبب اللي بتركز عليه المحاضرة.',
+      ar: 'فيه اختيارين بيوصفوا الـ multilevel queue صح. المحاضرة بتركز على (d): كل queue ليها scheduling algorithm خاص بيها (الـ foreground بـ RR والـ background بـ FCFS). وتعريف الكتاب بيدعم (a): الـ processes بتتقسم بشكل ثابت على queues حسب حاجات زي حجم الـ memory أو الـ priority أو نوع الـ process، والنسخة المتصورة معلّمة (a). أما (b) فده وصف الـ multilevel **feedback** queue. وعشان فيه إجابتين مقنعتين، السؤال معروض للمراجعة ومش محسوب، و (d) هو السبب اللي المحاضرة بتركز عليه.',
     },
     optionNotes: {
       a: { en: 'Also true of a multilevel queue (textbook wording; marked on the scan).', ar: 'صح برضه عن الـ multilevel queue (تعريف الكتاب ومتعلّم على النسخة المتصورة).' },
       b: { en: 'Moving between queues = multilevel feedback queue.', ar: 'التنقل بين الـ queues خاص بالـ multilevel feedback queue.' },
       d: { en: 'The reason the lecture states.', ar: 'السبب اللي المحاضرة بتركز عليه.' },
     },
-    takeaway: { en: 'MLQ: fixed queues, each with its own algorithm. Moving between queues = MLFQ.', ar: 'في MLQ الـ queues ثابتة وكل واحدة ليها خوارزميتها، أما التنقل بين الـ queues فده MLFQ.' },
+    takeaway: { en: 'MLQ: fixed queues, each with its own algorithm. Moving between queues = MLFQ.', ar: 'في الـ MLQ كل process ثابتة في queue، وكل queue ليها algorithm. أما التنقل بين الـ queues فده MLFQ.' },
   },
   {
     id: 'c6-mlfq-fill',
@@ -1262,7 +1262,7 @@ Assume no context switch overhead for the first process.`,
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The **multilevel feedback queue**: “a process can move between the various queues; aging can be implemented this way.” In a plain multilevel queue a process is permanently assigned to one queue.',
-      ar: '**الـ multilevel feedback queue (MLFQ)**: بتسمح للـ process إنها تتحرك بين الـ queues المختلفة، وبنقدر ننفّذ بيها الـ aging كمان. أما في الـ multilevel queue العادية فالـ process بتفضل مربوطة بـ queue واحدة بشكل دائم.',
+      ar: '**الـ multilevel feedback queue (MLFQ)** بتسمح للـ process إنها تتنقل بين الـ queues، وبنقدر نعمل بيها aging كمان. أما في الـ multilevel queue العادية فالـ process بتفضل في queue واحدة على طول.',
     },
     takeaway: { en: 'Moves between queues → multilevel feedback queue.', ar: 'التحرك بين الـ queues بيتم في الـ multilevel feedback queue (MLFQ).' },
   },
@@ -1290,7 +1290,7 @@ Assume no context switch overhead for the first process.`,
     answerStatus: 'independently-verified',
     explanation: {
       en: 'With several CPUs the scheduler must keep the workload **evenly distributed** — **load balancing** (push and pull migration), needed when each CPU has its own private ready queue. Processor affinity is the tendency to keep a process on the same CPU (often a goal that load balancing must respect); cache coherence and synchronization are hardware / concurrency issues rather than scheduling challenges. The scan marks (a).',
-      ar: 'مع وجود أكتر من CPU، الـ scheduler لازم يوزّع الحمل بالتساوي — وده **الـ load balancing** (عن طريق push و pull migration)، وبيبقى مطلوب لما كل CPU يكون ليه ready queue خاصة. أما الـ processor affinity فهو محاولة إبقاء الـ process على نفس الـ CPU، والـ cache coherence والـ synchronization مسائل hardware وتزامن أكتر منها تحديات scheduling. الإجابة (a).',
+      ar: 'لما يبقى فيه أكتر من CPU، الـ scheduler لازم يوزّع الشغل عليهم بالتساوي، وده **الـ load balancing** (عن طريق push و pull migration). وبنحتاجه لما كل CPU يبقى ليه ready queue خاصة بيه. أما الـ processor affinity فمعناها نحاول نسيب الـ process على نفس الـ CPU، والـ cache coherence والـ synchronization مواضيع تانية مش scheduling. الإجابة (a).',
     },
     optionNotes: {
       b: { en: 'Affinity is a property the scheduler tries to keep, not the main challenge.', ar: 'الـ affinity خاصية الـ scheduler بيحاول يحافظ عليها، مش التحدي الأساسي.' },
@@ -1315,13 +1315,13 @@ Assume no context switch overhead for the first process.`,
     answerStatus: 'official-key',
     explanation: {
       en: 'True. Unlike plain multilevel queue (where processes remain permanently in one queue), **multilevel feedback queue (MLFQ)** allows a process to move between queues — enabling demotion of CPU-bound jobs and **aging** promotion of waiting jobs.',
-      ar: 'صح. على عكس الـ `MLQ` العادية ذات الطوابير الثابتة، تسمح **MLFQ** بانتقال العملية بين الطوابير المختلفة (مما يتيح تنفيذ الـ aging).',
+      ar: 'صح. الـ `MLQ` العادية الـ processes ثابتة فيها، أما الـ **MLFQ** فالـ process ممكن تتنقل بين الـ queues (وبكده نقدر نعمل aging).',
     },
     optionNotes: {
       true: { en: 'Correct (official key: T).', ar: 'صح (الإجابة الرسمية: T).' },
-      false: { en: 'Moving between queues is the defining feature of MLFQ.', ar: 'الانتقال بين الطوابير هو الميزة الجوهرية لـ MLFQ.' },
+      false: { en: 'Moving between queues is the defining feature of MLFQ.', ar: 'التنقل بين الـ queues هو أهم ميزة في الـ MLFQ.' },
     },
-    takeaway: { en: 'MLQ = permanent queues · MLFQ = processes move between queues.', ar: 'MLQ طوابير دائمة · MLFQ انتقال بين الطوابير.' },
+    takeaway: { en: 'MLQ = permanent queues · MLFQ = processes move between queues.', ar: 'الـ MLQ ثابتة في queue · الـ MLFQ بتتنقل بين الـ queues.' },
   },
   {
     id: 'c6-mlq-quantum-sizes-essay',
@@ -1339,7 +1339,7 @@ Assume no context switch overhead for the first process.`,
       {
         id: 'mlq-q-small',
         required: true,
-        label: { en: 'Interactive / frequent-service / higher queues use a smaller quantum for fast response', ar: 'العمليات التفاعلية / الطوابير العليا تأخذ quantum أصغر لاستجابة أسرع' },
+        label: { en: 'Interactive / frequent-service / higher queues use a smaller quantum for fast response', ar: 'الـ queues اللي فوق (interactive) بتاخد quantum أصغر عشان الرد يبقى أسرع' },
         allOf: [
           ['small*', 'short*', 'less'],
           ['interactive', 'frequent*', 'i o', 'high*', 'response', 'foreground'],
@@ -1348,7 +1348,7 @@ Assume no context switch overhead for the first process.`,
       {
         id: 'mlq-q-large',
         required: true,
-        label: { en: 'CPU-bound / batch / lower queues use a larger quantum for fewer context switches / higher efficiency', ar: 'العمليات الطويلة (CPU-bound / batch) / الطوابير الدنيا تأخذ quantum أكبر لتقليل تبديلات السياق' },
+        label: { en: 'CPU-bound / batch / lower queues use a larger quantum for fewer context switches / higher efficiency', ar: 'الـ queues اللي تحت (CPU-bound / batch) بتاخد quantum أكبر عشان الـ context switches تقل' },
         allOf: [
           ['larg*', 'long*', 'big*', 'fcfs'],
           ['cpu bound', 'batch', 'low*', 'background', 'context switch*', 'overhead', 'efficien*', 'less frequent*', 'infrequent*'],
@@ -1364,9 +1364,9 @@ Assume no context switch overhead for the first process.`,
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Write two crisp points for full marks: (1) **Higher queues get a smaller quantum** for **interactive / I/O-bound** processes needing frequent service → **fast response time**; (2) **Lower queues get a larger quantum** for **CPU-bound / batch** processes → **fewer context switches (less overhead)** and better CPU efficiency.',
-      ar: 'للحصول على الدرجة الكاملة اكتب نقطتين واضحتين: (1) **الطوابير العليا تأخذ quantum أصغر** للعمليات **التفاعلية / I/O-bound** لتحقيق **استجابة سريعة (response time)**؛ (2) **الطوابير الدنيا تأخذ quantum أكبر** للعمليات الطويلة (**CPU-bound / batch**) لتقليل **تبديلات السياق (context-switch overhead)** ورفع الكفاءة.',
+      ar: 'عشان الدرجة الكاملة اكتب نقطتين: (1) **الـ queues اللي فوق بتاخد quantum أصغر** للـ **interactive / I/O-bound** processes عشان الـ **response time** يبقى سريع. (2) **الـ queues اللي تحت بتاخد quantum أكبر** للـ processes الطويلة (**CPU-bound / batch**) عشان نقلل الـ **context-switch overhead** والكفاءة تزيد.',
     },
-    takeaway: { en: 'Smaller q at top (interactive → fast response) · Larger q at bottom (batch → fewer context switches).', ar: '`q` أصغر في الأعلى (استجابة سريعة للتفاعلية) · `q` أكبر في الأسفل (تبديلات سياق أقل للطويلة).' },
+    takeaway: { en: 'Smaller q at top (interactive → fast response) · Larger q at bottom (batch → fewer context switches).', ar: 'الـ `q` أصغر فوق (رد سريع للـ interactive) · الـ `q` أكبر تحت (context switches أقل للطويلة).' },
   },
 
   // ───────────────────── Lesson 5 · Evaluation and multi-algorithm calculations ─────────────────────
@@ -1387,31 +1387,31 @@ Assume no context switch overhead for the first process.`,
       {
         id: 'eval-deterministic',
         required: true,
-        label: { en: 'Deterministic modeling (fixed workload; simple/fast vs specific workload only)', ar: 'Deterministic modeling (workload ثابتة؛ بسيطة وسريعة لكنها خاصة بحالتها فقط)' },
+        label: { en: 'Deterministic modeling (fixed workload; simple/fast vs specific workload only)', ar: 'الـ Deterministic modeling (workload ثابتة، بسيطة وسريعة بس نتيجتها للحالة دي بس)' },
         allOf: [['deterministic', 'analytic'], ['workload', 'predetermined', 'simple', 'fast', 'exact', 'specific', 'only']],
       },
       {
         id: 'eval-queueing',
         required: true,
-        label: { en: 'Queueing models (probabilistic / Little’s formula; math comparison vs approximations)', ar: 'Queueing models (احتمالات / قانون Little؛ بدون تشغيل لكنها تقريبية)' },
+        label: { en: 'Queueing models (probabilistic / Little’s formula; math comparison vs approximations)', ar: 'الـ Queueing models (احتمالات / قانون Little، من غير تشغيل بس تقريبية)' },
         allOf: [['queueing', 'queuing', 'little', 'queue model*'], ['probabil*', 'server*', 'little', 'approximat*', 'exponential', 'without running', 'math*']],
       },
       {
         id: 'eval-simulation',
         required: true,
-        label: { en: 'Simulation (programmed model / trace tapes; more accurate vs expensive/slow)', ar: 'Simulation (نموذج برمجي / trace tapes؛ أدق لكنها مكلفة وبطيئة)' },
+        label: { en: 'Simulation (programmed model / trace tapes; more accurate vs expensive/slow)', ar: 'الـ Simulation (برنامج بيقلّد النظام / trace tapes، أدق بس مكلفة وبطيئة)' },
         allOf: [['simulation*', 'simulat*'], ['model*', 'clock', 'trace*', 'random', 'accurate', 'expensive', 'storage', 'slow']],
       },
       {
         id: 'eval-implementation',
         required: true,
-        label: { en: 'Implementation (real OS; only completely accurate vs high cost/risk/changing env)', ar: 'Implementation (نظام تشغيل حقيقي؛ الوحيدة الدقيقة تمامًا لكن عالية التكلفة والمخاطرة)' },
+        label: { en: 'Implementation (real OS; only completely accurate vs high cost/risk/changing env)', ar: 'الـ Implementation (نظام حقيقي، الوحيدة الدقيقة تمامًا بس غالية وفيها مخاطرة)' },
         allOf: [['implementation', 'implement*', 'real os', 'real system'], ['accurate', 'completely', 'cost', 'risk', 'environment', 'real']],
       },
       {
         id: 'eval-pros-cons',
         required: true,
-        label: { en: 'States both advantages and disadvantages across methods', ar: 'ذكر المميزات والعيوب بوضوح' },
+        label: { en: 'States both advantages and disadvantages across methods', ar: 'اكتب المميزات والعيوب بوضوح' },
         allOf: [
           ['simple', 'fast', 'exact', 'accurate', 'advantage*', 'pro'],
           ['expensive', 'cost', 'risk', 'only', 'approximat*', 'disadvantage*', 'con', 'limitation*', 'slow'],
@@ -1434,7 +1434,7 @@ Assume no context switch overhead for the first process.`,
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Open by defining selection criteria, then cover all **four** methods with a concise pro and con each: **Deterministic modeling** (simple/fast/exact; applies only to that workload), **Queueing models** (no coding, Little’s `n = λ × W`; approximations only), **Simulation** (more accurate, trace tapes; expensive compute & storage), **Implementation** (only completely accurate method; high cost/risk, shifting environment).',
-      ar: 'ابدأ بتحديد معايير الاختيار، ثم اكتب **الطرق الأربع** مع ميزة وعيب لكل طريقة: **Deterministic modeling** (بسيطة وسريعة ودقيقة، لكن لتلك الـ workload فقط)، **Queueing models** (بدون برمجة وقانون Little `n = λW`، لكنها تقريبية)، **Simulation** (أدق مع `trace tapes`، لكنها مكلفة وبطيئة)، **Implementation** (الوحيدة الدقيقة 100%، لكن تكلفتها ومخاطرتها عالية والبيئة متغيرة).',
+      ar: 'ابدأ بمعايير الاختيار، وبعدين اكتب **الطرق الأربعة** ومع كل واحدة ميزة وعيب: **Deterministic modeling** (بسيطة وسريعة ودقيقة، بس للـ workload دي بس)، **Queueing models** (من غير برمجة وبقانون Little `n = λW`، بس تقريبية)، **Simulation** (أدق مع `trace tapes`، بس مكلفة وبطيئة)، **Implementation** (الوحيدة الدقيقة 100%، بس غالية وفيها مخاطرة والبيئة بتتغير).',
     },
     takeaway: { en: 'Define criteria → Deterministic · Queueing · Simulation · Implementation (pro + con each).', ar: 'حدد المعايير ← Deterministic · Queueing · Simulation · Implementation (ميزة وعيب لكل طريقة).' },
   },
@@ -1503,7 +1503,7 @@ Assume no context switch overhead for the first process.`,
     sourceRefs: [{ examId: 'final_nodate2', question: 'Q6a' }],
     answerStatus: 'independently-verified',
     explanation: undatedBSolution,
-    takeaway: { en: 'Build each chart with every boundary time; P3 preempts P1 at t = 2 in SRTF.', ar: 'ابنِ كل مخطط Gantt بأوقاته الدقيقة؛ وفي SRTF تقاطع P3 العملية P1 عند t = 2.' },
+    takeaway: { en: 'Build each chart with every boundary time; P3 preempts P1 at t = 2 in SRTF.', ar: 'ارسم كل Gantt chart بأوقاته بالظبط. وفي الـ SRTF، P3 بتقطع P1 عند t = 2.' },
   },
   {
     id: 'c6-b-turnaround',
@@ -1535,9 +1535,9 @@ b. What is the turnaround time of each process for each of the scheduling algori
     answerStatus: 'independently-verified',
     explanation: {
       en: `Turnaround = finish − arrival, from the four charts of part a. FCFS: 10, 38, 40, 46, 57 → avg 38.2. Preemptive SJF: 20, 60, 3, 9, 28 → avg **24**. Priority: 10, 50, 59, 55, 18 → avg 38.4. RR q = 3: 35, 60, 7, 31, 40 → avg 34.6 (P1 and P4 become 34 and 32 under preempted-first at t = 3; average stays 34.6). ${undatedBSolution.en}`,
-      ar: `الـ Turnaround (\`finish − arrival\`) من الأربع مخططات: FCFS: 10، 38، 40، 46، 57 (المتوسط 38.2). Preemptive SJF: 20، 60، 3، 9، 28 (المتوسط **24**). Priority: 10، 50، 59، 55، 18 (المتوسط 38.4). RR (q = 3): 35، 60، 7، 31، 40 (المتوسط 34.6، وتصبح P1 و P4 يساووا 34 و 32 بقاعدة preempted-first عند t = 3 مع بقاء المتوسط 34.6). ${undatedBSolution.ar}`,
+      ar: `الـ Turnaround (\`finish − arrival\`) من الـ 4 charts: FCFS: 10، 38، 40، 46، 57 (المتوسط 38.2). Preemptive SJF: 20، 60، 3، 9، 28 (المتوسط **24**). Priority: 10، 50، 59، 55، 18 (المتوسط 38.4). RR (q = 3): 35، 60، 7، 31، 40 (المتوسط 34.6، ولو preempted-first عند t = 3 تبقى P1 و P4 بـ 34 و 32 والمتوسط زي ما هو 34.6). ${undatedBSolution.ar}`,
     },
-    takeaway: { en: 'Turnaround = finish − arrival, for every process and every algorithm.', ar: 'قاعدة ثابتة لكل عملية وخوارزمية: `Turnaround = finish − arrival`.' },
+    takeaway: { en: 'Turnaround = finish − arrival, for every process and every algorithm.', ar: 'نفس القاعدة لكل process وكل algorithm: `Turnaround = finish − arrival`.' },
   },
   {
     id: 'c6-b-waiting',
@@ -1569,9 +1569,9 @@ c. What is the waiting time of each process for each of the scheduling algorithm
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Waiting = turnaround − burst. FCFS: 0, 9, 37, 39, 45 → avg 26. Preemptive SJF: 10, 31, 0, 2, 16 → avg **11.8**. Priority: 0, 21, 56, 48, 6 → avg 26.2. RR q = 3: 25, 31, 4, 24, 28 → avg 22.4 (24 and 25 for P1 and P4 under preempted-first at t = 3; same average).',
-      ar: 'الـ Waiting (`turnaround − burst`): FCFS: 0، 9، 37، 39، 45 (المتوسط 26). Preemptive SJF: 10، 31، 0، 2، 16 (المتوسط **11.8**). Priority: 0، 21، 56، 48، 6 (المتوسط 26.2). RR (q = 3): 25، 31، 4، 24، 28 (المتوسط 22.4؛ و P1 و P4 تصبح 24 و 25 بقاعدة preempted-first مع نفس المتوسط).',
+      ar: 'الـ Waiting (`turnaround − burst`): FCFS: 0، 9، 37، 39، 45 (المتوسط 26). Preemptive SJF: 10، 31، 0، 2، 16 (المتوسط **11.8**). Priority: 0، 21، 56، 48، 6 (المتوسط 26.2). RR (q = 3): 25، 31، 4، 24، 28 (المتوسط 22.4، ولو preempted-first تبقى P1 و P4 بـ 24 و 25 والمتوسط زي ما هو).',
     },
-    takeaway: { en: 'Waiting = turnaround − burst.', ar: 'وقت الانتظار دائمًا `Waiting = turnaround − burst`.' },
+    takeaway: { en: 'Waiting = turnaround − burst.', ar: 'دايمًا `Waiting = turnaround − burst`.' },
   },
   {
     id: 'c6-b-minimum',
@@ -1600,7 +1600,7 @@ d. Highlight the algorithm results in the minimum average turnaround time and th
     answerStatus: 'independently-verified',
     explanation: {
       en: '**Preemptive SJF** wins both: average turnaround 24 (vs FCFS 38.2, priority 38.4, RR 34.6) and average waiting 11.8 (vs 26, 26.2, 22.4). For one workload the two minima always come from the same algorithm, because waiting = turnaround − burst and the bursts do not change.',
-      ar: '**الـ Preemptive SJF (SRTF)** يفوز في الاثنين: أقل متوسط turnaround = 24 وأقل متوسط waiting = 11.8. ولنفس الـ workload تؤول القيمتان الصغريان دائمًا لنفس الخوارزمية.',
+      ar: 'الـ **Preemptive SJF (SRTF)** كسبان في الاتنين: أقل متوسط turnaround = 24 وأقل متوسط waiting = 11.8. وطالما نفس الـ workload، اللي عنده أقل واحد فيهم دايمًا عنده أقل التاني.',
     },
     takeaway: { en: 'Same workload: minimum average turnaround ⇔ minimum average waiting.', ar: 'لنفس الـ workload: أقل متوسط turnaround ⇔ أقل متوسط waiting.' },
   },
@@ -1648,9 +1648,9 @@ d. Highlight the algorithm results in the minimum average turnaround time and th
     answerStatus: 'official-key',
     explanation: {
       en: '**1. FCFS:** `P5 0–7 | P2 7–11 | P4 11–20 | P3 20–29 | P1 29–32` → Avg WT **11.4**, Avg TAT **17.8**.\n**2. Nonpreemptive SJF:** `P5 0–7 | P1 7–10 | P2 10–14 | P4 14–23 | P3 23–32` (`P4` beats `P3` on burst-9 tie via earlier arrival `2 < 3`) → Avg WT **8.8**, Avg TAT **15.2**.\n**3. Preemptive SJF (SRTF):** `P5 0–1 | P2 1–5 | P1 5–8 | P5 8–14 | P4 14–23 | P3 23–32` → Avg WT **8**, Avg TAT **14.4**.\n**4. RR (`q = 2`, arrival-first — official key):** `P5 0–2 | P2 2–4 | P4 4–6 | P5 6–8 | P3 8–10 | P1 10–12 | P2 12–14 | P4 14–16 | P5 16–18 | P3 18–20 | P1 20–21 | P4 21–23 | P5 23–24 | P3 24–26 | P4 26–28 | P3 28–30 | P4 30–31 | P3 31–32` → Avg WT **16**, Avg TAT **22.4** *(preempted-first gives `15.2 / 21.6`, also accepted atomically)* .',
-      ar: '**1. FCFS:** `P5 0–7 | P2 7–11 | P4 11–20 | P3 20–29 | P1 29–32` ← متوسط WT **11.4** و TAT **17.8**.\n**2. Nonpreemptive SJF:** `P5 0–7 | P1 7–10 | P2 10–14 | P4 14–23 | P3 23–32` (فُصل تعادل 9 لصالح `P4` لوصولها قبل `P3`) ← متوسط WT **8.8** و TAT **15.2**.\n**3. SRTF:** `P5 0–1 | P2 1–5 | P1 5–8 | P5 8–14 | P4 14–23 | P3 23–32` ← متوسط WT **8** و TAT **14.4**.\n**4. RR (`q = 2` — المفتاح الرسمي بقاعدة arrival-first):** متوسط WT **16** و TAT **22.4** (ويُقبل أيضًا حل `preempted-first` بمتوسط `15.2 / 21.6`).',
+      ar: '**1. FCFS:** `P5 0–7 | P2 7–11 | P4 11–20 | P3 20–29 | P1 29–32` ← متوسط WT **11.4** و TAT **17.8**.\n**2. Nonpreemptive SJF:** `P5 0–7 | P1 7–10 | P2 10–14 | P4 14–23 | P3 23–32` (فيه تعادل عند 9، و `P4` الأول لأنها وصلت قبل `P3`) ← متوسط WT **8.8** و TAT **15.2**.\n**3. SRTF:** `P5 0–1 | P2 1–5 | P1 5–8 | P5 8–14 | P4 14–23 | P3 23–32` ← متوسط WT **8** و TAT **14.4**.\n**4. RR (`q = 2`، المفتاح الرسمي بقاعدة arrival-first):** متوسط WT **16** و TAT **22.4** (وحل `preempted-first` مقبول برضه، ومتوسطه `15.2 / 21.6`).',
     },
-    takeaway: { en: 'Always check arrival order first: P5 starts at t = 0, not P1! Official RR convention is arrival-first.', ar: 'تحقق من أوقات الوصول أولًا: `P5` تبدأ عند `t = 0` وليس `P1`! والقاعدة الرسمية لـ RR هي `arrival-first`.' },
+    takeaway: { en: 'Always check arrival order first: P5 starts at t = 0, not P1! Official RR convention is arrival-first.', ar: 'بص على أوقات الوصول الأول: `P5` هي اللي بتبدأ عند `t = 0` مش `P1`! والقاعدة الرسمية في الـ RR هي `arrival-first`.' },
   },
   {
     id: 'c6-calc-5proc-t0-4algos',
@@ -1688,8 +1688,8 @@ d. Which of the algorithms results in the minimum average waiting time (over all
     answerStatus: 'official-key',
     explanation: {
       en: 'Arrival order at `t = 0` is **`P3, P5, P1, P4, P2`** (NOT `P1..P5`!).\n**1. FCFS:** `P3 0–8 | P5 8–13 | P1 13–15 | P4 15–19 | P2 19–20` → Avg WT **11**, Avg TAT **15**.\n**2. SJF:** `P2 0–1 | P1 1–3 | P4 3–7 | P5 7–12 | P3 12–20` → Avg WT **4.6**, Avg TAT **8.6**.\n**3. Priority (smallest # = highest):** `P1` and `P4` tie at priority `2`; broken by arrival order (`P1` arrives before `P4`) → `P2 0–1 | P1 1–3 | P4 3–7 | P5 7–12 | P3 12–20` (identical to SJF!) → Avg WT **4.6**, Avg TAT **8.6**.\n**4. RR (`q = 2`):** `P3 0–2 | P5 2–4 | P1 4–6 | P4 6–8 | P2 8–9 | P3 9–11 | P5 11–13 | P4 13–15 | P3 15–17 | P5 17–18 | P3 18–20` → Avg WT **9.6**, Avg TAT **13.6**.\n**Part d (minimum avg waiting time):** **Tie between SJF and Priority (both `4.6 ms`)**.',
-      ar: 'ترتيب الوصول عند `t = 0` هو **`P3, P5, P1, P4, P2`** (وليس `P1..P5`!).\n**1. FCFS:** `P3 0–8 | P5 8–13 | P1 13–15 | P4 15–19 | P2 19–20` ← متوسط WT **11** و TAT **15**.\n**2. SJF:** `P2 0–1 | P1 1–3 | P4 3–7 | P5 7–12 | P3 12–20` ← متوسط WT **4.6** و TAT **8.6**.\n**3. Priority:** تعادل `P1` و `P4` عند أولوية `2` يُفصل بترتيب الوصول (`P1` قبل `P4`) فيطابق SJF تمامًا ← متوسط WT **4.6** و TAT **8.6**.\n**4. RR (`q = 2`):** `P3 0–2 | P5 2–4 | P1 4–6 | P4 6–8 | P2 8–9 | P3 9–11 | P5 11–13 | P4 13–15 | P3 15–17 | P5 17–18 | P3 18–20` ← متوسط WT **9.6** و TAT **13.6**.\n**الجزء (d):** **تعادل بين SJF و Priority (كلاهما `4.6 ms`)**.',
+      ar: 'ترتيب الوصول عند `t = 0` هو **`P3, P5, P1, P4, P2`** (مش `P1..P5`!).\n**1. FCFS:** `P3 0–8 | P5 8–13 | P1 13–15 | P4 15–19 | P2 19–20` ← متوسط WT **11** و TAT **15**.\n**2. SJF:** `P2 0–1 | P1 1–3 | P4 3–7 | P5 7–12 | P3 12–20` ← متوسط WT **4.6** و TAT **8.6**.\n**3. Priority:** `P1` و `P4` متعادلين عند priority `2`، فبنمشي بترتيب الوصول (`P1` قبل `P4`)، ويطلع زي الـ SJF بالظبط ← متوسط WT **4.6** و TAT **8.6**.\n**4. RR (`q = 2`):** `P3 0–2 | P5 2–4 | P1 4–6 | P4 6–8 | P2 8–9 | P3 9–11 | P5 11–13 | P4 13–15 | P3 15–17 | P5 17–18 | P3 18–20` ← متوسط WT **9.6** و TAT **13.6**.\n**الجزء (d):** **تعادل بين SJF و Priority (الاتنين `4.6 ms`)**.',
     },
-    takeaway: { en: 'Always honor the stated arrival order (P3, P5, P1, P4, P2) for FCFS, RR, and Priority ties! Here SJF & Priority tie at 4.6 ms.', ar: 'التزم بترتيب الوصول المذكور (`P3, P5, P1, P4, P2`) في FCFS و RR وكسر تعادل Priority! هنا تعادلت SJF و Priority عند `4.6 ms`.' },
+    takeaway: { en: 'Always honor the stated arrival order (P3, P5, P1, P4, P2) for FCFS, RR, and Priority ties! Here SJF & Priority tie at 4.6 ms.', ar: 'امشي بترتيب الوصول المكتوب (`P3, P5, P1, P4, P2`) في الـ FCFS والـ RR وفي تعادل الـ Priority! وهنا الـ SJF والـ Priority متعادلين عند `4.6 ms`.' },
   },
 ]

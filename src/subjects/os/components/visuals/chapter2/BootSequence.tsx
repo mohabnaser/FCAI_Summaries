@@ -29,60 +29,60 @@ function buildSteps(mode: Mode, chosen: { kernel: string; disk: string } | null)
   const start: Step[] = [
     {
       title: 'Power on',
-      titleAr: 'تشغيل الطاقة',
+      titleAr: 'فتح الجهاز',
       where: ['cpu'],
       memory: [],
       text: {
         en: 'When power is initialized, **execution starts at a fixed memory location**.',
-        ar: 'عند تشغيل الكهرباء، يبدأ التنفيذ من عنوان ثابت في الـ memory (fixed memory location).',
+        ar: 'أول ما الكهربا توصل، التنفيذ بيبدأ من عنوان ثابت في الـ memory.',
       },
     },
     {
       title: 'Firmware ROM',
-      titleAr: 'قراءة Firmware ROM',
+      titleAr: 'الـ firmware ROM',
       where: ['cpu', 'rom'],
       memory: [],
       text: {
         en: 'That fixed location resides in **firmware ROM**, which holds the **initial boot code**.',
-        ar: 'العنوان الثابت موجود في firmware ROM الذي يحتفظ بكود الإقلاع الأولي (initial boot code).',
+        ar: 'العنوان الثابت ده في الـ firmware ROM، وفيه أول boot code.',
       },
     },
   ]
   const end: Step[] = [
     {
       title: 'Locate the kernel',
-      titleAr: 'إيجاد الـ Kernel',
+      titleAr: 'يلاقي الـ kernel',
       // In two-step mode, GRUB / bootstrap loader is already running in main memory!
       where: mode === 'two' ? ['memory', 'disk'] : ['rom', 'disk'],
       memory: mode === 'two' ? ['bootstrap loader'] : [],
       text: chosen
         ? {
             en: `The **bootstrap loader** (running in memory) locates **${chosen.kernel}** on **${chosen.disk}**.`,
-            ar: `الـ bootstrap loader (الشغّال في الذاكرة) يعثر على ${chosen.kernel} على ${chosen.disk}.`,
+            ar: `الـ bootstrap loader (وهو شغّال في الـ memory) بيلاقي ${chosen.kernel} على ${chosen.disk}.`,
           }
         : {
             en: 'The **bootstrap loader** locates the operating-system kernel on disk.',
-            ar: 'الـ bootstrap loader يعثر على نواة نظام التشغيل (kernel) على القرص.',
+            ar: 'الـ bootstrap loader بيلاقي الـ kernel على الـ disk.',
           },
     },
     {
       title: 'Load it into memory',
-      titleAr: 'تحميل الـ Kernel في الذاكرة',
+      titleAr: 'يحمّل الـ kernel',
       where: ['disk', 'memory'],
       memory: [...(mode === 'two' ? ['bootstrap loader'] : []), kernelLabel],
       text: {
         en: 'It **loads the kernel into main memory**.',
-        ar: 'ثم يحمّل الـ kernel داخل الـ main memory.',
+        ar: 'وبعدين يحمّل الـ kernel في الـ main memory.',
       },
     },
     {
       title: 'Start the kernel',
-      titleAr: 'تشغيل الـ Kernel',
+      titleAr: 'يشغّل الـ kernel',
       where: ['cpu', 'memory'],
       memory: [kernelLabel],
       text: {
         en: 'It **starts the kernel**. Once the kernel finishes loading, the system is running.',
-        ar: 'ثم يبدأ تشغيل الـ kernel — وبمجرد اكتمال التحميل يصبح النظام يعمل بالكامل.',
+        ar: 'وبعدين يشغّل الـ kernel، وكده النظام بقى شغّال.',
       },
     },
   ]
@@ -91,12 +91,12 @@ function buildSteps(mode: Mode, chosen: { kernel: string; disk: string } | null)
       ...start,
       {
         title: 'Bootstrap loader in ROM/EEPROM',
-        titleAr: 'تشغيل الـ Bootstrap Loader',
+        titleAr: 'الـ bootstrap loader بيشتغل',
         where: ['rom'],
         memory: [],
         text: {
           en: 'A small piece of code — the **bootstrap loader**, stored in **ROM or EEPROM** — takes control.',
-          ar: 'كود صغير هو الـ bootstrap loader المتخزن في ROM أو EEPROM يستلم التحكم.',
+          ar: 'code صغير هو الـ bootstrap loader، متخزن في ROM أو EEPROM، بياخد التحكم.',
         },
       },
       ...end,
@@ -106,33 +106,33 @@ function buildSteps(mode: Mode, chosen: { kernel: string; disk: string } | null)
     ...start,
     {
       title: 'ROM loads the boot block',
-      titleAr: 'تحميل الـ Boot Block',
+      titleAr: 'تحميل الـ boot block',
       where: ['rom', 'disk', 'memory'],
       memory: ['boot block'],
       text: {
         en: 'Two-step boot: ROM code loads a **boot block at a fixed location** on disk into memory.',
-        ar: 'إقلاع على خطوتين: كود الـ ROM يحمّل boot block من موقع ثابت على القرص إلى الذاكرة.',
+        ar: 'الـ boot على خطوتين: الـ code اللي في الـ ROM بيحمّل boot block من مكان ثابت على الـ disk.',
       },
     },
     {
       title: 'Boot block loads the loader',
-      titleAr: 'تحميل الـ Bootstrap Loader من القرص',
+      titleAr: 'تحميل الـ bootstrap loader من الـ disk',
       where: ['disk', 'memory'],
       memory: ['boot block', 'bootstrap loader'],
       text: {
         en: 'The boot block **loads the full bootstrap loader from disk** into main memory.',
-        ar: 'الـ boot block يحمّل برنامج الـ bootstrap loader الكامل من القرص إلى الذاكرة.',
+        ar: 'الـ boot block بيحمّل الـ bootstrap loader الكامل من الـ disk.',
       },
     },
     {
       title: 'GRUB menu',
-      titleAr: 'قائمة GRUB',
+      titleAr: 'قايمة GRUB',
       where: ['memory'],
       memory: ['bootstrap loader'],
       grub: true,
       text: {
         en: '**GRUB**, a common bootstrap loader, allows selecting the kernel **from multiple disks, kernel versions, and kernel options**. Pick an entry below.',
-        ar: 'برنامج GRUB (أشهر bootstrap loader) يسمح باختيار الـ kernel من عدة أقراص وإصدارات وخيارات تشغيل — اختار واحد بالأسفل.',
+        ar: 'الـ GRUB (bootstrap loader مشهور) بيخليك تختار الـ kernel من كذا disk و version و options. اختار واحد من تحت.',
       },
     },
     ...end,
@@ -165,7 +165,7 @@ export function BootSequenceVisual({ title, hint }: { title: LText; hint?: LText
       hint={
         hint ?? {
           en: 'Step through one-step ROM boot or the two-step boot-block + GRUB path.',
-          ar: 'تتبّع الإقلاع ذي الخطوة الواحدة أو مسار الخطوتين مع boot block وGRUB.',
+          ar: 'اتفرج على الـ boot على خطوة واحدة، أو على خطوتين بالـ boot block و GRUB.',
         }
       }
     >
@@ -191,7 +191,7 @@ export function BootSequenceVisual({ title, hint }: { title: LText; hint?: LText
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic text-[0.74rem] font-normal opacity-85" lang="ar" dir="rtl">
-                  {candidate === 'one' ? 'خطوة واحدة' : 'خطوتان'}
+                  {candidate === 'one' ? 'خطوة واحدة' : 'خطوتين'}
                 </span>
               </>
             ) : null}
@@ -212,7 +212,7 @@ export function BootSequenceVisual({ title, hint }: { title: LText; hint?: LText
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic normal-case tracking-normal" lang="ar" dir="rtl">
-                    المحمّل بالذاكرة
+                    اللي في الـ memory دلوقتي
                   </span>
                 </>
               ) : null}

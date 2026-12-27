@@ -16,7 +16,7 @@ const curve: Array<[number, number]> = [
 const programs: Record<'io' | 'cpu', { label: string; labelAr: string; bursts: Array<{ type: 'cpu' | 'io'; length: number }>; note: LText }> = {
   io: {
     label: 'I/O-bound program',
-    labelAr: 'برنامج I/O-bound',
+    labelAr: 'I/O-bound',
     bursts: [
       { type: 'cpu', length: 1 }, { type: 'io', length: 4 }, { type: 'cpu', length: 2 }, { type: 'io', length: 5 },
       { type: 'cpu', length: 1 }, { type: 'io', length: 4 }, { type: 'cpu', length: 1 }, { type: 'io', length: 5 },
@@ -24,25 +24,25 @@ const programs: Record<'io' | 'cpu', { label: string; labelAr: string; bursts: A
     ],
     note: {
       en: 'An **I/O-bound** program spends most of its time waiting for I/O, so it has **many very short CPU bursts** — creating the tall peak on the left of the histogram.',
-      ar: 'يقضي البرنامج الـ `I/O-bound` معظم وقته في انتظار I/O، فيمتلك **عددًا كبيرًا من الـ `CPU bursts` القصيرة جدًا** — مما يكوّن القمة العالية يسار الرسم.',
+      ar: 'البرنامج الـ `I/O-bound` معظم وقته مستني I/O، فعنده **CPU bursts كتير وقصيرة جدًا**. دي القمة العالية اللي على الشمال.',
     },
   },
   cpu: {
     label: 'CPU-bound program',
-    labelAr: 'برنامج CPU-bound',
+    labelAr: 'CPU-bound',
     bursts: [
       { type: 'cpu', length: 12 }, { type: 'io', length: 2 }, { type: 'cpu', length: 14 }, { type: 'io', length: 2 }, { type: 'cpu', length: 6 },
     ],
     note: {
       en: 'A **CPU-bound** program performs long computations with **a few very long CPU bursts** — forming the thin tail on the right of the histogram.',
-      ar: 'ينفّذ البرنامج الـ `CPU-bound` حسابات مطوّلة بـ **عدد قليل من الـ `CPU bursts` الطويلة جدًا** — مما يكوّن الذيل الرفيع يمين الرسم.',
+      ar: 'البرنامج الـ `CPU-bound` بيحسب كتير، فعنده **CPU bursts قليلة وطويلة جدًا**. ده الذيل الرفيع اللي على اليمين.',
     },
   },
 }
 
 const overlapNote: LText = {
-  en: '**Why CPU scheduling matters (multiprogramming):** While Process A waits in an I/O burst, the scheduler switches the CPU to Process B (and vice versa) — raising CPU utilization from ~27% to nearly **100%**.',
-  ar: '**أهمية جدولة المعالج (multiprogramming):** بينما تنتظر العملية `A` انتهاء الـ I/O، يسلّم الـ scheduler المعالج للعملية `B` (والعكس) — ليرتفع استغلال الـ CPU من ~27% إلى نحو **100%**.',
+  en: '**Why CPU scheduling matters (multiprogramming):** While Process A waits in an I/O burst, the scheduler switches the CPU to Process B (and vice versa) — raising CPU utilization from **40%** (Process A alone) to nearly **100%**.',
+  ar: '**ليه الـ CPU scheduling مهم (multiprogramming):** طول ما `A` مستنية I/O، الـ scheduler بيدّي الـ CPU لـ `B` (والعكس). `A` لوحدها كانت بتشغّل الـ CPU **40%** من الوقت بس، والاتنين مع بعض قربوا من **100%**.',
 }
 
 const X = (ms: number) => 44 + (ms / 40) * 520
@@ -62,7 +62,7 @@ export function CpuIoBurstsVisual({ title, hint }: { title: LText; hint?: LText 
       hint={
         hint ?? {
           en: 'Compare I/O-bound vs CPU-bound burst patterns, or view multiprogramming CPU overlap.',
-          ar: 'قارن بين نمط `I/O-bound` و `CPU-bound`، أو اعرض تداخل العمليات في الـ multiprogramming.',
+          ar: 'قارن `I/O-bound` و `CPU-bound`، أو شوف الاتنين مع بعض في الـ multiprogramming.',
         }
       }
     >
@@ -110,7 +110,7 @@ export function CpuIoBurstsVisual({ title, hint }: { title: LText; hint?: LText 
           [
             { id: 'io' as const, en: programs.io.label, ar: programs.io.labelAr },
             { id: 'cpu' as const, en: programs.cpu.label, ar: programs.cpu.labelAr },
-            { id: 'overlap' as const, en: 'Multiprogramming Overlap', ar: 'تداخل الـ Multiprogramming' },
+            { id: 'overlap' as const, en: 'Multiprogramming Overlap', ar: 'الاتنين مع بعض' },
           ] as const
         ).map((entry) => (
           <button
@@ -125,7 +125,7 @@ export function CpuIoBurstsVisual({ title, hint }: { title: LText; hint?: LText 
             )}
           >
             <span className="block font-semibold">{entry.en}</span>
-            {isArabic ? (
+            {isArabic && /[\u0600-\u06FF]/.test(entry.ar) ? (
               <span className="mt-0.5 block text-[0.74rem] text-mist-400" lang="ar" dir="rtl">
                 {entry.ar}
               </span>

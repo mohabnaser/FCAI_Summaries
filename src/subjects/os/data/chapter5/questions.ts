@@ -31,7 +31,7 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A **race condition**: the processes “race” to the shared data, and the final value depends on who gets there in which order. In the lecture’s example `counter++` and `counter--` interleave and the counter ends at 4 or 6 instead of 5.',
-      ar: '**Race condition**: الـ processes بتتسابق على البيانات المشتركة، والنتيجة النهائية بتعتمد على ترتيب الوصول. في مثال المحاضرة، تداخل `counter++` مع `counter--` بيخلّي الـ counter ينتهي عند 4 أو 6 بدل 5.',
+      ar: '**Race condition**: الـ processes بتتسابق على الـ shared data، والنتيجة النهائية بتعتمد على مين وصل الأول. في مثال المحاضرة، لما `counter++` يتداخل مع `counter--` الـ counter ممكن يطلع 4 أو 6 بدل 5.',
     },
     optionNotes: {
       a: { en: 'Not a term used for this.', ar: 'مش مصطلح مستخدم للحالة دي.' },
@@ -41,7 +41,7 @@ export const chapter5Questions: Question[] = [
     },
     takeaway: {
       en: 'Concurrent access + result depends on order = race condition.',
-      ar: 'وصول متزامن لبيانات مشتركة + النتيجة تعتمد على الترتيب = race condition.',
+      ar: 'كذا process على نفس الـ shared data في نفس الوقت + النتيجة بتعتمد على الترتيب = race condition.',
     },
   },
   {
@@ -59,7 +59,7 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True — the opening statement of the chapter, word for word. Processes can be interrupted at any time, partially executed, so their updates to shared data can interleave. Maintaining consistency needs mechanisms that ensure the orderly execution of cooperating processes.',
-      ar: 'صح — دي الجملة الافتتاحية في الشابتر بالحرف. أي process ممكن تتقطع في أي لحظة قبل ما تكمل، فتعديلاتها على البيانات المشتركة بتتداخل وتعمل تضارب (data inconsistency). عشان نحافظ على الاتساق محتاجين آليات تضمن تنفيذ منظم للـ cooperating processes.',
+      ar: 'صح. دي أول جملة في الشابتر بالحرف. أي process ممكن تتقطع في أي لحظة قبل ما تكمل، فتعديلاتها على الـ shared data بتتداخل مع غيرها ويحصل data inconsistency. عشان كده محتاجين طريقة تنظّم شغل الـ cooperating processes.',
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
@@ -67,7 +67,7 @@ export const chapter5Questions: Question[] = [
     },
     takeaway: {
       en: 'Concurrent access → possible data inconsistency.',
-      ar: 'الوصول المتزامن لبيانات مشتركة بدون تنظيم ممكن يسبّب data inconsistency.',
+      ar: 'الوصول للـ shared data في نفس الوقت من غير تنظيم ممكن يعمل data inconsistency.',
     },
   },
   {
@@ -211,15 +211,15 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'True. The chapter opens by extending the producer–consumer problem with a shared `counter` (`counter++` / `counter--`) specifically to illustrate race conditions and why cooperating processes require synchronization.',
-      ar: 'صح. يبدأ الشابتر بمثال الـ producer–consumer باستخدام عدّاد مشترك (`counter++` و `counter--`) خصيصًا لتوضيح حالة الـ race condition وسبب الحاجة إلى الـ synchronization.',
+      ar: 'صح. الشابتر بيبدأ بمثال الـ producer–consumer والـ counter المشترك (`counter++` و `counter--`) عشان يوضّح الـ race condition وليه محتاجين synchronization.',
     },
     optionNotes: {
       true: { en: 'Correct (official key: T).', ar: 'صح (الإجابة الرسمية: T).' },
-      false: { en: 'Producer–consumer is the chapter’s primary motivating illustration.', ar: 'مسألة producer–consumer هي المثال التمهيدي الرئيسي للحاجة إلى التزامن.' },
+      false: { en: 'Producer–consumer is the chapter’s primary motivating illustration.', ar: 'الـ producer–consumer هو المثال الأساسي اللي الشابتر بيبدأ بيه.' },
     },
     takeaway: {
       en: 'Producer–consumer shared `counter` = canonical illustration of why synchronization is needed.',
-      ar: 'عدّاد `counter` المشترك في producer–consumer هو المثال الأشهر لتوضيح الحاجة إلى الـ synchronization.',
+      ar: 'الـ `counter` المشترك في الـ producer–consumer هو أشهر مثال على ليه محتاجين synchronization.',
     },
   },
   {
@@ -240,15 +240,15 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'True. Mutual exclusion — guaranteeing that at most one process executes in its critical section at a time — is Requirement 1 of the three mandatory requirements for any valid solution.',
-      ar: 'صح. الـ mutual exclusion (ضمان وجود عملية واحدة على الأكثر داخل الـ critical section في اللحظة نفسها) هو الشرط الأول والأساسي لأي حل صحيح.',
+      ar: 'صح. الـ mutual exclusion (process واحدة بالكتير جوه الـ critical section في نفس اللحظة) هو أول شرط في أي حل صح.',
     },
     optionNotes: {
       true: { en: 'Correct (official key: T).', ar: 'صح (الإجابة الرسمية: T).' },
-      false: { en: 'Without mutual exclusion, processes corrupt shared data simultaneously.', ar: 'بدون mutual exclusion تتداخل العمليات وتُفسد البيانات المشتركة.' },
+      false: { en: 'Without mutual exclusion, processes corrupt shared data simultaneously.', ar: 'من غير mutual exclusion الـ processes بتدخل مع بعض وتبوّظ الـ shared data.' },
     },
     takeaway: {
       en: 'Mutual exclusion is essential (alongside Progress and Bounded Waiting).',
-      ar: 'الـ Mutual Exclusion شرط أساسي (إلى جانب Progress و Bounded Waiting).',
+      ar: 'الـ Mutual Exclusion شرط أساسي (ومعاه Progress و Bounded Waiting).',
     },
   },
   {
@@ -266,15 +266,15 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. A valid solution to the critical-section problem must satisfy **all three** requirements simultaneously — Mutual Exclusion, Progress, and Bounded Waiting — not merely "at least one".',
-      ar: 'غلط. أي حل صحيح لمشكلة الـ critical section يجب أن يحقق **الشروط الثلاثة جميعها معًا** (Mutual Exclusion و Progress و Bounded Waiting)، وليس مجرد "شرط واحد على الأقل".',
+      ar: 'غلط. أي حل صح للـ critical section لازم يحقق **التلات شروط كلهم مع بعض** (Mutual Exclusion و Progress و Bounded Waiting)، مش "شرط واحد على الأقل".',
     },
     optionNotes: {
-      true: { en: 'Satisfying only one or two requirements is insufficient.', ar: 'تحقق شرط واحد أو اثنين فقط غير كافٍ.' },
-      false: { en: 'Correct: all three requirements are mandatory.', ar: 'صح: الشروط الثلاثة كلها إلزامية.' },
+      true: { en: 'Satisfying only one or two requirements is insufficient.', ar: 'شرط واحد أو اتنين بس مش كفاية.' },
+      false: { en: 'Correct: all three requirements are mandatory.', ar: 'صح: التلات شروط كلهم لازم يتحققوا.' },
     },
     takeaway: {
       en: 'All 3 requirements required — never "only one" or "at least one".',
-      ar: 'الشروط الثلاثة معًا إلزامية — لا يكفي شرط واحد ولا "واحد على الأقل".',
+      ar: 'لازم التلات شروط مع بعض، مش واحد ولا "واحد على الأقل".',
     },
   },
   {
@@ -295,15 +295,15 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'True. In the critical-section protocol, each process must request permission to enter its critical section inside its **entry section**, before running the critical section and releasing access in the exit section.',
-      ar: 'صح. في بروتوكول الـ critical section يجب على كل عملية طلب الإذن للدخول داخل الـ **entry section** قبل تنفيذ الكود المشترك.',
+      ar: 'صح. كل process لازم تطلب إذن الدخول في الـ **entry section** قبل ما تدخل الـ critical section.',
     },
     optionNotes: {
       true: { en: 'Correct (official key: T).', ar: 'صح (الإجابة الرسمية: T).' },
-      false: { en: 'Requesting permission in the entry section is the basis of the protocol.', ar: 'طلب الإذن في الـ entry section هو أساس البروتوكول.' },
+      false: { en: 'Requesting permission in the entry section is the basis of the protocol.', ar: 'طلب الإذن في الـ entry section هو أساس الـ protocol كله.' },
     },
     takeaway: {
       en: 'Every process must request permission in its entry section.',
-      ar: 'كل عملية يجب أن تطلب الإذن في الـ entry section قبل الدخول.',
+      ar: 'كل process لازم تطلب الإذن في الـ entry section قبل ما تدخل.',
     },
   },
 
@@ -326,15 +326,15 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. For Peterson’s algorithm it is provable that **mutual exclusion is preserved**, the **progress** requirement is satisfied and the **bounded-waiting** requirement is met. (Contrast with the simple test_and_set and compare_and_swap locks, which do **not** satisfy bounded waiting.)',
-      ar: 'صح. خوارزمية Peterson مُثبت رياضيًا إنها بتحقق **التلات شروط**: **الـ mutual exclusion** و **الـ progress** و **الـ bounded waiting** (على عكس أقفال `test_and_set` و `compare_and_swap` البسيطة اللي **مش** بتحقق الـ bounded waiting).',
+      ar: 'صح. مُثبت إن حل Peterson بيحقق **التلات شروط**: **الـ mutual exclusion** و **الـ progress** و **الـ bounded waiting** (عكس الـ locks البسيطة بـ `test_and_set` و `compare_and_swap` اللي **مش** بتحقق الـ bounded waiting).',
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
-      false: { en: 'All three are provable for Peterson.', ar: 'التلات شروط مُثبتين لخوارزمية Peterson.' },
+      false: { en: 'All three are provable for Peterson.', ar: 'التلات شروط متثبتين لحل Peterson.' },
     },
     takeaway: {
       en: 'Peterson: ME ✓ Progress ✓ Bounded waiting ✓ (two processes).',
-      ar: 'خوارزمية Peterson (لـ 2 processes): بتحقق ME و Progress و Bounded Waiting التلاتة.',
+      ar: 'حل Peterson (لـ 2 processes): بيحقق ME و Progress و Bounded Waiting التلاتة.',
     },
   },
   {
@@ -355,15 +355,15 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. Modern machines provide special **atomic (non-interruptible)** hardware instructions — test-and-set and compare-and-swap. Their whole value is that they cannot be interrupted halfway.',
-      ar: 'غلط. الأجهزة الحديثة بتوفّر تعليمات hardware خاصة **atomic (غير قابلة للمقاطعة)** زي `test_and_set` و `compare_and_swap`. قيمتها كلها إنها بتتنفّذ كخطوة واحدة متتقطعش في النص.',
+      ar: 'غلط. الأجهزة الحديثة فيها hardware instructions خاصة **atomic (non-interruptible)** زي `test_and_set` و `compare_and_swap`. وميزتها كلها إنها بتتنفّذ كخطوة واحدة مابتتقطعش في النص.',
     },
     optionNotes: {
-      true: { en: 'Atomic means non-interruptible.', ar: 'Atomic معناها غير قابلة للمقاطعة.' },
+      true: { en: 'Atomic means non-interruptible.', ar: 'الـ Atomic معناها مابتتقطعش في النص.' },
       false: { en: 'Correct.', ar: 'صح.' },
     },
     takeaway: {
       en: 'test_and_set / compare_and_swap = atomic = non-interruptible.',
-      ar: '`test_and_set` و `compare_and_swap` تعليمات atomic يعني مبتتقطعش في النص.',
+      ar: 'الـ `test_and_set` و `compare_and_swap` هما atomic instructions، يعني مابيتقطعوش في النص.',
     },
   },
   {
@@ -387,11 +387,11 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The chapter presents **both**: software solutions (Peterson’s algorithm, mutex locks and semaphores built by OS designers) and hardware solutions (disabling interrupts, atomic test_and_set and compare_and_swap). Answer (c).',
-      ar: 'الشابتر بيقدّم **الاتنين**: حلول software (زي خوارزمية Peterson والـ mutex locks والـ semaphores) وحلول hardware (زي تعطيل الـ interrupts وتعليمات `test_and_set` و `compare_and_swap` الـ atomic). الإجابة (c).',
+      ar: 'الشابتر بيقدّم **الاتنين**: حلول software (زي Peterson والـ mutex locks والـ semaphores) وحلول hardware (زي قفل الـ interrupts والـ atomic instructions زي `test_and_set` و `compare_and_swap`). الإجابة (c).',
     },
     takeaway: {
       en: 'Software (Peterson, mutex, semaphore) + hardware (atomic instructions).',
-      ar: 'التزامن بيتعمل على المستويين: software (Peterson، mutex، semaphore) و hardware (تعليمات atomic).',
+      ar: 'الـ synchronization ليه حلول software (Peterson، mutex، semaphore) و hardware (atomic instructions).',
     },
   },
   {
@@ -408,16 +408,16 @@ export const chapter5Questions: Question[] = [
     parts: [
       {
         id: 'instruction',
-        label: { en: 'Atomic hardware instruction', ar: 'تعليمة الـ hardware الذرية' },
+        label: { en: 'Atomic hardware instruction', ar: 'الـ atomic hardware instruction' },
       },
       {
         id: 'code',
-        label: { en: 'Code solving the critical-section problem', ar: 'كود حل مشكلة الـ critical section' },
+        label: { en: 'Code solving the critical-section problem', ar: 'كود بيحل مشكلة الـ critical section' },
         code: true,
       },
       {
         id: 'verdict',
-        label: { en: 'Are the requirements of the solution satisfied?', ar: 'هل شروط الحل متحققة؟' },
+        label: { en: 'Are the requirements of the solution satisfied?', ar: 'هل الحل بيحقق الشروط؟' },
       },
     ],
     modelAnswer:
@@ -427,7 +427,7 @@ export const chapter5Questions: Question[] = [
         id: 'atomic-def',
         partId: 'instruction',
         required: true,
-        label: { en: 'Defines test_and_set or compare_and_swap as atomic / non-interruptible', ar: 'تعريف test_and_set أو compare_and_swap كتعليمة atomic لا تُقطع' },
+        label: { en: 'Defines test_and_set or compare_and_swap as atomic / non-interruptible', ar: 'عرّف test_and_set أو compare_and_swap كـ atomic instruction مابتتقطعش' },
         allOf: [
           ['atomic', 'non interruptible', 'uninterruptible', 'indivisible'],
           ['test_and_set', 'test and set', 'testandset', 'compare_and_swap', 'compare and swap'],
@@ -437,7 +437,7 @@ export const chapter5Questions: Question[] = [
         id: 'lock-code',
         partId: 'code',
         required: true,
-        label: { en: 'Lock loop code acquiring and releasing shared lock', ar: 'كود القفل (`while (...)` وفتح `lock` عند الخروج)' },
+        label: { en: 'Lock loop code acquiring and releasing shared lock', ar: 'كود الـ lock: `while (...)` عشان تدخل، وفتح الـ `lock` وانت خارج' },
         allOf: [
           ['lock'],
           ['while', 'test_and_set', 'test and set', 'compare_and_swap', 'compare and swap', 'false', '0'],
@@ -447,7 +447,7 @@ export const chapter5Questions: Question[] = [
         id: 'req-me-prog',
         partId: 'verdict',
         required: true,
-        label: { en: 'Mutual Exclusion & Progress satisfied', ar: 'تحقّق Mutual Exclusion و Progress' },
+        label: { en: 'Mutual Exclusion & Progress satisfied', ar: 'الـ Mutual Exclusion والـ Progress متحققين' },
         allOf: [
           ['mutual exclusion', 'me'],
           ['progress'],
@@ -457,7 +457,7 @@ export const chapter5Questions: Question[] = [
         id: 'req-bounded-not',
         partId: 'verdict',
         required: true,
-        label: { en: 'Bounded Waiting is NOT satisfied by the simple lock', ar: 'عدم تحقّق Bounded Waiting في الحل البسيط' },
+        label: { en: 'Bounded Waiting is NOT satisfied by the simple lock', ar: 'الـ Bounded Waiting مش متحقق في الـ lock البسيط' },
         allOf: [
           ['bounded'],
           ['not', 'fail*', 'except', 'violat*', 'without', 'no'],
@@ -477,11 +477,11 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Answer in three crisp bullets: (1) define `test_and_set` (or `compare_and_swap`) as an **atomic (non-interruptible)** instruction; (2) write the shared `lock` loop (`while (test_and_set(&lock));` … `lock = FALSE;`); (3) state clearly that **Mutual Exclusion ✓** and **Progress ✓** are satisfied, while **Bounded Waiting is NOT satisfied** (mentioning `waiting[n]` as the fix).',
-      ar: 'قسّم الإجابة إلى 3 نقاط واضحة: (1) تعريف `test_and_set` (أو `compare_and_swap`) كتعليمة **atomic لا تُقطع**، (2) كود الـ lock (`while (test_and_set(&lock));` ثم `lock = FALSE;`)، (3) الحكم على الشروط الثلاثة: **Mutual Exclusion ✓** و **Progress ✓** متحققان، بينما **Bounded Waiting غير متحقق** (ويمكن ذكر مصفوفة `waiting[n]` كإصلاح).',
+      ar: 'قسّم الإجابة لـ 3 نقط: (1) عرّف `test_and_set` (أو `compare_and_swap`) كـ **atomic instruction مابتتقطعش**. (2) كود الـ lock (`while (test_and_set(&lock));` وبعدين `lock = FALSE;`). (3) احكم على التلات شروط: **Mutual Exclusion ✓** و **Progress ✓** متحققين، لكن **Bounded Waiting مش متحقق** (وممكن تقول إن الـ `waiting[n]` array بيصلحها).',
     },
     takeaway: {
       en: 'Simple TAS/CAS lock: ME ✓ · Progress ✓ · Bounded waiting ✗ (needs waiting[n]).',
-      ar: 'القفل البسيط بـ TAS أو CAS يحقق ME و Progress فقط ولا يحقق Bounded Waiting.',
+      ar: 'الـ lock البسيط بـ TAS أو CAS بيحقق ME و Progress بس، ومش بيحقق Bounded Waiting.',
     },
   },
   {
@@ -503,15 +503,15 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'False. Peterson’s solution solves the two-process critical-section problem in software (satisfying ME, Progress, and Bounded Waiting), **but it STILL uses busy waiting** (`while (flag[j] && turn == j);` spins continuously on the CPU). Avoiding busy waiting is achieved by **semaphores with a waiting queue** (`block()`/`wakeup()`), not Peterson’s solution.',
-      ar: 'غلط. يحقق حل Peterson الشروط الثلاثة لعمليتين، **لكنه ما زال يعتمد على الـ busy waiting** لأن العملية المنتظرة تظل تدور في `while (flag[j] && turn == j);`. الذي يمنع الـ busy waiting هو **الـ semaphore المزوّد بطابور انتظار** (`block()`/`wakeup()`).',
+      ar: 'غلط. حل Peterson بيحقق التلات شروط لـ 2 processes، **لكن لسه فيه busy waiting**، لأن اللي مستنية بتفضل تلف في `while (flag[j] && turn == j);`. اللي بيمنع الـ busy waiting هو **الـ semaphore اللي معاه waiting queue** (`block()`/`wakeup()`).',
     },
     optionNotes: {
-      true: { en: 'Peterson spins in `while (flag[j] && turn == j);` — it does NOT eliminate busy waiting.', ar: 'حل Peterson يدور في حلقة `while` ولا يمنع الـ busy waiting.' },
+      true: { en: 'Peterson spins in `while (flag[j] && turn == j);` — it does NOT eliminate busy waiting.', ar: 'حل Peterson بيلف في `while` ومابيمنعش الـ busy waiting.' },
       false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
     },
     takeaway: {
       en: 'Peterson satisfies ME/Progress/Bounded Waiting, but STILL busy-waits.',
-      ar: 'حل Peterson يحقق الشروط الثلاثة لكنه ما زال يعمل busy waiting.',
+      ar: 'حل Peterson بيحقق التلات شروط بس لسه فيه busy waiting.',
     },
   },
   {
@@ -528,42 +528,42 @@ export const chapter5Questions: Question[] = [
     parts: [
       {
         id: 'cs-problem',
-        label: { en: 'What is the critical-section problem?', ar: 'ما هي مشكلة الـ critical section؟' },
+        label: { en: 'What is the critical-section problem?', ar: 'إيه هي مشكلة الـ critical section؟' },
       },
       {
         id: 'proof',
-        label: { en: 'Prove that Peterson’s solution satisfies all three requirements', ar: 'إثبات أن حل Peterson يحقق الشروط الثلاثة' },
+        label: { en: 'Prove that Peterson’s solution satisfies all three requirements', ar: 'إثبات إن حل Peterson بيحقق التلات شروط' },
       },
     ],
     modelAnswer:
-      '- **Critical-section problem:** In a system of `n` processes `{P0, ..., Pn-1}`, each has a **critical section** modifying shared variables/tables/files. When one process executes in its critical section, no other may execute in its critical section. The problem is to design a protocol (`entry`, `critical`, `exit`, `remainder`) so processes request permission safely.\n- **Peterson’s algorithm (`int turn; boolean flag[2]`):** `flag[i] = true; turn = j; while (flag[j] && turn == j); /* CS */ flag[i] = false;`.\n- **Mutual Exclusion:** `Pi` enters only if `flag[j] == false` or `turn == i`. If both `P0` and `P1` were inside simultaneously, `flag[0] == flag[1] == true`, so both must have passed via `turn`. Yet `turn` cannot hold `0` and `1` simultaneously (last write overwrites first) → contradiction.\n- **Progress:** `Pi` waits only if `flag[j] == true && turn == j`. If `Pj` is in its remainder section (`flag[j] == false`), `Pi` enters immediately; if both want in, `turn` is either `i` or `j`, so one enters without indefinite postponement.\n- **Bounded Waiting:** When `Pj` exits it sets `flag[j] = false` so `Pi` enters. Even if `Pj` immediately requests re-entry, it sets `flag[j] = true` and `turn = i`, causing `Pj` to wait while `Pi` enters — thus `Pi` enters after **at most one entry** by `Pj`.',
+      '- **Critical-section problem:** In a system of `n` processes `{P0, ..., Pn-1}`, each has a **critical section** modifying shared variables/tables/files. When one process executes in its critical section, no other may execute in its critical section. The problem is to design a protocol (`entry`, `critical`, `exit`, `remainder`) so processes request permission safely.\n- **Peterson’s algorithm (`int turn; boolean flag[2]`):** `flag[i] = true; turn = j; while (flag[j] && turn == j); /* CS */ flag[i] = false;`.\n- **Mutual Exclusion:** `Pi` enters only if `flag[j] == false` or `turn == i`. If both want to enter, both flags are true and `turn` keeps only the last value written, so the process that wrote `turn` last waits and the one that wrote it first enters. The waiting condition stays true until the winner sets its flag to false, so both can never be inside together.\n- **Progress:** `Pi` waits only if `flag[j] == true && turn == j`. If `Pj` is in its remainder section (`flag[j] == false`), `Pi` enters immediately; if both want in, `turn` is either `i` or `j`, so one enters without indefinite postponement.\n- **Bounded Waiting:** When `Pj` exits it sets `flag[j] = false` so `Pi` enters. Even if `Pj` immediately requests re-entry, it sets `flag[j] = true` and `turn = i`, causing `Pj` to wait while `Pi` enters — thus `Pi` enters after **at most one entry** by `Pj`.',
     rubric: [
       {
         id: 'cs-def',
         partId: 'cs-problem',
         required: true,
-        label: { en: 'Defines critical-section problem (shared data, exclusive protocol)', ar: 'تعريف مشكلة الـ critical section (بيانات مشتركة وبروتوكول عزل)' },
+        label: { en: 'Defines critical-section problem (shared data, exclusive protocol)', ar: 'عرّف مشكلة الـ critical section (shared data و protocol يدخّل واحدة بس)' },
         anyOf: ['shared', 'protocol', 'entry', 'one process', 'no other', 'common variable*'],
       },
       {
         id: 'pet-me',
         partId: 'proof',
         required: true,
-        label: { en: 'Mutual Exclusion proof using flag[] and single value of turn', ar: 'إثبات Mutual Exclusion عبر flag[] وقيمة واحدة لـ turn' },
+        label: { en: 'Mutual Exclusion proof using flag[] and single value of turn', ar: 'إثبات الـ Mutual Exclusion بالـ flag[] وإن الـ turn ليه قيمة واحدة' },
         allOf: [['mutual exclusion', 'me'], ['flag*'], ['turn']],
       },
       {
         id: 'pet-prog',
         partId: 'proof',
         required: true,
-        label: { en: 'Progress proof (remainder flag=false or turn decides without stalling)', ar: 'إثبات Progress (خروج غير الجاهز أو الحسم الفوري بـ turn)' },
+        label: { en: 'Progress proof (remainder flag=false or turn decides without stalling)', ar: 'إثبات الـ Progress (اللي في الـ remainder الـ flag بتاعها false، أو الـ turn بيحسمها على طول)' },
         allOf: [['progress'], ['remainder', 'flag*', 'turn', 'indefinitely', 'postpon*']],
       },
       {
         id: 'pet-bw',
         partId: 'proof',
         required: true,
-        label: { en: 'Bounded Waiting proof (at most 1 turn via flag[j]=false / turn=i)', ar: 'إثبات Bounded Waiting (انتظار دور واحد على الأكثر عبر flag[j]=false و turn=i)' },
+        label: { en: 'Bounded Waiting proof (at most 1 turn via flag[j]=false / turn=i)', ar: 'إثبات الـ Bounded Waiting (بتستنى دور واحد بالكتير، بسبب flag[j]=false أو turn=i)' },
         allOf: [['bounded waiting', 'bounded'], ['at most one', 'one entry', 'one turn', 'wait*', 'turn']],
       },
     ],
@@ -577,12 +577,12 @@ export const chapter5Questions: Question[] = [
     sourceRefs: [{ examId: 'final_2016', question: 'Q6' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'Write four clean parts: (1) define the critical-section problem + Peterson’s entry/exit lines (`flag[i] = true; turn = j; while (flag[j] && turn == j);` / `flag[i] = false;`); (2) **ME:** `turn` can hold only `0` or `1`, never both; (3) **Progress:** `flag[j] == false` lets `Pi` straight in, otherwise `turn` picks one immediately; (4) **Bounded Waiting:** on exit `flag[j] = false`, and even on immediate re-entry `Pj` sets `turn = i` → **at most 1 entry** wait.',
-      ar: 'نظّم الإجابة في 4 أجزاء واضحة: (1) تعريف مشكلة الـ critical section وكود Peterson؛ (2) **ME:** مستحيل يحمل `turn` القيمتين `0` و `1` معًا؛ (3) **Progress:** لو `Pj` في الـ remainder (`flag[j] == false`) تدخل `Pi` فورًا، ولو الاثنتان جاهزتان يحسم `turn` فورًا؛ (4) **Bounded Waiting:** عند الخروج تضبط `Pj` قيمة `flag[j] = false` وحتى لو عادت فورًا تضبط `turn = i` فتنتظر `Pi` **دورًا واحدًا على الأكثر**.',
+      en: 'Write four clean parts: (1) define the critical-section problem + Peterson’s entry/exit lines (`flag[i] = true; turn = j; while (flag[j] && turn == j);` / `flag[i] = false;`); (2) **ME:** `turn` keeps only the last value written, so the last writer waits until the other one leaves; (3) **Progress:** `flag[j] == false` lets `Pi` straight in, otherwise `turn` picks one immediately; (4) **Bounded Waiting:** on exit `flag[j] = false`, and even on immediate re-entry `Pj` sets `turn = i` → **at most 1 entry** wait.',
+      ar: 'رتّب الإجابة في 4 أجزاء: (1) عرّف مشكلة الـ critical section واكتب كود Peterson. (2) **ME:** الـ `turn` فيه آخر قيمة اتكتبت بس، فاللي كتبته آخر واحدة بتستنى لحد ما التانية تخرج. (3) **Progress:** لو `Pj` في الـ remainder (`flag[j] == false`) الـ `Pi` بتدخل على طول، ولو الاتنين عايزين يدخلوا الـ `turn` بيحسمها على طول. (4) **Bounded Waiting:** لما `Pj` تخرج بتخلّي `flag[j] = false`، وحتى لو رجعت بسرعة هتكتب `turn = i`، فالـ `Pi` بتستنى **دور واحد بالكتير**.',
     },
     takeaway: {
       en: 'Peterson proof: ME (turn holds 1 value) · Progress (flag=false or turn decides) · Bounded Waiting (at most 1 turn).',
-      ar: 'إثبات Peterson: ME (`turn` بقيمة واحدة) · Progress (حسم فوري) · Bounded Waiting (دور واحد على الأكثر).',
+      ar: 'إثبات Peterson: ME (الـ `turn` بقيمة واحدة) · Progress (بيتحسم على طول) · Bounded Waiting (دور واحد بالكتير).',
     },
   },
 
@@ -608,7 +608,7 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A busy-waiting process keeps looping (`while (S <= 0);`) on the CPU, doing no useful work — that is why a busy-waiting lock is called a **spinlock**. Applications may spend lots of time in critical sections, so the waste is real; the fix is a **waiting queue** with block() and wakeup(). Answer (b).',
-      ar: 'الـ process اللي بتعمل busy waiting بتفضل تلف في حلقة فاضية (`while (S <= 0);`) على الـ CPU من غير شغل مفيد — وعشان كده بنسمي الـ lock ده **spinlock**. ولأن التطبيقات ممكن تقعد وقت طويل جوه الـ critical section، الهدر بيكون كبير؛ والحل هو استخدام **waiting queue** مع `block()` و `wakeup()`. الإجابة (b).',
+      ar: 'الـ process اللي بتعمل busy waiting بتفضل تلف في loop فاضية (`while (S <= 0);`) على الـ CPU من غير شغل مفيد، وعشان كده بنسمي الـ lock ده **spinlock**. ولأن البرامج ممكن تقعد وقت طويل جوه الـ critical section، الضايع بيبقى كبير. والحل هو **waiting queue** مع `block()` و `wakeup()`. الإجابة (b).',
     },
     optionNotes: {
       a: { en: 'Busy waiting is the simple version, not the complex one.', ar: 'الـ busy waiting هو النسخة الأبسط، مش المعقدة.' },
@@ -618,7 +618,7 @@ export const chapter5Questions: Question[] = [
     },
     takeaway: {
       en: 'Busy waiting = spinning = wasted CPU cycles.',
-      ar: 'الـ busy waiting (spinlock) بيهدر CPU cycles في الانتظار الفاضي.',
+      ar: 'الـ busy waiting (spinlock) بيضيّع CPU cycles في لف على الفاضي.',
     },
   },
   {
@@ -636,7 +636,7 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. A semaphore is introduced as a “synchronization tool that **does not require busy waiting**”. The first, simple definition of wait() still spins, but the real implementation attaches a **waiting queue** to each semaphore: wait() blocks the caller and signal() wakes one process up, so no process spins.',
-      ar: 'غلط. الـ semaphore بيتعرّف في المحاضرة إنه أداة تزامن **لا تحتاج busy waiting**. التعريف المبدئي البسيط لـ `wait()` بيلف في loop، لكن التنفيذ الحقيقي بيربط **waiting queue** بكل semaphore: دالة `wait()` بتعمل `block()` للـ process وتنقلها للـ queue، و `signal()` بتصحّي واحدة بـ `wakeup()` من غير أي لف فاضي.',
+      ar: 'غلط. المحاضرة بتعرّف الـ semaphore إنه synchronization tool **مش محتاج busy waiting**. التعريف البسيط الأول لـ `wait()` بيلف في loop، لكن التنفيذ الحقيقي فيه **waiting queue** لكل semaphore: الـ `wait()` بتعمل `block()` للـ process وتحطها في الـ queue، والـ `signal()` بتصحّي واحدة بـ `wakeup()` من غير أي لف.',
     },
     optionNotes: {
       true: { en: 'That describes the mutex spinlock.', ar: 'ده وصف الـ mutex spinlock.' },
@@ -644,7 +644,7 @@ export const chapter5Questions: Question[] = [
     },
     takeaway: {
       en: 'Mutex lock (spinlock) busy-waits; semaphore with a waiting queue does not.',
-      ar: 'الـ mutex spinlock بيعمل busy waiting؛ أما الـ semaphore بالـ waiting queue فبيمنعه.',
+      ar: 'الـ mutex spinlock فيه busy waiting، أما الـ semaphore بالـ waiting queue فمفيهوش.',
     },
   },
   {
@@ -711,12 +711,12 @@ export const chapter5Questions: Question[] = [
     ],
     answerStatus: 'independently-verified',
     explanation: {
-      en: 'The first wait(mutex) takes mutex from 1 to 0. The second wait(mutex) finds it at 0 and **blocks** — but the only process that could signal it is this same, now-blocked process. It waits forever and so does everyone else who calls wait(mutex): **a deadlock** (a).',
-      ar: 'أول `wait(mutex)` بينزّل `mutex` من 1 لـ 0. وتاني `wait(mutex)` بيلاقيه 0 **فبتتعطّل** الـ process وتقف — والمشكلة إن الوحيدة اللي كانت هتعمل `signal` هي نفسها اللي وقفت! فهتستنى للأبد ومعاها كل اللي هينادي `wait(mutex)` بعدها: **deadlock** (a).',
+      en: 'The first wait(mutex) takes mutex from 1 to 0. The second wait(mutex) cannot pass (with a waiting queue the value goes from 0 to −1) and **blocks** — but the only process that could signal it is this same, now-blocked process. It waits forever and so does everyone else who calls wait(mutex): **a deadlock** (a).',
+      ar: 'أول `wait(mutex)` بينزّل `mutex` من 1 لـ 0. وتاني `wait(mutex)` مش هيعدّي (بالـ waiting queue القيمة بتبقى من 0 لـ −1) **فبتتعطّل** الـ process وتقف — والمشكلة إن الوحيدة اللي كانت هتعمل `signal` هي نفسها اللي وقفت! فهتستنى للأبد ومعاها كل اللي هينادي `wait(mutex)` بعدها: **deadlock** (a).',
     },
     takeaway: {
       en: 'wait … wait → deadlock.',
-      ar: 'تكرار `wait` مرتين (`wait` ثم `wait`) بيؤدي فورًا لـ deadlock.',
+      ar: 'لو عملت `wait` مرتين ورا بعض (`wait` وبعدها `wait`) هيحصل deadlock على طول.',
     },
   },
   {
@@ -745,7 +745,7 @@ export const chapter5Questions: Question[] = [
     },
     takeaway: {
       en: 'Semaphore misuse → deadlock and starvation.',
-      ar: 'سوء استخدام الـ semaphore بيسبب deadlock و starvation.',
+      ar: 'الاستخدام الغلط للـ semaphore ممكن يعمل deadlock و starvation.',
     },
   },
   {
@@ -763,15 +763,15 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. Modern hardware provides special **atomic instructions** (`test_and_set` and `compare_and_swap`), NOT mutex locks. A **mutex lock** is the simplest **OS software tool** built by operating-system designers on top of hardware instructions.',
-      ar: 'غلط. دعم الـ hardware الخاص هو **التعليمات الذرية (atomic instructions)** مثل `test_and_set` و `compare_and_swap`، وليس الـ mutex lock. أما الـ **mutex lock** فهو أبسط **أداة software** يبنيها مصممو نظام التشغيل فوق تعليمات العتاد.',
+      ar: 'غلط. اللي الـ hardware بيوفّره هو **الـ atomic instructions** زي `test_and_set` و `compare_and_swap`، مش الـ mutex lock. الـ **mutex lock** هو أبسط **software tool** بيعملها مصممين الـ OS فوق الـ instructions دي.',
     },
     optionNotes: {
-      true: { en: 'Mutex locks are OS software tools; hardware provides atomic instructions.', ar: 'الـ mutex lock أداة software في الـ OS؛ أما العتاد فيوفر تعليمات atomic.' },
+      true: { en: 'Mutex locks are OS software tools; hardware provides atomic instructions.', ar: 'الـ mutex lock هو software tool في الـ OS، والـ hardware بيوفّر atomic instructions.' },
       false: { en: 'Correct.', ar: 'صح.' },
     },
     takeaway: {
       en: 'Hardware support = atomic instructions (TAS/CAS). Mutex lock = OS software tool.',
-      ar: 'دعم العتاد = تعليمات ذرية (TAS/CAS)؛ والـ mutex lock = أداة برمجية (software) في نظام التشغيل.',
+      ar: 'الـ hardware support = atomic instructions (TAS/CAS)، والـ mutex lock = software tool في الـ OS.',
     },
   },
   {
@@ -788,11 +788,11 @@ export const chapter5Questions: Question[] = [
     parts: [
       {
         id: 'types',
-        label: { en: 'Types of semaphore usage', ar: 'أنواع استخدام الـ semaphore' },
+        label: { en: 'Types of semaphore usage', ar: 'أنواع الـ semaphore' },
       },
       {
         id: 'code',
-        label: { en: 'Definition of a semaphore and its standard operations (code)', ar: 'تعريف الـ semaphore وعملياته القياسية (كود)' },
+        label: { en: 'Definition of a semaphore and its standard operations (code)', ar: 'تعريف الـ semaphore والـ operations بتاعته (كود)' },
         code: true,
       },
       {
@@ -807,21 +807,21 @@ export const chapter5Questions: Question[] = [
         id: 'sem-types',
         partId: 'types',
         required: true,
-        label: { en: 'Distinguishes counting (unrestricted) and binary (0/1) semaphores', ar: 'التمييز بين counting و binary semaphore' },
+        label: { en: 'Distinguishes counting (unrestricted) and binary (0/1) semaphores', ar: 'الفرق بين الـ counting والـ binary semaphore' },
         allOf: [['counting'], ['binary']],
       },
       {
         id: 'sem-code',
         partId: 'code',
         required: true,
-        label: { en: 'Struct (value, list/queue) + wait() with block() & signal() with wakeup()', ar: 'هيكل الـ struct (`value`, `list`) مع `wait()/block()` و `signal()/wakeup()`' },
+        label: { en: 'Struct (value, list/queue) + wait() with block() & signal() with wakeup()', ar: 'الـ struct (`value`, `list`) ومعاه `wait()/block()` و `signal()/wakeup()`' },
         allOf: [['value'], ['list', 'queue'], ['block*'], ['wakeup', 'wake']],
       },
       {
         id: 'sem-misuse',
         partId: 'problems',
         required: true,
-        label: { en: 'Incorrect use (signal…wait, wait…wait, omitting wait/signal)', ar: 'الاستخدام الخاطئ (`signal…wait` أو `wait…wait` أو النسيان)' },
+        label: { en: 'Incorrect use (signal…wait, wait…wait, omitting wait/signal)', ar: 'الاستخدام الغلط (`signal…wait` أو `wait…wait` أو نسيان واحدة)' },
         anyOf: ['incorrect', 'signal', 'wait', 'omit*'],
       },
       {
@@ -835,7 +835,7 @@ export const chapter5Questions: Question[] = [
         id: 'sem-prio',
         partId: 'problems',
         required: true,
-        label: { en: 'Priority Inversion', ar: 'مشكلة Priority Inversion' },
+        label: { en: 'Priority Inversion', ar: 'الـ Priority Inversion' },
         anyOf: ['priority inversion', 'lower priority', 'higher priority'],
       },
     ],
@@ -852,11 +852,11 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'Follow the official three-part blueprint: (1) **Counting** (unrestricted integer) vs **Binary** (`0` or `1`); (2) **`semaphore` struct** (`int value; struct process *list;`) + **`wait()`** (`S.value--; if (S.value < 0) block();`) + **`signal()`** (`S.value++; if (S.value <= 0) wakeup(P);`); (3) **4 problems** — Incorrect use (`signal…wait`, `wait…wait`, omit), Deadlock (`S`/`Q` example), Starvation, and Priority Inversion.',
-      ar: 'نظّم الحل في 3 أجزاء وفق نموذج الحل الرسمي (10 درجات): (1) **Counting** (مدى غير مقيد) مقابل **Binary** (`0` أو `1`)؛ (2) **تعريف الـ `struct`** (`value` و `list`) وكود **`wait()`** (`block()`) و **`signal()`** (`wakeup(P)`)؛ (3) **المشاكل الأربع**: سوء الاستخدام، الـ Deadlock (مع مثال `S` و `Q`)، الـ Starvation، والـ Priority Inversion.',
+      ar: 'رتّب الحل في 3 أجزاء زي نموذج الحل الرسمي (10 درجات): (1) **Counting** (أي قيمة) و **Binary** (`0` أو `1`). (2) **الـ `struct`** (`value` و `list`) وكود **`wait()`** (`block()`) و **`signal()`** (`wakeup(P)`). (3) **المشاكل الأربعة**: الاستخدام الغلط، الـ Deadlock (بمثال `S` و `Q`)، الـ Starvation، والـ Priority Inversion.',
     },
     takeaway: {
       en: 'Types (counting/binary) · Code (S.value, S.list, block/wakeup) · 4 Problems (misuse, deadlock, starvation, priority inversion).',
-      ar: 'الأنواع (counting/binary) · الكود (`S.value` و `S.list` و `block`/`wakeup`) · المشاكل الـ 4 (سوء الاستخدام، deadlock، starvation، priority inversion).',
+      ar: 'الأنواع (counting/binary) · الكود (`S.value` و `S.list` و `block`/`wakeup`) · المشاكل الـ 4 (استخدام غلط، deadlock، starvation، priority inversion).',
     },
   },
 
@@ -885,7 +885,7 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The bounded-buffer solution uses **empty** (initialized to n) to count empty buffers and **full** (initialized to 0) to count full ones; the producer waits on empty and signals full, the consumer the reverse. (A third semaphore, **mutex** = 1, protects the buffer itself.) Option (d) is the only one that describes this counting scheme.',
-      ar: 'حل مشكلة الـ bounded buffer بيستخدم اتنين counting semaphores: **empty** (بيبدأ بـ n) يعدّ الخانات الفاضية، و **full** (بيبدأ بـ 0) يعدّ الخانات المليانة؛ الـ producer بيعمل `wait(empty)` و `signal(full)`، والـ consumer العكس (ومعاهم `mutex = 1` لحماية الـ buffer نفسه). الاختيار (d) هو الوحيد اللي بيوصف الفكرة دي.',
+      ar: 'حل الـ bounded buffer بيستخدم اتنين counting semaphores: **empty** (بيبدأ بـ n) بيعدّ الأماكن الفاضية، و **full** (بيبدأ بـ 0) بيعدّ المليانة. الـ producer بيعمل `wait(empty)` و `signal(full)`، والـ consumer العكس (ومعاهم `mutex = 1` عشان يحمي الـ buffer نفسه). الاختيار (d) هو الوحيد اللي بيقول الفكرة دي.',
     },
     optionNotes: {
       a: { en: 'Not how the solution works — one mutex locks the buffer for both.', ar: 'مش ده الحل — `mutex` واحد بيقفل الـ buffer للاتنين.' },
@@ -895,7 +895,7 @@ export const chapter5Questions: Question[] = [
     },
     takeaway: {
       en: 'mutex = 1 · full = 0 · empty = n.',
-      ar: 'القيم الابتدائية للـ Bounded Buffer: `mutex = 1` و `full = 0` و `empty = n`.',
+      ar: 'الـ Bounded Buffer بيبدأ بـ: `mutex = 1` و `full = 0` و `empty = n`.',
     },
   },
   {
@@ -919,11 +919,11 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'First variation: **no reader is kept waiting unless a writer already has permission** to use the shared object — readers have priority, and while any reader is reading a writer cannot write (b). The **second** variation is the writer-priority one (“once a writer is ready, it performs its write ASAP”), which options (a) and (d) describe.',
-      ar: 'في النسخة الأولى (first variation)، مفيش reader بيستنى إلا لو فيه writer واخد الإذن للكتابة بالفعل — يعني الأولوية للـ readers، وطول ما فيه reader بيقرأ مفيش writer يقدر يكتب (b). أما النسخة **التانية** فالأولوية فيها للـ writers (أول ما writer يجهز يكتب فورًا)، وده اللي بيوصفه (a) و (d).',
+      ar: 'في الـ first variation، مفيش reader بيستنى غير لو فيه writer بيكتب فعلًا، يعني الأولوية للـ readers، وطول ما فيه reader بيقرا مفيش writer يقدر يكتب (b). أما الـ **second variation** فالأولوية فيها للـ writers (أول ما writer يجهز يكتب في أقرب وقت)، وده اللي بيقوله (a) و (d).',
     },
     takeaway: {
       en: 'First = readers first. Second = writers ASAP. Both can starve someone.',
-      ar: 'النسخة الأولى أولويتها للـ readers، والتانية للـ writers بأسرع وقت — والاتنين ممكن يعملوا starvation.',
+      ar: 'الـ first variation أولويتها للـ readers، والـ second للـ writers، والاتنين ممكن يحصل فيهم starvation.',
     },
   },
   {
@@ -940,15 +940,15 @@ export const chapter5Questions: Question[] = [
     parts: [
       {
         id: 'no-busy-wait',
-        label: { en: 'How the implementation avoids busy waiting', ar: 'كيف يتجنب التنفيذ مشكلة الـ busy waiting' },
+        label: { en: 'How the implementation avoids busy waiting', ar: 'إزاي التنفيذ بيتجنب الـ busy waiting' },
       },
       {
         id: 'problem',
-        label: { en: 'Description of the readers–writers problem', ar: 'وصف مسألة readers–writers' },
+        label: { en: 'Description of the readers–writers problem', ar: 'وصف مشكلة الـ readers–writers' },
       },
       {
         id: 'solution',
-        label: { en: 'How semaphores are used to solve the problem', ar: 'كيف تُستخدم الـ semaphores لحل المسألة' },
+        label: { en: 'How semaphores are used to solve the problem', ar: 'إزاي بنستخدم الـ semaphores في الحل' },
         code: true,
       },
     ],
@@ -959,14 +959,14 @@ export const chapter5Questions: Question[] = [
         id: 'rw-no-bw',
         partId: 'no-busy-wait',
         required: true,
-        label: { en: 'Waiting queue + block() in wait() & wakeup() in signal()', ar: 'طابور الانتظار مع `block()` و `wakeup()`' },
+        label: { en: 'Waiting queue + block() in wait() & wakeup() in signal()', ar: 'الـ waiting queue مع `block()` و `wakeup()`' },
         allOf: [['queue', 'list'], ['block*'], ['wakeup', 'wake']],
       },
       {
         id: 'rw-desc',
         partId: 'problem',
         required: true,
-        label: { en: 'Multiple concurrent readers vs one exclusive writer', ar: 'عدة قراء متزامنين مقابل كاتب واحد حصري' },
+        label: { en: 'Multiple concurrent readers vs one exclusive writer', ar: 'كذا reader مع بعض، لكن writer واحد لوحده' },
         allOf: [['reader*'], ['writer*']],
       },
       {
@@ -980,7 +980,7 @@ export const chapter5Questions: Question[] = [
         id: 'rw-ops',
         partId: 'solution',
         required: true,
-        label: { en: 'Reader & Writer wait()/signal() logic (first/last reader)', ar: 'منطق `wait()` و `signal()` للكاتب وأول/آخر قارئ' },
+        label: { en: 'Reader & Writer wait()/signal() logic (first/last reader)', ar: 'كود `wait()` و `signal()` للـ writer ولأول وآخر reader' },
         allOf: [['wait'], ['signal']],
       },
     ],
@@ -1001,11 +1001,11 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Structure in three clean sections: (1) explain waiting-queue `block()` / `wakeup(P)`; (2) define Readers (read only, multiple concurrently) vs Writers (read & write, strictly one exclusive writer); (3) write `rw_mutex = 1`, `mutex = 1`, `read_count = 0` + the Writer and Reader `do { ... } while (true);` loops (highlighting `if (read_count == 1) wait(rw_mutex)` and `if (read_count == 0) signal(rw_mutex)`).',
-      ar: 'قسّم الحل إلى 3 أجزاء واضحة: (1) تجنّب الـ busy waiting بطابور الانتظار و `block()`/`wakeup(P)`؛ (2) تعريف القراء (قراءة متزامنة) والكتّاب (كاتب واحد حصريًا)؛ (3) المتغيرات `rw_mutex = 1` و `mutex = 1` و `read_count = 0` مع كود الـ Writer وكود الـ Reader (أول قارئ يقفل `rw_mutex` وآخر قارئ يفتحه).',
+      ar: 'قسّم الحل لـ 3 أجزاء: (1) بنتجنب الـ busy waiting بالـ waiting queue و `block()`/`wakeup(P)`. (2) الـ readers يقروا مع بعض، والـ writer لازم يبقى لوحده. (3) المتغيرات `rw_mutex = 1` و `mutex = 1` و `read_count = 0`، ومعاها كود الـ Writer وكود الـ Reader (أول reader بيقفل `rw_mutex` وآخر reader بيفتحه).',
     },
     takeaway: {
       en: 'Waiting queue (`block`/`wakeup`) · Multiple readers / 1 writer · `rw_mutex=1`, `mutex=1`, `read_count=0`.',
-      ar: 'طابور انتظار (`block`/`wakeup`) · قراء متعددون أو كاتب واحد · `rw_mutex=1` و `mutex=1` و `read_count=0`.',
+      ar: 'الـ waiting queue (`block`/`wakeup`) · كذا reader أو writer واحد · `rw_mutex=1` و `mutex=1` و `read_count=0`.',
     },
   },
   {
@@ -1022,15 +1022,15 @@ export const chapter5Questions: Question[] = [
     parts: [
       {
         id: 'cs-problem',
-        label: { en: 'What is the critical-section problem?', ar: 'ما هي مشكلة الـ critical section؟' },
+        label: { en: 'What is the critical-section problem?', ar: 'إيه هي مشكلة الـ critical section؟' },
       },
       {
         id: 'requirements',
-        label: { en: 'Three requirements a solution must satisfy', ar: 'الشروط الثلاثة التي يجب أن يحققها الحل' },
+        label: { en: 'Three requirements a solution must satisfy', ar: 'التلات شروط اللي أي حل لازم يحققهم' },
       },
       {
         id: 'dining',
-        label: { en: 'How Dining Philosophers problem is solved using semaphores', ar: 'كيف تُحل مسألة Dining Philosophers بالـ semaphores' },
+        label: { en: 'How Dining Philosophers problem is solved using semaphores', ar: 'إزاي بنحل الـ Dining Philosophers بالـ semaphores' },
         code: true,
       },
     ],
@@ -1041,21 +1041,21 @@ export const chapter5Questions: Question[] = [
         id: 'dpcs-problem',
         partId: 'cs-problem',
         required: true,
-        label: { en: 'Defines critical-section problem (shared data & exclusive protocol)', ar: 'تعريف مشكلة الـ critical section' },
+        label: { en: 'Defines critical-section problem (shared data & exclusive protocol)', ar: 'عرّف مشكلة الـ critical section' },
         anyOf: ['shared', 'protocol', 'entry', 'one process', 'no other'],
       },
       {
         id: 'dpcs-reqs',
         partId: 'requirements',
         required: true,
-        label: { en: 'Lists all 3 requirements: Mutual Exclusion, Progress, Bounded Waiting', ar: 'ذكر الشروط الثلاثة: Mutual Exclusion و Progress و Bounded Waiting' },
+        label: { en: 'Lists all 3 requirements: Mutual Exclusion, Progress, Bounded Waiting', ar: 'اكتب التلات شروط: Mutual Exclusion و Progress و Bounded Waiting' },
         allOf: [['mutual exclusion'], ['progress'], ['bounded waiting']],
       },
       {
         id: 'dpcs-dining',
         partId: 'dining',
         required: true,
-        label: { en: 'Dining Philosophers: chopstick[5]=1 with wait()/signal() on i and (i+1)%5', ar: 'حل الفلاسفة: `chopstick[5] = 1` مع `wait()` و `signal()`' },
+        label: { en: 'Dining Philosophers: chopstick[5]=1 with wait()/signal() on i and (i+1)%5', ar: 'حل الـ Dining Philosophers: `chopstick[5] = 1` مع `wait()` و `signal()`' },
         allOf: [['chopstick*'], ['wait'], ['signal']],
       },
     ],
@@ -1069,11 +1069,11 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Answer all three parts cleanly: (1) critical-section problem definition + `entry/critical/exit/remainder`; (2) Mutual Exclusion, Progress, and Bounded Waiting; (3) `semaphore chopstick[5]` initialized to `1` and Philosopher `i`’s `wait(chopstick[i])`, `wait(chopstick[(i+1)%5])`, eat, `signal` both, think — adding a one-line note on deadlock & its remedies.',
-      ar: 'قسّم الإجابة لثلاثة أجزاء مرتبة: (1) تعريف مشكلة الـ critical section؛ (2) الشروط الثلاثة (Mutual Exclusion و Progress و Bounded Waiting)؛ (3) كود Dining Philosophers بمصفوفة `semaphore chopstick[5]` بقيمة ابتدائية `1` و `wait`/`signal` على `i` و `(i + 1) % 5` مع ملاحظة سريعة حول الـ deadlock وحلوله.',
+      ar: 'قسّم الإجابة لـ 3 أجزاء: (1) عرّف مشكلة الـ critical section. (2) التلات شروط (Mutual Exclusion و Progress و Bounded Waiting). (3) كود الـ Dining Philosophers: `semaphore chopstick[5]` بتبدأ بـ `1`، و `wait`/`signal` على `i` و `(i + 1) % 5`، ومعاه جملة سريعة عن الـ deadlock وحلوله.',
     },
     takeaway: {
       en: 'CS problem + 3 requirements (ME, Progress, Bounded Waiting) + `chopstick[5] = 1` philosopher loop.',
-      ar: 'مشكلة الـ CS + الشروط الـ 3 + حل `chopstick[5] = 1` للفلاسفة.',
+      ar: 'مشكلة الـ CS + الشروط الـ 3 + حل `chopstick[5] = 1` للـ philosophers.',
     },
   },
   {
@@ -1094,7 +1094,7 @@ export const chapter5Questions: Question[] = [
       },
       {
         id: 'dining',
-        label: { en: 'How Dining Philosophers problem is solved using semaphores', ar: 'كيف تُحل مسألة Dining Philosophers بالـ semaphores' },
+        label: { en: 'How Dining Philosophers problem is solved using semaphores', ar: 'إزاي بنحل الـ Dining Philosophers بالـ semaphores' },
         code: true,
       },
     ],
@@ -1105,7 +1105,7 @@ export const chapter5Questions: Question[] = [
         id: 'dps-misuse',
         partId: 'problems',
         required: true,
-        label: { en: 'Incorrect use (signal…wait, wait…wait, omitting wait/signal)', ar: 'الاستخدام الخاطئ (`signal…wait` أو `wait…wait` أو النسيان)' },
+        label: { en: 'Incorrect use (signal…wait, wait…wait, omitting wait/signal)', ar: 'الاستخدام الغلط (`signal…wait` أو `wait…wait` أو نسيان واحدة)' },
         anyOf: ['incorrect', 'signal', 'wait', 'omit*'],
       },
       {
@@ -1119,14 +1119,14 @@ export const chapter5Questions: Question[] = [
         id: 'dps-prio',
         partId: 'problems',
         required: true,
-        label: { en: 'Priority Inversion', ar: 'مشكلة Priority Inversion' },
+        label: { en: 'Priority Inversion', ar: 'الـ Priority Inversion' },
         anyOf: ['priority inversion', 'lower priority', 'higher priority'],
       },
       {
         id: 'dps-dining',
         partId: 'dining',
         required: true,
-        label: { en: 'Dining Philosophers: chopstick[5]=1 with wait()/signal()', ar: 'حل الفلاسفة: `chopstick[5] = 1` مع `wait()` و `signal()`' },
+        label: { en: 'Dining Philosophers: chopstick[5]=1 with wait()/signal()', ar: 'حل الـ Dining Philosophers: `chopstick[5] = 1` مع `wait()` و `signal()`' },
         allOf: [['chopstick*'], ['wait'], ['signal']],
       },
     ],
@@ -1142,11 +1142,11 @@ export const chapter5Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'Follow the official two-part rubric: (1) list all four semaphore problems — incorrect use (`signal…wait`, `wait…wait`, omitting `wait`/`signal`), Deadlock (definition + `S`/`Q` example), Starvation, and Priority Inversion; (2) describe Dining Philosophers with `semaphore chopstick[5]` initialized to `1` and Philosopher `i`’s `wait`/`signal` code.',
-      ar: 'قسّم الحل لجزأين وفق نموذج الحل الرسمي (9 درجات): (1) مشاكل الـ semaphores الأربع (سوء الاستخدام، الـ Deadlock مع مثال `S`/`Q`، الـ Starvation، والـ Priority Inversion)؛ (2) وصف مسألة Dining Philosophers وحلها بمصفوفة `semaphore chopstick[5] = 1` وكود الفيلسوف `i`.',
+      ar: 'قسّم الحل لجزئين زي نموذج الحل الرسمي (9 درجات): (1) مشاكل الـ semaphores الأربعة (الاستخدام الغلط، الـ Deadlock بمثال `S`/`Q`، الـ Starvation، والـ Priority Inversion). (2) اشرح الـ Dining Philosophers وحلها بـ `semaphore chopstick[5] = 1` وكود الـ philosopher رقم `i`.',
     },
     takeaway: {
       en: '4 Semaphore problems (misuse, deadlock, starvation, priority inversion) + `chopstick[5] = 1` Dining Philosophers.',
-      ar: 'مشاكل الـ semaphores الـ 4 + حل `chopstick[5] = 1` لمسألة الفلاسفة.',
+      ar: 'مشاكل الـ semaphores الـ 4 + حل `chopstick[5] = 1` للـ philosophers.',
     },
   },
 ]

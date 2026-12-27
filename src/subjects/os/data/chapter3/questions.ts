@@ -34,7 +34,7 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The lecture lists exactly what the stack holds: “temporary data — function parameters, return addresses, local variables”. Global variables live in a different part of the process: the **data section**. So (d) is the one the stack does not contain.',
-      ar: 'المحاضرة بتحدد بالظبط محتويات الـ stack: البيانات المؤقتة (temporary data) زي الـ function parameters والـ return addresses والـ local variables. أما الـ global variables فبتتخزن في جزء تاني من الـ process وهو **الـ data section**. عشان كده (d) هي اللي مش موجودة في الـ stack.',
+      ar: 'المحاضرة بتحدد اللي جوه الـ stack: الـ temporary data زي الـ function parameters والـ return addresses والـ local variables. أما الـ global variables فمكانها **الـ data section**. عشان كده (d) هي اللي مش في الـ stack.',
     },
     optionNotes: {
       a: { en: 'On the stack.', ar: 'موجودة في الـ stack.' },
@@ -44,7 +44,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'Stack = parameters, return addresses, locals. Data = globals. Heap = run-time allocation. Text = code.',
-      ar: 'الـ Stack = parameters و return addresses و locals. الـ Data = global variables. الـ Heap = حجز وقت التشغيل. الـ Text = الكود.',
+      ar: 'الـ Stack = parameters و return addresses و locals. الـ Data = global variables. الـ Heap = memory بنحجزها وقت التشغيل. الـ Text = الكود.',
     },
   },
   {
@@ -78,7 +78,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'Identity (pid) → PCB. Temporary call data → stack.',
-      ar: 'الهوية (PID) مكانها الـ PCB، أما البيانات المؤقتة لاستدعاء الدوال فمكانها الـ stack.',
+      ar: 'الـ PID مكانه الـ PCB، أما الـ temporary data بتاعة الـ functions فمكانها الـ stack.',
     },
   },
   {
@@ -261,15 +261,15 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'False — the statement reverses the two definitions. A **program** is a **passive entity** stored on disk (an executable file), whereas a **process** is an **active entity** with a program counter specifying the next instruction and a set of associated resources.',
-      ar: 'غلط — الجملة عاكسة التعريفين بالظبط. **البرنامج (program)** هو كيان ساكن (**passive entity**) محفوظ كملف تنفيذي على القرص، بينما **العملية (process)** هي كيان نشط (**active entity**) محمّل في الذاكرة وله program counter وموارد.',
+      ar: 'غلط. الجملة عاكسة التعريفين بالظبط. الـ **program** هو **passive entity**: ملف executable محفوظ على الـ disk. والـ **process** هي **active entity**: محمّلة في الـ memory وليها program counter وموارد.',
     },
     optionNotes: {
-      true: { en: 'Reversed: program is passive and process is active.', ar: 'معكوسة: البرنامج هو الساكن والـ process هي النشطة.' },
+      true: { en: 'Reversed: program is passive and process is active.', ar: 'معكوسة: الـ program هو الـ passive والـ process هي الـ active.' },
       false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
     },
     takeaway: {
       en: 'Program = passive (on disk). Process = active (in memory, executing).',
-      ar: 'الـ Program = ساكن (passive على القرص)؛ الـ Process = نشط (active قيد التنفيذ).',
+      ar: 'الـ Program = passive (ملف على الـ disk)، والـ Process = active (شغّالة).',
     },
   },
   {
@@ -288,13 +288,13 @@ export const chapter3Questions: Question[] = [
       {
         id: 'state-new',
         required: true,
-        label: { en: 'New: process is being created', ar: 'New: العملية قيد الإنشاء' },
+        label: { en: 'New: process is being created', ar: 'الـ New: الـ process لسه بتتعمل' },
         allOf: [['new'], ['creat*', 'initial*']],
       },
       {
         id: 'state-ready',
         required: true,
-        label: { en: 'Ready: waiting to be assigned to a processor / CPU', ar: 'Ready: تنتظر تخصيص الـ CPU لها' },
+        label: { en: 'Ready: waiting to be assigned to a processor / CPU', ar: 'الـ Ready: مستنية الـ CPU' },
         allOf: [['ready'], ['processor', 'cpu', 'assigned', 'queue', 'scheduled']],
         forbid: [
           'ready waits for i o',
@@ -309,13 +309,13 @@ export const chapter3Questions: Question[] = [
       {
         id: 'state-running',
         required: true,
-        label: { en: 'Running: instructions are being executed on CPU', ar: 'Running: تعليمات العملية قيد التنفيذ' },
+        label: { en: 'Running: instructions are being executed on CPU', ar: 'الـ Running: الـ instructions بتاعتها بتتنفّذ' },
         allOf: [['running'], ['execut*', 'instruction*', 'using the cpu', 'on the cpu']],
       },
       {
         id: 'state-waiting',
         required: true,
-        label: { en: 'Waiting: waiting for an event (I/O completion or signal)', ar: 'Waiting: تنتظر حدثًا مثل اكتمال I/O أو إشارة' },
+        label: { en: 'Waiting: waiting for an event (I/O completion or signal)', ar: 'الـ Waiting: مستنية حدث زي I/O يخلص أو signal' },
         allOf: [['waiting', 'blocked'], ['event*', 'i o', 'signal*', 'block*', 'occur*']],
         forbid: [
           'waiting state waits for cpu',
@@ -329,7 +329,7 @@ export const chapter3Questions: Question[] = [
       {
         id: 'state-terminated',
         required: true,
-        label: { en: 'Terminated: process has finished execution', ar: 'Terminated: أنهت العملية تنفيذها' },
+        label: { en: 'Terminated: process has finished execution', ar: 'الـ Terminated: الـ process خلصت' },
         allOf: [['terminated'], ['finish*', 'complet*', 'exit*', 'end*']],
       },
     ],
@@ -345,11 +345,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Write five crisp bullets — one for each state in exact lifecycle order: **New** (being created), **Ready** (waiting to be assigned to a processor), **Running** (instructions are being executed), **Waiting** (waiting for some event such as I/O completion or a signal), and **Terminated** (has finished execution). Mentioning the key transitions (`admitted`, `scheduler dispatch`, `interrupt`, `I/O or event wait`, `I/O or event completion`, `exit`) completes a full-mark answer.',
-      ar: 'اكتب 5 نقاط قصيرة وواضحة بالترتيب: **New** (قيد الإنشاء)، **Ready** (مستنية تتخصص لها CPU)، **Running** (تعليماتها بتتنفّذ على الـ CPU)، **Waiting** (مستنية حدث زي انتهاء I/O أو signal)، و**Terminated** (خلصت تنفيذ). ولو رسمت أو ذكرت الأسهم بينها يبقى حل مثالي للدرجة الكاملة.',
+      ar: 'اكتب 5 نقط قصيرة بالترتيب: **New** (لسه بتتعمل)، **Ready** (مستنية الـ CPU)، **Running** (الـ instructions بتتنفّذ على الـ CPU)، **Waiting** (مستنية حدث زي I/O يخلص أو signal)، و **Terminated** (خلصت). ولو رسمت الأسهم بينهم يبقى حل مثالي للدرجة الكاملة.',
     },
     takeaway: {
       en: 'Five states: New (creating) · Ready (needs CPU) · Running (executing) · Waiting (needs event) · Terminated (finished).',
-      ar: 'الخمس حالات: New (تُنشأ) · Ready (تنتظر CPU) · Running (تعمل) · Waiting (تنتظر حدث) · Terminated (انتهت).',
+      ar: 'الخمس states: New (بتتعمل) · Ready (مستنية الـ CPU) · Running (شغّالة) · Waiting (مستنية حدث) · Terminated (خلصت).',
     },
   },
 
@@ -383,7 +383,7 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The short-term scheduler is invoked **very frequently (milliseconds) — must be fast**; the long-term scheduler **very infrequently (seconds, minutes) — may be slow**. Frequency of execution is the primary distinction: (c). Both schedule the same processes; they differ in which decision they make and how often.',
-      ar: 'الـ short-term scheduler بيشتغل **كتير جدًا (كل milliseconds) ولازم يكون سريع**، بينما الـ long-term scheduler بيشتغل **نادرًا (كل ثواني أو دقايق) وممكن يكون بطيء**. يبقى الفرق الأساسي بينهم هو معدل تكرار التشغيل (frequency of execution): الاختيار (c).',
+      ar: 'الـ short-term scheduler بيشتغل **كتير جدًا (كل كام millisecond) ولازم يكون سريع**، والـ long-term scheduler بيشتغل **قليل (كل ثواني أو دقايق) وممكن يكون بطيء**. يبقى الفرق الأساسي هو بيشتغلوا كل قد إيه (frequency of execution): الاختيار (c).',
     },
     optionNotes: {
       a: { en: 'Not the defining difference.', ar: 'مش ده الفرق الأساسي.' },
@@ -393,7 +393,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'Short-term: ms, must be fast. Long-term: s–min, may be slow, controls the degree of multiprogramming.',
-      ar: 'الـ Short-term سريع جدًا (ms)؛ والـ Long-term نادر وبطيء (ثواني–دقايق) وبيتحكم في الـ degree of multiprogramming.',
+      ar: 'الـ Short-term سريع جدًا (ms)، والـ Long-term قليل وبطيء (ثواني–دقايق) وبيتحكم في الـ degree of multiprogramming.',
     },
   },
   {
@@ -585,7 +585,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'All CPU-bound: ready queue full, device queues empty, devices idle — the system is unbalanced.',
-      ar: 'لو كلهم CPU-bound: الـ ready queue مليانة، والـ device queues فاضية، والأجهزة عاطلة — النظام غير متوازن.',
+      ar: 'لو كلهم CPU-bound: الـ ready queue مليانة، والـ device queues فاضية، وأجهزة الـ I/O قاعدة من غير شغل، فالنظام مش متوازن.',
     },
   },
   {
@@ -698,7 +698,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'Context switch = save old state to its PCB, load new state from its PCB. Pure overhead.',
-      ar: 'الـ context switch = حفظ حالة القديمة في الـ PCB وتحميل الجديدة من الـ PCB — وده وقت overhead صافي.',
+      ar: 'الـ context switch = نحفظ حالة القديمة في الـ PCB ونحمّل حالة الجديدة من الـ PCB بتاعها، والوقت ده كله overhead.',
     },
   },
   {
@@ -726,7 +726,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'Context switch = process switch = task switch.',
-      ar: 'التلات مصطلحات مترادفة: context switch = process switch = task switch.',
+      ar: 'التلات أسماء لنفس الحاجة: context switch = process switch = task switch.',
     },
   },
   {
@@ -747,7 +747,7 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'True. In the queueing diagram, **time slice (quantum) expired** is one of the standard events that removes a running process from the CPU (via a timer interrupt) and places it back at the tail of the ready queue.',
-      ar: 'صح. في مخطط طوابير الجدولة (queueing diagram)، انتهاء الـ **time slice / quantum** هو أحد الأسباب الرئيسية لسحب الـ process من على الـ CPU (بواسطة timer interrupt) وإرجاعها للـ ready queue.',
+      ar: 'صح. في الـ queueing diagram، لما الـ **time slice / quantum** يخلص ده من الأسباب الأساسية إن الـ process تسيب الـ CPU (بـ timer interrupt) وترجع للـ ready queue.',
     },
     optionNotes: {
       true: { en: 'Correct (official key: T).', ar: 'صح (الإجابة الرسمية: T).' },
@@ -755,7 +755,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'Four paths off the CPU: I/O request · time slice (quantum) expired · fork a child · wait for an interrupt.',
-      ar: 'أسباب خروج العملية من الـ CPU: طلب I/O · انتهاء الـ quantum · إنشاء ابن (fork) · انتظار interrupt.',
+      ar: 'الـ process بتسيب الـ CPU بسبب: طلب I/O · الـ quantum خلص · عملت child (fork) · مستنية interrupt.',
     },
   },
   {
@@ -776,7 +776,7 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'False. The **job queue** contains **all processes in the system**. The **ready queue** holds only the subset of processes residing in main memory that are **ready and waiting to execute** (processes waiting for I/O sit in device queues, not the ready queue).',
-      ar: 'غلط. الطابور اللي بيضم **كل العمليات في النظام** هو **الـ job queue**. أما **الـ ready queue** ففيه بس العمليات الموجودة في الـ main memory وجاهزة ومستنية الـ CPU (ومش فيه العمليات اللي واقفة في الـ device queues).',
+      ar: 'غلط. الـ queue اللي فيها **كل الـ processes في النظام** هي **الـ job queue**. أما **الـ ready queue** ففيها بس اللي في الـ main memory وجاهزة ومستنية الـ CPU (واللي واقفة في الـ device queues مش فيها).',
     },
     optionNotes: {
       true: { en: 'That describes the job queue, not the ready queue.', ar: 'ده وصف الـ job queue مش الـ ready queue.' },
@@ -784,7 +784,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'Job queue = ALL processes. Ready queue = in RAM and ready for CPU. Device queues = waiting for I/O.',
-      ar: 'Job queue = كل العمليات · Ready queue = في الرام وجاهزة للـ CPU · Device queues = منتظرة I/O.',
+      ar: 'الـ Job queue = كل الـ processes · الـ Ready queue = في الـ RAM ومستنية الـ CPU · الـ Device queues = مستنية I/O.',
     },
   },
   {
@@ -802,15 +802,15 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. The **long-term scheduler** controls the degree of multiprogramming (how many processes are admitted into memory), and the medium-term scheduler can decrease it via swapping. The **short-term scheduler** only selects which already-resident ready process gets the CPU next.',
-      ar: 'غلط. اللي بيتحكم في الـ **degree of multiprogramming** هو **الـ long-term scheduler** (والـ medium-term يقدر يقللها بالـ swapping). أما الـ **short-term scheduler** فدوره فقط يختار مين من الـ ready queue ياخد الـ CPU دلوقتي.',
+      ar: 'غلط. اللي بيتحكم في الـ **degree of multiprogramming** هو **الـ long-term scheduler** (والـ medium-term يقدر يقللها بالـ swapping). أما الـ **short-term scheduler** فبيختار بس مين من الـ ready queue ياخد الـ CPU دلوقتي.',
     },
     optionNotes: {
-      true: { en: 'Short-term allocates CPU; it does not control how many processes are in memory.', ar: 'الـ short-term بيخصّص الـ CPU بس، مش بيتحكم في عدد العمليات في الذاكرة.' },
+      true: { en: 'Short-term allocates CPU; it does not control how many processes are in memory.', ar: 'الـ short-term بيدّي الـ CPU بس، ومش بيتحكم في عدد الـ processes اللي في الـ memory.' },
       false: { en: 'Correct: the long-term scheduler controls the degree of multiprogramming.', ar: 'صح: الـ long-term scheduler هو اللي بيتحكم في درجة الـ multiprogramming.' },
     },
     takeaway: {
       en: 'Degree of multiprogramming → Long-term (admits) & Medium-term (swaps out); NEVER Short-term.',
-      ar: 'درجة الـ multiprogramming مسؤولية الـ Long-term (إدخال) والـ Medium-term (إخراج)، مش الـ Short-term أبدًا.',
+      ar: 'الـ degree of multiprogramming مسؤولية الـ Long-term (بيدخّل) والـ Medium-term (بيطلّع)، مش الـ Short-term.',
     },
   },
   {
@@ -828,7 +828,7 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False — that describes the **long-term scheduler**, not the short-term scheduler. The **short-term scheduler** is invoked **very frequently (milliseconds)** — whenever a running process requests I/O, its time slice expires, or it terminates — and must therefore be very fast.',
-      ar: 'غلط — الجملة دي بتوصف **الـ long-term scheduler** مش الـ short-term. **الـ short-term scheduler** بيتم استدعاؤه **بشكل متكرر جدًا (كل milliseconds)** مع كل طلب I/O أو انتهاء time slice أو انتهاء عملية، ولذلك لازم يكون سريع جدًا.',
+      ar: 'غلط. الجملة دي بتوصف **الـ long-term scheduler** مش الـ short-term. **الـ short-term scheduler** بيشتغل **كتير جدًا (كل كام millisecond)**: مع كل طلب I/O أو time slice خلص أو process خلصت، عشان كده لازم يكون سريع جدًا.',
     },
     optionNotes: {
       true: { en: 'That is the long-term scheduler (invoked rarely when a process leaves).', ar: 'ده الـ long-term scheduler مش الـ short-term.' },
@@ -836,7 +836,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'Only when a process leaves = Long-term (True). Short-term = False (runs every few ms).',
-      ar: 'يعمل فقط عند خروج عملية = Long-term (صح)، أما Short-term فغلط لأنه يعمل كل milliseconds.',
+      ar: 'بيشتغل لما process تخرج بس = Long-term. أما الـ Short-term فبيشتغل كل كام millisecond.',
     },
   },
   {
@@ -854,15 +854,15 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. Context-switch time is **pure overhead** because while the kernel is saving one PCB and reloading another, no user process instructions are executing — the system does **no useful work while switching**.',
-      ar: 'صح. زمن الـ context switch هو **overhead خالص (pure overhead)**؛ لأن أثناء حفظ الـ PCB القديم وتحميل الجديد، النظام مش بينفّذ أي شغل مفيد للعمليات.',
+      ar: 'صح. وقت الـ context switch هو **pure overhead**، لأن وإحنا بنحفظ الـ PCB القديم ونحمّل الجديد النظام مش بيعمل أي شغل مفيد.',
     },
     optionNotes: {
-      true: { en: 'Correct: verbatim definition of context-switch overhead.', ar: 'صح: ده تعريف تكلفة الـ context switch نصًا.' },
-      false: { en: 'No user instructions execute during the switch itself.', ar: 'لا يتم تنفيذ أي عمل مفيد أثناء عملية التبديل نفسها.' },
+      true: { en: 'Correct: verbatim definition of context-switch overhead.', ar: 'صح: دي الجملة بالنص.' },
+      false: { en: 'No user instructions execute during the switch itself.', ar: 'مفيش أي شغل مفيد بيحصل وقت التبديل نفسه.' },
     },
     takeaway: {
       en: 'Context-switch time = pure overhead (no useful work while switching).',
-      ar: 'زمن الـ context switch = pure overhead (لا يُنجَز عمل مفيد أثناء التبديل).',
+      ar: 'وقت الـ context switch = pure overhead (مفيش شغل مفيد وقتها).',
     },
   },
   {
@@ -881,7 +881,7 @@ export const chapter3Questions: Question[] = [
       {
         id: 'cs-save',
         required: true,
-        label: { en: 'Save state of the currently running / old process', ar: 'حفظ حالة العملية الحالية/القديمة' },
+        label: { en: 'Save state of the currently running / old process', ar: 'احفظ حالة الـ process القديمة' },
         allOf: [
           ['sav*', 'stor*'],
           ['state', 'context', 'pcb'],
@@ -890,7 +890,7 @@ export const chapter3Questions: Question[] = [
       {
         id: 'cs-restore',
         required: true,
-        label: { en: 'Restore / reload saved state of the next scheduled process', ar: 'استعادة/تحميل حالة العملية التالية' },
+        label: { en: 'Restore / reload saved state of the next scheduled process', ar: 'حمّل حالة الـ process اللي هتشتغل بعدها' },
         allOf: [
           ['restor*', 'reload*', 'load*'],
           ['next', 'new', 'scheduled', 'pcb', 'state', 'context'],
@@ -899,12 +899,12 @@ export const chapter3Questions: Question[] = [
       {
         id: 'cs-state-contents',
         required: true,
-        label: { en: 'Includes CPU registers (plus program counter / memory allocation)', ar: 'يشمل الـ CPU registers (مع الـ program counter / memory allocation)' },
+        label: { en: 'Includes CPU registers (plus program counter / memory allocation)', ar: 'الحالة فيها الـ CPU registers (ومعاها الـ program counter / memory allocation)' },
         anyOf: ['register*', 'program counter', 'pc', 'memory allocation', 'pcb'],
       },
       {
         id: 'cs-arch-ops',
-        label: { en: 'Architecture-specific actions (e.g., flushing data/instruction caches)', ar: 'إجراءات معتمدة على المعمارية (مثل تفريغ data/instruction caches)' },
+        label: { en: 'Architecture-specific actions (e.g., flushing data/instruction caches)', ar: 'خطوات حسب الـ architecture (زي flush للـ data/instruction caches)' },
         anyOf: ['flush*', 'cache*', 'architecture*'],
       },
     ],
@@ -921,12 +921,12 @@ export const chapter3Questions: Question[] = [
     ],
     answerStatus: 'official-key',
     explanation: {
-      en: 'Follow the official three-sentence structure: (1) **Save** the state of the currently running process (in its PCB), (2) **Restore / reload** the saved state of the process scheduled to run next, and (3) specify what saving state includes (**CPU registers**, **program counter**, and **memory allocation**) plus **architecture-specific operations** such as **flushing data and instruction caches**.',
-      ar: 'اكتب الإجابة في 3 نقاط سريعة ومباشرة وفق نموذج الحل الرسمي: (1) **حفظ (save)** حالة العملية الجارية حاليًا داخل الـ PCB، (2) **استعادة (restore/reload)** حالة العملية المجدولة للتشغيل التالي، (3) توضيح أن حفظ الحالة يشمل قيم كل الـ **CPU registers** والـ **program counter** ومعلومات الـ **memory allocation**، مع تنفيذ عمليات خاصة بالمعمارية مثل **flushing data and instruction caches**.',
+      en: 'Follow the official three-sentence structure: (1) **Save** the state of the currently running process (in its PCB), (2) **Restore / reload** the saved state of the process scheduled to run next, and (3) specify what saving state includes (the official key names the **CPU registers** and **memory allocation**; adding the **program counter** is correct too) plus **architecture-specific operations** such as **flushing data and instruction caches**.',
+      ar: 'اكتب الإجابة في 3 نقط زي نموذج الحل الرسمي: (1) **save**: احفظ حالة الـ process اللي شغّالة في الـ PCB بتاعها. (2) **restore/reload**: حمّل حالة الـ process اللي هتشتغل بعدها. (3) الحالة دي فيها قيم كل الـ **CPU registers** ومعلومات الـ **memory allocation** (دول اللي في الإجابة الرسمية، ولو زوّدت الـ **program counter** صح برضه)، ومعاها خطوات حسب الـ architecture زي **flushing data and instruction caches**.',
     },
     takeaway: {
       en: 'Context switch actions: Save old state (registers, PC, memory allocation) → Restore next state → Architecture-specific ops (flush caches).',
-      ar: 'خطوات الـ context switch: حفظ حالة القديمة (registers، PC، memory allocation) ← استعادة الجديدة ← تفريغ الـ caches.',
+      ar: 'خطوات الـ context switch: احفظ القديمة (registers، PC، memory allocation) ← حمّل الجديدة ← اعمل flush للـ caches.',
     },
   },
   {
@@ -942,15 +942,15 @@ export const chapter3Questions: Question[] = [
     parts: [
       {
         id: 'short',
-        label: { en: 'Short-term scheduling', ar: 'جدولة Short-term' },
+        label: { en: 'Short-term scheduling', ar: 'الـ Short-term scheduling' },
       },
       {
         id: 'medium',
-        label: { en: 'Medium-term scheduling', ar: 'جدولة Medium-term' },
+        label: { en: 'Medium-term scheduling', ar: 'الـ Medium-term scheduling' },
       },
       {
         id: 'long',
-        label: { en: 'Long-term scheduling', ar: 'جدولة Long-term' },
+        label: { en: 'Long-term scheduling', ar: 'الـ Long-term scheduling' },
       },
     ],
     modelAnswer:
@@ -960,7 +960,7 @@ export const chapter3Questions: Question[] = [
         id: 'sched-short',
         partId: 'short',
         required: true,
-        label: { en: 'Short-term: selects from ready queue / allocates CPU; very frequent (ms), fast', ar: 'Short-term: يختار من الـ ready queue للـ CPU؛ سريع جدًا (ms)' },
+        label: { en: 'Short-term: selects from ready queue / allocates CPU; very frequent (ms), fast', ar: 'الـ Short-term: بيختار من الـ ready queue مين ياخد الـ CPU، وسريع جدًا (ms)' },
         anyOf: ['ready queue', 'cpu', 'millisecond*', 'ms', 'frequent*', 'fast', 'next'],
         forbid: ['short term controls*', 'short term scheduler controls*'],
       },
@@ -968,19 +968,19 @@ export const chapter3Questions: Question[] = [
         id: 'sched-medium',
         partId: 'medium',
         required: true,
-        label: { en: 'Medium-term: swaps processes out of memory and back in (decreases degree)', ar: 'Medium-term: يعمل swapping بين الذاكرة والقرص لتقليل الضغط' },
+        label: { en: 'Medium-term: swaps processes out of memory and back in (decreases degree)', ar: 'الـ Medium-term: بيعمل swapping بين الـ memory والـ disk عشان يخفّف الضغط' },
         anyOf: ['swap*', 'remov*', 'disk', 'suspend*', 'partially executed', 'decrease*'],
       },
       {
         id: 'sched-long',
         partId: 'long',
         required: true,
-        label: { en: 'Long-term: admits to ready queue; controls degree of multiprogramming / process mix; infrequent', ar: 'Long-term: يدخل العمليات للـ ready queue ويتحكم في درجة تعدد البرمجة والخليط؛ نادر التشغيل' },
+        label: { en: 'Long-term: admits to ready queue; controls degree of multiprogramming / process mix; infrequent', ar: 'الـ Long-term: بيدخّل الـ processes للـ ready queue وبيتحكم في الـ degree of multiprogramming والـ process mix، وبيشتغل قليل' },
         anyOf: ['degree', 'multiprogramming', 'mix', 'infrequent*', 'slow', 'second*', 'minute*', 'admit*', 'job'],
       },
       {
         id: 'sched-freq',
-        label: { en: 'Execution-frequency contrast (ms vs seconds/minutes or fast vs slow)', ar: 'المقارنة في معدل التكرار والسرعة' },
+        label: { en: 'Execution-frequency contrast (ms vs seconds/minutes or fast vs slow)', ar: 'قارن بيشتغلوا كل قد إيه وسرعتهم' },
         anyOf: ['millisecond*', 'ms', 'fast', 'slow', 'frequent*', 'infrequent*', 'second*', 'minute*'],
       },
     ],
@@ -994,11 +994,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Compare all three along **what it selects**, **how often it runs**, and **degree of multiprogramming**: **Short-term** picks a ready process for the CPU every few milliseconds (must be fast); **Medium-term** swaps partially executed processes out to disk and back in to reduce the degree of multiprogramming; **Long-term** brings jobs into the ready queue every seconds/minutes (may be slow), controlling the degree of multiprogramming and balancing I/O-bound vs CPU-bound processes.',
-      ar: 'قارن التلاتة في 3 نقاط مرتبة (الوظيفة + معدل التكرار + الأثر على الـ degree): **Short-term** يختار من الـ ready queue للـ CPU كل milliseconds ولازم يكون سريع؛ **Medium-term** يخرج العمليات للقرص ويرجعها (swap out/in) لتقليل الـ degree of multiprogramming؛ **Long-term** يدخل العمليات للـ ready queue كل ثواني/دقايق ويتحكم في الـ degree of multiprogramming وتوازن I/O-bound مع CPU-bound.',
+      ar: 'قارن التلاتة (بيعمل إيه + كل قد إيه + تأثيره على الـ degree): **Short-term** بيختار من الـ ready queue مين ياخد الـ CPU كل كام millisecond ولازم يكون سريع. **Medium-term** بيطلّع processes للـ disk ويرجّعها (swap out/in) عشان يقلل الـ degree of multiprogramming. **Long-term** بيدخّل processes للـ ready queue كل ثواني/دقايق، وبيتحكم في الـ degree of multiprogramming وفي التوازن بين الـ I/O-bound والـ CPU-bound.',
     },
     takeaway: {
       en: 'Short-term (ms, ready→CPU) · Medium-term (swapping out/in) · Long-term (s–min, controls degree & mix).',
-      ar: 'Short-term (ms للـ CPU) · Medium-term (swapping) · Long-term (ثواني–دقايق للـ degree والخليط).',
+      ar: 'الـ Short-term (ms للـ CPU) · الـ Medium-term (swapping) · الـ Long-term (ثواني–دقايق للـ degree والـ process mix).',
     },
   },
 
@@ -1027,11 +1027,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'A process ends **normally** when it executes its last statement and calls **exit()**; a **parent may terminate (abort()) its children** — e.g. when a child exceeds its allocated resources. A process that hits a **fatal error** is also terminated by the OS (an *abnormal* end — Chapter 2’s program-execution service ends a program “normally or abnormally”). All three: (d).',
-      ar: 'الـ process ممكن تنتهي **بشكل طبيعي** لما تخلّص آخر سطر وتنادي `exit()`؛ **والأب ممكن ينهي أبناءه** بـ `abort()` (مثلًا لو الابن تجاوز الموارد المسموحة له)؛ وكمان لو حصل **fatal error** فالـ OS بينهيها بشكل غير طبيعي (abnormal termination). يبقى التلاتة صح: الاختيار (d).',
+      ar: 'الـ process ممكن تخلص **عادي** لما توصل لآخر سطر وتنادي `exit()`. **والـ parent ممكن ينهي الـ children بتوعه** بـ `abort()` (مثلًا لو الـ child عدّى الموارد المسموحة له). وكمان لو حصل **fatal error** الـ OS بينهيها (abnormal termination). يبقى التلاتة صح: الاختيار (d).',
     },
     takeaway: {
       en: 'Normal exit() · fatal error · killed by another process (parent abort(), cascading termination).',
-      ar: 'أسباب الإنهاء: `exit()` طبيعي، أو fatal error، أو إنهاء من process تانية (زي `abort()` من الأب).',
+      ar: 'الـ process بتخلص بـ: `exit()` عادي، أو fatal error، أو process تانية نهتها (زي `abort()` من الـ parent).',
     },
   },
   {
@@ -1048,19 +1048,19 @@ export const chapter3Questions: Question[] = [
     parts: [
       {
         id: 'execution',
-        label: { en: 'Options of execution', ar: 'خيارات التنفيذ' },
+        label: { en: 'Options of execution', ar: 'الـ execution options' },
       },
       {
         id: 'resources',
-        label: { en: 'Options of resource sharing', ar: 'خيارات مشاركة الموارد' },
+        label: { en: 'Options of resource sharing', ar: 'الـ resource sharing options' },
       },
       {
         id: 'reasons',
-        label: { en: 'Reasons a parent terminates its child process', ar: 'أسباب إنهاء الأب للعملية الابنة' },
+        label: { en: 'Reasons a parent terminates its child process', ar: 'ليه الـ parent ينهي الـ child' },
       },
       {
         id: 'termination',
-        label: { en: 'Possible options of process termination', ar: 'خيارات إنهاء العملية' },
+        label: { en: 'Possible options of process termination', ar: 'الـ termination options' },
       },
     ],
     modelAnswer:
@@ -1070,21 +1070,21 @@ export const chapter3Questions: Question[] = [
         id: 'exec-concurrent',
         partId: 'execution',
         required: true,
-        label: { en: 'Execution: parent and children execute concurrently', ar: 'التنفيذ: الأب والأبناء يعملون بالتوازي (concurrently)' },
+        label: { en: 'Execution: parent and children execute concurrently', ar: 'الـ execution: الـ parent والـ children يشتغلوا مع بعض (concurrently)' },
         anyOf: ['concurrent*', 'parallel', 'same time', 'together'],
       },
       {
         id: 'exec-wait',
         partId: 'execution',
         required: true,
-        label: { en: 'Execution: parent waits until children terminate', ar: 'التنفيذ: الأب ينتظر انتهاء الأبناء' },
+        label: { en: 'Execution: parent waits until children terminate', ar: 'الـ execution: الـ parent يستنى الـ children يخلصوا' },
         anyOf: ['wait*'],
       },
       {
         id: 'res-all-subset-none',
         partId: 'resources',
         required: true,
-        label: { en: 'Resource sharing: all, subset, or no resources', ar: 'الموارد: مشاركة الكل، جزء (subset)، أو لا شيء' },
+        label: { en: 'Resource sharing: all, subset, or no resources', ar: 'الموارد: يشاركوا كله، أو جزء (subset)، أو ولا حاجة' },
         allOf: [
           ['all'],
           ['subset', 'part*', 'some'],
@@ -1095,7 +1095,7 @@ export const chapter3Questions: Question[] = [
         id: 'term-reasons',
         partId: 'reasons',
         required: true,
-        label: { en: 'Reasons parent terminates child (exceeded resources / task not required / parent exiting)', ar: 'أسباب إنهاء الأب للابن (تجاوز الموارد / المهمة غير مطلوبة / خروج الأب)' },
+        label: { en: 'Reasons parent terminates child (exceeded resources / task not required / parent exiting)', ar: 'أسباب إنهاء الـ child (عدّى الموارد / الـ task مابقتش مطلوبة / الـ parent خارج)' },
         allOf: [
           ['exceed*', 'limit*', 'allocated'],
           ['no longer', 'not required', 'unneeded', 'not needed', 'parent'],
@@ -1105,7 +1105,7 @@ export const chapter3Questions: Question[] = [
         id: 'term-cascading',
         partId: 'termination',
         required: true,
-        label: { en: 'Termination options: cascading termination (children terminated if parent exits)', ar: 'خيارات الإنهاء: الـ cascading termination عند خروج الأب' },
+        label: { en: 'Termination options: cascading termination (children terminated if parent exits)', ar: 'الـ termination: الـ cascading termination لما الـ parent يخرج' },
         anyOf: ['cascad*', 'not allow*', 'all children', 'must also'],
       },
     ],
@@ -1122,11 +1122,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'Answer all four sub-questions as four short numbered lists matching the official key: **(1) Execution (2):** concurrent vs parent waits; **(2) Resource sharing (3):** all, subset, or none; **(3) Parent terminates child (3):** child exceeded allocated resources, assigned task no longer required, or parent is exiting; **(4) Termination options:** some OSes forbid a child to continue after its parent exits, forcing **cascading termination** of all children.',
-      ar: 'قسّم الحل لأربع قوائم قصيرة ومباشرة حسب نموذج الحل الرسمي (8 درجات): **(1) خيارات التنفيذ (2):** يعملان بالتوازي (concurrently) أو الأب ينتظر (waits). **(2) مشاركة الموارد (3):** الكل (all)، أو جزء (subset)، أو لا شيء (no resources). **(3) أسباب إنهاء الأب للابن (3):** تجاوز الموارد المخصصة، أو انتفاء الحاجة للمهمة، أو خروج الأب. **(4) خيارات الإنهاء:** بعض الأنظمة لا تسمح للابن بالاستمرار بعد خروج الأب فتُنهي كل الأبناء (**cascading termination**).',
+      ar: 'قسّم الحل لـ 4 قوايم قصيرة زي نموذج الحل الرسمي (8 درجات): **(1) الـ execution (2):** يشتغلوا مع بعض (concurrently)، أو الـ parent يستنى (waits). **(2) الـ resource sharing (3):** كله (all)، أو جزء (subset)، أو ولا حاجة (no resources). **(3) ليه الـ parent ينهي الـ child (3):** عدّى الموارد بتاعته، أو الـ task مابقتش مطلوبة، أو الـ parent نفسه خارج. **(4) الـ termination:** في بعض الأنظمة الـ child ماينفعش يكمّل بعد ما الـ parent يخرج، فكل الـ children بيتنهوا (**cascading termination**).',
     },
     takeaway: {
       en: '2 Execution (concurrent / wait) · 3 Resources (all / subset / none) · 3 Abort reasons (exceeded / unneeded / parent exiting) · Cascading termination.',
-      ar: '2 تنفيذ (توازي/انتظار) · 3 موارد (كل/جزء/لا شيء) · 3 أسباب إنهاء (تجاوز موارد/مهمة انتهت/خروج الأب) · Cascading termination.',
+      ar: '2 execution (مع بعض/يستنى) · 3 موارد (كله/جزء/ولا حاجة) · 3 أسباب إنهاء (عدّى الموارد/الـ task مش مطلوبة/الـ parent خارج) · Cascading termination.',
     },
   },
 
@@ -1183,7 +1183,7 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. “If P and Q wish to communicate, they need to: **establish a communication link** between them, exchange messages via send/receive.”',
-      ar: 'صح. عشان أي اتنين processes (زي P و Q) يتواصلوا في موديل الـ message passing، لازم أولًا **ينشئوا communication link بينهم**، وبعدين يتبادلوا الرسايل عبر `send` و `receive`.',
+      ar: 'صح. عشان اتنين processes (زي P و Q) يتواصلوا بالـ message passing، لازم الأول **يعملوا communication link بينهم**، وبعدين يبعتوا لبعض بـ `send` و `receive`.',
     },
     optionNotes: {
       true: { en: 'Correct.', ar: 'صح.' },
@@ -1191,7 +1191,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'Message passing = establish a link, then send/receive.',
-      ar: 'الـ message passing = إنشاء communication link أولًا، ثم تبادل الرسايل بـ `send` و `receive`.',
+      ar: 'الـ message passing = نعمل communication link الأول، وبعدين `send` و `receive`.',
     },
   },
   {
@@ -1212,15 +1212,15 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'False. A **cooperating process** is defined as one that can **affect or be affected by** other processes executing in the system (including sharing data). Simply creating child processes does not make a process cooperating if they do not share data or affect one another.',
-      ar: 'غلط. تعريف **الـ cooperating process** هو العملية التي يمكنها **التأثير أو التأثر** بعمليات أخرى في النظام (بما في ذلك مشاركة البيانات). مجرد وجود أبناء (child processes) لا يجعل العملية cooperating ما لم يتشاركوا بيانات أو يؤثروا في بعضهم.',
+      ar: 'غلط. الـ **cooperating process** هي process ممكن **تأثّر أو تتأثر** بـ processes تانية (ومنها إنهم يشاركوا data). إن الـ process عندها children مش كفاية: لازم يكونوا بيشاركوا data أو بيأثّروا في بعض.',
     },
     optionNotes: {
-      true: { en: 'Having child processes is not the definition of cooperating.', ar: 'مجرد إنشاء أبناء ليس تعريف الـ cooperating process.' },
+      true: { en: 'Having child processes is not the definition of cooperating.', ar: 'إنها تعمل children مش هو تعريف الـ cooperating process.' },
       false: { en: 'Correct (official key: F).', ar: 'صح (الإجابة الرسمية: F).' },
     },
     takeaway: {
       en: 'Cooperating = can affect or be affected by other processes (sharing data) — NOT merely having children.',
-      ar: 'Cooperating = تؤثر أو تتأثر بعمليات أخرى (مشاركة بيانات)، وليس مجرد وجود أبناء.',
+      ar: 'الـ Cooperating = بتأثّر أو بتتأثر بغيرها (بتشارك data)، مش مجرد إن عندها children.',
     },
   },
   {
@@ -1254,7 +1254,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'Indirect: send(A, msg) / receive(A, msg) — A is a mailbox.',
-      ar: 'في الـ indirect: `send(A, msg)` و `receive(A, msg)` حيث A هو الـ mailbox.',
+      ar: 'في الـ indirect: `send(A, msg)` و `receive(A, msg)`، والـ A هو الـ mailbox.',
     },
   },
   {
@@ -1278,7 +1278,7 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Properties of a direct link: established automatically; “a link is associated with **exactly one pair** of communicating processes”; “between each pair there exists **exactly one link**”. So (b). Options (a) and (c) describe **indirect** communication (a link may be associated with many processes; a pair may share several links).',
-      ar: 'خصائص الـ direct link: بيتنشئ تلقائيًا، وبيرتبط بـ **زوج واحد بالظبط (اتنين processes)**، وبين كل زوج فيه **link واحد بس**. يبقى الإجابة (b). أما (a) و (c) فبتوصف **الـ indirect communication** (حيث الـ link ممكن يربط أكتر من process والزوج ممكن يشارك أكتر من link).',
+      ar: 'خصائص الـ direct link: بيتعمل لوحده، وبيربط **اتنين processes بالظبط**، وبين كل اتنين فيه **link واحد بس**. يبقى الإجابة (b). أما (a) و (c) فدول وصف **الـ indirect communication** (الـ link ممكن يربط أكتر من process، والاتنين ممكن يبقى بينهم أكتر من link).',
     },
     optionNotes: {
       a: { en: 'Indirect property.', ar: 'دي خاصية الـ indirect.' },
@@ -1315,13 +1315,13 @@ export const chapter3Questions: Question[] = [
     ],
     answerStatus: 'independently-verified',
     explanation: {
-      en: '**zero capacity — 0 messages; sender must wait for receiver (rendezvous)**. The queue cannot hold even one message, so the sender blocks until the receiver takes it: (b). Option (a) is bounded capacity; option (c) describes unbounded capacity (“sender never waits”).',
-      ar: 'في **الـ zero capacity**، السعة صفر رسايل والـ queue مش بتشيل ولا رسالة، فالـ sender لازم يتعطّل (blocks) ويستنى الـ receiver لحد ما يستلم الرسالة (حالة rendezvous): الاختيار (b). الاختيار (a) هو الـ bounded capacity، و (c) بيوصف الـ unbounded capacity (الـ sender مش بيستنى أبدًا).',
+      en: '**zero capacity — 0 messages; sender must wait for receiver (rendezvous)**. The queue cannot hold even one message, so the sender blocks until the receiver takes it: (b). Option (a) is bounded capacity. Option (c) starts like unbounded capacity (the sender keeps sending), but there the messages **do** wait in the queue, so it matches no capacity type.',
+      ar: 'في **الـ zero capacity**، السعة صفر رسايل والـ queue مش بتشيل ولا رسالة، فالـ sender لازم يتعطّل (blocks) ويستنى الـ receiver لحد ما يستلم الرسالة (حالة rendezvous): الاختيار (b). الاختيار (a) هو الـ bounded capacity، و (c) أوله شبه الـ unbounded capacity (الـ sender بيكمّل بعت)، بس هناك الرسايل **بتستنى** في الـ queue، فهو مش مطابق لأي نوع.',
     },
     optionNotes: {
       a: { en: 'Zero means zero messages.', ar: 'Zero معناها صفر رسايل.' },
       b: { en: 'Correct: rendezvous.', ar: 'صح: حالة rendezvous.' },
-      c: { en: 'That is unbounded capacity.', ar: 'ده وصف الـ unbounded capacity.' },
+      c: { en: 'No capacity type matches: with unbounded capacity the messages do wait in the queue.', ar: 'مش مطابق لأي نوع: في الـ unbounded capacity الرسايل بتستنى في الـ queue.' },
       d: { en: '(b) matches the lecture.', ar: '(b) مطابق للمحاضرة.' },
     },
     takeaway: {
@@ -1370,11 +1370,11 @@ export const chapter3Questions: Question[] = [
     parts: [
       {
         id: 'direct',
-        label: { en: 'Direct communication', ar: 'التواصل المباشر (Direct)' },
+        label: { en: 'Direct communication', ar: 'الـ Direct communication' },
       },
       {
         id: 'indirect',
-        label: { en: 'Indirect communication', ar: 'التواصل غير المباشر (Indirect)' },
+        label: { en: 'Indirect communication', ar: 'الـ Indirect communication' },
       },
     ],
     modelAnswer:
@@ -1384,7 +1384,7 @@ export const chapter3Questions: Question[] = [
         id: 'dir-naming',
         partId: 'direct',
         required: true,
-        label: { en: 'Direct: processes explicitly name each other (send(P, msg) / receive(Q, msg))', ar: 'Direct: تسمية العمليات صراحةً (`send(P, msg)` / `receive(Q, msg)`)' },
+        label: { en: 'Direct: processes explicitly name each other (send(P, msg) / receive(Q, msg))', ar: 'الـ Direct: كل process بتسمّي التانية (`send(P, msg)` / `receive(Q, msg)`)' },
         anyOf: ['explicit*', 'name*', 'send p', 'receive q'],
         forbid: ['direct uses mailbox*', 'direct communication uses mailbox*'],
       },
@@ -1392,27 +1392,27 @@ export const chapter3Questions: Question[] = [
         id: 'dir-link',
         partId: 'direct',
         required: true,
-        label: { en: 'Direct link: automatic, exactly one pair (two processes), one link per pair', ar: 'خصائص الـ direct link: تلقائي، زوج واحد بالضبط، link واحد لكل زوج' },
+        label: { en: 'Direct link: automatic, exactly one pair (two processes), one link per pair', ar: 'الـ direct link: بيتعمل لوحده، لاتنين بالظبط، و link واحد بينهم' },
         anyOf: ['automatic*', 'one pair', 'two processes', 'exactly two', 'one link', 'exactly one'],
       },
       {
         id: 'ind-mailbox',
         partId: 'indirect',
         required: true,
-        label: { en: 'Indirect: messages sent to / received from mailboxes (or ports)', ar: 'Indirect: الإرسال والاستقبال عبر mailboxes أو ports' },
+        label: { en: 'Indirect: messages sent to / received from mailboxes (or ports)', ar: 'الـ Indirect: الـ send والـ receive عن طريق mailboxes أو ports' },
         anyOf: ['mailbox*', 'port*'],
       },
       {
         id: 'ind-link',
         partId: 'indirect',
         required: true,
-        label: { en: 'Indirect link: shared mailbox, many processes, or several links per pair', ar: 'خصائص الـ indirect link: mailbox مشترك، عدة عمليات، عدة links' },
+        label: { en: 'Indirect link: shared mailbox, many processes, or several links per pair', ar: 'الـ indirect link: mailbox مشترك، processes كتير، و links كتير' },
         anyOf: ['shar*', 'many', 'several', 'multiple', 'more than two'],
       },
       {
         id: 'ind-ops',
         partId: 'indirect',
-        label: { en: 'Mailbox operations / ownership (create, send/receive, destroy, owner)', ar: 'عمليات الـ mailbox وملكيته (create، send/receive، destroy)' },
+        label: { en: 'Mailbox operations / ownership (create, send/receive, destroy, owner)', ar: 'الـ mailbox operations والـ ownership (create، send/receive، destroy)' },
         anyOf: ['creat*', 'destroy*', 'owner', 'unique id'],
       },
     ],
@@ -1427,11 +1427,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Build the answer as two columns. **Direct**: name the process — `send(P, message)`, `receive(Q, message)`; link created automatically; exactly one pair; exactly one link per pair; usually bidirectional. **Indirect**: name a mailbox (port) with a unique id — `send(A, message)`, `receive(A, message)`; link only if a mailbox is shared; may involve many processes; a pair may share several links; uni- or bidirectional; mailbox operations are create, send/receive and destroy.',
-      ar: 'نظّم إجابتك في مقارنة واضحة: **Direct**: كل process بتسمّي التانية صراحة (`send(P, message)` و `receive(Q, message)`)، الـ link بيتنشئ تلقائيًا، بيربط اتنين processes بالظبط، link واحد بس لكل زوج، وغالبًا bidirectional. **Indirect**: الرسايل بتروح وتيجي عبر mailbox (port) ليه unique id (`send(A, message)` و `receive(A, message)`)، الـ link بيتنشئ بس لو بيشاركوا نفس الـ mailbox، ممكن يربط processes كتير، والزوج ممكن يشارك أكتر من link، وعمليات الـ mailbox هي create و send/receive و destroy.',
+      ar: 'اعمل مقارنة واضحة: **Direct**: كل process بتسمّي التانية (`send(P, message)` و `receive(Q, message)`)، والـ link بيتعمل لوحده، وبيربط اتنين بالظبط، و link واحد بس بينهم، وغالبًا bidirectional. **Indirect**: الرسايل بتعدّي على mailbox (port) ليه unique id (`send(A, message)` و `receive(A, message)`)، والـ link بيتعمل بس لو بيشاركوا نفس الـ mailbox، وممكن يربط processes كتير، والاتنين ممكن يبقى بينهم أكتر من link. وعمليات الـ mailbox هي create و send/receive و destroy.',
     },
     takeaway: {
       en: 'Direct = name the process, one pair, one link. Indirect = name the mailbox, many processes, many links.',
-      ar: 'الـ Direct = تسمية الـ process، زوج واحد، link واحد؛ والـ Indirect = mailbox مشترك، processes كتير، و links متعددة.',
+      ar: 'الـ Direct = بتسمّي الـ process، اتنين بس، link واحد. الـ Indirect = mailbox مشترك، processes كتير، و links كتير.',
     },
   },
 
@@ -1451,15 +1451,15 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. A socket is an **endpoint for communication** (`IP address : port`), so two processes communicating over a network always employ a **pair of sockets** — one socket at the client endpoint and one at the server endpoint.',
-      ar: 'صح. الـ socket هو **نقطة طرفية للاتصال (`IP : port`)**، وبالتالي أي عمليتين تتواصلان عبر الشبكة تستخدمان دائمًا **زوجًا من الـ sockets (a pair of sockets)** — واحدة عند الـ client والأخرى عند الـ server.',
+      ar: 'صح. الـ socket هو **endpoint للاتصال (`IP : port`)**، فأي اتنين processes بيكلموا بعض على الشبكة بيستخدموا دايمًا **a pair of sockets**: واحد عند الـ client وواحد عند الـ server.',
     },
     optionNotes: {
-      true: { en: 'Correct: one socket at each endpoint forms a pair of sockets.', ar: 'صح: socket عند كل طرف تكوّن زوجًا من الـ sockets.' },
-      false: { en: 'Each communicating process needs its own socket endpoint.', ar: 'كل عملية تحتاج socket خاصة بها كنقطة اتصال.' },
+      true: { en: 'Correct: one socket at each endpoint forms a pair of sockets.', ar: 'صح: socket عند كل طرف، يبقى الاتنين pair.' },
+      false: { en: 'Each communicating process needs its own socket endpoint.', ar: 'كل process محتاجة socket خاص بيها.' },
     },
     takeaway: {
       en: 'Socket = IP:port endpoint; two communicating processes use a pair of sockets.',
-      ar: 'الـ Socket = نقطة اتصال `IP:port`؛ والاتصال بين عمليتين يستخدم زوجًا من الـ sockets.',
+      ar: 'الـ Socket = `IP:port`، والاتصال بين اتنين processes محتاج pair of sockets.',
     },
   },
   {
@@ -1487,7 +1487,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'Client stub: locate the server port → marshal parameters → send to the server stub.',
-      ar: 'خطوات الـ client stub: تحديد الـ port على الـ server، ثم عمل marshalling للـ parameters، ثم إرسال الرسالة للـ server stub.',
+      ar: 'الـ client stub: يحدد الـ port على الـ server، وبعدين يعمل marshalling للـ parameters، وبعدين يبعت الرسالة للـ server stub.',
     },
   },
   {
@@ -1511,11 +1511,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'RPC “abstracts procedure calls between processes on **networked systems**” — a procedure call that crosses to another machine. Answer (c).',
-      ar: 'الـ RPC بيوفّر تجريد لاستدعاء الدوال بين processes على **أجهزة منفصلة متصلة بشبكة (networked systems)** كأن الاستدعاء محلي. الإجابة (c).',
+      ar: 'الـ RPC بيخلّيك تنادي function على **جهاز تاني على الشبكة (networked systems)** كأنها على جهازك. الإجابة (c).',
     },
     takeaway: {
       en: 'RPC = call a procedure on another machine as if it were local.',
-      ar: 'الـ RPC = استدعاء دالة على جهاز منفصل عبر الشبكة كأنها محلية.',
+      ar: 'الـ RPC = تنادي function على جهاز تاني على الشبكة كأنها عندك.',
     },
   },
   {
@@ -1543,7 +1543,7 @@ export const chapter3Questions: Question[] = [
     },
     takeaway: {
       en: 'RMI = Remote Method Invocation (Java’s RPC for objects).',
-      ar: 'الـ RMI = Remote Method Invocation (مكافئ الـ RPC في Java للتعامل مع الـ objects).',
+      ar: 'الـ RMI = Remote Method Invocation (زي الـ RPC بس في Java ومع الـ objects).',
     },
   },
   {
@@ -1597,7 +1597,7 @@ export const chapter3Questions: Question[] = [
       {
         id: 'cs-sockets',
         required: true,
-        label: { en: 'Sockets: endpoint identified by IP address and port', ar: 'Sockets: نقطة اتصال مُعرّفة بـ IP address و port' },
+        label: { en: 'Sockets: endpoint identified by IP address and port', ar: 'الـ Sockets: endpoint معروف بـ IP address و port' },
         allOf: [
           ['socket*'],
           ['ip', 'port*', 'endpoint*'],
@@ -1606,7 +1606,7 @@ export const chapter3Questions: Question[] = [
       {
         id: 'cs-rpc',
         required: true,
-        label: { en: 'RPC: remote procedure calls over a network via stubs / marshalling', ar: 'RPC: استدعاء إجراءات عبر الشبكة باستخدام stubs و marshalling' },
+        label: { en: 'RPC: remote procedure calls over a network via stubs / marshalling', ar: 'الـ RPC: تنادي function على الشبكة بالـ stubs والـ marshalling' },
         allOf: [
           ['rpc', 'remote procedure*'],
           ['stub*', 'marshal*', 'network*', 'procedure*', 'matchmaker', 'call*'],
@@ -1615,7 +1615,7 @@ export const chapter3Questions: Question[] = [
       {
         id: 'cs-pipes',
         required: true,
-        label: { en: 'Pipes: conduit for communication (ordinary one-way / named bidirectional or FIFO)', ar: 'Pipes: قناة اتصال (عادية باتجاه واحد / مسمّاة باتجاهين أو FIFO)' },
+        label: { en: 'Pipes: conduit for communication (ordinary one-way / named bidirectional or FIFO)', ar: 'الـ Pipes: قناة بين الـ processes (الـ ordinary اتجاه واحد / الـ named أو FIFO اتجاهين)' },
         allOf: [
           ['pipe*'],
           ['conduit', 'channel', 'ordinary', 'named', 'fifo*', 'unidirectional', 'bidirectional', 'parent', 'producer', 'two process*'],
@@ -1624,7 +1624,7 @@ export const chapter3Questions: Question[] = [
       {
         id: 'cs-rmi',
         required: true,
-        label: { en: 'RMI: Java mechanism to invoke a method on a remote object (stub / skeleton)', ar: 'RMI: آلية في Java لاستدعاء method على remote object عبر stub و skeleton' },
+        label: { en: 'RMI: Java mechanism to invoke a method on a remote object (stub / skeleton)', ar: 'الـ RMI: في Java، تنادي method على remote object بالـ stub والـ skeleton' },
         allOf: [
           ['rmi', 'remote method*'],
           ['java', 'object*', 'skeleton', 'method*'],
@@ -1642,11 +1642,11 @@ export const chapter3Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'The four techniques covered in the lecture are: **sockets** (endpoint = IP address + port), **RPC** (procedure calls across a network through stubs that marshal parameters), **pipes** (ordinary: one-way, parent–child; named/FIFO: two-way, no parent–child, several processes) and **RMI** (Java: invoke a method on a remote object via stub and skeleton). Give each one a definition and one key property.',
-      ar: 'التقنيات الأربعة المشروحة في المحاضرة هي: **sockets** (نقطة اتصال عبارة عن IP address + port)، و **RPC** (استدعاء دوال عبر الشبكة من خلال stubs بتعمل marshalling للـ parameters)، و **pipes** (العادية: اتجاه واحد وتحتاج علاقة أب–ابن؛ والـ named/FIFO: اتجاهين بدون علاقة أب–ابن وبتخدم أكتر من process)، و **RMI** (في Java: استدعاء method على remote object باستخدام stub و skeleton). اكتب لكل تقنية تعريف واضح وخاصية أساسية.',
+      ar: 'الأربع طرق اللي في المحاضرة: **sockets** (endpoint عبارة عن IP address + port)، و **RPC** (تنادي function على الشبكة عن طريق stubs بتعمل marshalling للـ parameters)، و **pipes** (الـ ordinary: اتجاه واحد ومحتاجة parent–child، والـ named/FIFO: اتجاهين ومن غير parent–child وممكن أكتر من process يستخدموها)، و **RMI** (في Java: تنادي method على remote object بالـ stub والـ skeleton). اكتب لكل واحدة تعريف وخاصية أساسية.',
     },
     takeaway: {
       en: 'Client–server: Sockets · RPC · Pipes · RMI.',
-      ar: 'تقنيات الـ client–server الأربعة: Sockets · RPC · Pipes · RMI.',
+      ar: 'الأربع طرق: Sockets · RPC · Pipes · RMI.',
     },
   },
 ]

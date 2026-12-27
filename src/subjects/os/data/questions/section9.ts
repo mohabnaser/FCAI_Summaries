@@ -16,7 +16,7 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Caching copies information in use from slower storage into faster storage temporarily. Faster storage is checked first (hit → use directly; miss → copy into cache and use).',
-      ar: 'الـ caching هو نسخ المعلومات المستخدمة مؤقتًا من تخزين أبطأ لتخزين أسرع؛ بنفحص الـ cache الأول (hit ← استخدام مباشر، miss ← ننسخها ونستخدمها).',
+      ar: 'الـ caching هو إننا ننسخ الـ data اللي بنستخدمها مؤقتًا من تخزين أبطأ لتخزين أسرع. بنبص في الـ cache الأول (hit ← نستخدمها على طول، miss ← ننسخها ونستخدمها).',
     },
     takeaway: {
       en: 'Caching = temporary copy in faster storage; check cache first.',
@@ -37,15 +37,15 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. Registers and CPU caches are direct too, but tiny; main memory is the only LARGE storage media the CPU accesses directly.',
-      ar: 'صح. الـ main memory هي الوسط التخزيني الكبير الوحيد اللي الـ CPU يوصله مباشرة (الـ registers والـ cache أصغر، والـ secondary storage يحتاج I/O).',
+      ar: 'صح. الـ main memory هي التخزين الكبير الوحيد اللي الـ CPU بيوصله على طول (الـ registers والـ cache أصغر، والـ secondary storage محتاج I/O).',
     },
     optionNotes: {
-      true: { en: 'Correct: main memory is the only large directly accessible storage.', ar: 'صح: الوسط التخزيني الكبير الوحيد المباشر للـ CPU.' },
-      false: { en: 'Incorrect: disks and SSDs cannot be accessed directly by the CPU.', ar: 'غلط: الأقراص لا يصل إليها الـ CPU مباشرة.' },
+      true: { en: 'Correct: main memory is the only large directly accessible storage.', ar: 'صح: التخزين الكبير الوحيد اللي الـ CPU بيوصله على طول.' },
+      false: { en: 'Incorrect: disks and SSDs cannot be accessed directly by the CPU.', ar: 'غلط: الـ CPU مابيوصلش للـ disk على طول.' },
     },
     takeaway: {
       en: 'Main memory = only large storage accessed directly by the CPU.',
-      ar: 'الـ main memory = الوسط التخزيني الكبير الوحيد المباشر للـ CPU.',
+      ar: 'الـ main memory = التخزين الكبير الوحيد اللي الـ CPU بيوصله على طول.',
     },
   },
   {
@@ -66,15 +66,15 @@ export const section9Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'False. Secondary storage is an extension of main memory that provides large NONVOLATILE storage capacity — not volatile.',
-      ar: 'غلط. الـ secondary storage امتداد للـ main memory بيوفّر سعة تخزين كبيرة غير متطايرة (nonvolatile) مش volatile.',
+      ar: 'غلط. الـ secondary storage امتداد للـ main memory: مساحة كبيرة و nonvolatile، مش volatile.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: main memory is volatile; secondary storage is nonvolatile.', ar: 'غلط: الـ main memory هي المتطايرة أما التخزين الثانوي فغير متطاير.' },
-      false: { en: 'Correct: secondary storage provides large nonvolatile capacity.', ar: 'صح: التخزين الثانوي nonvolatile.' },
+      true: { en: 'Incorrect: main memory is volatile; secondary storage is nonvolatile.', ar: 'غلط: الـ main memory هي الـ volatile، أما الـ secondary storage فـ nonvolatile.' },
+      false: { en: 'Correct: secondary storage provides large nonvolatile capacity.', ar: 'صح: الـ secondary storage هو nonvolatile.' },
     },
     takeaway: {
       en: 'Main memory = typically volatile; Secondary storage = large NONVOLATILE.',
-      ar: 'الـ main memory متطايرة؛ الـ secondary storage غير متطايرة (nonvolatile).',
+      ar: 'الـ main memory = volatile، والـ secondary storage = nonvolatile.',
     },
   },
   {
@@ -94,11 +94,11 @@ export const section9Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'False. Caching copies information into a FASTER (and typically more expensive per byte) storage system — not an inexpensive one.',
-      ar: 'غلط. الـ caching بينسخ البيانات إلى نظام تخزين أسرع (faster) — وده بيكون أغلى لكل byte مش أرخص (inexpensive).',
+      ar: 'غلط. الـ caching بينسخ الـ data لتخزين أسرع (faster)، وده أغلى لكل byte مش أرخص (inexpensive).',
     },
     optionNotes: {
-      true: { en: 'Incorrect: faster storage tiers cost more per byte, not less.', ar: 'غلط: المستويات الأسرع أغلى مش أرخص.' },
-      false: { en: 'Correct: caching copies into faster storage.', ar: 'صح: الـ caching ينسخ لتخزين أسرع.' },
+      true: { en: 'Incorrect: faster storage tiers cost more per byte, not less.', ar: 'غلط: الأسرع أغلى مش أرخص.' },
+      false: { en: 'Correct: caching copies into faster storage.', ar: 'صح: الـ caching بينسخ لتخزين أسرع.' },
     },
     takeaway: {
       en: 'Caching = copying into FASTER storage (not inexpensive storage).',
@@ -119,15 +119,15 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'True. Because main memory is faster and smaller than secondary storage (disks/SSDs) and holds active data/code temporarily, main memory acts as a cache for secondary storage.',
-      ar: 'صح. لأن الـ main memory أسرع وأصغر من الـ secondary storage وبتحتفظ مؤقتًا بالبيانات المستخدمة، فبنعتبرها cache للـ secondary storage.',
+      ar: 'صح. الـ main memory أسرع وأصغر من الـ secondary storage وبتشيل الـ data اللي بنستخدمها مؤقتًا، فنقدر نعتبرها cache ليه.',
     },
     optionNotes: {
-      true: { en: 'Correct: textbook definition explicitly states main memory is a cache for secondary storage.', ar: 'صح: نص الكتاب يذكرها صراحةً.' },
-      false: { en: 'Incorrect: caching applies at every tier, including RAM caching disk.', ar: 'غلط: مبدأ الـ caching ينطبق بين الـ RAM والـ disk.' },
+      true: { en: 'Correct: textbook definition explicitly states main memory is a cache for secondary storage.', ar: 'صح: مذكورة في الكتاب بالنص.' },
+      false: { en: 'Incorrect: caching applies at every tier, including RAM caching disk.', ar: 'غلط: فكرة الـ caching موجودة بين الـ RAM والـ disk.' },
     },
     takeaway: {
       en: 'Main memory acts as a cache for secondary storage.',
-      ar: 'الـ main memory تعمل كـ cache للـ secondary storage.',
+      ar: 'الـ main memory بتشتغل كـ cache للـ secondary storage.',
     },
   },
   {
@@ -145,15 +145,15 @@ export const section9Questions: Question[] = [
     answerStatus: 'official-key',
     explanation: {
       en: 'False. Data items do NOT have to appear in at least two levels. Unused files reside only on secondary storage (one level) and are copied to main memory/cache/registers only when actually needed.',
-      ar: 'غلط. مش شرط كل بيان يكون موجود في مستويين على الأقل؛ البيانات غير المستخدمة بتفضل بنسخة واحدة على الـ disk بس، وبتتنسخ للمستويات الأسرع وقت الاستخدام فقط.',
+      ar: 'غلط. مش شرط أي data تكون في مستويين على الأقل. اللي مش مستخدمة بتفضل نسخة واحدة على الـ disk، وبتتنسخ للمستويات الأسرع لما نحتاجها بس.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: a data item can exist in just one level (e.g., on disk alone until loaded).', ar: 'غلط: ممكن البيان يكون في مستوى واحد بس (على القرص فقط).' },
-      false: { en: 'Correct: items are copied upward only when in use.', ar: 'صح: البيانات تتنسخ لأعلى وقت الاستخدام بس.' },
+      true: { en: 'Incorrect: a data item can exist in just one level (e.g., on disk alone until loaded).', ar: 'غلط: ممكن تكون في مستوى واحد بس (على الـ disk).' },
+      false: { en: 'Correct: items are copied upward only when in use.', ar: 'صح: الـ data بتتنسخ لفوق لما نستخدمها بس.' },
     },
     takeaway: {
       en: 'Data starts on disk (1 level) and is copied into faster tiers only while in use.',
-      ar: 'البيان يبدأ في مستوى واحد على القرص ويتنسخ للأعلى وقت الاستخدام فقط.',
+      ar: 'الـ data بتبدأ في مستوى واحد على الـ disk، وبتتنسخ لفوق لما نستخدمها بس.',
     },
   },
   {
@@ -179,7 +179,7 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'From fastest to slowest access time: (3) Registers (< 1 ns) → (5) Cache (0.5–25 ns) → (1) Main memory (80–250 ns) → (4) Solid state disk (25k–50k ns) → (2) Magnetic disk (~5,000,000 ns).',
-      ar: 'الترتيب من الأسرع للأبطأ في زمن الوصول: `(3) Registers → (5) Cache → (1) Main memory → (4) Solid state disk (SSD) → (2) Magnetic disk`.',
+      ar: 'الترتيب من الأسرع للأبطأ: `(3) Registers → (5) Cache → (1) Main memory → (4) Solid state disk (SSD) → (2) Magnetic disk`.',
     },
     takeaway: {
       en: 'Top-5 speed order: Registers → Cache → Main memory → SSD → Magnetic disk.',
@@ -201,11 +201,11 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Direct Memory Access (DMA) lets a high-speed device controller transfer entire blocks directly between its buffer and main memory without CPU intervention, generating only one interrupt per block.',
-      ar: 'الـ DMA (Direct Memory Access) بيخلي الـ controller للأجهزة السريعة ينقل blocks كاملة مباشرة بين الـ buffer والـ main memory من غير تدخل الـ CPU، بـ interrupt واحد لكل block.',
+      ar: 'الـ DMA (Direct Memory Access) بيخلّي الـ controller بتاع الأجهزة السريعة ينقل blocks كاملة على طول بين الـ buffer والـ main memory من غير الـ CPU، بـ interrupt واحد لكل block.',
     },
     takeaway: {
       en: 'DMA = high-speed block transfer without CPU copying; one interrupt per block.',
-      ar: 'الـ DMA = نقل blocks مباشرة للأجهزة السريعة بـ interrupt واحد لكل block.',
+      ar: 'الـ DMA = نقل blocks على طول للأجهزة السريعة بـ interrupt واحد لكل block.',
     },
   },
   {
@@ -228,17 +228,17 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'DMA is built for high-speed devices able to transmit close to memory speeds; it saves CPU cycles rather than consuming them.',
-      ar: 'الـ DMA مخصص للأجهزة عالية السرعة اللي بتنقل بسرعة قريبة من سرعة الـ memory، وبيوفّر وقت الـ CPU مش بيستهلكه.',
+      ar: 'الـ DMA معمول للأجهزة السريعة اللي سرعتها قريبة من سرعة الـ memory، وبيوفّر وقت الـ CPU مش بيضيّعه.',
     },
     optionNotes: {
-      a: { en: 'Correct: high-speed devices (disks, NICs).', ar: 'صح: للأجهزة عالية السرعة.' },
+      a: { en: 'Correct: high-speed devices (disks, NICs).', ar: 'صح: للأجهزة السريعة.' },
       b: { en: 'Low-speed devices do not need DMA.', ar: 'الأجهزة البطيئة مش محتاجة DMA.' },
-      c: { en: 'DMA reduces CPU copying rather than consuming CPU cycles.', ar: 'الـ DMA بيوفّر دورات الـ CPU.' },
+      c: { en: 'DMA reduces CPU copying rather than consuming CPU cycles.', ar: 'الـ DMA بيوفّر CPU cycles.' },
       d: { en: 'Incorrect because (b) and (c) are false.', ar: 'غلط لأن (b) و(c) غلط.' },
     },
     takeaway: {
       en: 'DMA = high-speed devices; reduces CPU overhead.',
-      ar: 'الـ DMA للأجهزة عالية السرعة وبيقلل حمل الـ CPU.',
+      ar: 'الـ DMA للأجهزة السريعة وبيقلل الشغل على الـ CPU.',
     },
   },
   {
@@ -255,15 +255,15 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. Each device controller has its own dedicated device driver. The OS provides a uniform (common) interface, not a single common driver.',
-      ar: 'غلط. كل device controller ليه device driver خاص بيه، واللي مشترك بين الـ drivers هو الواجهة (interface) بس.',
+      ar: 'غلط. كل device controller ليه device driver خاص بيه، والمشترك بين الـ drivers هو الـ interface بس.',
     },
     optionNotes: {
-      true: { en: 'Incorrect: common interface ≠ common driver.', ar: 'غلط: الواجهة موحّدة مش الـ driver.' },
-      false: { en: 'Correct: one specific driver per device controller.', ar: 'صح: لكل controller الـ driver الخاص بيه.' },
+      true: { en: 'Incorrect: common interface ≠ common driver.', ar: 'غلط: الموحّد هو الـ interface مش الـ driver.' },
+      false: { en: 'Correct: one specific driver per device controller.', ar: 'صح: كل controller ليه driver خاص بيه.' },
     },
     takeaway: {
       en: 'Common interface ≠ common driver; each controller gets its own driver.',
-      ar: 'واجهة موحّدة ≠ driver موحّد.',
+      ar: 'الـ interface موحّد ≠ الـ driver موحّد.',
     },
   },
   {
@@ -281,15 +281,15 @@ export const section9Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'False. In synchronous I/O, control returns only AFTER I/O completion. Returning without waiting describes asynchronous I/O.',
-      ar: 'غلط. في الـ synchronous I/O التحكم بيرجع بعد انتهاء الـ I/O فقط؛ أما الرجوع فورًا بدون انتظار فهو الـ asynchronous I/O.',
+      ar: 'غلط. في الـ synchronous I/O الـ control بيرجع لما الـ I/O يخلص بس. أما لو رجع على طول من غير ما يستنى فده الـ asynchronous I/O.',
     },
     optionNotes: {
       true: { en: 'Incorrect: describes asynchronous I/O.', ar: 'غلط: ده وصف الـ asynchronous I/O.' },
-      false: { en: 'Correct: synchronous I/O waits for completion.', ar: 'صح: الـ synchronous يستنى الانتهاء.' },
+      false: { en: 'Correct: synchronous I/O waits for completion.', ar: 'صح: الـ synchronous بيستنى الـ I/O يخلص.' },
     },
     takeaway: {
       en: 'Synchronous = waits until completion; Asynchronous = returns immediately.',
-      ar: 'الـ synchronous = ينتظر الانتهاء؛ الـ asynchronous = يرجع فورًا.',
+      ar: 'الـ synchronous = بيستنى الـ I/O يخلص، والـ asynchronous = بيرجع على طول.',
     },
   },
 ]

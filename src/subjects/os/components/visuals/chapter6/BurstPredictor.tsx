@@ -12,15 +12,15 @@ const DEFAULT_BURSTS = [6, 4, 6, 4, 13, 13, 13]
 const alphaNote: Record<string, LText> = {
   '0': {
     en: '**α = 0:** `τ(n+1) = τ(n)`. Recent history does not count — the guess stays fixed at `τ0`.',
-    ar: '**`α = 0`:** تصبح المعادلة `τ(n+1) = τ(n)`. لا يُحتسب التاريخ القريب — ويبقى التوقع ثابتًا عند `τ0`.',
+    ar: '**`α = 0`:** المعادلة بتبقى `τ(n+1) = τ(n)`. آخر burst مش فارق، والتوقع بيفضل `τ0`.',
   },
   '1': {
     en: '**α = 1:** `τ(n+1) = t(n)`. Only the actual last CPU burst counts — the guess mirrors it one step later.',
-    ar: '**`α = 1`:** تصبح المعادلة `τ(n+1) = t(n)`. يعتمد التوقع على آخر CPU burst فعلي فقط وينسخه متأخرًا خطوة واحدة.',
+    ar: '**`α = 1`:** المعادلة بتبقى `τ(n+1) = t(n)`. التوقع هو آخر CPU burst حقيقي بالظبط، يعني متأخر خطوة.',
   },
   mid: {
     en: 'Between 0 and 1, older bursts keep shrinking geometrically by `(1 − α)^j·α` because both `α ≤ 1` and `(1 − α) ≤ 1`. At `α = ½`, predictions react quickly while smoothing spikes.',
-    ar: 'بين 0 و 1 تتناقص أوزان الـ bursts الأقدم أسيًا بالمعامل `(1 − α)^j·α` لأن `α ≤ 1` و `(1 − α) ≤ 1`. وعند `α = ½` يتجاوب التوقع بسرعة مع الحفاظ على السلاسة.',
+    ar: 'بين 0 و 1، الـ burst القديم وزنه بيقل بالـ `(1 − α)^j·α` لأن `α ≤ 1` و `(1 − α) ≤ 1`. ومع `α = ½` التوقع بيتغير بسرعة من غير ما ينط.',
   },
 }
 
@@ -63,7 +63,7 @@ export function BurstPredictorVisual({ title, hint }: { title: LText; hint?: LTe
       hint={
         hint ?? {
           en: 'Change α, edit any burst, or click any τ column to inspect how its prediction is calculated.',
-          ar: 'غيّر `α` أو عدّل أي `burst` أو اضغط على أي عمود `τ` لمراجعة حساب توقعه.',
+          ar: 'غيّر `α` أو أي `burst`، أو دوس على أي عمود `τ` تشوف حسابه.',
         }
       }
     >
@@ -155,7 +155,7 @@ export function BurstPredictorVisual({ title, hint }: { title: LText; hint?: LTe
       {/* Exponential decay weights bar strip */}
       <div className="mt-3 rounded-xl border border-line bg-ink-950/45 p-3" dir="ltr">
         <p className="font-mono text-[0.66rem] uppercase tracking-[0.12em] text-mist-400">
-          {isArabic ? 'تلاشي أوزان التاريخ الأقدم · Exponential Weight Decay' : 'Exponential Weight Decay (Recent → Older History)'}
+          {isArabic ? 'وزن القديم بيقل · Exponential Weight Decay' : 'Exponential Weight Decay (Recent → Older History)'}
         </p>
         <div className="mt-2 grid grid-cols-5 gap-2">
           {weights.map((item) => (
@@ -229,7 +229,7 @@ export function BurstPredictorVisual({ title, hint }: { title: LText; hint?: LTe
         <BilingualProse text={note} className="text-[0.9rem]" />
       </div>
       <button type="button" className="btn btn-ghost btn-sm mt-3" onClick={() => { setBursts(DEFAULT_BURSTS); setTau0(10); setAlpha(0.5); setFocus(1) }}>
-        {isArabic ? 'استعادة قيم المحاضرة · Reset' : 'Reset to lecture values'}
+        {isArabic ? 'ارجع لأرقام المحاضرة · Reset' : 'Reset to lecture values'}
       </button>
     </VisualFrame>
   )

@@ -18,16 +18,16 @@ export function PageTableArchitectVisual({ title, hint }: { title: LText; hint?:
       hint={
         hint ?? {
           en: 'Inspect how Hierarchical, Hashed, and Inverted page tables shrink huge flat page tables.',
-          ar: 'قارن بين الهياكل الثلاثة لجدول الصفحات: الهرمي (`Hierarchical`)، والمبني على التجزئة (`Hashed`)، والمعكوس (`Inverted`).',
+          ar: 'قارن بين التلات أنواع: `Hierarchical` و `Hashed` و `Inverted`.',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-3" role="tablist" aria-label="Page table structure tabs">
         {(
           [
-            { id: 'hierarchical' as const, en: '1. Hierarchical Paging', ar: 'التصفّح الهرمي (متعدد المستويات)' },
-            { id: 'hashed' as const, en: '2. Hashed Page Tables', ar: 'جداول الصفحات بالـ Hash' },
-            { id: 'inverted' as const, en: '3. Inverted Page Table', ar: 'جدول الصفحات المعكوس' },
+            { id: 'hierarchical' as const, en: '1. Hierarchical Paging', ar: 'page table على كذا level' },
+            { id: 'hashed' as const, en: '2. Hashed Page Tables', ar: 'page table بالـ hash' },
+            { id: 'inverted' as const, en: '3. Inverted Page Table', ar: 'صف لكل frame' },
           ] as const
         ).map((item) => (
           <button
@@ -107,7 +107,7 @@ export function PageTableArchitectVisual({ title, hint }: { title: LText; hint?:
             <BilingualProse
               text={{
                 en: '**Hierarchical paging** pages the page table itself so unused regions never need inner tables allocated. Works great for **32-bit**, but for **64-bit** even a 3-level outer table remains huge and requires **4 memory accesses**.',
-                ar: '**التصفّح الهرمي** يقسّم جدول الصفحات نفسه إلى مستويات حتى لا نحجز جداول فرعية للمناطق غير المستخدمة. مناسب جدًا لأنظمة **32-bit**، لكنه في **64-bit** يظل ضخمًا ويحتاج حتى **4 وصولات للذاكرة**.',
+                ar: 'الـ **hierarchical paging** بيقسّم الـ page table نفسه، فالمناطق اللي مش مستخدمة مش محتاجة inner tables. كويس للـ **32-bit**، بس في الـ **64-bit** حتى مع 3 levels الجدول الخارجي لسه ضخم وممكن نحتاج **4 memory accesses**.',
               }}
               className="text-[0.88rem]"
             />
@@ -143,7 +143,7 @@ export function PageTableArchitectVisual({ title, hint }: { title: LText; hint?:
             <BilingualProse
               text={{
                 en: '**Hashed page tables** are common for address spaces **> 32 bits**. The virtual page number `p` hashes to a bucket holding a linked list of colliding entries; walking the chain finds matching `p` and extracts frame `r`.',
-                ar: '**جداول الصفحات بالـ Hash** شائعة في مساحات العناوين **الأكبر من 32-bit**. يُطبَّق الـ hash على رقم الصفحة `p` للوصول لقائمة مترابطة من العقد، وتُقارن أرقام الصفحات حتى إيجاد `p` واستخراج الإطار `r`.',
+                ar: 'الـ **hashed page tables** منتشرة لما العناوين تبقى **أكبر من 32-bit**. بنعمل hash لرقم الـ page `p` فنوصل لـ chain من nodes، ونقارن واحدة واحدة لحد ما نلاقي `p` وناخد الـ frame `r`.',
               }}
               className="text-[0.88rem]"
             />
@@ -181,7 +181,7 @@ export function PageTableArchitectVisual({ title, hint }: { title: LText; hint?:
             <BilingualProse
               text={{
                 en: '**Inverted page table:** Keeps **one global entry per physical frame** storing `<pid, p>` instead of one table per process. It **decreases memory** needed to store page tables, but **increases search time** on a reference (and makes memory sharing hard since each frame holds only one virtual mapping).',
-                ar: '**جدول الصفحات المعكوس (Inverted):** يحتفظ بمدخل واحد فقط لكل **إطار فيزيائي** في الذاكرة يحمل `<pid, p>` بدل جدول منفصل لكل عملية. **يقلّل الذاكرة** المطلوبة لجداول الصفحات، لكنه **يزيد زمن البحث** (ويُصعّب مشاركة الذاكرة لأن لكل إطار تعيينًا واحدًا فقط).',
+                ar: 'الـ **inverted page table** فيه صف واحد لكل **physical frame** جواه `<pid, p>`، بدل جدول لكل process. **بيقلل الـ memory** بتاعة الجداول، بس **بيزوّد وقت التدوير**، والـ sharing أصعب لأن كل frame ليه صف واحد.',
               }}
               className="text-[0.88rem]"
             />

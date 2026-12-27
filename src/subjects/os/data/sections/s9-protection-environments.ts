@@ -21,18 +21,15 @@ export const protectionEnvironments: Section = {
   blocks: [
     part(
       t('Protection vs Security', 'الحماية (Protection) مقابل الأمن (Security)'),
-      t(
-        'Do not swap these two terms: **protection** governs internal access rules, while **security** defends the system against internal and external attacks.',
-        'لا تبدّل بين المصطلحين: الـ **protection** بينظّم صلاحيات الوصول الداخلية، أما الـ **security** فبيدافع عن النظام ضد الهجمات الداخلية والخارجية.',
-      ),
+      t('Think of a building. The rule that your card opens only your office is **protection**: it controls who can use what inside. The guard who stops thieves is **security**: it defends against attacks. A system can have good protection and still be attacked, for example when someone steals a password. Attacks can come from **inside or outside**.', 'تخيل مبنى شركة. إن الكارت بتاعك يفتح مكتبك إنت بس، ده **protection**: بينظّم مين يستخدم إيه جوه. والحارس اللي بيمنع الحرامية ده **security**: بيدافع ضد الهجمات. وممكن الـ protection يبقى كويس والنظام برضه يتهاجم، زي لما حد يسرق الـ password. والهجمات ممكن تيجي من **جوه أو من بره**.'),
     ),
     {
       kind: 'versus',
-      left: { title: 'Protection', icon: 'lock', tone: 'cyan', tagline: t('Internal access control mechanism', 'آلية داخلية للتحكم في الصلاحيات') },
-      right: { title: 'Security', icon: 'shield', tone: 'rose', tagline: t('Defense against internal & external attacks', 'دفاع ضد الهجمات الداخلية والخارجية') },
+      left: { title: 'Protection', icon: 'lock', tone: 'cyan', tagline: t('Internal access control mechanism', 'التحكم في الصلاحيات من جوه') },
+      right: { title: 'Security', icon: 'shield', tone: 'rose', tagline: t('Defense against internal & external attacks', 'دفاع ضد الهجمات من جوه ومن بره') },
       rows: [
-        { aspect: t('Exact definition', 'التعريف الدقيق'), left: t('==Any mechanism for controlling the access== of processes or users to resources defined by a computer system', '==أي آلية للتحكم في وصول== الـ processes أو المستخدمين لموارد الكمبيوتر'), right: t('==Defense of the system== against internal and external attacks', '==الدفاع عن النظام== ضد الهجمات الداخلية والخارجية') },
-        { aspect: t('Examples', 'أمثلة'), left: t('User IDs (UID/SID), Group IDs (GID), privilege escalation (effective ID)', 'أرقام المستخدمين (UID/SID) والمجموعات (GID) ورفع الصلاحيات (effective ID)'), right: t('Denial-of-service (DoS), worms, viruses, identity theft, theft of service', 'حجب الخدمة (DoS)، والـ worms، والفيروسات، وسرقة الهوية أو الخدمة') },
+        { aspect: t('Exact definition', 'التعريف الدقيق'), left: t('==Any mechanism for controlling the access== of processes or users to resources defined by a computer system', '==أي طريقة بتتحكم في وصول== الـ processes أو المستخدمين لموارد الكمبيوتر'), right: t('==Defense of the system== against internal and external attacks', '==الدفاع عن النظام== ضد الهجمات من جوه ومن بره') },
+        { aspect: t('Examples', 'أمثلة'), left: t('User IDs (UID/SID), Group IDs (GID), privilege escalation (effective ID)', 'الـ User IDs (UID/SID) والـ Group IDs (GID) والـ privilege escalation (effective ID)'), right: t('Denial-of-service (DoS), worms, viruses, identity theft, theft of service', 'Denial-of-service (DoS) و worms و viruses و identity theft و theft of service') },
       ],
       trap: t(
         'Controlling access of processes or users to resources is ==protection== — **not** security.',
@@ -51,33 +48,30 @@ export const protectionEnvironments: Section = {
 
     part(
       t('Computing environments & network models', 'بيئات الحوسبة ونماذج الشبكات'),
-      t(
-        'Operating systems span traditional PCs, sensor-rich mobile devices, distributed networks, client–server architectures, and peer-to-peer overlays.',
-        'أنظمة التشغيل بتغطي الأجهزة التقليدية، والموبايلات المليانة حساسات، والشبكات الموزعة، ونماذج الـ client–server والـ peer-to-peer.',
-      ),
+      t('An operating system is designed for where it will run: a PC, a phone with sensors, or many computers in a network. When computers work over a network, the question is who provides the service. In **client–server** one side asks and the other answers. In **peer-to-peer** any computer (a **node**) can do both.', 'نظام التشغيل بيتصمّم حسب المكان اللي هيشتغل فيه: PC، أو موبايل فيه sensors، أو أجهزة كتير على network. ولما الأجهزة تشتغل مع بعض على network، السؤال: مين بيقدّم الخدمة؟ في الـ **client–server** طرف بيطلب وطرف بيرد. في الـ **peer-to-peer** أي جهاز (اسمه **node**) ممكن يعمل الاتنين.'),
     ),
     {
       kind: 'table',
-      caption: t('Traditional, Mobile, and Distributed computing environments.', 'مقارنة البيئات التقليدية والمحمولة والموزعة.'),
+      caption: t('Traditional, Mobile, and Distributed computing environments.', 'الـ Traditional والـ Mobile والـ Distributed.'),
       headers: [
         t('Environment', 'البيئة'),
-        t('Key Characteristics', 'الخصائص الأساسية'),
+        t('Key Characteristics', 'أهم الصفات'),
         t('Networking & Examples', 'الشبكات والأمثلة'),
       ],
       rows: [
         [
-          t('**Traditional**', '**التقليدية**'),
-          t('Stand-alone PCs now networked; **portals** give web access to internal systems; **thin clients** act as simpler web terminals', 'أجهزة متصلة بالشبكة؛ **portals** للوصول للأنظمة الداخلية؛ و**thin clients** بصيانة أسهل وأمان أعلى'),
-          t('Wireless networks; even home PCs run **firewalls**', 'شبكات لاسلكية؛ وحتى الأجهزة المنزلية فيها **firewalls**'),
+          t('**Traditional**', '**Traditional**'),
+          t('Stand-alone PCs now networked; **portals** give web access to internal systems; **thin clients** are simpler web terminals that are easier to maintain and more secure', 'أجهزة كانت لوحدها وبقت على network؛ الـ **portals** بتفتح الأنظمة الداخلية من الـ web؛ والـ **thin clients** أجهزة أبسط، صيانتها أسهل وأمانها أعلى'),
+          t('Wireless networks; even home PCs run **firewalls**', 'شبكات wireless، وحتى أجهزة البيت فيها **firewalls**'),
         ],
         [
-          t('**Mobile**', '**المحمولة**'),
-          t('Smartphones & tablets with **GPS, gyroscope, camera/video** enabling **augmented reality (AR)**', 'هواتف وتابلت فيها **GPS وgyroscope وكاميرا** لتطبيقات **الواقع المعزز (AR)**'),
+          t('**Mobile**', '**Mobile**'),
+          t('Smartphones & tablets with **GPS, gyroscope, camera/video** enabling **augmented reality (AR)**', 'موبايلات وتابلت فيها **GPS و gyroscope وكاميرا**، وده بيسمح بالـ **augmented reality (AR)**'),
           t('**IEEE 802.11** (Wi-Fi) & cellular; leaders: **iOS** and **Android**', 'واي فاي (**IEEE 802.11**) وخلوي؛ أبرز الأنظمة **iOS** و**Android**'),
         ],
         [
-          t('**Distributed**', '**الموزعة**'),
-          t('Collection of separate, possibly **heterogeneous** networked systems; **network OS** shares files/messages and gives a **single-system impression**', 'أجهزة منفصلة وقد تكون **مختلفة**؛ والـ **network OS** يشارك الملفات والرسائل ويعطي **إحساس نظام واحد**'),
+          t('**Distributed**', '**Distributed**'),
+          t('Collection of separate, possibly **heterogeneous** networked systems; **network OS** shares files/messages and gives a **single-system impression**', 'أجهزة منفصلة وممكن تكون **مختلفة (heterogeneous)** على network؛ والـ **network OS** بيشارك الملفات والرسائل ويخليهم **كأنهم نظام واحد**'),
           t('**TCP/IP** over **LAN** (Local), **WAN** (Wide), **MAN** (Metropolitan), **PAN** (Personal)', '**TCP/IP** عبر **LAN** (محلية)، و**WAN** (واسعة)، و**MAN** (حضرية)، و**PAN** (شخصية)'),
         ],
       ],
@@ -94,35 +88,32 @@ export const protectionEnvironments: Section = {
     {
       kind: 'versus',
       title: t('Client–Server vs Peer-to-Peer (P2P)', 'Client–Server مقابل Peer-to-Peer'),
-      left: { title: 'Client–Server', icon: 'server', tone: 'cyan', tagline: t('Servers answer smart-PC client requests', 'سيرفرات ترد على طلبات الـ clients') },
+      left: { title: 'Client–Server', icon: 'server', tone: 'cyan', tagline: t('Servers answer smart-PC client requests', 'الـ servers بترد على طلبات الـ clients') },
       right: { title: 'Peer-to-Peer (P2P)', icon: 'network', tone: 'violet', tagline: t('Every node is an equal peer', 'كل node هي peer متساوية') },
       rows: [
-        { aspect: t('Types / Joining', 'الأنواع / الانضمام'), left: t('**Compute-server** (runs requests, e.g., DB) & **file-server** (stores/retrieves files)', '**Compute-server** (ينفذ طلبات كقواعد البيانات) و**file-server** (تخزين واسترجاع ملفات)'), right: t('Joins via a **central lookup service**, OR **broadcasts** requests using a **discovery protocol**', 'تنضم عبر **central lookup service** أو ترسل **broadcast** عبر **discovery protocol**') },
+        { aspect: t('Types / Joining', 'الأنواع / الانضمام'), left: t('**Compute-server** (runs requests, e.g., DB) & **file-server** (stores/retrieves files)', '**Compute-server** (بينفّذ طلبات زي الـ DB) و **file-server** (بيخزّن ويرجّع files)'), right: t('Joins via a **central lookup service**, OR **broadcasts** requests using a **discovery protocol**', 'بتدخل عن طريق **central lookup service**، أو تبعت **broadcast** بـ **discovery protocol**') },
         { aspect: t('Examples', 'أمثلة'), left: t('Web, database, and file servers', 'سيرفرات الويب وقواعد البيانات والملفات'), right: t('Napster, Gnutella, VoIP (Skype)', 'Napster وGnutella ومكالمات VoIP مثل Skype') },
       ],
     },
 
     part(
       t('Virtualization & cloud computing', 'الـ Virtualization والـ Cloud Computing'),
-      t(
-        '**Virtualization** allows operating systems to **run as applications within other operating systems**, managed by a **Virtual Machine Manager (VMM)**.',
-        'الـ **virtualization** بتسمح لأنظمة التشغيل إنها **تشتغل كتطبيقات جوه أنظمة تشغيل تانية** تحت إدارة **Virtual Machine Manager (VMM)**.',
-      ),
+      t('An OS normally controls the whole machine. **Virtualization** lets operating systems **run as applications within other operating systems**, for example Linux in a window on Windows. The OS inside is the **guest**, the one outside is the **host**, and the software that manages the guests is the **Virtual Machine Manager (VMM)**. **Cloud computing** uses the same idea to rent computing over the Internet.', 'في العادي الـ OS بيتحكم في الجهاز كله. الـ **virtualization** بتخلّي أنظمة تشغيل **تشتغل كـ applications جوه أنظمة تانية**، زي Linux في window جوه Windows. الـ OS اللي جوه اسمه **guest**، واللي بره اسمه **host**، والبرنامج اللي بيدير الـ guests اسمه **Virtual Machine Manager (VMM)**. والـ **cloud computing** بيستخدم نفس الفكرة عشان تأجّر كمبيوتر عن طريق الإنترنت.'),
     ),
     {
       kind: 'definition',
       term: 'Virtual Machine (Virtualization)',
       definition: t(
         'Abstracts the hardware of ==one single computer== into ==several different execution environments== — creating the illusion that each separate environment runs on its own private computer.',
-        'تجرّد hardware ==كمبيوتر واحد== إلى ==عدة بيئات تشغيل مختلفة== — وتعطي كل بيئة إحساس إنها شغّالة على جهاز مستقل لوحدها.',
+        'بتحوّل الـ hardware بتاع ==كمبيوتر واحد== لـ ==كذا بيئة تشغيل مختلفة==، وكل بيئة فاكرة إنها على جهاز لوحدها.',
       ),
       detail: t(
         'The virtual machine concept is **difficult to implement** because of the effort required to provide an **exact duplicate of the underlying machine**. VMMs can run hosted on top of a host OS (e.g., VMware, VirtualBox) or **natively** on bare hardware where the VMM acts as the host.',
-        'تطبيق مفهوم الـ virtual machine **صعب عمليًا** بسبب المجهود المطلوب لتقديم **نسخة مطابقة تمامًا للجهاز الأصلي (exact duplicate)**. ويقدر الـ VMM يشتغل فوق host OS (مثل VMware وVirtualBox) أو **مباشرة على الـ hardware (natively)**.',
+        'فكرة الـ virtual machine **صعبة في التنفيذ**، لأن لازم تقدّم **نسخة طبق الأصل من الجهاز (exact duplicate)**. والـ VMM ممكن يشتغل فوق host OS (زي VMware و VirtualBox) أو **مباشرة على الـ hardware (natively)**.',
       ),
       trap: t(
         'Watch the direction: a virtual machine turns **ONE** physical computer into **SEVERAL** execution environments — **never** different computers into a single environment.',
-        'انتبه للاتجاه: الـ virtual machine بتحوّل **جهاز واحد** لـ **عدة بيئات تشغيل** — **عمرها ما** تدمج عدة أجهزة في بيئة واحدة!',
+        'خد بالك من الاتجاه: الـ virtual machine بتحوّل **جهاز واحد** لـ **كذا بيئة**، و**عمرها ما** بتدمج كذا جهاز في بيئة واحدة.',
       ),
     },
     {
@@ -131,35 +122,32 @@ export const protectionEnvironments: Section = {
       title: t('Non-virtual vs VMs vs Emulation', 'النظام العادي مقابل الـ VMs والـ Emulation'),
       caption: t(
         'Virtualization runs natively compiled guest OSs on the same CPU; emulation translates across different CPUs (slowest).',
-        'الـ virtualization بتشغّل أنظمة مترجمة لنفس الـ CPU؛ أما الـ emulation فتترجم بين معالجات مختلفة وهي الأبطأ.',
+        'الـ virtualization بتشغّل أنظمة معمولة لنفس الـ CPU، والـ emulation بتترجم بين CPUs مختلفة وهي الأبطأ.',
       ),
     },
     {
       kind: 'versus',
       title: t('Virtualization vs Emulation & Interpretation', 'الـ Virtualization مقابل الـ Emulation والـ Interpretation'),
-      left: { title: 'Virtualization', icon: 'layers', tone: 'teal', tagline: t('Same CPU architecture · near-native speed', 'نفس نوع الـ CPU · سرعة قريبة للأصل') },
-      right: { title: 'Emulation & Interpretation', icon: 'repeat', tone: 'rose', tagline: t('Different CPU or non-native code · slowest', 'CPU مختلف أو كود غير مترجم · الأبطأ') },
+      left: { title: 'Virtualization', icon: 'layers', tone: 'teal', tagline: t('Same CPU architecture · near-native speed', 'نفس نوع الـ CPU · سرعة قريبة من الأصل') },
+      right: { title: 'Emulation & Interpretation', icon: 'repeat', tone: 'rose', tagline: t('Different CPU or non-native code · slowest', 'CPU مختلف أو code مش native · الأبطأ') },
       rows: [
-        { aspect: t('Mechanism', 'الآلية'), left: t('Host and guest OSs are **natively compiled** for the same CPU via a VMM', 'الـ host والـ guest مترجمين أصليًا (**natively compiled**) لنفس الـ CPU عبر VMM'), right: t('**Emulation**: source CPU ≠ target CPU (e.g., PowerPC → x86). **Interpretation**: translates non-native code step by step', '**Emulation**: اختلاف الـ CPU (من PowerPC إلى x86)؛ **Interpretation**: ترجمة الكود غير الأصلي خطوة بخطوة') },
-        { aspect: t('Speed', 'السرعة'), left: t('Near-native performance', 'أداء قريب جدًا من الجهاز الحقيقي'), right: t('**Generally the slowest method**', '**عمومًا أبطأ طريقة**') },
+        { aspect: t('Mechanism', 'بتشتغل إزاي'), left: t('Host and guest OSs are **natively compiled** for the same CPU via a VMM', 'الـ host والـ guest الاتنين **natively compiled** لنفس الـ CPU، والـ VMM بيديرهم'), right: t('**Emulation**: source CPU ≠ target CPU (e.g., PowerPC → x86). **Interpretation**: translates non-native code step by step', '**Emulation**: الـ CPU مختلف (زي PowerPC ← x86). **Interpretation**: بنترجم الـ non-native code خطوة بخطوة') },
+        { aspect: t('Speed', 'السرعة'), left: t('Near-native performance', 'أداء قريب جدًا من الجهاز الأصلي'), right: t('**Generally the slowest method**', '**عمومًا أبطأ طريقة**') },
       ],
     },
     {
       kind: 'visual',
       id: 'cloud-architecture',
-      title: t('Cloud computing architecture & service models', 'معمارية الـ Cloud Computing ونماذج الخدمات'),
+      title: t('Cloud computing architecture & service models', 'شكل الـ cloud computing وأنواع الخدمات'),
       caption: t(
         'Cloud computing extends virtualization over the Internet (e.g., Amazon EC2): firewalls protect the boundary, load balancers spread traffic across multiple applications, and cloud management runs in parallel.',
-        'الـ cloud computing امتداد للـ virtualization عبر الإنترنت (مثل Amazon EC2): الـ firewalls بتحمي الحدود، والـ load balancers بتوزّع الضغط على التطبيقات، وإدارة السحابة بتشتغل في مسار موازٍ.',
+        'الـ cloud computing امتداد للـ virtualization عبر الإنترنت (مثل Amazon EC2): الـ firewalls بتحمي الحدود، والـ load balancers بتوزّع الضغط على التطبيقات، والـ cloud management بيشتغل بالتوازي.',
       ),
     },
 
     part(
-      t('Real-time embedded & open-source OSs', 'الأنظمة المدمجة بالزمن الحقيقي ومفتوحة المصدر'),
-      t(
-        'From the most prevalent computers on Earth to operating systems distributed in source-code format.',
-        'من أكتر الكمبيوترات انتشارًا على الأرض لحد أنظمة التشغيل المتاحة بكودها المصدري.',
-      ),
+      t('Real-time embedded & open-source OSs', 'الـ Real-time embedded والـ open-source OSs'),
+      t('An **embedded** computer is one built inside another product, such as a car, a washing machine or a medical device. Some of them must answer within a fixed time: an airbag that opens late is a failure, even if the calculation is right. **Source code** is the program text that people can read and change; a **binary** is the compiled form that only the machine runs.', 'الـ **embedded** computer هو كمبيوتر جوه منتج تاني، زي عربية أو غسالة أو جهاز طبي. وبعضهم لازم يرد في وقت محدد: الـ airbag لو فتحت متأخر يبقى فشل، حتى لو الحساب صح. والـ **source code** هو نص البرنامج اللي الناس تقدر تقراه وتعدّله، والـ **binary** هو الشكل المترجم اللي الجهاز بس بيشغّله.'),
     ),
     {
       kind: 'cards',
@@ -171,7 +159,7 @@ export const protectionEnvironments: Section = {
           tag: 'RTOS',
           body: t(
             '**Most prevalent** form of computers (little or no UI; some run without an OS). A ==real-time OS== has **well-defined fixed time constraints** — processing is **correct only if constraints are met**.',
-            '**أكتر الكمبيوترات انتشارًا** (بواجهة محدودة أو بدونها). والـ ==real-time OS== ليه **قيود زمنية ثابتة** — والتشغيل **صحيح فقط لو الوقت اتحقق**.',
+            '**أكتر الكمبيوترات انتشارًا** (واجهة قليلة أو مفيش، وبعضها من غير OS). والـ ==real-time OS== ليه **وقت محدد وثابت**، والنتيجة **صح بس لو طلعت في الوقت**.',
           ),
           tone: 'amber',
         },
@@ -181,7 +169,7 @@ export const protectionEnvironments: Section = {
           tag: 'FSF · GPL',
           body: t(
             'Made available in **source-code format** rather than **closed-source binary** (counter to copy protection & **DRM**); pioneered by the **Free Software Foundation (FSF)** under the copyleft **GPL** (e.g., **GNU/Linux**, **BSD UNIX** / Mac OS X core).',
-            'متاحة في صورة **source code** بدل **binary closed-source** (ضد قيود النسخ والـ **DRM**)؛ بدأتها **FSF** برخصة **GPL** (مثل **GNU/Linux**، و**BSD UNIX** ونواة Mac OS X).',
+            'بتتوزع كـ **source code** بدل **closed-source binary** (عكس الـ copy protection والـ **DRM**). بدأتها الـ **FSF** برخصة **GPL** (زي **GNU/Linux** و **BSD UNIX** وهو أساس Mac OS X).',
           ),
           chips: ['source code', 'FSF', 'GPL', 'GNU/Linux', 'BSD'],
           tone: 'teal',
@@ -191,21 +179,21 @@ export const protectionEnvironments: Section = {
     {
       kind: 'recap',
       items: [
-        t('==Protection== controls access of processes/users to resources (UID, GID, privilege escalation); ==security== defends against internal and external attacks.', 'الـ ==protection== بيتحكم في وصول المستخدمين والعمليات للموارد؛ والـ ==security== بيدافع ضد الهجمات الداخلية والخارجية.'),
+        t('==Protection== controls access of processes/users to resources (UID, GID, privilege escalation); ==security== defends against internal and external attacks.', 'الـ ==protection== بيتحكم في وصول الـ processes والمستخدمين للموارد (UID و GID و privilege escalation)، والـ ==security== بيدافع ضد الهجمات من جوه ومن بره.'),
         t('Client–Server (compute/file servers) vs **P2P** (all equal peers; lookup or broadcast discovery); networks: **LAN, WAN, MAN, PAN**.', 'الـ Client–Server مقابل الـ **P2P** (كل node peer متساوية)؛ والشبكات **LAN وWAN وMAN وPAN**.'),
-        t('==Virtualization== lets an OS run as an app inside another OS, abstracting **one** computer into **several** environments (difficult to implement due to exact machine duplication); **emulation** translates across CPUs (slowest).', 'الـ ==virtualization== بتشغّل OS جوه OS بتجريد **جهاز واحد** لـ **عدة بيئات** (وصعبة التطبيق لدقة محاكاة الجهاز)؛ والـ **emulation** الأبطأ.'),
-        t('**Cloud**: Public / Private / Hybrid; **SaaS** (apps), **PaaS** (stack), **IaaS** (servers/storage), with firewalls and load balancers.', 'الـ **cloud**: عام أو خاص أو هجين؛ وخدمات **SaaS** (تطبيقات) و**PaaS** (منصة) و**IaaS** (سيرفرات وتخزين).'),
-        t('**Real-time OS**: fixed time constraints define correctness; **Open-source**: source code (vs closed binary), FSF, GPL, GNU/Linux, BSD.', 'الـ **real-time OS**: الالتزام بالوقت شرط للصحة؛ والـ **open-source**: كود مصدري (مقابل binary مغلق)، FSF وGPL وGNU/Linux وBSD.'),
+        t('==Virtualization== lets an OS run as an app inside another OS, abstracting **one** computer into **several** environments (difficult to implement due to exact machine duplication); **emulation** translates across CPUs (slowest).', 'الـ ==virtualization== بتشغّل OS كـ app جوه OS تاني، وبتحوّل **جهاز واحد** لـ **كذا بيئة** (وصعبة في التنفيذ لأنها نسخة طبق الأصل من الجهاز). والـ **emulation** بتترجم بين CPUs وهي الأبطأ.'),
+        t('**Cloud**: Public / Private / Hybrid; **SaaS** (apps), **PaaS** (stack), **IaaS** (servers/storage), with firewalls and load balancers.', 'الـ **cloud**: Public أو Private أو Hybrid، والخدمات **SaaS** (applications) و **PaaS** (software stack) و **IaaS** (servers وتخزين)، ومعاهم firewalls و load balancers.'),
+        t('**Real-time OS**: fixed time constraints define correctness; **Open-source**: source code (vs closed binary), FSF, GPL, GNU/Linux, BSD.', 'الـ **real-time OS**: النتيجة صح بس لو في وقتها. والـ **open-source**: source code (مش closed binary)، و FSF و GPL و GNU/Linux و BSD.'),
       ],
     },
   ],
   keyTerms: [
-    { term: 'Protection', definition: t('Any mechanism for controlling the access of processes or users to system resources.', 'أي آلية للتحكم في وصول الـ processes أو المستخدمين لموارد النظام.') },
-    { term: 'Security', definition: t('Defense of the computer system against internal and external attacks.', 'الدفاع عن النظام ضد الهجمات الداخلية والخارجية.') },
-    { term: 'Peer-to-peer (P2P)', definition: t('Distributed model where every node acts as client, server, or both.', 'نموذج موزع كل node فيه تشتغل client أو server أو الاتنين.') },
-    { term: 'Virtual machine / VMM', definition: t('Abstracts one single computer into several isolated execution environments.', 'تجريد يحوّل جهاز واحد لعدة بيئات تشغيل معزولة عبر الـ VMM.') },
-    { term: 'Emulation', definition: t('Translating code across different CPU architectures — generally the slowest method.', 'ترجمة الكود بين معماريات CPU مختلفة — عمومًا أبطأ طريقة.') },
-    { term: 'SaaS / PaaS / IaaS', definition: t('Applications / software stack / servers & storage delivered over the Internet.', 'تطبيقات (SaaS) / منصة برمجية (PaaS) / سيرفرات وتخزين (IaaS) عبر الإنترنت.') },
-    { term: 'Real-time OS', definition: t('OS with well-defined fixed time constraints where correctness depends on meeting deadlines.', 'نظام بقيود زمنية ثابتة حيث صحة النتيجة مشروطة بالالتزام بالوقت.') },
+    { term: 'Protection', definition: t('Any mechanism for controlling the access of processes or users to system resources.', 'أي طريقة بتتحكم في وصول الـ processes أو المستخدمين لموارد النظام.') },
+    { term: 'Security', definition: t('Defense of the computer system against internal and external attacks.', 'الدفاع عن النظام ضد الهجمات من جوه ومن بره.') },
+    { term: 'Peer-to-peer (P2P)', definition: t('Distributed model where every node acts as client, server, or both.', 'كل node ممكن تبقى client أو server أو الاتنين.') },
+    { term: 'Virtual machine / VMM', definition: t('Abstracts one single computer into several isolated execution environments.', 'بتحوّل جهاز واحد لكذا بيئة معزولة عن بعض، والـ VMM بيديرهم.') },
+    { term: 'Emulation', definition: t('Translating code across different CPU architectures — generally the slowest method.', 'ترجمة الـ code بين CPUs مختلفة، وعمومًا أبطأ طريقة.') },
+    { term: 'SaaS / PaaS / IaaS', definition: t('Applications / software stack / servers & storage delivered over the Internet.', 'applications (SaaS) / software stack (PaaS) / servers وتخزين (IaaS) عن طريق الإنترنت.') },
+    { term: 'Real-time OS', definition: t('OS with well-defined fixed time constraints where correctness depends on meeting deadlines.', 'OS ليه وقت محدد وثابت، والنتيجة صح بس لو طلعت في الوقت.') },
   ],
 }

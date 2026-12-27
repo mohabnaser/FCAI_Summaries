@@ -12,55 +12,55 @@ const FAULT_STEPS: Array<{ num: number; title: string; ar: string; detail: LText
   {
     num: 1,
     title: '1. Reference page (valid–invalid bit = i)',
-    ar: '1. مرجع لصفحة بت الصلاحية لها `i`',
+    ar: '1. طلبنا page الـ bit بتاعها `i`',
     detail: {
       en: 'Instruction `load M` accesses a page whose page-table entry has valid–invalid bit **`i`** (not memory-resident).',
-      ar: 'التعليمة `load M` تحاول الوصول لصفحة يحمل مدخلها في جدول الصفحات بت **`i`** (ليست مقيمة في الذاكرة).',
+      ar: 'الـ instruction `load M` عايزة page والـ bit بتاعها في الـ page table **`i`** (مش في الـ memory).',
     },
   },
   {
     num: 2,
     title: '2. Hardware traps to OS (software interrupt)',
-    ar: '2. إطلاق `trap` لنظام التشغيل (مقاطعة برمجية)',
+    ar: '2. trap للـ OS (software interrupt)',
     detail: {
       en: 'The MMU triggers a **page fault trap** (a **software interrupt**). The OS checks an internal table: **invalid reference → abort**; valid but on disk → continue.',
-      ar: 'تطلق وحدة الـ MMU مقاطعة **page fault (`trap`)** — وهي **مقاطعة برمجية**. يفحص النظام الجدول الداخلي: مرجع غير قانوني ← إنهاء فوري؛ قانوني لكنه على القرص ← استكمال.',
+      ar: 'الـ MMU بتعمل **page fault (trap)**، وهو **software interrupt**. الـ OS بيراجع: لو الـ reference مش مسموح ← abort، ولو مسموح بس على الـ disk ← نكمّل.',
     },
   },
   {
     num: 3,
     title: '3. Locate page on backing store & find free frame',
-    ar: '3. تحديد موقع الصفحة على القرص وإيجاد إطار فارغ',
+    ar: '3. نلاقي الـ page على الـ disk و free frame',
     detail: {
       en: 'The OS locates the missing page in **swap space** (backing store) and picks a **free frame** (often from a zero-fill-on-demand pool).',
-      ar: 'يحدّد النظام موقع الصفحة المفقودة على الـ **backing store** ويختار **إطارًا فارغًا (`free frame`)** في الذاكرة الفيزيائية.',
+      ar: 'الـ OS بيلاقي الـ page على الـ **backing store** ويجيب **free frame** في الـ RAM.',
     },
   },
   {
     num: 4,
     title: '4. Read page from disk (context switch while waiting)',
-    ar: '4. قراءة الصفحة من القرص (وتبديل السياق أثناء الانتظار)',
+    ar: '4. نقرا الـ page من الـ disk (ومعاه context switch)',
     detail: {
       en: 'Disk I/O is slow, so the OS **performs a context switch** to run another ready process while the disk copies the page into the free frame.',
-      ar: 'قراءة القرص بطيئة، لذا يقوم النظام بـ **context switch** لتشغيل عملية أخرى ريثما تُنسخ الصفحة إلى الإطار الفارغ.',
+      ar: 'الـ disk بطيء، فالـ OS بيعمل **context switch** ويشغّل process تانية لحد ما الـ page توصل للـ frame.',
     },
   },
   {
     num: 5,
     title: '5. Update page table (set bit = v)',
-    ar: '5. تحديث جدول الصفحات وضبط البت إلى v',
+    ar: '5. نحدّث الـ page table والـ bit تبقى v',
     detail: {
       en: 'Once disk I/O completes, the OS writes the frame number into the page table and flips the valid–invalid bit from **`i` → `v`** (memory-resident).',
-      ar: 'بعد اكتمال القراءة، يحدّث النظام رقم الإطار في جدول الصفحات ويغيّر البت من **`i`** إلى **`v`** (أصبحت مقيمة في الذاكرة).',
+      ar: 'بعد ما القراية تخلص، الـ OS بيكتب رقم الـ frame في الـ page table ويخلّي الـ bit **`v`** بدل **`i`** (بقت في الـ memory).',
     },
   },
   {
     num: 6,
     title: '6. Restart the faulted instruction',
-    ar: '6. إعادة تشغيل التعليمة التي سبّبت الـ page fault',
+    ar: '6. نعيد الـ instruction اللي عملت الـ page fault',
     detail: {
       en: 'The process is rescheduled and **restarts the exact interrupted instruction** — this time the MMU sees `v` and reads the page directly from RAM.',
-      ar: 'تُعاد جدولة العملية وتُستأنف **نفس التعليمة المتوقفة** — هذه المرة يرى الـ MMU القيمة `v` ويقرأ من الـ RAM مباشرةً.',
+      ar: 'الـ process بترجع تشتغل وتنفّذ **نفس الـ instruction تاني**. المرة دي الـ MMU هتلاقي `v` وتقرا من الـ RAM على طول.',
     },
   },
 ]
@@ -79,15 +79,15 @@ export function DemandPagingFaultVisual({ title, hint }: { title: LText; hint?: 
       hint={
         hint ?? {
           en: 'Step through all 6 stages of handling a page fault, then switch tabs to trigger Copy-on-Write.',
-          ar: 'تتبّع المراحل الست لمعالجة الـ `page fault`، ثم بدّل التبويب لتجربة `Copy-on-Write`.',
+          ar: 'امشي مع الـ 6 خطوات، وبعدين بدّل وجرّب الـ Copy-on-Write.',
         }
       }
     >
       <div className="grid gap-2 sm:grid-cols-2" role="tablist" aria-label="Demand paging and COW tabs">
         {(
           [
-            { id: 'fault' as const, en: '6-Step Page Fault Handling', ar: 'خطوات معالجة الـ Page Fault الست' },
-            { id: 'cow' as const, en: 'Copy-on-Write (COW) & Zero-Fill', ar: 'النسخ عند الكتابة (COW) والتصفير المسبق' },
+            { id: 'fault' as const, en: '6-Step Page Fault Handling', ar: 'الـ 6 خطوات' },
+            { id: 'cow' as const, en: 'Copy-on-Write (COW) & Zero-Fill', ar: 'الـ COW والـ zero-fill' },
           ] as const
         ).map((item) => (
           <button
@@ -174,7 +174,7 @@ export function DemandPagingFaultVisual({ title, hint }: { title: LText; hint?: 
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStep(0)}>
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              {isArabic ? 'إعادة' : 'Reset'}
+              {isArabic ? 'من الأول' : 'Reset'}
             </button>
             <span className="ms-auto font-mono text-[0.75rem] text-mist-400">
               Step {current.num} / {FAULT_STEPS.length}
@@ -253,11 +253,11 @@ export function DemandPagingFaultVisual({ title, hint }: { title: LText; hint?: 
                 cowModified
                   ? {
                       en: '**Copy-on-Write triggered:** Only `Page C` was copied into a fresh frame drawn from the **zero-fill-on-demand pool** (pages zeroed-out **before** allocation to erase prior contents). `Page A` and `Page B` remain shared!',
-                      ar: '**تفعيل النسخ عند الكتابة:** نُسخت الصفحة `C` فقط إلى إطار جديد من مخزون **zero-fill-on-demand** (صفحات مُصفَّرة **قبل** التخصيص لمسح البيانات السابقة)، بينما بقيت `A` و `B` مشتركتين!',
+                      ar: '**حصل copy-on-write:** الـ page `C` بس اتنسخت في frame جديد من الـ **zero-fill-on-demand** (متصفّر **قبل** ما ناخده عشان القديم يتمسح)، و `A` و `B` لسه مشتركين!',
                     }
                   : {
                       en: '**Before any write:** Parent and child share the exact same physical pages (`A, B, C`) — making process creation (`fork()`) far faster and more memory-efficient because unmodified pages are never copied.',
-                      ar: '**قبل أي تعديل:** يتشارك الأب والابن نفس الصفحات الفيزيائية (`A, B, C`)، ما يجعل إنشاء العمليات أسرع وأكثر كفاءة لأنه لا يُنسخ إلا ما يُعدَّل فقط.',
+                      ar: '**قبل أي كتابة:** الـ parent والـ child مشتركين في نفس الـ pages (`A, B, C`)، فإنشاء الـ process أسرع لأن اللي بيتعدّل بس هو اللي بيتنسخ.',
                     }
               }
               className="text-[0.88rem]"

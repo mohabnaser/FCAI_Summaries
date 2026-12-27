@@ -179,7 +179,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         ...current,
         quizzes: { ...current.quizzes, [quizId]: attempt },
         bestScores:
-          ratio > previousRatio
+          attempt.total > 0 && ratio > previousRatio
             ? { ...current.bestScores, [quizId]: { score: attempt.score, total: attempt.total, at: attempt.attemptedAt } }
             : current.bestScores,
       }

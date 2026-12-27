@@ -9,9 +9,9 @@ import { StepControls, VisualFrame } from '../VisualFrame'
 type TabId = 'queueing' | 'mix' | 'context'
 
 const tabs: Array<{ id: TabId; label: string; labelAr: string; icon: typeof Layers }> = [
-  { id: 'queueing', label: 'Queueing Diagram', labelAr: 'مخطط الطوابير', icon: Layers },
-  { id: 'mix', label: 'Process Mix Meter', labelAr: 'توازن العمليات', icon: Gauge },
-  { id: 'context', label: 'Context Switch (P0 ↔ P1)', labelAr: 'تبديل السياق', icon: ArrowRightLeft },
+  { id: 'queueing', label: 'Queueing Diagram', labelAr: 'الـ queues', icon: Layers },
+  { id: 'mix', label: 'Process Mix Meter', labelAr: 'الـ process mix', icon: Gauge },
+  { id: 'context', label: 'Context Switch (P0 ↔ P1)', labelAr: 'الـ context switch', icon: ArrowRightLeft },
 ]
 
 // ── Tab 1: Fig 3.16 Queueing Diagram + Fig 3.19 Medium-Term Swapping ──
@@ -23,65 +23,65 @@ const routeDetails: Record<
 > = {
   dispatch: {
     label: 'Ready queue → CPU',
-    labelAr: 'من Ready إلى الـ CPU',
+    labelAr: 'من ready للـ CPU',
     state: 'ready → running',
     text: {
       en: 'A process enters the **ready queue** (a linked list of PCBs) and waits until the **short-term scheduler** dispatches it to the **CPU**.',
-      ar: 'تدخل العملية إلى الـ ready queue (قائمة متصلة من الـ PCBs) وتنتظر حتى يختارها الـ short-term scheduler للعمل على الـ CPU.',
+      ar: 'الـ process بتدخل الـ ready queue (linked list من PCBs) وتستنى الـ short-term scheduler يختارها للـ CPU.',
     },
   },
   io: {
     label: 'I/O request → I/O queue → I/O',
-    labelAr: 'طلب I/O ثم العودة',
+    labelAr: 'طلب I/O ورجوع',
     state: 'running → waiting → ready',
     text: {
       en: 'The process issues an **I/O request**, waits in an **I/O device queue**, completes the **I/O** operation, and returns to the **ready queue**.',
-      ar: 'تطلب العملية I/O فتنتظر في I/O device queue، وبعد انتهاء العملية تعود إلى الـ ready queue (وليس للـ CPU مباشرة).',
+      ar: 'الـ process طلبت I/O فبتستنى في الـ I/O device queue، ولما يخلص بترجع للـ ready queue (مش للـ CPU على طول).',
     },
   },
   slice: {
     label: 'Time slice expired',
-    labelAr: 'انتهاء الشريحة الزمنية',
+    labelAr: 'الـ time slice خلص',
     state: 'running → ready',
     text: {
       en: 'When its **time slice expires** (timer interrupt), the process is preempted off the CPU and placed straight back in the **ready queue**.',
-      ar: 'عند انتهاء الـ time slice (عبر timer interrupt) تُسحَب العملية من الـ CPU وتعود مباشرة إلى الـ ready queue.',
+      ar: 'لما الـ time slice يخلص (timer interrupt) الـ process بتسيب الـ CPU وترجع للـ ready queue على طول.',
     },
   },
   fork: {
     label: 'Fork a child → child executes',
-    labelAr: 'إنشاء عملية ابنة',
+    labelAr: 'عملت child',
     state: 'running → waiting → ready',
     text: {
       en: 'The process **forks a child** and waits for the **child to execute** (e.g., via `wait()`), then re-enters the **ready queue**.',
-      ar: 'تقوم العملية بإنشاء child وتنتظر تنفيذه (مثل `wait()`)، ثم تعود إلى الـ ready queue.',
+      ar: 'الـ process عملت child وبتستناه (لأنها نادت `wait()`)، وبعدين بترجع للـ ready queue.',
     },
   },
   interrupt: {
     label: 'Wait for an interrupt → interrupt occurs',
-    labelAr: 'انتظار مقاطعة (Interrupt)',
+    labelAr: 'مستنية interrupt',
     state: 'running → waiting → ready',
     text: {
       en: 'The process is removed from the CPU to **wait for an interrupt**; once the **interrupt occurs**, it returns to the **ready queue**.',
-      ar: 'تُخرج العملية من الـ CPU لتنتظر حدوث interrupt؛ وبمجرد حدوثه تعود إلى الـ ready queue.',
+      ar: 'الـ process بتسيب الـ CPU وتستنى interrupt، ولما يحصل بترجع للـ ready queue.',
     },
   },
   swap: {
     label: 'Medium-term swap out → swap in',
-    labelAr: 'تبديل الذاكرة (Swapping)',
+    labelAr: 'الـ swapping',
     state: 'swapped out → ready',
     text: {
       en: 'The **medium-term scheduler** swaps partially executed processes out of memory to disk to **reduce the degree of multiprogramming**, then swaps them back into the **ready queue** later.',
-      ar: 'يقوم الـ medium-term scheduler بإخراج عمليات منفَّذة جزئيًا من الذاكرة إلى القرص (swap out) لتقليل الـ degree of multiprogramming، ثم يعيد إدخالها (swap in) لاحقًا للـ ready queue.',
+      ar: 'الـ medium-term scheduler بيخرّج processes اشتغلت شوية من الـ memory للـ disk (swap out) عشان يقلل الـ degree of multiprogramming، وبعدين يرجّعها للـ ready queue (swap in).',
     },
   },
   exit: {
     label: 'Process terminates (exit)',
-    labelAr: 'إنهاء العملية',
+    labelAr: 'خلصت',
     state: 'running → terminated',
     text: {
       en: 'When execution finishes, the process exits the CPU, leaves all scheduling queues, and the OS deallocates its PCB and resources.',
-      ar: 'عند اكتمال التنفيذ تغادر العملية الـ CPU وكل طوابير الجدولة ويحرّر نظام التشغيل مواردها والـ PCB الخاص بها.',
+      ar: 'الـ process خلصت، فبتسيب الـ CPU وكل الـ queues، والـ OS بياخد مواردها والـ PCB بتاعها.',
     },
   },
 }
@@ -140,7 +140,7 @@ function QueueingTab() {
             <>
               <span aria-hidden="true" className="opacity-50">·</span>
               <span className="font-arabic font-normal" lang="ar" dir="rtl">
-                إضافة Swapping
+                زوّد الـ swapping
               </span>
             </>
           ) : null}
@@ -355,7 +355,7 @@ function QueueingTab() {
       <div className="rounded-xl border border-cyan-neon/20 bg-cyan-neon/[0.04] p-3.5" aria-live="polite">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2" dir="ltr">
           <span className="badge badge-cyan">{routeDetails[route].state}</span>
-          {isArabic ? (
+          {isArabic && /[\u0600-\u06FF]/.test(routeDetails[route].labelAr) ? (
             <span className="font-arabic text-[0.78rem] font-semibold text-mist-200" lang="ar" dir="rtl">
               {routeDetails[route].labelAr}
             </span>
@@ -379,16 +379,16 @@ function ProcessMixTab() {
     cpuCount === 0
       ? {
           en: '**All I/O-bound:** The **ready queue is almost always empty**, so the short-term scheduler has little work to do while processes pile up in I/O device queues — poor CPU utilization.',
-          ar: '**كل العمليات I/O-bound:** الـ ready queue يكون شبه فارغ دائمًا، فلا يجد الـ short-term scheduler عملاً كافيًا بينما تتكدس العمليات في طوابير الـ I/O.',
+          ar: '**كله I/O-bound:** الـ ready queue تقريبًا فاضية دايمًا، والـ short-term scheduler مش لاقي شغل، والـ processes متكدسة في الـ I/O queues.',
         }
       : cpuCount === TOTAL_PROCS
         ? {
             en: '**All CPU-bound:** The **I/O waiting queues stay almost empty** (devices sit unused) while long CPU-bound jobs monopolize the ready queue — unbalanced system.',
-            ar: '**كل العمليات CPU-bound:** طوابير أجهزة الـ I/O تظل شبه فارغة (الأجهزة عاطلة) بينما تتكدس العمليات الطويلة في الـ ready queue — نظام غير متوازن.',
+            ar: '**كله CPU-bound:** الـ I/O queues تقريبًا فاضية والـ devices مش شغّالة، والـ processes الطويلة متكدسة في الـ ready queue. نظام مش متوازن.',
           }
         : {
             en: `**Balanced mix (${ioCount} I/O-bound + ${cpuCount} CPU-bound):** Both the CPU and I/O devices stay productively busy — the ideal target of the **long-term scheduler** (controlling the degree of multiprogramming = ${TOTAL_PROCS}).`,
-            ar: `**توازن جيد (${ioCount} I/O-bound و ${cpuCount} CPU-bound):** يظل كل من الـ CPU وأجهزة الـ I/O مشغولَين بكفاءة — وهذا هو هدف الـ long-term scheduler الذي يتحكم في درجة تعدد البرمجة (${TOTAL_PROCS}).`,
+            ar: `**خليط كويس (${ioCount} I/O-bound و ${cpuCount} CPU-bound):** الـ CPU والـ I/O devices الاتنين شغّالين. وده هدف الـ long-term scheduler اللي بيتحكم في الـ degree of multiprogramming (${TOTAL_PROCS}).`,
           }
 
   const readyFill = Math.round((cpuCount / TOTAL_PROCS) * 85 + 10)
@@ -399,9 +399,9 @@ function ProcessMixTab() {
       <div className="flex flex-wrap items-center justify-between gap-3" dir="ltr">
         <div className="flex flex-wrap gap-1.5">
           {[
-            { label: 'All I/O-bound', labelAr: 'كلها I/O', val: 0 },
+            { label: 'All I/O-bound', labelAr: 'كله I/O', val: 0 },
             { label: 'Balanced mix (4 + 4)', labelAr: 'متوازن', val: 4 },
-            { label: 'All CPU-bound', labelAr: 'كلها CPU', val: 8 },
+            { label: 'All CPU-bound', labelAr: 'كله CPU', val: 8 },
           ].map((preset) => (
             <button
               key={preset.val}
@@ -416,7 +416,7 @@ function ProcessMixTab() {
               )}
             >
               <span>{preset.label}</span>
-              {isArabic ? (
+              {isArabic && /[\u0600-\u06FF]/.test(preset.labelAr) ? (
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">
@@ -509,7 +509,7 @@ const switchSteps: SwitchStep[] = [
     action: 'P0 executing',
     text: {
       en: '**Process P0** executes user instructions on the CPU while **P1** stays idle with its state preserved inside `PCB1`.',
-      ar: 'العملية **P0** تنفّذ تعليماتها على الـ CPU بينما تبقى **P1** متوقفة وحالتها محفوظة داخل `PCB1`.',
+      ar: 'الـ **P0** شغّالة على الـ CPU، و **P1** واقفة وحالتها محفوظة في `PCB1`.',
     },
   },
   {
@@ -521,7 +521,7 @@ const switchSteps: SwitchStep[] = [
     action: 'interrupt or system call → save state into PCB0',
     text: {
       en: 'An **interrupt or system call** transfers control to the OS. The kernel saves P0’s **program counter and CPU registers** into `PCB0`.',
-      ar: 'ينقل interrupt أو system call التحكم للـ OS، فيحفظ الـ kernel قيمة الـ program counter وCPU registers الخاصة بـ P0 داخل `PCB0`.',
+      ar: 'interrupt أو system call نقل التحكم للـ OS، فالـ kernel بيحفظ الـ program counter والـ CPU registers بتوع P0 في `PCB0`.',
     },
   },
   {
@@ -533,7 +533,7 @@ const switchSteps: SwitchStep[] = [
     action: 'reload state from PCB1',
     text: {
       en: 'The kernel **reloads P1’s saved context** (PC, registers, state) from `PCB1` into the CPU. No useful user work happens during the switch — it is **pure overhead**.',
-      ar: 'يعيد الـ kernel تحميل سياق P1 المحفوظ من `PCB1` إلى الـ CPU. لا يتم أي عمل مفيد للمستخدم أثناء التبديل — إنه **pure overhead**.',
+      ar: 'الـ kernel بيحمّل الـ context بتاع P1 من `PCB1`. مفيش أي شغل مفيد في الوقت ده: **pure overhead**.',
     },
   },
   {
@@ -545,7 +545,7 @@ const switchSteps: SwitchStep[] = [
     action: 'P1 executing (P0 idle)',
     text: {
       en: '**Process P1** resumes seamlessly from its exact saved instruction while **P0** waits idle.',
-      ar: 'تستأنف العملية **P1** التنفيذ بسلاسة من نفس النقطة التي توقفت عندها بينما تنتظر **P0**.',
+      ar: 'الـ **P1** بتكمّل من نفس المكان اللي وقفت عنده، و **P0** مستنية.',
     },
   },
   {
@@ -557,7 +557,7 @@ const switchSteps: SwitchStep[] = [
     action: 'interrupt or system call → save state into PCB1',
     text: {
       en: 'Another **interrupt or system call** triggers a second context switch: the OS saves P1’s updated registers and PC into `PCB1`.',
-      ar: 'يحدث interrupt أو system call آخر فيبدأ تبديل سياق جديد: يحفظ الـ OS حالة P1 المحدَّثة داخل `PCB1`.',
+      ar: 'interrupt أو system call تاني، فبيبدأ context switch جديد: الـ OS بيحفظ حالة P1 في `PCB1`.',
     },
   },
   {
@@ -569,7 +569,7 @@ const switchSteps: SwitchStep[] = [
     action: 'reload state from PCB0',
     text: {
       en: 'The OS reloads P0’s context from `PCB0`. The more complex the OS and PCB, the longer the context switch — and switch speed depends heavily on **hardware support**.',
-      ar: 'يعيد الـ OS تحميل سياق P0 من `PCB0`. وكلما زاد تعقيد الـ OS والـ PCB طال زمن التبديل، وتعتمد سرعته بشدة على **دعم الـ hardware**.',
+      ar: 'الـ OS بيحمّل P0 من `PCB0`. كل ما الـ OS والـ PCB يبقوا أعقد الوقت بيزيد، والسرعة بتعتمد على **دعم الـ hardware**.',
     },
   },
   {
@@ -581,7 +581,7 @@ const switchSteps: SwitchStep[] = [
     action: 'P0 resumes executing (P1 idle)',
     text: {
       en: '**Process P0** resumes right where it left off (`0x1044`). Only PCB context (PC, registers, process state) is saved — hardware caches like the TLB do not need to be saved into the PCB.',
-      ar: 'تستأنف **P0** من نفس العنوان (`0x1044`). يُحفَظ سياق الـ PCB فقط (PC والـ registers وحالة العملية)، ولا يلزم حفظ الـ TLB داخل الـ PCB.',
+      ar: 'الـ **P0** بتكمّل من نفس العنوان (`0x1044`). اللي بيتحفظ هو الـ PCB context (الـ PC والـ registers والـ state)، والـ TLB مش لازم.',
     },
   },
 ]
@@ -602,7 +602,7 @@ function ContextSwitchTab() {
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
               <span className="font-arabic font-normal" lang="ar" dir="rtl">
-                {current.overhead ? 'وقت مهدر للتبديل' : 'تنفيذ مفيد'}
+                {current.overhead ? 'وقت ضايع في التبديل' : 'شغل مفيد'}
               </span>
             </>
           ) : null}
@@ -667,7 +667,7 @@ export function QueueingContextSimVisual({ title, hint }: { title: LText; hint?:
       hint={
         hint ?? {
           en: 'Trace scheduling queues, tune the I/O vs CPU process mix, and step through a P0 ↔ P1 context switch.',
-          ar: 'تتبّع طوابير الجدولة، وجرّب توازن عمليات I/O و CPU، وخطوات تبديل السياق بين P0 و P1.',
+          ar: 'امشي مع الـ queues، وجرّب خليط الـ I/O والـ CPU، والـ context switch بين P0 و P1.',
         }
       }
     >
@@ -691,7 +691,7 @@ export function QueueingContextSimVisual({ title, hint }: { title: LText; hint?:
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{entry.label}</span>
-              {isArabic ? (
+              {isArabic && /[\u0600-\u06FF]/.test(entry.labelAr) ? (
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic text-[0.74rem] font-normal opacity-85" lang="ar" dir="rtl">

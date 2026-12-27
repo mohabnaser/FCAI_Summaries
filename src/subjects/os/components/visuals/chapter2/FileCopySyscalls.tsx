@@ -19,17 +19,17 @@ interface Call {
 const categoryStyle: Record<Category, { label: string; labelAr: string; chip: string }> = {
   device: {
     label: 'device / console I/O',
-    labelAr: 'أجهزة وشاشة',
+    labelAr: 'devices',
     chip: 'border-violet-neon/40 bg-violet-neon/[0.08] text-violet-neon',
   },
   file: {
     label: 'file management',
-    labelAr: 'إدارة ملفات',
+    labelAr: 'files',
     chip: 'border-teal-neon/40 bg-teal-neon/[0.08] text-teal-neon',
   },
   process: {
     label: 'process control',
-    labelAr: 'تحكم عمليات',
+    labelAr: 'process',
     chip: 'border-amber-neon/40 bg-amber-neon/[0.08] text-amber-neon',
   },
 }
@@ -38,30 +38,30 @@ const BLOCKS = 3
 
 function buildCalls(scenario: Scenario): Call[] {
   const calls: Call[] = [
-    { label: 'Write prompt to screen', ar: 'طباعة رسالة طلب اسم ملف الإدخال على الشاشة', category: 'device', note: 'acquire input name' },
-    { label: 'Accept input', ar: 'قراءة اسم ملف الإدخال من المستخدم', category: 'device', note: 'acquire input name' },
-    { label: 'Write prompt to screen', ar: 'طباعة رسالة طلب اسم ملف الإخراج على الشاشة', category: 'device', note: 'acquire output name' },
-    { label: 'Accept input', ar: 'قراءة اسم ملف الإخراج من المستخدم', category: 'device', note: 'acquire output name' },
-    { label: 'Open the input file', ar: 'فتح ملف الإدخال (open)', category: 'file' },
+    { label: 'Write prompt to screen', ar: 'يكتب على الشاشة: اكتب اسم الـ input file', category: 'device', note: 'acquire input name' },
+    { label: 'Accept input', ar: 'يقرا اسم الـ input file من المستخدم', category: 'device', note: 'acquire input name' },
+    { label: 'Write prompt to screen', ar: 'يكتب على الشاشة: اكتب اسم الـ output file', category: 'device', note: 'acquire output name' },
+    { label: 'Accept input', ar: 'يقرا اسم الـ output file من المستخدم', category: 'device', note: 'acquire output name' },
+    { label: 'Open the input file', ar: 'يفتح الـ input file', category: 'file' },
   ]
   if (scenario === 'missing-input') {
     return [
       ...calls,
       {
         label: 'File doesn’t exist → abort',
-        ar: 'ملف الإدخال غير موجود — إنهاء غير طبيعي للبرنامج (abort)',
+        ar: 'الـ input file مش موجود، فالبرنامج يعمل abort',
         category: 'process',
         note: 'abnormal termination',
       },
     ]
   }
-  calls.push({ label: 'Create output file', ar: 'إنشاء ملف الإخراج (create)', category: 'file' })
+  calls.push({ label: 'Create output file', ar: 'ينشئ الـ output file', category: 'file' })
   if (scenario === 'output-exists') {
     return [
       ...calls,
       {
         label: 'File exists → abort',
-        ar: 'ملف الإخراج موجود بالفعل — إنهاء غير طبيعي (abort)',
+        ar: 'الـ output file موجود أصلًا، فالبرنامج يعمل abort',
         category: 'process',
         note: 'abnormal termination',
       },
@@ -70,22 +70,22 @@ function buildCalls(scenario: Scenario): Call[] {
   for (let block = 1; block <= BLOCKS; block += 1) {
     calls.push({
       label: `Read from input file (block ${block})`,
-      ar: `قراءة block ${block} من ملف الإدخال`,
+      ar: `يقرا block ${block} من الـ input file`,
       category: 'file',
       note: 'loop',
     })
     calls.push({
       label: `Write to output file (block ${block})`,
-      ar: `كتابة block ${block} في ملف الإخراج`,
+      ar: `يكتب block ${block} في الـ output file`,
       category: 'file',
       note: 'loop',
     })
   }
   calls.push(
-    { label: 'Read from input file → fails (EOF)', ar: 'القراءة تصل لنهاية الملف (EOF) فتتوقف الحلقة', category: 'file', note: 'until read fails' },
-    { label: 'Close output file', ar: 'إغلاق ملف الإخراج (close)', category: 'file' },
-    { label: 'Write completion message to screen', ar: 'طباعة رسالة إتمام النسخ على الشاشة', category: 'device' },
-    { label: 'Terminate normally', ar: 'إنهاء طبيعي للبرنامج (exit)', category: 'process' },
+    { label: 'Read from input file → returns 0 (EOF)', ar: 'الـ read() رجّعت 0 يعني الـ file خلص (EOF)، فالـ loop بيقف', category: 'file', note: 'loop ends' },
+    { label: 'Close output file', ar: 'يقفل الـ output file', category: 'file' },
+    { label: 'Write completion message to screen', ar: 'يكتب على الشاشة إن النسخ خلص', category: 'device' },
+    { label: 'Terminate normally', ar: 'البرنامج ينتهي عادي (exit)', category: 'process' },
   )
   return calls
 }
@@ -93,26 +93,26 @@ function buildCalls(scenario: Scenario): Call[] {
 const scenarioText: Record<Scenario, { label: string; labelAr: string; text: LText }> = {
   normal: {
     label: 'Normal copy',
-    labelAr: 'نسخ طبيعي',
+    labelAr: 'نسخ عادي',
     text: {
       en: 'Even a trivial 3-block file copy issues well over a dozen individual system calls — which is why programmers normally work through a high-level API.',
-      ar: 'حتى نسخ ملف بسيط من 3 blocks يحتاج أكتر من 12 system call فردية — وده السبب إن المبرمجين يعتمدون عادةً على API عالية المستوى.',
+      ar: 'حتى file صغير فيه 3 blocks محتاج أكتر من 12 system call. عشان كده المبرمجين بيستخدموا API.',
     },
   },
   'missing-input': {
     label: 'Input missing',
-    labelAr: 'ملف الإدخال مفقود',
+    labelAr: 'الـ input مش موجود',
     text: {
       en: 'If the input file does not exist, the program aborts abnormally right after open() fails.',
-      ar: 'لو ملف الإدخال غير موجود، يتوقف البرنامج فورًا بإنهاء غير طبيعي (abort) بعد فشل open().',
+      ar: 'لو الـ input file مش موجود، الـ open() بتفشل والبرنامج يعمل abort على طول.',
     },
   },
   'output-exists': {
     label: 'Output exists',
-    labelAr: 'ملف الإخراج موجود',
+    labelAr: 'الـ output موجود أصلًا',
     text: {
       en: 'If the output file already exists, creating it fails and the program aborts before copying begins.',
-      ar: 'لو ملف الإخراج موجود بالفعل، يفشل إنشاؤه ويتوقف البرنامج قبل بدء النسخ (abort).',
+      ar: 'لو الـ output file موجود أصلًا، الـ create بتفشل والبرنامج يعمل abort قبل ما يبدأ النسخ.',
     },
   },
 }
@@ -145,7 +145,7 @@ export function FileCopySyscallsVisual({ title, hint }: { title: LText; hint?: L
       hint={
         hint ?? {
           en: 'Pick a scenario and step through every system call in the copy sequence.',
-          ar: 'اختار سيناريو وتتبّع كل system call في سلسلة النسخ خطوة بخطوة.',
+          ar: 'اختار حالة وامشي مع الـ system calls خطوة بخطوة.',
         }
       }
     >
@@ -167,7 +167,7 @@ export function FileCopySyscallsVisual({ title, hint }: { title: LText; hint?: L
             )}
           >
             <span>{scenarioText[candidate].label}</span>
-            {isArabic ? (
+            {isArabic && /[\u0600-\u06FF]/.test(scenarioText[candidate].labelAr) ? (
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic text-[0.74rem] font-normal opacity-85" lang="ar" dir="rtl">
@@ -242,7 +242,7 @@ export function FileCopySyscallsVisual({ title, hint }: { title: LText; hint?: L
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic normal-case tracking-normal" lang="ar" dir="rtl">
-                    عدد النداءات
+                    عدد الـ calls
                   </span>
                 </>
               ) : null}

@@ -21,27 +21,24 @@ export const resourceManagement: Section = {
   blocks: [
     part(
       t('Process management', 'إدارة الـ Processes'),
-      t(
-        'A system runs many user and system processes concurrently by **multiplexing the CPUs** among processes and threads.',
-        'النظام بيشغّل عدد كبير من الـ user والـ system processes بالتوازي عبر **تقسيم وقت الـ CPUs (multiplexing)** بين الـ processes والـ threads.',
-      ),
+      t('A program is a file on the disk; when it runs, it becomes a **process** and needs resources. A **thread** is one line of execution inside a process, and one process can have several. The **program counter (PC)** holds the address of the next instruction. A system runs many processes by **multiplexing the CPUs**, which means sharing CPU time among them.', 'البرنامج ملف على الـ disk، ولما يشتغل بيبقى **process** ومحتاج موارد. الـ **thread** هو خط تنفيذ واحد جوه الـ process، والـ process الواحدة ممكن يبقى فيها كذا thread. والـ **program counter (PC)** فيه عنوان الـ instruction الجاية. والنظام بيشغّل processes كتير بالـ **multiplexing**، يعني بيقسّم وقت الـ CPUs بينهم.'),
     ),
     {
       kind: 'definition',
       term: 'Process',
       definition: t(
         'A ==program in execution== — the active **unit of work** within the system.',
-        '==برنامج قيد التنفيذ (program in execution)== — وهو **وحدة العمل النشطة** جوه النظام.',
+        '==برنامج شغّال (program in execution)==، وهو **وحدة الشغل النشطة** في النظام.',
       ),
     },
     {
       kind: 'versus',
-      title: t('Program vs Process', 'البرنامج مقابل العملية'),
-      left: { title: 'Program', icon: 'file', tone: 'violet', tagline: t('**Passive** entity stored on disk', 'كيان **ساكن (passive)** على القرص') },
-      right: { title: 'Process', icon: 'play', tone: 'cyan', tagline: t('**Active** entity in execution', 'كيان **نشط (active)** قيد التنفيذ') },
+      title: t('Program vs Process', 'الـ Program والـ Process'),
+      left: { title: 'Program', icon: 'file', tone: 'violet', tagline: t('**Passive** entity stored on disk', 'كيان **passive** على الـ disk') },
+      right: { title: 'Process', icon: 'play', tone: 'cyan', tagline: t('**Active** entity in execution', 'كيان **active** بيتنفّذ') },
       rows: [
-        { aspect: t('Resources', 'الموارد'), left: t('Static file on disk', 'ملف ثابت على القرص'), right: t('CPU, memory, I/O, files, initialization data', 'الـ CPU، والـ memory، والـ I/O، والملفات، وبيانات التهيئة') },
-        { aspect: t('Termination', 'عند الانتهاء'), left: t('Never runs on its own', 'لا يعمل من تلقاء نفسه'), right: t('Termination **reclaims** any reusable resources', 'الانتهاء **يسترجع** الموارد القابلة لإعادة الاستخدام') },
+        { aspect: t('Resources', 'الموارد'), left: t('Static file on disk', 'ملف ثابت على الـ disk'), right: t('CPU, memory, I/O, files, initialization data', 'الـ CPU، والـ memory، والـ I/O، والملفات، وبيانات التهيئة') },
+        { aspect: t('Termination', 'لما تخلص'), left: t('Never runs on its own', 'مبيشتغلش لوحده'), right: t('Termination **reclaims** any reusable resources', 'لما تخلص الـ OS **بيسترجع** أي موارد ينفع تتستخدم تاني') },
       ],
     },
     {
@@ -50,7 +47,7 @@ export const resourceManagement: Section = {
       left: { title: 'Single-threaded', icon: 'target', tone: 'amber', tagline: t('Has **one program counter (PC)**', 'عندها **program counter واحد**') },
       right: { title: 'Multi-threaded', icon: 'split', tone: 'teal', tagline: t('Has ==one program counter per thread==', 'عندها ==program counter مستقل لكل thread==') },
       rows: [
-        { aspect: t('Next instruction', 'الأمر التالي'), left: t('One PC tracks sequential execution, one instruction at a time', 'PC واحد يتتبع التنفيذ التسلسلي أمرًا تلو الآخر'), right: t('**Each thread** has its own PC — they do **NOT** share one common PC', '**كل thread** ليه PC خاص بيه يحدد أمره الجاي — **مش** PC واحد مشترك') },
+        { aspect: t('Next instruction', 'الـ instruction الجاية'), left: t('One PC tracks sequential execution, one instruction at a time', 'PC واحد، والتنفيذ instruction ورا instruction'), right: t('**Each thread** has its own PC — they do **NOT** share one common PC', '**كل thread** ليه PC خاص بيه، **مش** PC واحد مشترك') },
       ],
       trap: t(
         'A multi-threaded process has **one program counter per thread** — never a single common program counter shared by all threads.',
@@ -59,42 +56,36 @@ export const resourceManagement: Section = {
     },
     {
       kind: 'cards',
-      title: t('Six process-management activities', 'الأنشطة الستة لإدارة الـ processes'),
+      title: t('Six process-management activities', '6 أنشطة لإدارة الـ processes'),
       columns: 3,
       items: [
-        { icon: 'plus', tag: '1', title: 'Create & delete', body: t('Creating and deleting **both user and system** processes.', 'إنشاء وحذف **الـ user والـ system processes معًا**.'), tone: 'cyan' },
+        { icon: 'plus', tag: '1', title: 'Create & delete', body: t('Creating and deleting **both user and system** processes.', 'إنشاء ومسح **الـ user والـ system processes** الاتنين.'), tone: 'cyan' },
         { icon: 'list', tag: '2', title: 'Schedule', body: t('Scheduling processes and threads onto the CPUs.', 'جدولة الـ processes والـ threads على الـ CPUs.'), tone: 'violet' },
-        { icon: 'pause', tag: '3', title: 'Suspend & resume', body: t('Suspending and resuming process execution.', 'إيقاف العملية مؤقتًا واستكمالها لاحقًا.'), tone: 'amber' },
-        { icon: 'workflow', tag: '4', title: 'Synchronization', body: t('Providing mechanisms for process synchronization.', 'توفير آليات لتزامن العمليات ومنع تضارب البيانات.'), tone: 'teal' },
-        { icon: 'send', tag: '5', title: 'Communication', body: t('Providing mechanisms for process communication.', 'توفير آليات لتواصل وتبادل البيانات بين العمليات.'), tone: 'rose' },
-        { icon: 'lock', tag: '6', title: 'Deadlock handling', body: t('Providing mechanisms for deadlock handling.', 'توفير آليات للتعامل مع الـ deadlock.'), tone: 'lime' },
+        { icon: 'pause', tag: '3', title: 'Suspend & resume', body: t('Suspending and resuming process execution.', 'نوقف الـ process شوية وبعدين نكمّلها.'), tone: 'amber' },
+        { icon: 'workflow', tag: '4', title: 'Synchronization', body: t('Providing mechanisms for process synchronization.', 'طرق للـ synchronization عشان الـ processes متبوّظش data بعض.'), tone: 'teal' },
+        { icon: 'send', tag: '5', title: 'Communication', body: t('Providing mechanisms for process communication.', 'طرق عشان الـ processes تكلّم بعضها وتتبادل data.'), tone: 'rose' },
+        { icon: 'lock', tag: '6', title: 'Deadlock handling', body: t('Providing mechanisms for deadlock handling.', 'طرق للتعامل مع الـ deadlock.'), tone: 'lime' },
       ],
     },
 
     part(
       t('Memory management', 'إدارة الذاكرة (Memory Management)'),
-      t(
-        'All data must be in memory before and after processing, and all instructions must be in memory to execute — memory management decides what lives in RAM to optimize CPU utilization and response.',
-        'كل البيانات لازم تكون في الـ memory قبل وبعد المعالجة وكل الأوامر لازم تكون فيها للتنفيذ — وإدارة الـ memory بتحدد إيه اللي يفضل في الـ RAM لرفع استغلال الـ CPU وسرعة الاستجابة.',
-      ),
+      t('The CPU can work only on what is in memory: instructions must be in memory to execute, and data must be in memory before and after processing. But RAM is limited and many processes want it. Memory management decides what stays in RAM, to improve CPU utilization and the response to users.', 'الـ CPU بيشتغل على اللي في الـ memory بس: الأوامر لازم تكون فيها عشان تتنفّذ، والبيانات لازم تكون فيها قبل وبعد المعالجة. بس الـ RAM محدودة و processes كتير عايزاها. إدارة الـ memory بتحدد إيه اللي يفضل في الـ RAM، عشان الـ CPU يفضل مشغول والمستخدم ياخد رد أسرع.'),
     ),
     {
       kind: 'cards',
-      title: t('Three memory-management activities', 'أنشطة إدارة الـ memory التلاتة'),
+      title: t('Three memory-management activities', '3 أنشطة لإدارة الـ memory'),
       columns: 3,
       items: [
-        { icon: 'eye', tag: '1', title: 'Keep track', body: t('Keep track of which parts of memory are currently used **and by whom**.', 'متابعة الأجزاء المستخدمة حاليًا في الـ RAM **ومين بيستخدمها**.'), tone: 'cyan' },
-        { icon: 'refresh', tag: '2', title: 'Decide moves', body: t('Decide which processes (or parts) and data to **move into and out** of memory.', 'تحديد أنهي عمليات وبيانات **تدخل وتخرج** من الـ RAM.'), tone: 'violet' },
-        { icon: 'package', tag: '3', title: 'Allocate & free', body: t('Allocate and deallocate memory space **as needed**.', 'تخصيص وتحرير مساحة الـ RAM **حسب الحاجة**.'), tone: 'teal' },
+        { icon: 'eye', tag: '1', title: 'Keep track', body: t('Keep track of which parts of memory are currently used **and by whom**.', 'نتابع أنهي أجزاء من الـ memory مستخدمة **ومين بيستخدمها**.'), tone: 'cyan' },
+        { icon: 'refresh', tag: '2', title: 'Decide moves', body: t('Decide which processes (or parts) and data to **move into and out** of memory.', 'نحدد أنهي processes و data **تدخل وتخرج** من الـ memory.'), tone: 'violet' },
+        { icon: 'package', tag: '3', title: 'Allocate & free', body: t('Allocate and deallocate memory space **as needed**.', 'ندّي مساحة من الـ memory وناخدها تاني **حسب الحاجة**.'), tone: 'teal' },
       ],
     },
 
     part(
       t('Storage, file-system & mass-storage management', 'إدارة التخزين ونظام الملفات والـ Mass Storage'),
-      t(
-        'The OS provides a uniform, logical view of storage by abstracting physical media into ==files==.',
-        'نظام التشغيل بيقدّم رؤية منطقية موحّدة للتخزين بتجريد الوسائط الفيزيائية في صورة ==ملفات (files)==.',
-      ),
+      t('Disks, SSDs and tapes store data in different ways, but you see the same thing on all of them: files and folders. Hiding the physical details behind a simple idea is called **abstraction**, and here the simple idea is the ==file==. **Mass storage** is the large permanent storage (disks); **tertiary storage** is slower and used for backup and archiving.', 'الـ disk والـ SSD والـ tape بيخزّنوا بطرق مختلفة، بس إنت شايف نفس الحاجة عليهم كلهم: files و folders. إننا نخبّي التفاصيل الفيزيائية ورا فكرة بسيطة ده اسمه **abstraction**، والفكرة البسيطة هنا هي الـ ==file==. الـ **mass storage** هو التخزين الدائم الكبير (disks)، والـ **tertiary storage** أبطأ وبنستخدمه للـ backup والأرشفة.'),
     ),
     {
       kind: 'layers',
@@ -104,13 +95,13 @@ export const resourceManagement: Section = {
         'الـ OS بيطبّق ==المفهوم المجرد للملف (file)== عن طريق إدارة وسائط الـ mass storage والأجهزة المتحكمة فيها.',
       ),
       layers: [
-        { label: 'File', icon: 'file', tone: 'cyan', detail: t('Uniform logical storage unit seen by users and programs.', 'وحدة تخزين منطقية موحّدة بيشوفها المستخدمون والبرامج.') },
+        { label: 'File', icon: 'file', tone: 'cyan', detail: t('Uniform logical storage unit seen by users and programs.', 'وحدة تخزين منطقية بنفس الشكل لكل المستخدمين والبرامج.') },
         { label: 'File system', icon: 'folder', tone: 'violet', detail: t('Organizes files into **directories** and enforces **access control**.', 'بينظّم الملفات في **directories** ويطبّق **access control**.') },
         {
           label: 'Physical media & drives',
           icon: 'disk',
           tone: 'amber',
-          detail: t('Devices vary in speed, capacity, transfer rate, and access method: **sequential** (tape) vs **random** (disk).', 'الأجهزة تختلف في السرعة والسعة ومعدل النقل وطريقة الوصول: **تسلسلي (sequential)** كالشريط مقابل **عشوائي (random)** كالقرص.'),
+          detail: t('Devices vary in speed, capacity, transfer rate, and access method: **sequential** (tape) vs **random** (disk).', 'الأجهزة بتختلف في السرعة والسعة والـ transfer rate وطريقة الوصول: **sequential** زي الـ tape أو **random** زي الـ disk.'),
           chips: ['speed', 'capacity', 'transfer rate', 'sequential vs random'],
         },
       ],
@@ -124,21 +115,21 @@ export const resourceManagement: Section = {
           icon: 'folder',
           tag: 'File system (4)',
           title: 'Files & directories',
-          body: t('(1) Create/delete files & directories; (2) primitives to manipulate them; (3) **map files onto secondary storage**; (4) backup onto stable (non-volatile) media.', '(1) إنشاء وحذف الملفات والمجلدات؛ (2) أوامر التعامل معاها؛ (3) **ربط الملفات بالتخزين الثانوي**؛ (4) النسخ الاحتياطي على وسائط ثابتة.'),
+          body: t('(1) Create/delete files & directories; (2) primitives to manipulate them; (3) **map files onto secondary storage**; (4) backup onto stable (non-volatile) media.', '(1) إنشاء ومسح الـ files والـ directories؛ (2) أوامر للتعامل معاها؛ (3) **mapping للـ files على الـ secondary storage**؛ (4) backup على تخزين nonvolatile.'),
           tone: 'cyan',
         },
         {
           icon: 'disk',
           tag: 'Mass storage (3)',
           title: 'Disk subsystem',
-          body: t('Computer speed hinges on the disk subsystem: (1) **free-space management**; (2) **storage allocation**; (3) **disk scheduling**.', 'سرعة الجهاز بتعتمد على الـ disk subsystem: (1) **إدارة المساحة الفاضية**؛ (2) **تخصيص التخزين**؛ (3) **جدولة القرص**.'),
+          body: t('Computer speed hinges on the disk subsystem: (1) **free-space management**; (2) **storage allocation**; (3) **disk scheduling**.', 'سرعة الجهاز بتعتمد على الـ disk subsystem: (1) **free-space management**؛ (2) **storage allocation**؛ (3) **disk scheduling**.'),
           tone: 'violet',
         },
         {
           icon: 'tape',
           tag: 'Tertiary storage',
           title: 'Optical & magnetic tape',
-          body: t('Slower archival media managed by the OS or apps: **WORM** (write once, read many) or **RW** (read-write / rewritable).', 'وسائط أرشفة أبطأ: **WORM** (تُكتب مرة وتُقرأ كثيرًا) أو **RW** (قابلة لإعادة الكتابة).'),
+          body: t('Slower archival media managed by the OS or apps: **WORM** (write once, read many) or **RW** (read-write / rewritable).', 'تخزين أبطأ للأرشفة، والـ OS أو الـ apps بيديروه: **WORM** (تكتب مرة وتقرا كتير) أو **RW** (تكتب وتمسح تاني).'),
           tone: 'amber',
         },
       ],
@@ -146,16 +137,16 @@ export const resourceManagement: Section = {
     {
       kind: 'recap',
       items: [
-        t('==Process== = active program in execution; single-threaded = **1 PC**, multi-threaded = **1 PC per thread**; OS creates & deletes **both user and system** processes.', 'الـ ==process== برنامج قيد التنفيذ؛ الـ single-threaded بـ **PC واحد** والـ multi-threaded بـ **PC لكل thread**؛ والـ OS ينشئ ويحذف الـ user والـ system processes معًا.'),
-        t('Memory (3): keep track of usage, decide what moves in/out, allocate & deallocate.', 'الـ memory (3): متابعة الاستخدام، تحديد الدخول والخروج، التخصيص والتحرير.'),
-        t('==File== = abstract logical unit implemented by managing mass-storage media and controlling devices; mass storage (3): free-space, allocation, disk scheduling.', 'الـ ==file== وحدة منطقية يطبّقها الـ OS بإدارة وسائط الـ mass storage وأجهزتها؛ والـ mass storage (3): المساحة الفاضية، والتخصيص، وجدولة القرص.'),
+        t('==Process== = active program in execution; single-threaded = **1 PC**, multi-threaded = **1 PC per thread**; OS creates & deletes **both user and system** processes.', 'الـ ==process== برنامج شغّال. الـ single-threaded ليها **PC واحد**، والـ multi-threaded ليها **PC لكل thread**. والـ OS بينشئ ويمسح الـ user والـ system processes.'),
+        t('Memory (3): keep track of usage, decide what moves in/out, allocate & deallocate.', 'الـ memory (3): نتابع الاستخدام، نحدد مين يدخل ويخرج، وندّي مساحة وناخدها.'),
+        t('==File== = abstract logical unit implemented by managing mass-storage media and controlling devices; mass storage (3): free-space, allocation, disk scheduling.', 'الـ ==file== وحدة منطقية، والـ OS بيعملها بإدارة الـ mass storage والأجهزة بتاعته. والـ mass storage (3): free-space و allocation و disk scheduling.'),
       ],
     },
   ],
   keyTerms: [
-    { term: 'Process', definition: t('A program in execution; the active unit of work in a system.', 'برنامج قيد التنفيذ؛ وحدة العمل النشطة في النظام.') },
-    { term: 'Program counter', definition: t('Pointer to the next instruction to execute; one per thread in a multi-threaded process.', 'مؤشر التعليمة التالية للتنفيذ؛ واحد مستقل لكل thread.') },
-    { term: 'File', definition: t('Logical storage unit abstracting physical mass-storage media and devices.', 'وحدة تخزين منطقية تجرّد وسائط التخزين الفيزيائية وأجهزتها.') },
-    { term: 'WORM / RW', definition: t('Write-once read-many vs rewritable tertiary storage media.', 'وسائط أرشفة للكتابة مرة واحدة (WORM) مقابل قابلة لإعادة الكتابة (RW).') },
+    { term: 'Process', definition: t('A program in execution; the active unit of work in a system.', 'برنامج شغّال، وهو وحدة الشغل النشطة في النظام.') },
+    { term: 'Program counter', definition: t('Pointer to the next instruction to execute; one per thread in a multi-threaded process.', 'بيشاور على الـ instruction الجاية، وفيه واحد لكل thread.') },
+    { term: 'File', definition: t('Logical storage unit abstracting physical mass-storage media and devices.', 'وحدة تخزين منطقية بتخبّي تفاصيل التخزين الفعلي.') },
+    { term: 'WORM / RW', definition: t('Write-once read-many vs rewritable tertiary storage media.', 'تخزين بتكتب عليه مرة وتقرا كتير (WORM)، أو تكتب وتمسح تاني (RW).') },
   ],
 }

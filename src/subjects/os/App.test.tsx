@@ -47,6 +47,18 @@ describe('application routes', () => {
     // Two lazy route chunks load here; jsdom under parallel test load can exceed the 5 s default.
   }, 20000)
 
+  it('lists every past exam and opens one in its printed order', async () => {
+    window.history.pushState({}, '', osPath('/exams'))
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { level: 1, name: /^Past exams$/i }, { timeout: 8000 })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: /Final 2019 Spring/i }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: /^Final 2019 Spring$/i }, { timeout: 8000 })).toBeInTheDocument()
+    expect(screen.getByText(/Q1\.1 · Question 1 of 31/)).toBeInTheDocument()
+    expect(document.title).toBe('Final 2019 Spring · OS Atlas')
+  }, 20000)
+
   it('renders a bookmark workspace and an empty practice state', async () => {
     window.history.pushState({}, '', osPath('/bookmarks'))
     render(<App />)

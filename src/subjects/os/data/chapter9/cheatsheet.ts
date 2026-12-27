@@ -7,115 +7,115 @@ export const chapter9CheatSheetGroups: CheatSheetGroup[] = [
   {
     id: 'c9-cs-demand-cow',
     title: 'Virtual Memory, Demand Paging, EAT & Copy-on-Write',
-    titleAr: 'الذاكرة الافتراضية، Demand Paging، زمن EAT، و Copy-on-Write',
+    titleAr: 'الـ virtual memory والـ demand paging والـ EAT والـ Copy-on-Write',
     subtitle: 'Lazy swapper · valid–invalid bit · 6-step fault · EAT formula · COW & zero-fill-on-demand',
-    subtitleAr: 'المبدّل الكسول · بت Valid–Invalid · خطوات الـ Page Fault · معادلة EAT · تقنية COW',
+    subtitleAr: 'lazy swapper · valid–invalid bit · الـ page fault · الـ EAT · الـ COW',
     span: 'full',
     tone: 'cyan',
     formulas: [
       {
         expr: 'EAT = (1 − p) × ma + p × (fault overhead + swap out + swap in)',
-        label: t('**Demand Paging Effective Access Time (0 ≤ p ≤ 1)**', '**زمن الوصول الفعلي في Demand Paging**'),
-        note: t('At ma = 200 ns, fault = 8 ms: p = 0.001 → 8.2 µs (40× slowdown); <10% loss requires p < 1/400,000.', 'عند ma=200ns وخطأ 8ms: خطأ كل 1,000 يبطئ 40 ضعفًا؛ ولأقل من 10% نحتاج أقل من خطأ كل 400,000 وصول.'),
+        label: t('**Demand Paging Effective Access Time (0 ≤ p ≤ 1)**', '**الـ EAT في الـ demand paging (0 ≤ p ≤ 1)**'),
+        note: t('At ma = 200 ns, fault = 8 ms: p = 0.001 → 8.2 µs (40× slowdown); <10% loss requires p < 1/400,000.', 'لو ma = 200 ns والـ fault = 8 ms: مع p = 0.001 ← 8.2 µs (أبطأ 40 مرة). وعشان أقل من 10% لازم p < 1/400,000.'),
       },
       {
         expr: 'Valid–Invalid Bit: v = memory-resident (no fault)  |  i = not in RAM ⇒ Page Fault (trap)',
-        label: t('**Page-Table Valid–Invalid vs. Dirty Bit**', '**الفرق بين بت Valid–Invalid و Dirty Bit**'),
-        note: t('Dirty (modify) bit = 1 means modified → only dirty victims are written back to disk (cuts transfer overhead).', 'بت Dirty يحدّد هل عُدِّلت الصفحة؛ فتُكتب للقرص عند الطرد فقط إذا كانت معدَّلة لتقليل عبء النقل.'),
+        label: t('**Page-Table Valid–Invalid vs. Dirty Bit**', '**الـ valid–invalid bit والـ dirty bit**'),
+        note: t('Dirty (modify) bit = 1 means modified → only dirty victims are written back to disk (cuts transfer overhead).', 'الـ dirty (modify) bit = 1 يعني اتعدّلت، والـ dirty victims بس بتتكتب على الـ disk (نقل أقل).'),
       },
     ],
     points: [
       t(
         '**Virtual memory** separates user logical memory from physical memory → allows **programs larger than physical RAM**, higher CPU utilization & **system throughput**, and less load/swap I/O.',
-        '**الذاكرة الافتراضية** تفصل المنطقي عن الفيزيائي ← تشغيل **برامج أكبر من RAM**، ورفع استغلال المعالج و**إنتاجية النظام (`throughput`)** وتقليل الـ I/O.',
+        'الـ **virtual memory** بتفصل الـ logical عن الـ physical ← **برامج أكبر من الـ RAM**، و CPU utilization و **throughput** أعلى، و I/O أقل.',
       ),
       t(
         '**Demand paging & Lazy swapper (pager):** brings a page into memory **only when needed**; non-resident pages live in **swap space** (faster than file-system I/O; stores **anonymous memory** like heap/stack).',
-        '**Demand paging و Lazy swapper:** يجلب الصفحة للذاكرة **عند الحاجة فقط**؛ وتُحفظ الصفحات غير المقيمة في **swap space** (الأسرع من نظام الملفات وتخزّن **anonymous memory**).',
+        '**الـ demand paging والـ lazy swapper:** الـ page بتيجي **لما نحتاجها بس**، والباقي في الـ **swap space** (أسرع من الـ file system وفيه الـ **anonymous memory**).',
       ),
       t(
         '**Page-fault handling:** triggered by a **software interrupt (trap)** when bit = `i`; OS **performs a context switch** while waiting on disk I/O, updates PTE to `v`, and **restarts the exact instruction**.',
-        '**معالجة الـ Page Fault:** عبر **software interrupt (`trap`)** عند البت `i`؛ ويجري النظام **`context switch`** أثناء انتظار القرص ثم يضبط البت إلى `v` و**يعيد تشغيل التعليمة**.',
+        '**الـ page fault:** **software interrupt (trap)** لما الـ bit تبقى `i`. الـ OS بيعمل **context switch** وهو مستني الـ disk، وبعدين يخليها `v` و**يعيد نفس الـ instruction**.',
       ),
       t(
         '**Copy-on-Write (COW):** parent and child **share pages until a write occurs** → efficient memory usage during process creation (`fork`/`vfork`). **Zero-fill-on-demand** frames are zeroed **BEFORE** allocation (never *while* allocating).',
-        '**Copy-on-Write:** يتشارك الأب والابن الصفحات **حتى حدوث كتابة** ← إنشاء عمليات أكفأ. وإطارات **zero-fill-on-demand** تُصفَّر **قبل (`before`)** التخصيص.',
+        '**الـ Copy-on-Write:** الـ parent والـ child بيشتركوا **لحد ما حد يكتب** ← إنشاء أسرع. والـ **zero-fill-on-demand** frames بتتصفّر **قبل (before)** ما نديها.',
       ),
     ],
   },
   {
     id: 'c9-cs-replacement',
     title: 'Page Replacement Algorithms, Ranking & Belady’s Anomaly',
-    titleAr: 'خوارزميات استبدال الصفحات، الترتيب، وظاهرة Belady',
+    titleAr: 'الـ page replacement والترتيب و Belady’s Anomaly',
     subtitle: 'Faults vs. replacements · FIFO · OPT · LRU · Clock / Enhanced Second-Chance · LFU / MFU',
-    subtitleAr: 'الفرق بين الأخطاء والاستبدالات · FIFO · OPT · LRU · Clock والمحسَّنة · خوارزميات العدّ',
+    subtitleAr: 'faults و replacements · FIFO · OPT · LRU · Clock و Enhanced · LFU/MFU',
     span: 'full',
     tone: 'amber',
     formulas: [
       {
         expr: 'Page Replacements = Page Faults − Initial Empty Frames Filled',
-        label: t('**Page Faults vs. Page Replacements**', '**الفرق الحاسم بين Page Faults و Page Replacements**'),
-        note: t('First unique pages into empty frames cause faults, NOT replacements! (3f FIFO: 15 faults → 12 replacements).', 'أول صفحات تملأ الإطارات الفارغة تُحسب faults وليست replacements! (FIFO بـ 3 إطارات: 15 خطأ = 12 استبدالًا).'),
+        label: t('**Page Faults vs. Page Replacements**', '**الـ page faults والـ page replacements**'),
+        note: t('First unique pages into empty frames cause faults, NOT replacements! (3f FIFO: 15 faults → 12 replacements).', 'أول pages في frames فاضية = faults **مش** replacements! (FIFO بـ 3 frames: 15 faults ← 12 replacements).'),
       },
       {
         expr: 'Enhanced Second-Chance Order:  (0,0)  <  (0,1)  <  (1,0)  <  (1,1)   [pair = (ref, mod)]',
-        label: t('**Enhanced Second-Chance 4-Class Victim Priority**', '**أولوية الضحية في Enhanced Second-Chance**'),
-        note: t('Uses reference bit and modify bit in concert — prefers (0,0) unused & clean to avoid disk write-outs.', 'تجمع بتّي المرجع والتعديل معًا وتفضّل `(0,0)` غير المستخدمة والنظيفة لتجنّب الكتابة للقرص.'),
+        label: t('**Enhanced Second-Chance 4-Class Victim Priority**', '**الـ 4 classes في الـ Enhanced Second-Chance**'),
+        note: t('Uses reference bit and modify bit in concert — prefers (0,0) unused & clean to avoid disk write-outs.', 'بيستخدم الـ reference bit والـ modify bit مع بعض، وبيفضّل (0,0): متستخدمتش و clean، فمفيش كتابة على الـ disk.'),
       },
     ],
     table: {
       headers: [
-        t('Rank (Best→Worst)', 'الترتيب'),
-        t('Algorithm', 'الخوارزمية'),
-        t('Victim Rule', 'قاعدة اختيار الضحية'),
-        t('Belady’s Anomaly', 'ظاهرة Belady'),
+        t('Expected rank (Best→Worst)', 'الترتيب المتوقع'),
+        t('Algorithm', 'الـ algorithm'),
+        t('Victim Rule', 'بيطرد مين'),
+        t('Belady’s Anomaly', 'Belady’s Anomaly'),
       ],
       rows: [
-        [t('**1**', '**1**'), t('**Optimal (OPT)**', '**Optimal (المثلى)**'), t('Farthest next future use (benchmark)', 'أبعد استخدام مستقبلي (معيار نظري)'), t('**No**', '**لا**')],
-        [t('**2**', '**2**'), t('**LRU**', '**LRU**'), t('Oldest last use (Counter search / Stack 6 ptrs)', 'أقدم آخر استخدام (Counter / Stack)'), t('**No**', '**لا**')],
-        [t('**3**', '**3**'), t('**Second-Chance (Clock)**', '**Second-Chance (Clock)**'), t('Circular FIFO + ref bit (`1→0 & keep`, `0→evict`)', 'FIFO دائري + بت مرجع (`1→0` وتبقى)'), t('**Yes**', '**نعم**')],
-        [t('**4**', '**4**'), t('**FIFO**', '**FIFO**'), t('Oldest loaded page (`1,2,3,4,1,2,5,1,2,3,4,5`: 3f=9 → 4f=10)', 'أقدم صفحة دخلت (`3f=9 → 4f=10`)'), t('**Yes**', '**نعم**')],
+        [t('**1**', '**1**'), t('**Optimal (OPT)**', '**Optimal (OPT)**'), t('Farthest next future use (benchmark)', 'اللي هنحتاجها بعد أطول وقت (للمقارنة)'), t('**No**', '**لأ**')],
+        [t('**2**', '**2**'), t('**LRU**', '**LRU**'), t('Oldest last use (Counter search / Stack 6 ptrs)', 'متستخدمتش من أطول وقت (Counter / Stack)'), t('**No**', '**لأ**')],
+        [t('**3**', '**3**'), t('**Second-Chance (Clock)**', '**Second-Chance (Clock)**'), t('Circular FIFO + ref bit (`1→0 & keep`, `0→evict`)', 'circular FIFO + ref bit (`1→0` وتفضل، `0` تتطرد)'), t('**Yes**', '**أيوه**')],
+        [t('**4**', '**4**'), t('**FIFO**', '**FIFO**'), t('Oldest loaded page (`1,2,3,4,1,2,5,1,2,3,4,5`: 3f=9 → 4f=10)', 'أقدم page دخلت (`3f=9 → 4f=10`)'), t('**Yes**', '**أيوه**')],
       ],
     },
     points: [
       t(
         '**Counting & Buffering:** **LFU** evicts smallest reference count; **MFU** evicts largest count. **Page-buffering** keeps a free-frame pool, flushes dirty pages when disk is idle, and reclaims undamaged frames.',
-        '**العدّ والتخزين المؤقت:** **LFU** تطرد الأقل عدًّا، و **MFU** تطرد الأكبر عدًّا. و **Page-buffering** يحتفظ بمجمّع إطارات حرة ويكتب المعدَّل عند الخمول ويستعيد غير الممسوح.',
+        '**الـ counting والـ buffering:** الـ **LFU** بيطرد أقل عدد، والـ **MFU** أكبر عدد. والـ **page buffering**: free frames جاهزين، ونكتب الـ modified لما الـ disk يفضى، ونرجّع page لسه محتواها موجود.',
       ),
     ],
   },
   {
     id: 'c9-cs-alloc-thrash',
     title: 'Frame Allocation, Global vs. Local & Thrashing Control',
-    titleAr: 'تخصيص الإطارات، الاستبدال العام/المحلي، وعلاج الـ Thrashing',
+    titleAr: 'الـ frame allocation والـ global/local والـ thrashing',
     subtitle: 'Minimum frames · Equal & Proportional formulas · Global vs. Local · Working Set · PFF',
-    subtitleAr: 'الحد الأدنى · التساوي والتناسب · Global مقابل Local · نموذج Working Set · وحدود PFF',
+    subtitleAr: 'الحد الأدنى · equal و proportional · global و local · working set · PFF',
     span: 'full',
     tone: 'teal',
     formulas: [
       {
         expr: 'Equal: a_i = m / n   |   Proportional: S = Σ s_i ,  a_i = (s_i / S) × m',
-        label: t('**Fixed Frame Allocation (Equal & Proportional)**', '**التخصيص الثابت للإطارات (المتساوي والنسبي)**'),
-        note: t('Equal: 100 / 5 = 20 each. Proportional: m=128, s1=30, s2=215 → a1=16, a2=112. Min frames = architecture (IBM 370 = 6).', 'متساوي: `100/5 = 20`. نسبي: `m=128, s1=30, s2=215 → a1=16, a2=112`. الحد الأدنى تفرضه المعمارية (`IBM 370 = 6`).'),
+        label: t('**Fixed Frame Allocation (Equal & Proportional)**', '**الـ fixed allocation (equal و proportional)**'),
+        note: t('Equal: 100 / 5 = 20 each. Proportional: m=128, s1=30, s2=215 → a1=16, a2=112. Min frames = architecture (IBM 370 = 6).', 'الـ equal: 100 / 5 = 20 لكل واحدة. الـ proportional: m=128, s1=30, s2=215 → a1=16, a2=112. والحد الأدنى من الـ architecture (IBM 370 = 6).'),
       },
       {
         expr: 'D = Σ WSS_i   |   D > m  ⇒  Thrashing  →  Suspend / Swap Out Process',
-        label: t('**Working-Set Model & Thrashing Elimination**', '**نموذج الـ Working Set والقضاء على الـ Thrashing**'),
-        note: t('PFF (with local replacement): rate > upper bound → +1 frame; rate < lower bound → −1 frame.', 'في PFF مع local replacement: فوق الحد الأعلى ← إضافة إطار؛ وتحت الحد الأدنى ← سحب إطار.'),
+        label: t('**Working-Set Model & Thrashing Elimination**', '**الـ working-set model وحل الـ thrashing**'),
+        note: t('PFF (with local replacement): rate > upper bound → +1 frame; rate < lower bound → −1 frame.', 'الـ PFF (مع local replacement): فوق الحد ← +1 frame، وتحت الحد ← −1 frame.'),
       },
     ],
     points: [
       t(
         '**Global vs. Local Replacement:** **Global** selects a victim from **all frames** (higher throughput, variable process timing, more common). **Local** selects **only from the process’s own allocated frames** (consistent timing, isolates thrashing).',
-        '**Global مقابل Local:** **Global** يختار الضحية من **كل الإطارات** (إنتاجية أعلى وأشيع)، بينما **Local** يختار **من إطارات العملية نفسها فقط** (أداء ثابت ويعزل الـ thrashing).',
+        '**الـ global والـ local:** الـ **global** بيختار الـ victim من **كل الـ frames** (throughput أعلى والأكثر استخدامًا)، والـ **local** من **frames الـ process بس** (أثبت والـ thrashing مبينتقلش).',
       ),
       t(
         '**Thrashing vs. Swapping:** **Thrashing** = excessive page faults from **too few frames** (more time paging than executing → **decreases CPU utilization**). **Swapping** = moving whole processes in/out to control multiprogramming.',
-        '**Thrashing مقابل Swapping:** الـ **Thrashing** أخطاء صفحات مفرطة لنقص الإطارات (**يخفّض استغلال المعالج**)، بينما الـ **Swapping** نقل عمليات كاملة للتحكم بدرجة التعدد.',
+        '**الـ thrashing والـ swapping:** الـ **thrashing** هو page faults كتير جدًا لأن الـ frames قليلة (**الـ CPU utilization بيقع**). والـ **swapping** نقل process كاملة عشان نتحكم في الـ multiprogramming.',
       ),
       t(
         '**Detect & Cure Thrashing:** Detect via low CPU util + high paging I/O, `D > m`, or high PFF; cure by **reducing degree of multiprogramming** (suspend/swap out a process) and limiting spread with local/priority replacement.',
-        '**كشف وعلاج Thrashing:** يُكشَف بهبوط استغلال المعالج مع ارتفاع القرص أو `D > m` أو PFF؛ ويُعالَج بـ **تقليل درجة التعدد** (تعليق/إخراج عملية) مع الاستبدال المحلي.',
+        '**نكتشف ونحل الـ thrashing:** CPU utilization قليل و disk شغّال كتير، أو `D > m`، أو الـ PFF. والحل **نقلل الـ degree of multiprogramming** (نوقف أو swap out لـ process) مع local replacement.',
       ),
     ],
   },
@@ -124,22 +124,22 @@ export const chapter9CheatSheetGroups: CheatSheetGroup[] = [
 export const chapter9HighYieldTraps: LText[] = [
   t(
     '**Page Faults ≠ Page Replacements:** When starting with `k` empty frames, `Replacements = Faults − k` (initial cold fills are faults, not replacements).',
-    '**Page Faults ≠ Page Replacements:** عند البدء بـ `k` إطارًا فارغًا فإن `Replacements = Faults − k` لأن الملء الأولي ليس استبدالًا.',
+    '**Page Faults ≠ Page Replacements:** لو بدأنا بـ `k` frames فاضية: `Replacements = Faults − k`، لأن ملء الفاضي مش replacement.',
   ),
   t(
     '**Zero-fill-on-demand timing:** Pages are zeroed out **BEFORE** being allocated (erasing prior contents) — NOT *while* being allocated.',
-    '**توقيت Zero-fill-on-demand:** تُصفَّر الصفحات **قبل (`before`)** تخصيصها لمحو المحتوى السابق — وليس *أثناء* التخصيص.',
+    '**الـ zero-fill-on-demand:** الـ pages بتتصفّر **قبل (before)** ما نديها، مش *وإحنا بنديها*.',
   ),
   t(
     '**Page fault ≠ memory resident:** A page fault runs ONLY when the valid–invalid bit is **`i`** (NOT resident), triggers a **software interrupt**, and **DOES perform a context switch** during disk I/O.',
-    '**الـ Page Fault لا يعمل للمقيمة في RAM:** بل فقط عند البت **`i`**، عبر **software interrupt**، و**يتضمن `context switch`** أثناء انتظار القرص.',
+    '**الـ page fault مش للـ pages اللي في الـ RAM:** بس لما الـ bit تبقى **`i`**، بـ **software interrupt**، و**معاه context switch** وإحنا مستنيين الـ disk.',
   ),
   t(
     '**Belady’s Anomaly hits BOTH FIFO and Second-Chance (Clock):** Only **Optimal** and **LRU** are guaranteed immune.',
-    '**ظاهرة Belady تصيب FIFO و Second-Chance (Clock) معًا:** فقط **Optimal** و **LRU** محصّنتان ضدها.',
+    '**الـ Belady’s Anomaly في الـ FIFO والـ Second-Chance (Clock) الاتنين:** الـ **Optimal** والـ **LRU** بس مفيهمش.',
   ),
   t(
     '**Thrashing DECREASES CPU utilization** and occurs when a process has **too FEW** frames (never too many!).',
-    '**الـ Thrashing يُخفض استغلال المعالج** ويحدث عند **نقص** الإطارات (وليس زيادتها أبدًا!).',
+    '**الـ thrashing بيوقّع الـ CPU utilization**، وبيحصل لما الـ frames **قليلة** (مش كتير!).',
   ),
 ]

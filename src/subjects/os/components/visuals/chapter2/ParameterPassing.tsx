@@ -11,9 +11,9 @@ type Method = 'registers' | 'table' | 'stack'
 const REGISTERS = 6
 
 const methods: Array<{ id: Method; label: string; labelAr: string; icon: typeof Cpu }> = [
-  { id: 'registers', label: '1 · Registers', labelAr: 'المسجّلات', icon: Cpu },
-  { id: 'table', label: '2 · Block / table', labelAr: 'جدول بالذاكرة', icon: Database },
-  { id: 'stack', label: '3 · Stack', labelAr: 'المكدّس', icon: Layers },
+  { id: 'registers', label: '1 · Registers', labelAr: 'registers', icon: Cpu },
+  { id: 'table', label: '2 · Block / table', labelAr: 'block في الـ memory', icon: Database },
+  { id: 'stack', label: '3 · Stack', labelAr: 'stack', icon: Layers },
 ]
 
 function Param({ n, bad }: { n: number; bad?: boolean }) {
@@ -41,20 +41,20 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
       ? overflow
         ? {
             en: `**${count} parameters but only ${REGISTERS} registers** (illustrative count): the simplest method has run out of room — there can be more parameters than available registers.`,
-            ar: `لدينا **${count} parameters مقابل ${REGISTERS} registers فقط** (عدد توضيحي): أبسط طريقة امتلأت تمامًا لأن عدد الـ parameters قد يتجاوز عدد الـ registers المتاحة.`,
+            ar: `عندنا **${count} parameters و ${REGISTERS} registers بس** (رقم للتوضيح). أبسط طريقة اتملت، لأن الـ parameters ممكن تبقى أكتر من الـ registers.`,
           }
         : {
             en: 'The **simplest** method: each parameter is placed directly into a CPU register before invoking the system call.',
-            ar: '**أبسط** طريقة: كل parameter يوضع مباشرة في CPU register قبل استدعاء الـ system call.',
+            ar: '**أبسط** طريقة: كل parameter بيتحط في CPU register قبل الـ system call.',
           }
       : method === 'table'
         ? {
             en: 'Parameters live in a memory block/table at address **X**. The program runs `load address X` (placing **only X** in a register) and invokes `system call 13`; the OS reads the parameters from table **X**. Used by **Linux and Solaris** — **no limit** on parameter count or length.',
-            ar: 'تُخزَّن الـ parameters في block/table عند العنوان **X**؛ والبرنامج يضع العنوان **X فقط** في register ثم ينادي `system call 13` فيقرأها الـ OS من جدول X. تُستخدم في **Linux وSolaris** وبلا حد للعدد أو الطول.',
+            ar: 'الـ parameters في block/table عند العنوان **X**. البرنامج بيحط **X بس** في register وينادي `system call 13`، والـ OS بيقراهم من الجدول. مستخدمة في **Linux و Solaris**، ومن غير حد للعدد أو الطول.',
           }
         : {
             en: 'Parameters are **pushed onto the stack by the program** and **popped off by the operating system**. Like the block/table method, it does **not limit** the number or length of parameters.',
-            ar: '**البرنامج يعمل push** للـ parameters على الـ stack، **والـ OS يعمل لها pop** — ومثل طريقة الجدول، لا يوجد حد لعدد أو طول الـ parameters.',
+            ar: '**البرنامج بيعمل push** للـ parameters على الـ stack، **والـ OS بيعمل pop**. وزي الـ block، مفيش حد للعدد أو الطول.',
           }
 
   return (
@@ -63,7 +63,7 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
       hint={
         hint ?? {
           en: 'Pick a parameter-passing method and slide the parameter count.',
-          ar: 'اختار طريقة تمرير الـ parameters وحرّك شريط العدد لتشاهد متى تمتلئ الـ registers.',
+          ar: 'اختار طريقة وحرّك العدد، وشوف الـ registers بتتملي إمتى.',
         }
       }
     >
@@ -85,7 +85,7 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
             >
               <entry.icon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{entry.label}</span>
-              {isArabic ? (
+              {isArabic && /[\u0600-\u06FF]/.test(entry.labelAr) ? (
                 <>
                   <span aria-hidden="true" className="opacity-45">·</span>
                   <span className="font-arabic text-[0.74rem] font-normal opacity-85" lang="ar" dir="rtl">

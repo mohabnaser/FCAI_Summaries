@@ -28,7 +28,7 @@ export function MultiprocessorLabVisual({ title, hint }: { title: LText; hint?: 
   const [cpu1, setCpu1] = useState<TaskChip[]>([])
   const [lastAction, setLastAction] = useState<LText>({
     en: 'CPU 0’s private queue is overloaded (`4` tasks) while CPU 1 is idle (`0` tasks). Try **Push** or **Pull migration** — notice `P1` has **hard affinity** to CPU 0 so it cannot migrate, while soft-affinity tasks can.',
-    ar: 'الطابور الخاص بـ `CPU 0` مزدحم (`4` عمليات) بينما `CPU 1` فارغ (`0` عمليات). جرّب **Push** أو **Pull migration** — ولاحظ أن `P1` لديها **hard affinity** لـ `CPU 0` فلا تنتقل، بينما عمليات الـ soft affinity يمكن نقلها.',
+    ar: 'الـ queue بتاعة `CPU 0` زحمة (`4` processes) و `CPU 1` فاضي (`0`). جرّب **Push** أو **Pull migration**. وخد بالك: `P1` عندها **hard affinity** لـ `CPU 0` فمش هتتنقل، واللي عندها soft affinity ينفع.',
   })
   const [numaPath, setNumaPath] = useState<'local' | 'remote'>('local')
 
@@ -37,7 +37,7 @@ export function MultiprocessorLabVisual({ title, hint }: { title: LText; hint?: 
     if (movableIdx === -1) {
       setLastAction({
         en: 'No soft-affinity task remains on CPU 0! `P1` is pinned by **hard affinity** (e.g., processor set) and stays on CPU 0.',
-        ar: 'لم تتبقَّ عمليات soft affinity على `CPU 0`! العملية `P1` مثبّتة بـ **hard affinity** وتبقى على `CPU 0`.',
+        ar: 'مفيش soft affinity processes فاضلة على `CPU 0`! الـ `P1` متثبتة بـ **hard affinity** فهتفضل على `CPU 0`.',
       })
       return
     }
@@ -48,11 +48,11 @@ export function MultiprocessorLabVisual({ title, hint }: { title: LText; hint?: 
       kind === 'push'
         ? {
             en: `**Push migration:** periodic balancer detected imbalance and pushed **${moved.id}** from overloaded CPU 0 → CPU 1. Load is more balanced, but **${moved.id}**’s warm cache on CPU 0 is invalidated.`,
-            ar: `**Push migration:** فحصت المهمة الدورية الحمل ودفعت **${moved.id}** من \`CPU 0\` المزدحم إلى \`CPU 1\`. تحسّن توازن الحمل لكن الـ cache الدافئ للعملية على \`CPU 0\` فُقد.`,
+            ar: `**Push migration:** الـ task اللي بتراجع نقلت **${moved.id}** من \`CPU 0\` الزحمة لـ \`CPU 1\`. الحمل اتوازن، بس الـ cache بتاعها على \`CPU 0\` ضاع.`,
           }
         : {
             en: `**Pull migration:** idle/less-busy CPU 1 proactively pulled waiting task **${moved.id}** from busy CPU 0. Balances load at the cost of breaking **soft processor affinity**.`,
-            ar: `**Pull migration:** قام \`CPU 1\` الفارغ بسحب العملية المنتظرة **${moved.id}** من طابور \`CPU 0\` المشغول. يتوازن الحمل مقابل التضحية بالـ **soft processor affinity**.`,
+            ar: `**Pull migration:** الـ \`CPU 1\` الفاضي سحب **${moved.id}** من queue الـ \`CPU 0\`. الحمل اتوازن بس خسرنا الـ **soft processor affinity**.`,
           },
     )
   }
@@ -62,7 +62,7 @@ export function MultiprocessorLabVisual({ title, hint }: { title: LText; hint?: 
     setCpu1([])
     setLastAction({
       en: 'Reset to initial imbalance (`CPU 0: 4`, `CPU 1: 0`) with warm cache on CPU 0.',
-      ar: 'تمت إعادة الضبط لحالة عدم التوازن المبدئية (`CPU 0: 4` و `CPU 1: 0`).',
+      ar: 'رجعنا للبداية (`CPU 0: 4` و `CPU 1: 0`).',
     })
   }
 
@@ -72,17 +72,17 @@ export function MultiprocessorLabVisual({ title, hint }: { title: LText; hint?: 
       hint={
         hint ?? {
           en: 'Compare AMP, SMP common vs private queues (with Push/Pull migration and affinity), and NUMA locality.',
-          ar: 'قارن بين AMP و SMP بالطابور المشترك مقابل الخاص (مع Push/Pull migration والـ affinity) ومحلية الذاكرة في NUMA.',
+          ar: 'قارن AMP، و SMP بـ queue مشتركة أو خاصة (ومعاها push/pull و affinity)، والـ NUMA.',
         }
       }
     >
       <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4" role="tablist" aria-label="Multiprocessor architecture mode">
         {(
           [
-            { id: 'amp' as const, en: 'Asymmetric (AMP)', ar: 'غير متماثل (AMP)' },
-            { id: 'smp-common' as const, en: 'SMP · Common Queue', ar: 'SMP · طابور مشترك' },
-            { id: 'smp-private' as const, en: 'SMP · Private Queues', ar: 'SMP · طوابير خاصة' },
-            { id: 'numa' as const, en: 'NUMA Locality', ar: 'ذاكرة NUMA' },
+            { id: 'amp' as const, en: 'Asymmetric (AMP)', ar: 'AMP' },
+            { id: 'smp-common' as const, en: 'SMP · Common Queue', ar: 'SMP بـ queue مشتركة' },
+            { id: 'smp-private' as const, en: 'SMP · Private Queues', ar: 'SMP بـ queue لكل CPU' },
+            { id: 'numa' as const, en: 'NUMA Locality', ar: 'NUMA' },
           ] as const
         ).map((tab) => (
           <button
@@ -99,7 +99,7 @@ export function MultiprocessorLabVisual({ title, hint }: { title: LText; hint?: 
             )}
           >
             <span className="block font-semibold">{tab.en}</span>
-            {isArabic ? (
+            {isArabic && /[\u0600-\u06FF]/.test(tab.ar) ? (
               <span className="mt-0.5 block text-[0.72rem] text-mist-400" lang="ar" dir="rtl">
                 {tab.ar}
               </span>
@@ -131,7 +131,7 @@ export function MultiprocessorLabVisual({ title, hint }: { title: LText; hint?: 
             <BilingualProse
               text={{
                 en: '**Asymmetric multiprocessing (AMP):** Only the single master processor accesses system data structures, eliminating data-sharing complexity — but the master becomes a bottleneck under heavy scheduling load.',
-                ar: '**تعدد المعالجات غير المتماثل (AMP):** معالج رئيسي واحد فقط يصل لهياكل بيانات النظام مما يبسّط التزامن، بينما تنفذ باقي المعالجات كود المستخدم فقط — لكن المعالج الرئيسي قد يصبح عنق زجاجة.',
+                ar: '**AMP:** master واحد بس بيوصل للـ system data structures، فالـ synchronization سهل. وباقي الـ CPUs بتشغّل user code بس. بس الـ master ممكن يبقى bottleneck.',
               }}
               className="text-[0.9rem]"
             />
@@ -168,7 +168,7 @@ export function MultiprocessorLabVisual({ title, hint }: { title: LText; hint?: 
             <BilingualProse
               text={{
                 en: '**SMP with a common ready queue:** Every processor is **self-scheduling** and pulls from one shared queue, so load balances automatically — **load balancing is NOT needed**. The drawback is lock contention so two CPUs never select the same process.',
-                ar: '**SMP بطابور مشترك واحد:** كل معالج يجدول نفسه (**self-scheduling**) ويسحب من نفس الطابور، لذا يتوازن الحمل تلقائيًا ولا نحتاج **load balancing** — لكن العيب هو التزاحم على القفل (lock contention) لمنع اختيار نفس العملية مرتين.',
+                ar: '**SMP بـ queue مشتركة:** كل CPU بيعمل **self-scheduling** من نفس الـ queue، فالحمل بيتوازن لوحده ومش محتاجين **load balancing**. العيب إنهم بيتزاحموا على الـ lock عشان اتنين ميختاروش نفس الـ process.',
               }}
               className="text-[0.9rem]"
             />
@@ -235,16 +235,16 @@ export function MultiprocessorLabVisual({ title, hint }: { title: LText; hint?: 
             <button type="button" className="btn btn-primary btn-sm" onClick={() => migrateOne('push')} disabled={cpu0.length <= 1}>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Push Migration</span>
-              {isArabic ? <span lang="ar" dir="rtl" className="text-[0.76rem] opacity-90">· دفع الحمل</span> : null}
+              {isArabic ? <span lang="ar" dir="rtl" className="text-[0.76rem] opacity-90">· انقل من الزحمة</span> : null}
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => migrateOne('pull')} disabled={cpu0.length <= 1}>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Pull Migration</span>
-              {isArabic ? <span lang="ar" dir="rtl" className="text-[0.76rem] opacity-90">· سحب من مشغول</span> : null}
+              {isArabic ? <span lang="ar" dir="rtl" className="text-[0.76rem] opacity-90">· اسحب من المشغول</span> : null}
             </button>
             <button type="button" className="btn btn-ghost btn-sm ms-auto" onClick={resetQueues}>
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              {isArabic ? 'إعادة الضبط' : 'Reset'}
+              {isArabic ? 'من الأول' : 'Reset'}
             </button>
           </div>
 
@@ -259,8 +259,8 @@ export function MultiprocessorLabVisual({ title, hint }: { title: LText; hint?: 
           <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="NUMA access path">
             {(
               [
-                { id: 'local' as const, en: 'Local Memory Access (Fast)', ar: 'وصول للذاكرة المحلية (سريع)' },
-                { id: 'remote' as const, en: 'Remote Memory Access (Slow)', ar: 'وصول لذاكرة عقدة بعيدة (بطيء)' },
+                { id: 'local' as const, en: 'Local Memory Access (Fast)', ar: 'local memory (سريعة)' },
+                { id: 'remote' as const, en: 'Remote Memory Access (Slow)', ar: 'remote memory (بطيئة)' },
               ] as const
             ).map((opt) => (
               <button
@@ -344,11 +344,11 @@ export function MultiprocessorLabVisual({ title, hint }: { title: LText; hint?: 
                 numaPath === 'local'
                   ? {
                       en: '**Fast local access:** When the OS schedules a process on the same CPU node where its pages are allocated, memory access avoids the system interconnect. Memory-placement algorithms therefore coordinate with **processor affinity**.',
-                      ar: '**وصول محلي سريع:** عندما يجدول النظام العملية على نفس عقدة المعالج التي خُصّصت ذاكرتها عليها، تتجنب عبور وصلة الربط. لذلك تراعي خوارزميات تخصيص الذاكرة مبدأ **processor affinity**.',
+                      ar: '**Local (سريع):** الـ process شغّالة على نفس الـ node اللي الـ memory بتاعتها عليها، فمش بنعدّي على الـ interconnect. عشان كده وإحنا بنحجز memory بناخد بالنا من الـ **processor affinity**.',
                     }
                   : {
                       en: '**Slow remote access:** Migrating a process to another NUMA node forces CPU 0/1 to cross the interconnect for every memory fetch — significantly increasing latency.',
-                      ar: '**وصول بعيد بطيء:** نقل العملية إلى عقدة NUMA أخرى يضطر المعالج لعبور وصلة الربط عند كل قراءة من الذاكرة، مما يزيد زمن الوصول بوضوح.',
+                      ar: '**Remote (بطيء):** لو الـ process اتنقلت لـ node تانية، كل قراية من الـ memory بتعدّي على الـ interconnect وبتاخد وقت أطول.',
                     }
               }
               className="text-[0.9rem]"

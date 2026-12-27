@@ -200,14 +200,14 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
       const firstReader = blockedRw.find((a) => a.kind === 'reader')!.id
       return {
         en: `The first reader (\`${firstReader}\`) is blocked on **\`rw_mutex\`** while still holding **\`mutex\`**, so the remaining readers (${blockedMutex.map((a) => `\`${a.id}\``).join(', ')}) queue on **\`mutex\`**.`,
-        ar: `أول reader (\`${firstReader}\`) متوقف على **\`rw_mutex\`** وهو ما زال ماسكًا **\`mutex\`**، ولذلك يقف باقي القراء (${blockedMutex.map((a) => `\`${a.id}\``).join(' و ')}) في طابور **\`mutex\`**.`,
+        ar: `أول reader (\`${firstReader}\`) واقف على **\`rw_mutex\`** وهو لسه ماسك **\`mutex\`**، فباقي الـ readers (${blockedMutex.map((a) => `\`${a.id}\``).join(' و ')}) مستنيين على **\`mutex\`**.`,
       }
     }
     if (blockedRw.some((actor) => actor.kind === 'writer') && world.readCount > 0) {
       const writers = blockedRw.filter((a) => a.kind === 'writer')
       return {
         en: `${writers.map((a) => `\`${a.id}\``).join(', ')} waits on **\`rw_mutex\`** until \`read_count\` drops to \`0\`. New readers still enter immediately — continuous reader arrivals can cause **writer starvation**.`,
-        ar: `الكاتب ${writers.map((a) => `\`${a.id}\``).join(' و ')} ينتظر على **\`rw_mutex\`** حتى يهبط \`read_count\` إلى \`0\`. القراء الجدد يدخلون فورًا، مما قد يسبب **starvation** للكاتب.`,
+        ar: `الـ writer ${writers.map((a) => `\`${a.id}\``).join(' و ')} مستني على **\`rw_mutex\`** لحد ما \`read_count\` يبقى \`0\`. والـ readers الجداد بيدخلوا على طول، فممكن الـ writer يحصله **starvation**.`,
       }
     }
     if (blockedRw.length > 0 || blockedMutex.length > 0) {
@@ -217,7 +217,7 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
       const mListAr = blockedMutex.length ? `${blockedMutex.map((a) => `\`${a.id}\``).join(' و ')} على \`mutex\`` : ''
       return {
         en: `Blocked queues: ${[rwListEn, mListEn].filter(Boolean).join(' · ')}. Finish the active process to release its semaphore.`,
-        ar: `طوابير الانتظار: ${[rwListAr, mListAr].filter(Boolean).join(' · ')}. أنهِ العملية النشطة لتحرير الـ semaphore.`,
+        ar: `المستنيين: ${[rwListAr, mListAr].filter(Boolean).join(' · ')}. خلّص اللي شغّال عشان الـ semaphore يفضى.`,
       }
     }
     if (readingNow.length > 0 || writingNow.length > 0) {
@@ -226,8 +226,8 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
           ? `${writingNow.map((a) => `\`${a.id}\``).join(', ')} holds \`rw_mutex\` exclusively — no other reader or writer can enter.`
           : `${readingNow.map((a) => `\`${a.id}\``).join(', ')} reading concurrently (\`read_count = ${world.readCount}\`). The first reader locked \`rw_mutex\`; additional readers enter without waiting.`,
         ar: writingNow.length
-          ? `${writingNow.map((a) => `\`${a.id}\``).join(' و ')} يمسك \`rw_mutex\` حصريًا — لا يُسمح لأي قارئ أو كاتب آخر بالدخول.`
-          : `${readingNow.map((a) => `\`${a.id}\``).join(' و ')} يقرأون بالتوازي (\`read_count = ${world.readCount}\`). أول قارئ أغلق \`rw_mutex\` والبقية دخلوا دون انتظار.`,
+          ? `${writingNow.map((a) => `\`${a.id}\``).join(' و ')} ماسك \`rw_mutex\` لوحده، ومفيش reader ولا writer تاني يدخل.`
+          : `${readingNow.map((a) => `\`${a.id}\``).join(' و ')} بيقروا مع بعض (\`read_count = ${world.readCount}\`). أول reader قفل \`rw_mutex\` والباقي دخلوا من غير ما يستنوا.`,
       }
     }
     return null
@@ -239,7 +239,7 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
       hint={
         hint ?? {
           en: 'Add readers and writers, or load a blocking scenario to trace `rw_mutex`, `mutex`, and `read_count`.',
-          ar: 'أضف قراءً وكتّابًا، أو جرّب سيناريو جاهزًا لمتابعة `rw_mutex` و `mutex` و `read_count`.',
+          ar: 'دخّل readers و writers، أو جرّب مثال جاهز، وتابع `rw_mutex` و `mutex` و `read_count`.',
         }
       }
     >
@@ -250,7 +250,7 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">دخول قارئ</span>
+              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">دخّل reader</span>
             </>
           ) : null}
         </button>
@@ -260,7 +260,7 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">دخول كاتب</span>
+              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">دخّل writer</span>
             </>
           ) : null}
         </button>
@@ -269,7 +269,7 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">كاتب + 3 قراء</span>
+              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">writer + 3 readers</span>
             </>
           ) : null}
         </button>
@@ -278,7 +278,7 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">قارئان + كاتب</span>
+              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">2 readers + writer</span>
             </>
           ) : null}
         </button>
@@ -288,7 +288,7 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
           {isArabic ? (
             <>
               <span aria-hidden="true" className="opacity-45">·</span>
-              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">إعادة</span>
+              <span className="font-arabic text-[0.72rem] font-normal opacity-85" lang="ar" dir="rtl">من الأول</span>
             </>
           ) : null}
         </button>
@@ -317,7 +317,7 @@ export function ReadersWritersVisual({ title, hint }: { title: LText; hint?: LTe
             <BilingualProse
               text={{
                 en: 'No active processes yet — add a reader or a writer, or load one of the scenarios above.',
-                ar: 'لا توجد عمليات نشطة الآن — أضف قارئًا أو كاتبًا، أو اختر أحد السيناريوهات الجاهزة أعلاه.',
+                ar: 'مفيش حد شغّال. دخّل reader أو writer، أو اختار مثال جاهز من فوق.',
               }}
               className="text-[0.86rem] text-mist-400"
             />

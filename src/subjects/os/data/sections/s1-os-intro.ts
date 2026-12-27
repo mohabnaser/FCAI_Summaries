@@ -21,22 +21,13 @@ export const osIntro: Section = {
   blocks: [
     part(
       t('Definition & three goals', 'تعريف نظام التشغيل وأهدافه التلاتة'),
-      t(
-        'Programs cannot talk safely to raw CPU, memory, and I/O hardware on their own — the OS sits in the middle as a structured intermediary.',
-        'البرامج ما تقدرش تتعامل مباشرة وبأمان مع الـ CPU والـ memory وأجهزة الـ I/O لوحدها — عشان كده نظام التشغيل بيقف في النص كوسيط منظّم.',
-      ),
+      t('**Hardware** is the physical machine: the CPU runs instructions, memory holds the running programs, and I/O devices such as the disk and keyboard bring data in and out. If every program controlled these parts by itself, programs would conflict and break each other’s work. So one program sits in the middle and organizes everything: the **operating system**.', 'الـ **hardware** هو الجهاز نفسه: الـ CPU بينفّذ الأوامر، والـ memory شايلة البرامج اللي شغّالة، وأجهزة الـ I/O زي الـ disk والكيبورد بتدخّل وتطلّع البيانات. لو كل برنامج اتحكم في الحاجات دي لوحده، البرامج هتتخانق وتبوّظ شغل بعض. عشان كده فيه برنامج واحد واقف في النص بينظّم الكل: **نظام التشغيل**.'),
     ),
     {
       kind: 'definition',
       term: 'Operating System',
-      definition: t(
-        'A program that acts as an ==intermediary== between a user of a computer (and their application programs) and the ==computer hardware==.',
-        'برنامج يعمل كـ ==وسيط (intermediary)== بين مستخدم الكمبيوتر (وتطبيقاته) وبين ==الـ computer hardware==.',
-      ),
-      trap: t(
-        'The OS mediates between users/applications and **computer hardware** — not “middleware”.',
-        'نظام التشغيل يقف وسيطًا بين المستخدم وتطبيقاته وبين الـ **hardware** — مش بين المستخدم والـ middleware.',
-      ),
+      definition: t('A program that acts as an ==intermediary== between a user of a computer (and their application programs) and the ==computer hardware==.', 'برنامج بيشتغل ==وسيط (intermediary)== بين مستخدم الكمبيوتر (وتطبيقاته) وبين ==الـ computer hardware==.'),
+      trap: t('The OS mediates between users/applications and **computer hardware** — not “middleware”.', 'نظام التشغيل واقف وسيط بين المستخدم وتطبيقاته وبين الـ **hardware**، مش بين المستخدم والـ middleware.'),
     },
     {
       kind: 'cards',
@@ -47,30 +38,21 @@ export const osIntro: Section = {
           icon: 'target',
           tag: 'Goal 1',
           title: 'Execute user programs',
-          body: t(
-            'Run user programs and make **solving user problems easier**.',
-            'تشغيل برامج المستخدم وتسهيل **حل مشاكله البرمجية**.',
-          ),
+          body: t('Run user programs and make **solving user problems easier**.', 'يشغّل برامج المستخدم ويسهّل **حل مشاكله**.'),
           tone: 'cyan',
         },
         {
           icon: 'user',
           tag: 'Goal 2',
           title: 'Convenient',
-          body: t(
-            'Make the computer system ==convenient== to use.',
-            'جعل الكمبيوتر ==مريح وسهل (convenient)== في الاستخدام.',
-          ),
+          body: t('Make the computer system ==convenient== to use.', 'يخلّي الكمبيوتر ==مريح وسهل (convenient)== في الاستخدام.'),
           tone: 'violet',
         },
         {
           icon: 'gauge',
           tag: 'Goal 3',
           title: 'Efficient',
-          body: t(
-            'Use the computer hardware in an ==efficient== manner.',
-            'استغلال الـ hardware بأعلى ==كفاءة (efficient)== ممكنة.',
-          ),
+          body: t('Use the computer hardware in an ==efficient== manner.', 'يستخدم الـ hardware بـ==كفاءة (efficient)==.'),
           tone: 'teal',
         },
       ],
@@ -78,10 +60,7 @@ export const osIntro: Section = {
 
     part(
       t('Four components of a computer system', 'المكونات الأربعة لنظام الكمبيوتر'),
-      t(
-        'A computer system divides into four stacked layers — each layer relies on the one beneath it.',
-        'نظام الكمبيوتر بيتقسّم لأربع طبقات فوق بعض — كل طبقة بتعتمد على اللي تحتها.',
-      ),
+      t('Read the system as four layers, where each layer uses the one below it. When you save a file in Word, you (the **user**) use Word (the **application**), Word asks the **OS**, and the OS moves the **hardware**. The application never skips the OS to reach the disk directly.', 'شوف النظام كأربع طبقات، كل طبقة بتستخدم اللي تحتها. لما تعمل save لملف في Word: إنت الـ **user** بتستخدم Word وهو الـ **application**، وWord بيطلب من الـ **OS**، والـ OS هو اللي بيحرّك الـ **hardware**. البرنامج عمره ما بيعدّي الـ OS ويوصل للـ disk لوحده.'),
     ),
     {
       kind: 'visual',
@@ -146,10 +125,7 @@ export const osIntro: Section = {
 
     part(
       t('User View vs System View', 'رؤية المستخدم مقابل رؤية النظام'),
-      t(
-        'What the OS prioritizes **depends on the point of view** — the user sitting at the device versus the hardware resources underneath.',
-        'أولوية نظام التشغيل **بتتغير حسب وجهة النظر** — المستخدم اللي قدام الجهاز مقابل موارد الـ hardware تحت.',
-      ),
+      t('The same OS looks different **depending on who is looking**. The person using the device wants it to be easy and fast. The system itself sees limited resources (CPU time, memory, storage) that many programs want at the same time. **Resource utilization** means how much of the hardware is kept busy with useful work.', 'نفس الـ OS شكله بيختلف **حسب مين اللي بيبص**. اللي بيستخدم الجهاز عايزه سهل وسريع. أما النظام نفسه فشايف موارد محدودة (وقت الـ CPU والـ memory والتخزين) وبرامج كتير عايزاها في نفس الوقت. والـ **resource utilization** يعني قد إيه الـ hardware مشغول بشغل مفيد.'),
     ),
     {
       kind: 'versus',
@@ -174,15 +150,12 @@ export const osIntro: Section = {
         {
           aspect: t('Utilization', 'استغلال الموارد'),
           left: t('A single-user PC does **not** care about resource utilization', 'مستخدم الجهاز الشخصي **مش مهتم** بـ resource utilization'),
-          right: t('Maximizing hardware utilization is central', 'تعظيم استغلال الموارد هدف أساسي'),
+          right: t('Maximizing hardware utilization is central', 'إن الـ hardware يفضل مشغول هدف أساسي'),
         },
         {
           aspect: t('Role 1', 'الدور الأول'),
           left: t('Hides raw hardware details behind a usable interface', 'بيخفي تعقيد الـ hardware ورا واجهة مريحة'),
-          right: t(
-            '==Resource allocator== — manages CPU time, memory space, file storage, and I/O devices; resolves conflicting requests',
-            '==موزّع موارد (resource allocator)== — بيدير وقت الـ CPU، والـ memory، وتخزين الملفات، والـ I/O، ويفصل بين الطلبات المتعارضة',
-          ),
+          right: t('==Resource allocator== — manages CPU time, memory space, file storage, and I/O devices; resolves conflicting requests', '==موزّع موارد (resource allocator)==: بيدير وقت الـ CPU والـ memory وتخزين الملفات والـ I/O، ويحل التعارض بين الطلبات'),
         },
         {
           aspect: t('Role 2', 'الدور الثاني'),
@@ -236,10 +209,7 @@ export const osIntro: Section = {
 
     part(
       t('Defining the OS & the Kernel', 'تعريف نظام التشغيل والـ Kernel'),
-      t(
-        'There is **no universally accepted definition** of everything inside an OS. “Everything a vendor ships when you order an OS” is only a rough approximation that varies widely.',
-        '**مفيش تعريف واحد متفق عليه عالميًا** لكل اللي جوه نظام التشغيل، وجملة «كل اللي الشركة بتبعته مع الـ OS» مجرد تقريب بيختلف جدًا من نظام للتاني.',
-      ),
+      t('There is **no universally accepted definition** of everything inside an OS. “Everything a vendor ships when you order an OS” is only a rough approximation that varies widely. So we ask a more exact question: which program is **always** running while the computer is on? That is the **kernel**, and every other program is classified by its relation to it.', '**مفيش تعريف واحد متفق عليه** لكل اللي جوه نظام التشغيل، وجملة «كل اللي الشركة بتبعته مع الـ OS» مجرد تقريب بيختلف جدًا من نظام للتاني. عشان كده بنسأل سؤال أدق: أنهي برنامج شغّال **طول الوقت** طول ما الجهاز مفتوح؟ ده الـ **kernel**، وأي برنامج تاني بيتصنّف حسب علاقته بيه.'),
     ),
     {
       kind: 'layers',
@@ -283,7 +253,7 @@ export const osIntro: Section = {
     },
   ],
   keyTerms: [
-    { term: 'Operating system', definition: t('Program acting as an intermediary between a computer user and computer hardware.', 'برنامج يعمل كوسيط بين مستخدم الكمبيوتر والـ hardware.') },
+    { term: 'Operating system', definition: t('Program acting as an intermediary between a computer user and computer hardware.', 'برنامج واقف وسيط بين مستخدم الكمبيوتر والـ hardware.') },
     { term: 'Kernel', definition: t('The one program running at all times on the computer — the core of the OS.', 'البرنامج الوحيد الشغّال طول الوقت على الكمبيوتر؛ قلب نظام التشغيل.') },
     { term: 'System program', definition: t('Program shipped with the OS that is not part of the kernel.', 'برنامج بييجي مع نظام التشغيل لكنه مش جزء من الـ kernel.') },
     { term: 'Application program', definition: t('Program using system resources to solve users’ computing problems.', 'برنامج بيستخدم موارد النظام لحل مشاكل المستخدمين.') },

@@ -34,7 +34,7 @@ export const chapter2Meta: ChapterMeta = {
     'Services, interfaces, system calls, system programs, design principles and the structures real operating systems use — through to boot.',
   lede: {
     en: 'Operating-system services, user and programming interfaces, system calls and their types, system programs, design and implementation, operating-system structures, debugging, and system boot.',
-    ar: 'خدمات نظام التشغيل وواجهاته، الـ system calls والـ API وطرق تمرير الـ parameters، الـ system programs، فصل الـ policy عن الـ mechanism، هياكل أنظمة التشغيل الحديثة، والـ debugging والـ boot.',
+    ar: 'خدمات الـ OS والـ user interfaces، والـ system calls والـ API والـ parameters، والـ system programs، وفصل الـ policy عن الـ mechanism، والـ OS structures، والـ debugging والـ boot.',
   },
   checklist: [
     {
@@ -47,7 +47,7 @@ export const chapter2Meta: ChapterMeta = {
     },
     {
       en: 'Programs reach system calls through a high-level API (Win32, POSIX, Java API); the caller need know nothing about kernel implementation as the system-call interface indexes the kernel table by number.',
-      ar: 'البرامج بتوصل للـ system calls عبر API عالية المستوى (Win32، POSIX، Java API) دون معرفة تفاصيل التنفيذ الداخلي؛ والـ system-call interface بيحوّل الرقم للروتين المناسب في الـ kernel.',
+      ar: 'البرامج بتوصل للـ system calls عن طريق API (Win32 أو POSIX أو Java) من غير ما تعرف التفاصيل من جوه، والـ system-call interface بيستخدم رقم الـ call عشان يوصل للـ code بتاعها في الـ kernel.',
     },
     {
       en: 'Three parameter-passing methods: registers (simplest, limited), memory block/table with address in register (Linux/Solaris), and stack push/pop (block & stack have no size limit).',
@@ -59,15 +59,15 @@ export const chapter2Meta: ChapterMeta = {
     },
     {
       en: 'Separating policy (WHAT) from mechanism (HOW) gives maximum flexibility; system programs define most users’ view of the OS and range from thin syscall wrappers to complex tools.',
-      ar: 'فصل الـ policy (ماذا نعمل) عن الـ mechanism (كيف نعمله) بيدّي أقصى مرونة (maximum flexibility)؛ والـ system programs بتحدد صورة الـ OS عند أغلب المستخدمين وبتتدرّج من واجهات بسيطة لأدوات معقدة.',
+      ar: 'فصل الـ policy (هنعمل إيه) عن الـ mechanism (هنعمله إزاي) بيدّي أقصى مرونة (maximum flexibility). والـ system programs هي اللي معظم الناس شايفاها من الـ OS، من واجهات بسيطة لأدوات صعبة.',
     },
     {
       en: 'Five structures: Simple (MS-DOS), Layered (Layer 0 = HW, Layer N = UI; interacts downward), Microkernel (user space + message passing), Loadable Modules (flexible + fast), and Hybrid (Linux, Windows, Mac OS X).',
-      ar: 'الهياكل الخمسة: Simple (MS-DOS)، وLayered (Layer 0 العتاد وLayer N الواجهة وتتفاعل للأسفل)، وMicrokernel (user space وmessage passing)، وModules القابلة للتحميل، وHybrid (Linux وWindows وMac OS X).',
+      ar: 'الـ 5 structures: Simple (MS-DOS)، و Layered (Layer 0 = hardware و Layer N = user interface)، و Microkernel (user space و message passing)، و Loadable modules، و Hybrid (Linux و Windows و Mac OS X).',
     },
     {
       en: 'Core dump = failed process memory, Crash dump = kernel memory; SYSGEN builds a hardware-specific kernel while System Boot loads and starts it via the ROM/EEPROM bootstrap loader.',
-      ar: 'الـ core dump لذاكرة الـ process والـ crash dump لذاكرة الـ kernel؛ والـ SYSGEN يخصّص ويبني الـ kernel للعتاد بينما الـ System Boot يحمّله ويشغّله عبر الـ bootstrap loader.',
+      ar: 'الـ core dump فيه memory الـ process، والـ crash dump فيه memory الـ kernel. والـ SYSGEN بيبني ويظبط الـ kernel للـ hardware، والـ system boot بيحمّله ويشغّله بالـ bootstrap loader.',
     },
   ],
   slideCount: 51,

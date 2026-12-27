@@ -15,11 +15,11 @@ type EventId = 'admitted' | 'dispatch' | 'interrupt' | 'io-wait' | 'io-done' | '
  * - BOTTOM arc (ready → running) = scheduler dispatch
  */
 const nodes: Record<State, { x: number; y: number; queue: string; queueAr: string }> = {
-  new: { x: 95, y: 48, queue: 'job queue', queueAr: 'طابور المهام' },
-  terminated: { x: 565, y: 48, queue: 'resources released', queueAr: 'تحرير الموارد' },
-  ready: { x: 205, y: 152, queue: 'ready queue', queueAr: 'طابور الجاهزية' },
+  new: { x: 95, y: 48, queue: 'job queue', queueAr: 'job queue' },
+  terminated: { x: 565, y: 48, queue: 'resources released', queueAr: 'الموارد رجعت' },
+  ready: { x: 205, y: 152, queue: 'ready queue', queueAr: 'ready queue' },
   running: { x: 455, y: 152, queue: 'on the CPU', queueAr: 'على الـ CPU' },
-  waiting: { x: 330, y: 256, queue: 'device queue', queueAr: 'طابور الجهاز' },
+  waiting: { x: 330, y: 256, queue: 'device queue', queueAr: 'device queue' },
 }
 
 const events: Array<{
@@ -36,7 +36,7 @@ const events: Array<{
   {
     id: 'admitted',
     label: 'admitted',
-    labelAr: 'قبول العملية',
+    labelAr: 'اتقبلت',
     from: 'new',
     to: 'ready',
     path: 'M 126 70 L 172 128',
@@ -44,13 +44,13 @@ const events: Array<{
     anchor: 'end',
     note: {
       en: 'The long-term scheduler **admits** the new process into the **ready queue**.',
-      ar: 'الـ long-term scheduler يقبل العملية الجديدة ويُدخلها إلى الـ **ready queue**.',
+      ar: 'الـ long-term scheduler بيقبل الـ process الجديدة ويدخّلها الـ **ready queue**.',
     },
   },
   {
     id: 'interrupt',
     label: 'interrupt',
-    labelAr: 'مقاطعة / انتهاء الشريحة',
+    labelAr: 'interrupt / الـ time slice خلص',
     from: 'running',
     to: 'ready',
     // Slide 3.8: TOP arc curving upward from running → ready
@@ -59,13 +59,13 @@ const events: Array<{
     anchor: 'middle',
     note: {
       en: 'An **interrupt** (such as time-slice expiration) takes the process off the CPU and places it back into **ready** — never waiting.',
-      ar: 'عند حدوث **interrupt** (مثل انتهاء الـ time slice) تُسحَب العملية من الـ CPU وتعود إلى حالة **ready** — وليست waiting.',
+      ar: 'لما يحصل **interrupt** (زي الـ time slice خلص) الـ process بتسيب الـ CPU وترجع **ready**، مش waiting.',
     },
   },
   {
     id: 'dispatch',
     label: 'scheduler dispatch',
-    labelAr: 'تخصيص الـ CPU',
+    labelAr: 'خدت الـ CPU',
     from: 'ready',
     to: 'running',
     // Slide 3.8: BOTTOM arc curving downward from ready → running
@@ -74,13 +74,13 @@ const events: Array<{
     anchor: 'middle',
     note: {
       en: 'The **short-term scheduler** dispatches the process and allocates the **CPU** to it.',
-      ar: 'الـ **short-term scheduler** يختار العملية ويخصّص لها الـ **CPU** فتنتقل إلى **running**.',
+      ar: 'الـ **short-term scheduler** اختارها واداها الـ **CPU**، فبقت **running**.',
     },
   },
   {
     id: 'io-wait',
     label: 'I/O or event wait',
-    labelAr: 'انتظار I/O أو حدث',
+    labelAr: 'مستنية I/O أو event',
     from: 'running',
     to: 'waiting',
     path: 'M 452 176 L 382 238',
@@ -88,13 +88,13 @@ const events: Array<{
     anchor: 'start',
     note: {
       en: 'The process requests I/O or waits for an event, moving to **waiting** (in a device queue) until the event completes.',
-      ar: 'العملية طلبت I/O أو تنتظر حدثًا، فتنتقل إلى حالة **waiting** داخل device queue حتى ينتهي الحدث.',
+      ar: 'الـ process طلبت I/O أو مستنية event، فبقت **waiting** في device queue لحد ما يخلص.',
     },
   },
   {
     id: 'io-done',
     label: 'I/O or event completion',
-    labelAr: 'اكتمال الـ I/O أو الحدث',
+    labelAr: 'الـ I/O أو الـ event خلص',
     from: 'waiting',
     to: 'ready',
     path: 'M 278 238 L 208 176',
@@ -102,13 +102,13 @@ const events: Array<{
     anchor: 'end',
     note: {
       en: 'When the I/O or event completes, the process moves to **ready** (never directly to running) and waits for dispatch.',
-      ar: 'عند اكتمال الـ I/O أو الحدث تنتقل العملية إلى **ready** (ولا تعود أبدًا إلى running مباشرة) لتنتظر دورها في الـ dispatch.',
+      ar: 'لما الـ I/O أو الـ event يخلص بترجع **ready** (عمرها ما بتروح running على طول) وتستنى دورها.',
     },
   },
   {
     id: 'exit',
     label: 'exit',
-    labelAr: 'إنهاء العملية',
+    labelAr: 'خلصت',
     from: 'running',
     to: 'terminated',
     path: 'M 488 128 L 534 70',
@@ -116,17 +116,17 @@ const events: Array<{
     anchor: 'start',
     note: {
       en: 'The process finishes execution and calls **`exit()`**: it enters **terminated** and the OS deallocates its resources.',
-      ar: 'تنهي العملية آخر تعليمة وتستدعي **`exit()`** فتدخل حالة **terminated** ويحرّر نظام التشغيل مواردها.',
+      ar: 'نفّذت آخر instruction ونادت **`exit()`**، فبقت **terminated** والـ OS خد مواردها.',
     },
   },
 ]
 
 const stateNote: Record<State, LText> = {
-  new: { en: '**new** — the process is being created.', ar: '**new** — العملية قيد الإنشاء.' },
-  ready: { en: '**ready** — waiting to be assigned to a processor.', ar: '**ready** — جاهزة وتنتظر تخصيص الـ CPU.' },
-  running: { en: '**running** — instructions are being executed.', ar: '**running** — تعليماتها قيد التنفيذ على الـ CPU.' },
-  waiting: { en: '**waiting** — waiting for some event (such as I/O completion) to occur.', ar: '**waiting** — تنتظر وقوع حدث مثل اكتمال I/O.' },
-  terminated: { en: '**terminated** — the process has finished execution.', ar: '**terminated** — انتهت العملية من التنفيذ.' },
+  new: { en: '**new** — the process is being created.', ar: '**new**: الـ process لسه بتتعمل.' },
+  ready: { en: '**ready** — waiting to be assigned to a processor.', ar: '**ready**: جاهزة ومستنية الـ CPU.' },
+  running: { en: '**running** — instructions are being executed.', ar: '**running**: الـ instructions بتتنفّذ على الـ CPU.' },
+  waiting: { en: '**waiting** — waiting for some event (such as I/O completion) to occur.', ar: '**waiting**: مستنية event زي I/O يخلص.' },
+  terminated: { en: '**terminated** — the process has finished execution.', ar: '**terminated**: الـ process خلصت.' },
 }
 
 export function ProcessStatesVisual({ title, hint }: { title: LText; hint?: LText }) {
@@ -168,7 +168,7 @@ export function ProcessStatesVisual({ title, hint }: { title: LText; hint?: LTex
       hint={
         hint ?? {
           en: 'Click a glowing arrow, a reachable state, or an event button to step through the 5-state lifecycle.',
-          ar: 'اضغط على أي سهم مضيء أو حالة متاحة أو زر حدث لتتبع انتقالات دورة حياة العملية.',
+          ar: 'دوس على أي سهم أو state منوّرة أو زرار event.',
         }
       }
     >
@@ -284,7 +284,7 @@ export function ProcessStatesVisual({ title, hint }: { title: LText; hint?: LTex
             </div>
             {isArabic ? (
               <p className="mt-1 text-right font-arabic text-[0.74rem] text-mist-400" lang="ar" dir="rtl">
-                الحالة الحالية: {nodes[state].queueAr}
+                دلوقتي في: {nodes[state].queueAr}
               </p>
             ) : null}
           </div>
@@ -309,7 +309,7 @@ export function ProcessStatesVisual({ title, hint }: { title: LText; hint?: LTex
                     {enabled ? '▶ ' : ''}
                     {event.label}
                   </span>
-                  {isArabic ? (
+                  {isArabic && /[\u0600-\u06FF]/.test(event.labelAr) ? (
                     <span className="font-arabic text-[0.68rem] font-normal opacity-80" lang="ar" dir="rtl">
                       {event.labelAr}
                     </span>
@@ -326,7 +326,7 @@ export function ProcessStatesVisual({ title, hint }: { title: LText; hint?: LTex
               <>
                 <span aria-hidden="true" className="opacity-45">·</span>
                 <span className="font-arabic font-normal" lang="ar" dir="rtl">
-                  عملية جديدة
+                  process جديدة
                 </span>
               </>
             ) : null}

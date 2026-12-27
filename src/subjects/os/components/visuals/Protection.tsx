@@ -145,8 +145,8 @@ export function ProtectionVisual({ title, hint }: { title: LText; hint?: LText }
   const reason: LText = escalated
     ? allowed
       ? {
-          en: `**Privilege escalation (\`setuid\`):** ${user.name} (real UID ${user.uid}) runs with effective UID **${ownerUser.uid}** (${ownerUser.name}), so owner permissions apply and **${action}** is allowed temporarily.`,
-          ar: `**رفع صلاحيات مؤقت (setuid):** المستخدم ${user.name} (هويته الحقيقية UID ${user.uid}) شغّال مؤقتًا بهوية فعّالة **eUID ${ownerUser.uid}** (${ownerUser.name})، فبتتطبق صلاحيات المالك وبتتسمح عملية ${actionAr[action]}.`,
+          en: `**Privilege escalation (\`setuid\`):** ${user.name} (real UID ${user.uid}) is running a trusted program owned by ${ownerUser.name}. While it runs, the effective UID is **${ownerUser.uid}**, so **${action}** is allowed for that program only.`,
+          ar: `**رفع صلاحيات مؤقت (setuid):** المستخدم ${user.name} (هويته الحقيقية UID ${user.uid}) بيشغّل برنامج موثوق صاحبه ${ownerUser.name}. طول ما البرنامج شغّال الـ effective UID بيبقى **${ownerUser.uid}**، فعملية ${actionAr[action]} مسموحة للبرنامج ده بس.`,
         }
       : {
           en: `Even with **\`setuid\`** (effective UID ${ownerUser.uid}), owner permissions on \`${resource.name}\` do not include **${action}**.`,

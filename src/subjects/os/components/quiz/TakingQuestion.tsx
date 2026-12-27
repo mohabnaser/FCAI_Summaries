@@ -12,6 +12,8 @@ interface TakingQuestionProps {
   question: Question
   index: number
   total: number
+  /** Printed number on the exam paper, e.g. `Q2.3a`. */
+  label?: string
   answer: AnswerValue | undefined
   onAnswer: (value: AnswerValue) => void
 }
@@ -410,6 +412,7 @@ export function TakingQuestion({
   question,
   index,
   total,
+  label,
   answer,
   onAnswer,
 }: TakingQuestionProps) {
@@ -421,7 +424,7 @@ export function TakingQuestion({
       <div className="border-b border-line-soft bg-ink-900/35 px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-cyan-neon">
-            Question {index + 1} of {total}
+            {label ? `${label} · ` : ''}Question {index + 1} of {total}
           </span>
           <div className="flex items-center gap-1.5">
             <QuestionBookmarkButton questionId={question.id} />
@@ -561,7 +564,7 @@ export function TakingQuestion({
               <fieldset className="space-y-3.5">
                 <legend className="flex items-center gap-1.5 text-[0.82rem] font-medium text-mist-400">
                   <PenLine className="h-4 w-4 text-cyan-neon" aria-hidden="true" />
-                  Answer each part concisely — every required part is checked separately
+                  Answer each part concisely — you will compare it with the model answer
                 </legend>
                 {question.parts.map((part, partIdx) => {
                   const values =
@@ -620,7 +623,7 @@ export function TakingQuestion({
                   spellCheck
                 />
                 <p className="mt-2 text-[0.76rem] text-mist-500">
-                  Graded against the marking rubric criteria (concise, accurate answers score full marks).
+                  Not scored. After you submit, compare your answer with the model answer using a checklist.
                 </p>
               </div>
             )

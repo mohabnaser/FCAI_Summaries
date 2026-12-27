@@ -86,12 +86,12 @@ const steps: CoherencyStep[] = [
     title: 'Hardware cache coherency synchronizes CPUs',
     titleAr: 'الـ Hardware Cache Coherency يوحّد القيمة بين المعالجات',
     detail: {
-      en: 'CPU 0 writes 6 back to its cache, and hardware cache coherency updates or invalidates CPU 1’s cache so every processor sees the latest value 6 (RAM and disk sync on write-back/flush).',
-      ar: 'CPU 0 يكتب 6 للـ cache بتاعه، وبتشتغل آلية hardware cache coherency عشان تحدّث أو تلغي نسخة CPU 1 بحيث كل المعالجات تشوف القيمة الأحدث 6.',
+      en: 'CPU 0 writes 6 back to its cache, and hardware cache coherency updates or invalidates CPU 1’s cache so every processor sees the latest value 6. Coherency covers the CPU caches only: RAM and disk may keep the old value until it is written back later.',
+      ar: 'CPU 0 يكتب 6 للـ cache بتاعه، وبتشتغل آلية hardware cache coherency عشان تحدّث أو تلغي نسخة CPU 1 بحيث كل الـ CPUs تشوف أحدث قيمة 6. الـ coherency للـ CPU caches بس: الـ RAM والـ disk ممكن يفضلوا بالقيمة القديمة لحد ما تتكتب بعدين.',
     },
     tiers: {
-      disk: { value: '5 → 6', state: 'fresh' },
-      ram: { value: '6', state: 'fresh' },
+      disk: { value: '5', state: 'stale' },
+      ram: { value: '5', state: 'stale' },
       cache0: { value: '6', state: 'latest' },
       reg0: { value: '6', state: 'latest' },
       cache1: { value: '6', state: 'latest' },
