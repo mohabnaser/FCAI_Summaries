@@ -777,29 +777,85 @@
   }
 }
 
+.topbar-cta-short {
+  display: none;
+}
+
 @media (max-width: 720px) {
   .topbar {
-    padding: 10px 14px;
+    padding: 8px 12px;
+    gap: 8px;
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+
+  .topbar-start {
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .breadcrumb {
+    font-size: 12.5px;
+    gap: 4px;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .menu-btn,
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .theme-pill-btn {
+    height: 36px;
+    padding: 0 9px;
+    gap: 5px;
   }
 
   .search-trigger {
     min-width: auto;
-    padding: 8px 10px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
   }
 
   .search-trigger .search-label,
   .search-trigger .kbd,
-  .theme-pill-btn .theme-label {
+  .theme-pill-btn .theme-label,
+  .topbar-cta-full {
     display: none;
   }
 
+  .topbar-cta-short {
+    display: inline;
+  }
+
+  .topbar-cta {
+    height: 36px;
+    padding: 0 11px !important;
+    font-size: 13px !important;
+    gap: 5px !important;
+  }
+
   .page-content {
-    padding: 18px 14px 52px;
+    padding: 16px 12px 48px;
   }
 
   .grid-2,
   .grid-3,
   .grid-4 {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .breadcrumb {
+    display: none;
   }
 }

@@ -301,7 +301,7 @@ export const TEXTBOOK_EXERCISES: TextbookExercise[] = [
     whyImportant:
       'بيشرح ليه SPEC Benchmarks بتستخدم Geometric Mean ومبتستخدمش Arithmetic Mean في تلخيص نسب الـ Performance.',
     prompt:
-      'A computer is evaluated on three SPEC CPU2006 benchmarks (similar to bzip2 in P&H Ex 1.11 where Reference/Measured = 9650/750 = 12.87). Suppose the three individual SPECratios (Reference Time / Execution Time) are 8, 27, and 64.\nCalculate the overall SPEC summary score using the Geometric Mean.',
+      'A computer is evaluated on three SPEC CPU2006 benchmarks whose individual SPECratios (Reference Time / Execution Time) are 8, 27, and 64.\nCalculate the overall SPEC summary score using the Geometric Mean.',
     questionType: 'numeric',
     answer: 24,
     tolerance: 0.1,
@@ -467,7 +467,6 @@ export const TEXTBOOK_EXERCISES: TextbookExercise[] = [
     questionType: 'mips',
     mipsSpec: {
       starterCode: `# $s3 = i, $s4 = j, $s6 = &A[0], $s7 = &B[0]
-# Implement: B[8] = A[i - j]
 `,
       requiredOpcodes: ['sub', 'lw', 'sw'],
       testCases: [
@@ -627,10 +626,10 @@ sw   $t1, 32($s7)    # B[8] = $t1  (offset = 8 * 4 = 32)`,
     whyImportant:
       'الـ Logical Operations و Shifts (§2.6) أساسية في التعامل مع Bit Fields (زي استخراج Byte محدد أو فك حقل جوه 32-bit Word).',
     prompt:
-      'Write a minimal MIPS instruction sequence using `srl` and `andi` to extract bits [15:8] (the 2nd least-significant byte) from register `$t0` and place the zero-extended 8-bit result into register `$t1`.\n(Example: if $t0 = 0x1234AB78, then $t1 must become 0x000000AB = 171.)',
+      'Write a minimal MIPS instruction sequence to extract bits [15:8] (the 2nd least-significant byte) from register `$t0` and place the zero-extended 8-bit result into register `$t1`.\n(Example: if $t0 = 0x1234AB78, then $t1 must become 0x000000AB = 171.)',
     questionType: 'mips',
     mipsSpec: {
-      starterCode: `# Extract bits [15:8] from $t0 into $t1 using srl + andi
+      starterCode: `# Input: $t0  |  Output: $t1 = zero-extended bits [15:8] of $t0
 `,
       requiredOpcodes: ['srl', 'andi'],
       testCases: [
@@ -670,10 +669,10 @@ andi $t1, $t1, 0xFF   # keep only the lowest 8 bits (zero-extended mask)`,
     whyImportant:
       'عشان كل MIPS Instruction طولها 32 bits، حقل الـ Immediate طوله 16 bits بس! فبناء أي 32-bit Constant بيحتاج زوج `lui` + `ori` (P&H §2.10 و Ex 2.39).',
     prompt:
-      'Write the MIPS assembly code using `lui` and `ori` that creates the exact 32-bit constant `0010 0000 0000 0001 0100 1001 0010 0100`₂ (`0x20014924`) and stores it in register `$t1`.',
+      'Write the MIPS assembly code that creates the exact 32-bit constant `0010 0000 0000 0001 0100 1001 0010 0100`₂ (`0x20014924`) and stores it in register `$t1`.',
     questionType: 'mips',
     mipsSpec: {
-      starterCode: `# Load 32-bit constant 0x20014924 into $t1 using lui + ori
+      starterCode: `# Store the 32-bit constant 0x20014924 into $t1
 `,
       requiredOpcodes: ['lui', 'ori'],
       testCases: [
@@ -812,16 +811,14 @@ DONE:`,
     whyImportant:
       'التمرين المرجعي الأول في الكتاب على Atomic Synchronization (§2.11) — ومرتبط مباشرةً بـ Midterm November 2026 (18 درجة على `ll`/`sc`!).',
     prompt:
-      'Implement the following C critical section in MIPS using `ll`/`sc` for `lock(lk)` and a plain `sw` for `unlock(lk)` (no function calls):\n\n  lock(lk);\n  shvar = max(shvar, x);\n  unlock(lk);\n\nAssume: `$a0 = &lk` (0 = free, 1 = locked), `$a1 = &shvar`, and `$a2 = x`.',
+      'Implement the following C critical section in MIPS (no function calls):\n\n  lock(lk);\n  shvar = max(shvar, x);\n  unlock(lk);\n\nAssume: `$a0 = &lk` (0 = free, 1 = locked), `$a1 = &shvar`, and `$a2 = x`.',
     code: `lock(lk);
 shvar = max(shvar, x);
 unlock(lk);`,
     language: 'c',
     questionType: 'mips',
     mipsSpec: {
-      starterCode: `# $a0 = &lk (0=free, 1=locked), $a1 = &shvar, $a2 = x
-# Acquire lock with ll/sc, update shvar = max(shvar, x), unlock with sw $zero, 0($a0)
-Lock:
+      starterCode: `# $a0 = &lk (0 = free, 1 = locked), $a1 = &shvar, $a2 = x
 `,
       requiredOpcodes: ['ll', 'sc'],
       testCases: [
@@ -1025,7 +1022,7 @@ Unlock: sw   $zero, 0($a0)     # release lock (lk = 0)`,
     whyImportant:
       'تمرين أساسي على Unbalanced Stages في §4.5. بيوضح ليه الـ Speedup أقل من 5 مرات وليه Latency بتزيد لتعليمة واحدة وإيه اللي بيحصل لما نقسم أبطأ مرحلة.',
     prompt:
-      'Consider a 5-stage pipeline with unbalanced stage latencies (P&H 5th Ed Ex 4.8):\n• IF = 250 ps, ID = 350 ps, EX = 150 ps, MEM = 300 ps, WB = 200 ps.\nInstruction mix: ALU = 45%, beq = 20%, lw = 20%, sw = 15%.\n\n(a) Find the steady-state speedup of pipelined over non-pipelined (single-cycle) execution (round to 2 decimal places).\n(b) Also determine in the solution: single-lw pipelined latency (1750 ps), new speedup if ID is split in half (4.17×), and Data Memory / Register File utilization (35% / 65%).\n\n(Enter the steady-state speedup from part (a).)',
+      'Consider a 5-stage pipeline with unbalanced stage latencies (P&H 5th Ed Ex 4.8):\n• IF = 250 ps, ID = 350 ps, EX = 150 ps, MEM = 300 ps, WB = 200 ps.\nInstruction mix: ALU = 45%, beq = 20%, lw = 20%, sw = 15%.\n\n(a) Find the steady-state speedup of pipelined over non-pipelined (single-cycle) execution (round to 2 decimal places).\n(b) Also determine single-lw pipelined latency, the new speedup if the slowest stage is split in half, and Data Memory / Register File utilization.',
     questionType: 'numeric',
     answer: 3.57,
     tolerance: 0.05,
@@ -1176,7 +1173,7 @@ sw  $6, 50($1)`,
     whyImportant:
       'بيختبر التفريق الدقيق بين RAW و WAR و WAW في تلات أوامر متشابكة وحساب عدد الدورات بدون Forwarding ومقارنتها مع Full Forwarding.',
     prompt:
-      'Consider the following back-to-back MIPS sequence on a 5-stage pipeline with a split-cycle Register File (WB writes 1st half, ID reads 2nd half) and NO forwarding (P&H 5th Ed Ex 4.13b):\n\n  I1: or $1, $2, $3\n  I2: or $2, $1, $4\n  I3: or $1, $1, $2\n\nHow many TOTAL clock cycles does this sequence take WITHOUT forwarding? (The solution also classifies all RAW/WAR/WAW dependencies and compares with full forwarding = 7 cycles.)',
+      'Consider the following back-to-back MIPS sequence on a 5-stage pipeline with a split-cycle Register File (WB writes 1st half, ID reads 2nd half) and NO forwarding (P&H 5th Ed Ex 4.13b):\n\n  I1: or $1, $2, $3\n  I2: or $2, $1, $4\n  I3: or $1, $1, $2\n\nHow many TOTAL clock cycles does this sequence take WITHOUT forwarding?',
     code: `or $1, $2, $3
 or $2, $1, $4
 or $1, $1, $2`,
@@ -1267,13 +1264,13 @@ or $1, $1, $2`,
     whyImportant:
       'المثال الرسمي في §4.5 و §4.7 اللي بيوريك إزاي الـ Compiler بيحرك تعليمة `lw` واحدة فيشيل Load-Use Stalls اللي حتى الـ Forwarding مبيقدرش يشيلها.',
     prompt:
-      'Consider the classic P&H §4.5/§4.7 MIPS code for `a = b + e; c = b + f;` running on a 5-stage pipeline WITH full forwarding:\n\n  lw  $t1, 0($t0)    # b\n  lw  $t2, 4($t0)    # e\n  add $t3, $t1, $t2  # STALL 1 (load-use on $t2)\n  sw  $t3, 12($t0)   # a = b + e\n  lw  $t4, 8($t0)    # f\n  add $t5, $t1, $t4  # STALL 2 (load-use on $t4)\n  sw  $t5, 16($t0)   # c = b + f\n\nOriginally this 7-instruction sequence takes 13 cycles (2 load-use stalls). After optimal compiler code scheduling (reordering instructions without changing program semantics), how many TOTAL clock cycles does it take?',
+      'Consider the classic P&H §4.5/§4.7 MIPS code for `a = b + e; c = b + f;` running on a 5-stage pipeline WITH full forwarding:\n\n  lw  $t1, 0($t0)    # b\n  lw  $t2, 4($t0)    # e\n  add $t3, $t1, $t2\n  sw  $t3, 12($t0)   # a = b + e\n  lw  $t4, 8($t0)    # f\n  add $t5, $t1, $t4\n  sw  $t5, 16($t0)   # c = b + f\n\nAfter optimal compiler code scheduling (reordering instructions without changing program semantics), how many TOTAL clock cycles does this 7-instruction sequence take?',
     code: `lw  $t1, 0($t0)    # load b
 lw  $t2, 4($t0)    # load e
-add $t3, $t1, $t2  # STALL 1 on $t2
+add $t3, $t1, $t2
 sw  $t3, 12($t0)   # store a
 lw  $t4, 8($t0)    # load f
-add $t5, $t1, $t4  # STALL 2 on $t4
+add $t5, $t1, $t4
 sw  $t5, 16($t0)   # store c`,
     language: 'mips',
     questionType: 'numeric',
@@ -1370,13 +1367,13 @@ sw  $t5, 16($t0)   # store c`,
     whyImportant:
       'بيختبر شرطين مهمين في معادلات Forwarding Unit في §4.7 وهما أولوية `EX/MEM` على `MEM/WB` في حالة Double Data Hazard ومنع الـ Forwarding لما السجل المستهدف يكون `$zero`.',
     prompt:
-      'Consider two classic P&H §4.7 Forwarding Unit corner cases on a 5-stage pipelined MIPS processor with full forwarding:\n\n  Case 1 (Double Data Hazard):  add $1, $1, $2  ;  add $1, $1, $3  ;  add $1, $1, $4\n  Case 2 ($zero Destination):   add $0, $2, $3  ;  add $4, $0, $5\n\nWhich statement is 100% correct?',
-    code: `# Case 1 (Double Data Hazard on $1):
+      'Consider two MIPS code sequences on a 5-stage pipelined processor with full forwarding (P&H §4.7):\n\n  Case 1:  add $1, $1, $2  ;  add $1, $1, $3  ;  add $1, $1, $4\n  Case 2:  add $0, $2, $3  ;  add $4, $0, $5\n\nWhich statement is 100% correct?',
+    code: `# Case 1:
 add $1, $1, $2
 add $1, $1, $3
 add $1, $1, $4
 
-# Case 2 ($zero destination guard):
+# Case 2:
 add $0, $2, $3
 add $4, $0, $5`,
     language: 'mips',
@@ -1474,7 +1471,7 @@ add $4, $0, $5`,
     whyImportant:
       'تمرين الكتاب الكلاسيكي في §4.8 اللي بيقارن بالخطوات بين 1-Bit Predictor و 2-Bit Saturating Counter (Fig. 4.63) على نمط متكرر `T, NT, T, T, NT`.',
     prompt:
-      'Consider a single branch whose actual outcomes repeat the 5-step pattern `T, NT, T, T, NT` indefinitely (P&H 5th Ed Ex 4.16). What is the STEADY-STATE prediction accuracy (%) of a 2-bit saturating counter predictor? (Compare with 1-bit = 20% and Always-Taken = 60% in the full solution.)',
+      'Consider a single branch whose actual outcomes repeat the 5-step pattern `T, NT, T, T, NT` indefinitely (P&H 5th Ed Ex 4.16). What is the STEADY-STATE prediction accuracy (%) of a 2-bit saturating counter predictor?',
     questionType: 'numeric',
     answer: 60,
     tolerance: 0.5,

@@ -1035,7 +1035,15 @@ export default function ExamSimulator() {
               </p>
             </div>
 
-            <div className="grid-2" style={{ minWidth: 240, gap: 10 }}>
+          <div
+            className="grid-2"
+            style={{
+              minWidth: 'min(240px, 100%)',
+              width: '100%',
+              maxWidth: 320,
+              gap: 10,
+            }}
+          >
               <div className="hero-stat-pill">
                 <span className="val">{state.examAttempts.length}</span>
                 <span className="lbl">Recorded Attempts</span>
@@ -2122,14 +2130,39 @@ export default function ExamSimulator() {
 
   return (
     <div className="stack">
-      {/* Sticky Exam Control Bar */}
+      {/* Compact 1-Row Mobile Sticky Strip (visible <= 720px only — never covers question!) */}
+      <div className="sim-mobile-bar" role="region" aria-label="Compact exam controls">
+        <Badge tone={timerTone}>
+          <Clock size={13} aria-hidden />
+          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+            {remainingSec !== null ? formatClock(remainingSec) : formatClock(elapsedSec)}
+          </span>
+        </Badge>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700, color: 'var(--ink-2)' }}>
+          Q {currentIndex + 1}/{totalQ}
+        </span>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          style={{ padding: '6px 11px', fontSize: 12.5 }}
+          onClick={() => {
+            if (gradedCount < totalQ) {
+              setConfirmSubmitOpen(true)
+              setConfirmExitOpen(false)
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            } else {
+              finalizeSession(false)
+            }
+          }}
+        >
+          <Send size={13} aria-hidden /> Submit
+        </button>
+      </div>
+
+      {/* Exam Control Bar (Sticky & Opaque on Desktop; Static on Mobile so Question Never Gets Covered!) */}
       <div
-        className="card card-pad-sm stack-sm"
+        className="card card-pad-sm stack-sm sim-sticky-bar"
         style={{
-          position: 'sticky',
-          top: 68,
-          zIndex: 25,
-          boxShadow: 'var(--shadow)',
           borderColor: remainingSec !== null && remainingSec <= 60 ? 'var(--rose)' : 'var(--border-strong)',
         }}
       >
@@ -2326,13 +2359,12 @@ export default function ExamSimulator() {
         </div>
       </div>
 
-      {/* Active Question Sub-header with Flag Toggle */}
+      {/* Active Question Sub-header with Flag Toggle (Topic hidden while solving so exam tricks aren't spoiled!) */}
       <div className="row between wrap" style={{ gap: 10 }}>
         <div className="row wrap" style={{ gap: 8 }}>
           <Badge tone="blue">
             Question {currentIndex + 1} of {totalQ}
           </Badge>
-          <Badge>{TOPIC_LABEL[currentQuestion.topic]}</Badge>
           {currentQuestion.marks !== undefined && (
             <Badge tone="amber">
               {currentQuestion.marks} {currentQuestion.marks === 1 ? 'mark' : 'marks'}

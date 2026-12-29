@@ -26,7 +26,7 @@ export const exam2009: PastExam = {
       scope: 'in',
       topic: 'ch1-amdahl',
       prompt:
-        'A program takes 5 hours to run on a regular computer. 40% of the program code is parallelizable. What is the maximum percentage of speedup possible if the program runs on an IBM Blue Gene computer with 1024 processors? Justify your answer. [10 marks]\n\n(Enter the maximum percentage of speedup %.)',
+        'A program takes 5 hours to run on a regular computer. 40% of the program code is parallelizable. What is the maximum percentage of speedup possible if the program runs on an IBM Blue Gene computer with 1024 processors? Justify your Answer. [10 points]',
       questionType: 'numeric',
       answer: 66.56,
       tolerance: 0.12,
@@ -203,7 +203,7 @@ export const exam2009: PastExam = {
       scope: 'in',
       topic: 'ch4-data-hazards',
       prompt:
-        'Consider the following code segment:\n  lw    $3, 10($4)\n  beq   $3, $5, loop\n  sw    $9, 0($7)\n  addiu $9, $5, 9\nloop: slt $1, $3, $5\n\n(a) Assuming no hazard solutions, which cycles must be stalled? Complete the pipeline table. [6 marks]\n(b) How much better can hardware solutions alone improve performance? [6 marks]\n(c) How much better can software solutions alone improve performance? [3 marks]',
+        'Consider the code segment below:\n  lw    $3, 10($4)\n  beq   $3, $5, loop\n  sw    $9, 0($7)\n  addiu $9, $5, 9\nloop: slt $1, $3, $5\n\na. For this code to execute correctly assuming no hazards solutions are available, will there be any cycle(s) which must be stalled? Show details by completing the following table. You may add more columns or rows if you need to. [6 marks]\nb. How much better can hardware solutions alone improve the performance of this code? [6 marks]\nc. How much better can software solutions alone improve the performance of this code? [3 marks]',
       code: `lw    $3, 10($4)
 beq   $3, $5, loop
 sw    $9, 0($7)
@@ -286,7 +286,7 @@ loop: slt $1, $3, $5`,
       scope: 'in',
       topic: 'ch2-encoding',
       prompt:
-        'Consider the code segment in Question 4:\n  lw    $3, 10($4)\n  beq   $3, $5, loop\n  sw    $9, 0($7)\n  addiu $9, $5, 9\nloop: slt $1, $3, $5\n\n(a) Translate the code into C.\n(b) Translate the code into binary machine code for the MIPS R2000.\n(c) Translate the code into decimal machine code, splitting the fields of each instruction. [15 marks]\n\n(The interactive widget below checks encoding `beq $3, $5, loop`; the model answer covers parts (a), (b), and (c) in full.)',
+        'Consider the code segment above in Question 4 (printed as "Question 5" on the original paper):\n  lw    $3, 10($4)\n  beq   $3, $5, loop\n  sw    $9, 0($7)\n  addiu $9, $5, 9\nloop: slt $1, $3, $5\n\na. Translate the code into C.\nb. Translate the code into binary machine code for the MIPS R2000.\nc. Translate the code into decimal machine code for the MIPS R2000 splitting the fields of each instruction. [15 points]',
       code: `lw    $3, 10($4)
 beq   $3, $5, loop
 sw    $9, 0($7)
@@ -296,17 +296,16 @@ loop: slt $1, $3, $5`,
       questionType: 'machinecode',
       machineCode: {
         format: 'I',
-        instruction: 'beq $3, $5, loop   (loop is 2 instructions after PC+4)',
+        instruction: 'beq $3, $5, loop',
         fields: [
-          { name: 'op', bits: 6, expectedDecimal: 4, hint: 'beq opcode' },
-          { name: 'rs', bits: 5, expectedDecimal: 3, hint: '1st reg ($3)' },
-          { name: 'rt', bits: 5, expectedDecimal: 5, hint: '2nd reg ($5)' },
+          { name: 'op', bits: 6, expectedDecimal: 4 },
+          { name: 'rs', bits: 5, expectedDecimal: 3 },
+          { name: 'rt', bits: 5, expectedDecimal: 5 },
           {
             name: 'imm',
             bits: 16,
             expectedDecimal: 2,
             signed: true,
-            hint: 'word offset from PC+4',
           },
         ],
         expectedHex: '0x10650002',
@@ -435,15 +434,13 @@ export const exam2011: PastExam = {
       topic: 'ch2-decisions-loops',
       groupId: '2011-chain',
       prompt:
-        'Translate the following C code into Assembly Language of the MIPS processor:\n\nfor (i = 0; i < n; i++)\n    z[i] = z[i + 1];\n\n[10 marks]\n(For the auto-grader below: use $s0 = i, $s1 = n, and $s2 = base address of int array z.)',
+        'Translate the following C code into Assembly Language of the MIPS processor:\n\nfor (i=0; i < n ; i++)\n    z[i] = z[i+1];\n\n[10 points]',
       code: `for (i = 0; i < n; i++)
     z[i] = z[i + 1];`,
       language: 'c',
       questionType: 'mips',
       mipsSpec: {
-        starterCode: `# Convention: $s0 = i, $s1 = n, $s2 = base address of int array z
-        add  $s0, $zero, $zero   # i = 0
-Loop:
+        starterCode: `# Register mapping for auto-grader: $s0 = i, $s1 = n, $s2 = base address of int array z
 `,
         requiredOpcodes: ['lw', 'sw'],
         testCases: [
@@ -529,21 +526,15 @@ Exit:`,
       groupId: '2011-chain',
       dependsOnId: '2011-q1',
       parentContext:
-        'Q1 MIPS code (assuming base address 0x00400000):\n0: add $s0,$0,$0 | 1: Loop: slt $t0,$s0,$s1 | 2: beq $t0,$0,Exit | 3: sll $t1,$s0,2 | 4: add $t1,$t1,$s2 | 5: lw $t2,4($t1) | 6: sw $t2,0($t1) | 7: addi $s0,$s0,1 | 8: j Loop | 9: Exit:',
+        'Refer to the MIPS Assembly program you wrote in Question 1 for:\nfor (i = 0; i < n; i++) z[i] = z[i + 1];',
       prompt:
-        'Translate the code you generated in Question 1 into decimal code showing the fields of each instruction. [10 marks]\n\n(The interactive widget below checks encoding the exit branch `beq $t0, $zero, Exit`; the model answer gives the full decimal fields table for all 9 instructions.)',
-      questionType: 'machinecode',
-      machineCode: {
-        format: 'I',
-        instruction: 'beq $t0, $zero, Exit   (Exit is 6 instructions after PC+4)',
-        fields: [
-          { name: 'op', bits: 6, expectedDecimal: 4, hint: 'beq opcode' },
-          { name: 'rs', bits: 5, expectedDecimal: 8, hint: '$t0 reg #' },
-          { name: 'rt', bits: 5, expectedDecimal: 0, hint: '$zero reg #' },
-          { name: 'imm', bits: 16, expectedDecimal: 6, signed: true, hint: 'word offset from PC+4' },
-        ],
-        expectedHex: '0x11000006',
-      },
+        'Translate the code you generated in Question 1 into decimal code showing the fields of each instruction. [10 points]',
+      questionType: 'rubric',
+      rubric: [
+        { id: '2011-q2-r1', label: 'Accurate R-format decimal fields [op | rs | rt | rd | shamt | funct] (including sll with rs=0 and source in rt)', marks: 4 },
+        { id: '2011-q2-r2', label: 'Accurate I-format decimal fields [op | rs | rt | imm] (including PC-relative beq offset from PC+4 and lw/sw base in rs)', marks: 4 },
+        { id: '2011-q2-r3', label: 'Accurate J-format decimal fields [op=2 | 26-bit word address] for j Loop', marks: 2 },
+      ],
       modelAnswer:
         'Assuming base address 0x00400000 (Loop at 0x00400004, Exit at 0x00400024):\n\n1. add  $s0,$0,$0    [R] op=0  rs=0  rt=0  rd=16 sh=0 fn=32  → 32,800\n2. slt  $t0,$s0,$s1  [R] op=0  rs=16 rt=17 rd=8  sh=0 fn=42  → 34,684,970\n3. beq  $t0,$0,Exit  [I] op=4  rs=8  rt=0  imm=6             → 285,212,678\n4. sll  $t1,$s0,2    [R] op=0  rs=0  rt=16 rd=9  sh=2 fn=0   → 1,067,136\n5. add  $t1,$t1,$s2  [R] op=0  rs=9  rt=18 rd=9  sh=0 fn=32  → 20,072,480\n6. lw   $t2,4($t1)   [I] op=35 rs=9  rt=10 imm=4             → 2,368,339,972\n7. sw   $t2,0($t1)   [I] op=43 rs=9  rt=10 imm=0             → 2,905,210,880\n8. addi $s0,$s0,1    [I] op=8  rs=16 rt=16 imm=1             → 571,473,921\n9. j    Loop         [J] op=2  address=1048577 (0x00100001)  → 135,266,305',
       answerAr:
@@ -588,9 +579,9 @@ Exit:`,
       groupId: '2011-chain',
       dependsOnId: '2011-q1',
       parentContext:
-        'Convert all 9 decimal instruction field rows from Q2 into continuous 32-bit binary strings without field divisions.',
+        'Convert the decimal fields from Question 2 into continuous 32-bit binary machine language without field divisions.',
       prompt:
-        'Translate the code you generated in Question 2 into Binary Machine Language without field divisions. [10 marks]',
+        'Translate the code you generated in Question 2 into Binary Machine Language without field divisions. [10 points]',
       questionType: 'rubric',
       rubric: [
         { id: '2011-q3-r1', label: 'Accurate binary encoding of all R-format instructions (6+5+5+5+5+6 = 32 bits)', marks: 4 },
@@ -650,9 +641,9 @@ Exit:`,
       groupId: '2011-chain',
       dependsOnId: '2011-q1',
       parentContext:
-        'Q1 MIPS loop (z[i] = z[i+1]):\n0: add $s0,$0,$0 | 1: Loop: slt $t0,$s0,$s1 | 2: beq $t0,$0,Exit | 3: sll $t1,$s0,2 | 4: add $t1,$t1,$s2 | 5: lw $t2,4($t1) | 6: sw $t2,0($t1) | 7: addi $s0,$s0,1 | 8: j Loop | 9: Exit:',
+        'Refer to the program from Question 1: for (i = 0; i < n; i++) z[i] = z[i + 1];',
       prompt:
-        'Extend the following timeline to show how the program will execute and the number of cycles it takes in a Single-Cycle Implementation of the processor. [10 marks]',
+        'Extend the following timeline to show how the program will execute and the number of cycles it takes in a Single-Cycle Implementation of the Processor [10 points]',
       questionType: 'rubric',
       rubric: [
         {
@@ -717,8 +708,8 @@ Exit:`,
       groupId: '2011-chain',
       dependsOnId: '2011-q1',
       parentContext:
-        'Q1 MIPS loop (z[i] = z[i+1]):\n0: add $s0,$0,$0 | 1: Loop: slt $t0,$s0,$s1 | 2: beq $t0,$0,Exit | 3: sll $t1,$s0,2 | 4: add $t1,$t1,$s2 | 5: lw $t2,4($t1) | 6: sw $t2,0($t1) | 7: addi $s0,$s0,1 | 8: j Loop | 9: Exit:',
-      prompt: 'Repeat Question 4 for a Multi-Cycle implementation (lw = 5, R-type/sw/addi = 4, beq/j = 3 cycles). [10 marks]',
+        'Refer to the program from Question 1 and the Single-Cycle timeline from Question 4.',
+      prompt: 'Repeat Question 4 for a Multi-Cycle implementation. [10 points]',
       questionType: 'rubric',
       rubric: [
         {
@@ -763,9 +754,9 @@ Exit:`,
       groupId: '2011-chain',
       dependsOnId: '2011-q1',
       parentContext:
-        'Q1 MIPS loop (z[i] = z[i+1]):\n0: add $s0,$0,$0 | 1: Loop: slt $t0,$s0,$s1 | 2: beq $t0,$0,Exit | 3: sll $t1,$s0,2 | 4: add $t1,$t1,$s2 | 5: lw $t2,4($t1) | 6: sw $t2,0($t1) | 7: addi $s0,$s0,1 | 8: j Loop | 9: Exit:',
+        'Refer to the program from Question 1 and your timeline from Question 5.',
       prompt:
-        'Repeat Question 5 for multi-cycle with pipelining assuming no performance optimization solutions but producing correct results. [10 marks]',
+        'Repeat Question 5 for multi-cycle with pipelining assuming no performance optimization solutions but producing correct results. [10 points]',
       questionType: 'rubric',
       rubric: [
         {
@@ -841,9 +832,9 @@ Exit:`,
       groupId: '2011-chain',
       dependsOnId: '2011-q6',
       parentContext:
-        'Q1 MIPS loop (z[i] = z[i+1]):\n0: add $s0,$0,$0 | 1: Loop: slt $t0,$s0,$s1 | 2: beq $t0,$0,Exit | 3: sll $t1,$s0,2 | 4: add $t1,$t1,$s2 | 5: lw $t2,4($t1) | 6: sw $t2,0($t1) | 7: addi $s0,$s0,1 | 8: j Loop | 9: Exit:',
+        'Refer to the pipelined execution of your Question 1 program in Question 6.',
       prompt:
-        'Did you encounter any hazards in Question 6? If you did, identify the hazard type in each case and show what hardware or software solutions you can use to provide better performance. If you did not identify any dependencies, explain why they did not pose a hazard. [10 marks]',
+        'Did you encounter any hazards in Question 6? If you did, identify the hazard type in each case and show what hardware or software solutions you can use to provide better performance. If you did not identify any dependencies and explain why they did not pose a hazard. [10 points]',
       questionType: 'rubric',
       rubric: [
         {

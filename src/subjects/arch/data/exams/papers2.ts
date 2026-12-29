@@ -27,7 +27,7 @@ export const exam2013: PastExam = {
       scope: 'in',
       topic: 'ch1-amdahl',
       prompt:
-        'A programmer was able to write 40% of his program code in parallel. If the program runs on a Blue Gene with 2048 processors:\n(a) What is the limit of the speedup gained by the parallelization?\n(b) What if we add one rack to the Blue Gene to have 4096 processors?\n(c) What if the processors return to 2048 but the programmer parallelizes 60% of the code? [15 marks]\n\n(Enter the speedup in part (a) — theoretical ceiling 1.6667× or actual at 2048 cores 1.6661× — then review parts (a), (b), and (c) in full.)',
+        'A programmer was able to write 40% of his program code in parallel. If the program runs on a Blue Gene with 2048 processors:\na. What is the limit of the speedup gained by the parallelization?\nb. What if we add one rack to the Blue Gene to have 4096 processors?\nc. What if the processors return to 2048 but the programmer parallelizes 60% of the code? [15 points]',
       questionType: 'numeric',
       answer: 1.6667,
       tolerance: 0.02,
@@ -80,23 +80,12 @@ export const exam2013: PastExam = {
       scope: 'in',
       topic: 'ch1-amdahl',
       prompt:
-        'You realized that 90% of your computer work is doing floating point arithmetic. A company proposes to make the floating point operations on your machine 1000 times faster for making your machine 100 times the price of your system. Would you agree? Justify your answer. [10 marks]\n\n(Compute the overall speedup factor S first to justify your decision numerically.)',
-      questionType: 'numeric',
-      answer: 9.91,
-      tolerance: 0.1,
-      unit: '×',
-      expectFormat: 'decimal',
-      diagnoseWrong: [
-        {
-          value: 1000,
-          tolerance: 1,
-          message: '`1000×` ده تسريع الـ Floating-Point Unit لوحدها مش الجهاز كله! طبّق Amdahl’s Law مع 10% Unaffected Fraction.',
-        },
-        {
-          value: 10,
-          tolerance: 0.05,
-          message: '`10×` ده الـ Speedup Ceiling عند `s → ∞`! عند `s = 1000` القيمة الدقيقة هي `1/(0.1 + 0.9/1000) = 9.91×`.',
-        },
+        'You realized that 90% of your computer work is doing floating point arithmetic. A company proposes to make the floating point operations on your machine 1000 times faster for making your machine 100 times the price of your system. Would you agree? Justify your answer. [10 points]',
+      questionType: 'rubric',
+      rubric: [
+        { id: '2013-q2-r1', label: 'Clear decision: NO — reject the proposal', marks: 2 },
+        { id: '2013-q2-r2', label: 'Apply Amdahl’s Law (f = 0.90, s = 1000): S = 1 / (0.10 + 0.90/1000) = 9.91× (strictly capped at 10× ceiling)', marks: 5 },
+        { id: '2013-q2-r3', label: 'Justify cost-performance trade-off: paying 100× the price for <10× speedup yields 10× worse performance per dollar', marks: 3 },
       ],
       modelAnswer:
         'NO, I would NOT agree.\n\nBy Amdahl’s Law with f = 0.90 and s = 1000:\n  S = 1 / ((1 − 0.90) + 0.90 / 1000) = 1 / (0.10 + 0.0009) = 1 / 0.1009 = 9.91×.\n\nEven with an infinitely fast floating-point unit (s → ∞), the maximum possible speedup is strictly capped at 1 / 0.10 = 10× due to the unenhanced 10%. Paying 100× the price for less than 10× speedup (a 10× worse performance-per-dollar ratio) is a terrible investment.',
@@ -168,18 +157,18 @@ export const exam2013: PastExam = {
       scope: 'in',
       topic: 'ch2-encoding',
       prompt:
-        'Encode the following instruction in machine code separating the coding of each field:\n\nlw $v0, 4($v1)\n\n[12 marks]',
-      code: 'lw $v0, 4($v1)',
+        'Encode the following instruction in machine code separating the coding of each field:\n\nlw $V0, 4($V1)\n\n[12 points]',
+      code: 'lw $V0, 4($V1)',
       language: 'mips',
       questionType: 'machinecode',
       machineCode: {
         format: 'I',
         instruction: 'lw $v0, 4($v1)',
         fields: [
-          { name: 'op', bits: 6, expectedDecimal: 35, hint: 'lw opcode' },
-          { name: 'rs', bits: 5, expectedDecimal: 3, hint: 'base reg ($v1)' },
-          { name: 'rt', bits: 5, expectedDecimal: 2, hint: 'dest reg ($v0)' },
-          { name: 'imm', bits: 16, expectedDecimal: 4, signed: true, hint: 'byte offset' },
+          { name: 'op', bits: 6, expectedDecimal: 35 },
+          { name: 'rs', bits: 5, expectedDecimal: 3 },
+          { name: 'rt', bits: 5, expectedDecimal: 2 },
+          { name: 'imm', bits: 16, expectedDecimal: 4, signed: true },
         ],
         expectedHex: '0x8C620004',
       },
@@ -225,35 +214,47 @@ export const exam2013: PastExam = {
       scopeReason: 'Partial scope — MIPS loop reverse analysis & debugging (§2.7, in scope) plus jr $31 return (§2.8, out of scope)',
       topic: 'ch2-decisions-loops',
       prompt:
-        'Compare the two MIPS code listings (which count how many elements of array z[0..n−1] are less than m and store the count in s). Identify the bugs in Listing 1 and explain how Listing 2 fixes them. [12 marks]',
-      code: `# === Listing 1 (Buggy) ===
-funct:  addi  $2, $0, 0      # s = 0
-        addi  $3, $0, 0      # i = 0
-        add   $4, $0, $9     # $4 = &z[0]
-again:  slt   $7, $3, $8     # BUG 1: overwrites $7 (which held m!)
-        beq   $7, $0, endit
-        lw    $5, 0($4)      # $5 = z[i]
-        slt   $11, $5, $7    # compares z[i] < $7 (= 1, NOT m!)
-        addu  $2, $2, $11    # s += (z[i] < $7)
-        addiu $4, $4, 4      # pointer += 4
-        addi  $3, $3, 1      # i++
+        'Compare the two MIPS code listings below (from Question 5 of the exam paper). Explain what the code does, identify any bugs in the first listing, and explain how the second listing fixes them. [12 points]',
+      code: `# === Listing 1 ===
+# When entering the function you may assume that:
+# a positive integer m is in $7
+# a positive integer n is in $8
+# a word aligned address of z[0] is in $9 (the dimension of array z is k > n)
+# and a word aligned address of s is in $10
+funct:  addi  $2, $0, 0      # initialize s to 0 (s in $2)
+        addi  $3, $0, 0      # initialize i to 0 (i in $3)
+        add   $4, $0, $9     # byte address of z[0] into $4
+again:  slt   $7, $3, $8     # true if i < n
+        beq   $7, $0, endit  # branch to endit on false (i >= n)
+                             # so we iterate for all 0 <= i < n
+        lw    $5, ($4)       # load z[i] into $5
+        slt   $11, $5, $7    # check if z[i] < m
+        addu  $2, $2, $11    # increment $s (s) by 1 if test satisfied
+        addiu $4, $4, 4      # address of z[i+1] into $4
+        addi  $3, $3, 1      # i++ ($3 = i + 1)
         j     again
-endit:  jr    $31            # BUG 2: never stores $2 into memory at ($10)!
+endit:  jr    $31            # return to caller
 
-# === Listing 2 (Fixed: m in $13, n in $8, &z[0] in $9, &s in $10) ===
-funct:  addi  $2, $0, 0
-        addi  $3, $0, 0
-        add   $4, $0, $9
-again:  slt   $7, $3, $8     # $7 is now safely free as loop condition temp
-        beq   $7, $0, wha
-        lw    $5, 0($4)
-        slt   $11, $5, $13   # FIX 1: compares z[i] < m ($13 preserved!)
-        addu  $2, $2, $11
-        addiu $4, $4, 4
-        addi  $3, $3, 1
+# === Listing 2 ===
+# When entering the function you may assume that:
+# a positive integer m is in $13
+# a positive integer n is in $8
+# a word aligned address of z[0] is in $9 (the dimension of array z is k > n)
+# and a word aligned address of s is in $10
+funct:  addi  $2, $0, 0      # initialize s to 0 (s in $2)
+        addi  $3, $0, 0      # initialize i to 0 (i in $3)
+        add   $4, $0, $9     # byte address of z[0] into $4
+again:  slt   $7, $3, $8     # true if i < n
+        beq   $7, $0, wha    # branch to wha on false (i >= n)
+                             # so we iterate for all 0 <= i < n
+        lw    $5, ($4)       # load z[i] into $5
+        slt   $11, $5, $13   # check if z[i] < m
+        addu  $2, $2, $11    # increment $2 (s) by 1 if test satisfied
+        addiu $4, $4, 4      # address of z[i+1] into $4
+        addi  $3, $3, 1      # i++ ($3 = i + 1)
         j     again
-wha:    sw    $2, 0($10)     # FIX 2: write result s to memory address in $10
-        jr    $31`,
+wha:    sw    $2, ($10)      # write result to s
+        jr    $31            # return to caller`,
       language: 'mips',
       questionType: 'rubric',
       rubric: [
@@ -415,13 +416,13 @@ int main(void) {
       scope: 'in',
       topic: 'ch4-control-hazards',
       prompt:
-        'Show how the instructions of Question 3 would run on:\n(a) Single-cycle R2000 processor. [5 marks]\n(b) Multi-cycle processor (no pipelining). [5 marks — excluded from Midterm 2]\n(c) Pipelined multi-cycle processor (basic, no hazard optimizations). [5 marks]\n(d) Pipelined processor with best performance (forwarding, branch prediction, and scheduling). [5 marks]\n\n(Note: Because Q2/Q3 rely on excluded §§2.8–2.9, this model answer illustrates all four parts on a clean, in-scope 5-instruction Ch 2 sequence containing RAW data dependencies and two untaken branches.)',
-      code: `# Clean 5-instruction Ch 2 sequence (both branches Not Taken):
-I1: add $t0, $s0, $s1     # $t0 = $s0 + $s1
-I2: beq $t0, $s2, L1      # RAW on $t0 + Control Hazard (Not Taken)
-I3: sub $t1, $t0, $s3     # $t1 = $t0 - $s3
-I4: bne $t1, $s4, L2      # RAW on $t1 + Control Hazard (Not Taken)
-I5: sw  $t1, 0($s0)       # store $t1 into memory`,
+        'a. Show how the instructions of Question 3 would run on a single cycle implementation of the R2000 [5 marks]\nb. Show how they would run on a multi cycle implementation (no pipelining) [5 marks]\nc. Show how they would run on a pipelined multi cycle implementation [5 marks]\nd. Show how they would run on a pipelined multi cycle implementation with best performance. [5 marks]',
+      code: `# Sample 5-instruction MIPS sequence (since Q2/Q3 rely on excluded §§2.8–2.9):
+I1: add $t0, $s0, $s1
+I2: beq $t0, $s2, L1
+I3: sub $t1, $t0, $s3
+I4: bne $t1, $s4, L2
+I5: sw  $t1, 0($s0)`,
       language: 'mips',
       questionType: 'rubric',
       rubric: [

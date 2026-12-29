@@ -2098,7 +2098,42 @@ table.data-table tbody tr:hover {
   font-size: 13.5px;
 }
 
+/* Exam Simulator Sticky Control Bar — Opaque Surface + Clean Mobile Mini-Strip */
+.sim-sticky-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 25;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow);
+}
+
+.sim-mobile-bar {
+  display: none;
+}
+
 @media (max-width: 720px) {
+  .sim-sticky-bar {
+    position: static;
+    z-index: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sim-mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 53px;
+    z-index: 28;
+    padding: 8px 12px;
+    margin-inline: -12px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+
   .compare-grid,
   .bridge-row {
     grid-template-columns: 1fr;
@@ -2111,14 +2146,47 @@ table.data-table tbody tr:hover {
 
   .hero-banner,
   .lesson-hero {
-    padding: 20px 16px;
+    padding: 18px 14px;
   }
 
   .concept-card,
   .content-card,
   .lesson-header,
-  .card-pad {
-    padding: 18px 16px;
+  .card-pad,
+  .quiz-card {
+    padding: 16px 14px;
+  }
+
+  .worked-head,
+  .worked-body,
+  .step-card,
+  .pinned-context {
+    padding: 14px;
+  }
+
+  .code-studio-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 12px;
+  }
+
+  .diagram-canvas {
+    padding: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .diagram-canvas svg {
+    min-width: 460px;
+  }
+
+  .tab-bar {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .tab-btn {
+    padding: 7px 11px;
+    font-size: 13.5px;
   }
 
   .badge {
@@ -2130,5 +2198,11 @@ table.data-table tbody tr:hover {
   .btn {
     white-space: normal;
     max-width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .mc-field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

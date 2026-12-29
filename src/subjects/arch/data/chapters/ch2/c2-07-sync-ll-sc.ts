@@ -336,17 +336,17 @@ void add_to_third(_Atomic int A[], int val) {
       difficulty: 'exam',
       type: 'machinecode',
       prompt:
-        'Midterm Nov 2026 Q3: Encode the 4th instruction `beq $8, $0, again`, where `again` is at `0x00400000` and `beq` is at `0x0040000C` (`imm = -4`).',
+        'Midterm Nov 2026 Q3: Encode the 4th instruction `beq $8, $0, again`, where `again` is at `0x00400000` and `beq` is at `0x0040000C`.',
       answer: '0x1100FFFC',
       accept: ['0x1100FFFC', '1100FFFC', '0x1100fffc'],
       machineCode: {
         format: 'I',
-        instruction: 'beq $8, $0, -4',
+        instruction: 'beq $8, $0, again',
         fields: [
-          { name: 'op', bits: 6, expectedDecimal: 4, hint: 'Opcode for beq = 4' },
-          { name: 'rs', bits: 5, expectedDecimal: 8, hint: '$8 is $t0' },
-          { name: 'rt', bits: 5, expectedDecimal: 0, hint: '$0 is $zero' },
-          { name: 'imm', bits: 16, expectedDecimal: -4, signed: true, hint: '(0x00400000 - 0x00400010) / 4 = -4 = 0xFFFC' },
+          { name: 'op', bits: 6, expectedDecimal: 4 },
+          { name: 'rs', bits: 5, expectedDecimal: 8 },
+          { name: 'rt', bits: 5, expectedDecimal: 0 },
+          { name: 'imm', bits: 16, expectedDecimal: -4, signed: true },
         ],
         expectedHex: '0x1100FFFC',
       },
@@ -360,7 +360,7 @@ void add_to_third(_Atomic int A[], int val) {
       difficulty: 'exam',
       type: 'mips',
       prompt:
-        'Midterm Nov 2026 Q1(a) Coding Challenge: Write atomic MIPS assembly code that adds the content of `$12` to the **3rd element** (`A[2]`) of a shared word array `A` whose base address is in `$9`, using `ll` and `sc` (do NOT use `lw` or `sw`). Your code is auto-graded under both normal execution and simulated contention (where the first `sc` fails).',
+        'Midterm Nov 2026 Q1(a): On a multicore system a program needs to modify the 3rd element of an array by adding the content of register 12 to it. The address of the array is in register 9. Write the code with comments to implement this part on the MIPS R2000 processor.',
       answer: `again: ll   $t0, 8($9)
        add  $t0, $t0, $12
        sc   $t0, 8($9)
@@ -370,8 +370,8 @@ void add_to_third(_Atomic int A[], int val) {
        sc   $t0, 8($9)         # conditionally store back to A[2]
        beq  $t0, $zero, again  # if sc failed ($t0 == 0), retry from ll`,
       mipsSpec: {
-        starterCode: `# $9 = &A[0], $12 = value to add to A[2] (3rd element!)
-again:
+        starterCode: `# $9 = address of the array, $12 = value to add
+# Write your MIPS R2000 code with comments below:
 `,
         requiredOpcodes: ['ll', 'sc'],
         forbiddenOpcodes: ['lw', 'sw'],

@@ -218,7 +218,7 @@ export default function LabsPage() {
             className="grid-2"
             style={{
               gap: 10,
-              minWidth: 260,
+              minWidth: 'min(260px, 100%)',
               flex: '0 1 340px',
             }}
           >

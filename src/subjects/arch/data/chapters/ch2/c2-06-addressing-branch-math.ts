@@ -289,17 +289,17 @@ export const lessonC206: Lesson = {
       difficulty: 'exam',
       type: 'machinecode',
       prompt:
-        'Encode the backward branch instruction from Midterm Nov 2026 Q3 field-by-field and in hexadecimal:\n`beq $t0, $zero, again` (given `$t0 = $8`, `$zero = $0`, and `imm = -4`).',
+        'Encode the backward branch instruction from Midterm Nov 2026 Q3 field-by-field and in hexadecimal: `beq $t0, $zero, again`, where `again` is at `0x00400000` and `beq` is at `0x0040000C`.',
       answer: '0x1100FFFC',
       accept: ['0x1100FFFC', '1100FFFC', '0x1100fffc'],
       machineCode: {
         format: 'I',
-        instruction: 'beq $t0, $zero, -4',
+        instruction: 'beq $t0, $zero, again',
         fields: [
-          { name: 'op', bits: 6, expectedDecimal: 4, hint: 'Opcode for beq = 4' },
-          { name: 'rs', bits: 5, expectedDecimal: 8, hint: '$t0 is register 8' },
-          { name: 'rt', bits: 5, expectedDecimal: 0, hint: '$zero is register 0' },
-          { name: 'imm', bits: 16, expectedDecimal: -4, signed: true, hint: "-4 in 16-bit two's complement = 0xFFFC" },
+          { name: 'op', bits: 6, expectedDecimal: 4 },
+          { name: 'rs', bits: 5, expectedDecimal: 8 },
+          { name: 'rt', bits: 5, expectedDecimal: 0 },
+          { name: 'imm', bits: 16, expectedDecimal: -4, signed: true },
         ],
         expectedHex: '0x1100FFFC',
       },

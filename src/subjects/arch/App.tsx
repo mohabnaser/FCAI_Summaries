@@ -799,9 +799,10 @@ function ArchShell() {
               <span className="theme-label">{currentThemeMeta.labelEn}</span>
             </button>
 
-            <Link to={archPath('/simulator?paper=midterm-2026')} className="btn btn-primary btn-sm">
+            <Link to={archPath('/simulator?mode=final')} className="btn btn-primary btn-sm topbar-cta">
               <Flame size={15} aria-hidden />
-              <span>Midterm 2026</span>
+              <span className="topbar-cta-full">Final Mock</span>
+              <span className="topbar-cta-short">Mock</span>
             </Link>
           </div>
         </header>
@@ -839,9 +840,8 @@ function ArchShell() {
 
         <footer className="app-footer">
           <div>
-            <strong>CS331 · Computer Architecture &amp; Organization</strong> — Midterm 2 Scope: Ch
-            1 · Ch 2 (excl. §§2.8–2.9) · Ch 4 up to §4.7 (§4.1, §4.3 black lines, §4.5, §4.7; excl.
-            §4.8+)
+            <strong>CS331 · Computer Architecture &amp; Organization</strong> — Final Scope: Ch 1 ·
+            Ch 2 (excl. §§2.8–2.9) · Ch 4 (§4.1–§4.9) · Ch 5 (§5.1, §5.2 &amp; §5.14)
           </div>
           <div className="footer-links">
             <Link to={archPath('/exams')}>Past Exams</Link>

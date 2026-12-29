@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { MachineCodeExpectation } from '../types'
 import { ALL_LESSONS } from '../data/chapters'
+import { ALL_EXAM_QUESTIONS } from '../data/exams'
+import { TEXTBOOK_EXERCISES } from '../data/exams/textbookExercises'
 import { gradeMachineCodeFields, gradeNumeric } from './grade'
 import { assemble, encodeInstruction, encodeProgram } from './mips'
 
@@ -33,6 +35,27 @@ describe('ARCH content & pedagogy integrity', () => {
       const serialized = JSON.stringify(lesson)
       expect(serialized, `Boilerplate found in ${lesson.id}`).not.toContain('بالبلدي')
     }
+  })
+
+  it('does not spoil exam tricks in Midterm 2026, past exams, or textbook prompts/starterCode', () => {
+    const midQ1a = ALL_EXAM_QUESTIONS.find((q) => q.id === 'mid2026-q1a')
+    expect(midQ1a?.mipsSpec?.starterCode ?? '').not.toMatch(/\bll\b|\bsc\b|again:|atomically/i)
+    const midQ1b = ALL_EXAM_QUESTIONS.find((q) => q.id === 'mid2026-q1b')
+    expect(midQ1b?.parentContext ?? '').not.toMatch(/\bll\b|\bsc\b/i)
+    const midQ2 = ALL_EXAM_QUESTIONS.find((q) => q.id === 'mid2026-q2')
+    expect(midQ2?.parentContext ?? '').not.toMatch(/\bll\b|\bsc\b/i)
+    const midQ3 = ALL_EXAM_QUESTIONS.find((q) => q.id === 'mid2026-q3')
+    expect(midQ3?.prompt ?? '').not.toMatch(/beq|imm\s*=/i)
+    const midQ4 = ALL_EXAM_QUESTIONS.find((q) => q.id === 'mid2026-q4')
+    expect(midQ4?.prompt ?? '').not.toMatch(/\bCPI\b/i)
+
+    const q2013q5 = ALL_EXAM_QUESTIONS.find((q) => q.id === '2013-q5')
+    expect(q2013q5?.code ?? '').not.toMatch(/BUG 1|BUG 2|FIX 1|FIX 2/)
+
+    const tb408 = TEXTBOOK_EXERCISES.find((e) => e.id === 'tb-4-08')
+    expect(tb408?.prompt ?? '').not.toContain('1750 ps')
+    const tb416 = TEXTBOOK_EXERCISES.find((e) => e.id === 'tb-4-16')
+    expect(tb416?.prompt ?? '').not.toContain('1-bit = 20%')
   })
 
   it('has valid MCQ answers with balanced option-index distribution across A/B/C/D', () => {

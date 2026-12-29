@@ -2,12 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
-  Code2,
-  Cpu,
   Eye,
   Play,
   RotateCcw,
-  ShieldAlert,
   Trophy,
   XCircle,
 } from 'lucide-react'
@@ -390,7 +387,7 @@ export function QuestionGrader({
                     dir="ltr"
                     value={mcFields[field.name] ?? ''}
                     disabled={Boolean(result)}
-                    placeholder={field.hint ?? (field.signed ? '-4 / hex' : '0')}
+                    placeholder={field.signed ? 'signed' : 'value'}
                     aria-label={`${field.name} (${field.bits} bits)`}
                     onChange={(e) =>
                       setMcFields((prev) => ({ ...prev, [field.name]: e.target.value }))
@@ -447,32 +444,9 @@ export function QuestionGrader({
         </div>
       )}
 
-      {/* 5. Semantic MIPS Assembly Editor & Auto-Grader */}
+      {/* 5. Semantic MIPS Assembly Editor & Auto-Grader (ZERO pre-solve opcode/contention spoilers!) */}
       {question.type === 'mips' && (
         <div className="stack-sm" style={{ marginTop: 6 }}>
-          {question.mipsSpec && (
-            <div className="row wrap" style={{ gap: 8 }}>
-              {question.mipsSpec.requiredOpcodes && question.mipsSpec.requiredOpcodes.length > 0 && (
-                <span className="badge emerald">
-                  <Code2 size={14} aria-hidden /> Required opcodes:{' '}
-                  <span dir="ltr">{question.mipsSpec.requiredOpcodes.join(', ')}</span>
-                </span>
-              )}
-              {question.mipsSpec.forbiddenOpcodes &&
-                question.mipsSpec.forbiddenOpcodes.length > 0 && (
-                  <span className="badge rose">
-                    <ShieldAlert size={14} aria-hidden /> Forbidden opcodes:{' '}
-                    <span dir="ltr">{question.mipsSpec.forbiddenOpcodes.join(', ')}</span>
-                  </span>
-                )}
-              {question.mipsSpec.testCases.some((tc) => tc.simulateContention) && (
-                <span className="badge violet">
-                  <Cpu size={14} aria-hidden /> Includes Contention Retry Test
-                </span>
-              )}
-            </div>
-          )}
-
           <textarea
             className="code-textarea code-editor-area"
             dir="ltr"

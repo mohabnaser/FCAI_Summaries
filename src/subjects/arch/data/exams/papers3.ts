@@ -276,15 +276,19 @@ export const exam2017: PastExam = {
       scope: 'in',
       topic: 'ch2-pointers-systems',
       prompt:
-        'Below are 2 versions of a procedure to increment the contents of an array:\n\nincrement1(int array[], int size) {\n    int i;\n    for (i = 0; i < size; i++)\n        array[i] = array[i] + 1;\n}\n\nincrement2(int *array, int size) {\n    int *i;\n    for (i = &array[0]; i < &array[size]; i++)\n        *i = *i + 1;\n}\n\n(a) Translate both into assembly code for the MIPS R2000. [8 marks]\n(b) Translate both into machine code for the same processor. [8 marks]\n(c) Should we expect different performance? Explain your answer. [8 marks]\n\n(Scope note: focus on the two §2.14 loop bodies without §2.8 procedure prologue/epilogue or jr $ra.)',
-      code: `void increment1(int array[], int size) {
-    for (int i = 0; i < size; i++)
+        'Below are 2 versions of a procedure to increment the contents of an array:\n\nincrement1(int array[], int size) {\n    int i;\n    for (i = 0; i < size; i++)\n        array[i] = array[i] + 1;\n}\n\nincrement2(int *array, int size) {\n    int *i;\n    for (i = &array[0]; i < &array[size]; i++)\n        *i = *i + 1;\n}\n\n(a) Translate both into assembly code for the MIPS R2000. [8 marks]\n(b) Translate both into machine code for the same processor. [8 marks]\n(c) Should we expect different performance? Explain your answer. [8 marks]',
+      code: `increment1(int array[], int size)
+{
+    int i;
+    for (i = 0; i < size; i++)
         array[i] = array[i] + 1;
 }
 
-void increment2(int *array, int size) {
-    for (int *p = &array[0]; p < &array[size]; p++)
-        *p = *p + 1;
+increment2(int *array, int size)
+{
+    int *i;
+    for (i = &array[0]; i < &array[size]; i++)
+        *i = *i + 1;
 }`,
       language: 'c',
       questionType: 'rubric',
@@ -383,7 +387,7 @@ Done2:`,
       topic: 'ch1-performance',
       groupId: '2017-q3-chain',
       prompt:
-        'Consider 3 different implementations of the same ISA: P1 (clock rate = 3 GHz, CPI = 1.5), P2 (clock rate = 2.5 GHz, CPI = 1.0), and P3 (clock rate = 4.0 GHz, CPI = 2.2).\n(a) In terms of instructions per second (IPS), which processor is the fastest and which is the slowest? [8 marks]',
+        'If we have 3 different implementations of a processor as follows: P1 has a clock rate of 3 GHz and average CPI of 1.5, P2 has clock rate of 2.5 GHz and a CPI of 1, and P3 has clock rate of 4 GHz and a CPI of 2.2:\n(a) In terms of number of instructions per second, what is the fastest and slowest processor? How do you know? [8 marks]',
       questionType: 'mcq',
       options: [
         'P2 is fastest (2.5 × 10⁹ IPS) and P3 is slowest (1.818 × 10⁹ IPS)',
@@ -431,7 +435,7 @@ Done2:`,
       dependsOnId: '2017-q3a',
       parentContext: 'Same three processors: P1 (3 GHz, CPI 1.5), P2 (2.5 GHz, CPI 1.0), and P3 (4.0 GHz, CPI 2.2).',
       prompt:
-        '(b) If all 3 processors each execute a program in 10 seconds, find the number of clock cycles and the number of instructions for each processor. [8 marks]\n\n(Enter the number of instructions executed by P2 in billions ×10⁹ over 10 seconds; the full table for all 3 processors is in the solution.)',
+        '(b) If all the 3 execute a program in a 10 seconds time, find the number of cycles and number of instructions for each. [8 marks]',
       questionType: 'numeric',
       answer: 25,
       tolerance: 0.1,
@@ -488,7 +492,7 @@ Done2:`,
       dependsOnId: '2017-q3a',
       parentContext: 'Three processors: P1 = 3 GHz, P2 = 2.5 GHz, and P3 = 4.0 GHz (same Instruction Count IC).',
       prompt:
-        '(c) If we try to reduce the execution time by 30%, which leads to an increase of 20% in the CPI, what clock rate should we have? [8 marks]\n\n(Enter the required new clock rate for P1 in GHz; the full solution lists P1, P2, and P3.)',
+        '(c) If we try to reduce the execution time by 30% by increasing the CPI 20%, what clock rate should we have? [8 marks]',
       questionType: 'numeric',
       answer: 5.143,
       tolerance: 0.05,

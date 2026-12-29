@@ -526,7 +526,7 @@ export default function ExamsHubPage() {
             </div>
           </div>
 
-          <div className="grid-3" style={{ minWidth: 280, gap: 10 }}>
+          <div className="grid-3" style={{ minWidth: 'min(280px, 100%)', gap: 10 }}>
             <div className="hero-stat-pill">
               <span className="val">{PAST_EXAMS.length}</span>
               <span className="lbl">Official Papers</span>

@@ -32,9 +32,8 @@ export const midterm2026: PastExam = {
         'On a multicore system a program needs to modify the 3rd element of an array by adding the content of register 12 to it. The address of the array is in register 9. Write the code with comments to implement this part on the MIPS R2000 processor. [3 marks]',
       questionType: 'mips',
       mipsSpec: {
-        starterCode: `# $9 = base address of array A (int[]), $12 = value to add
-# Target: atomically execute A[2] = A[2] + $12 using ll / sc
-again:
+        starterCode: `# $9 = address of the array, $12 = value to add
+# Write your MIPS R2000 code with comments below:
 `,
         requiredOpcodes: ['ll', 'sc'],
         forbiddenOpcodes: ['lw', 'sw'],
@@ -115,9 +114,9 @@ again:
       groupId: 'mid2026-chain',
       dependsOnId: 'mid2026-q1a',
       parentContext:
-        'In Q1(a), we wrote atomic read-modify-write code for the 3rd array element A[2] on a multicore system using ll / add / sc / beq.',
+        'Question 1(a): On a multicore system a program needs to modify the 3rd element of an array by adding the content of register 12 to it. The address of the array is in register 9. Write the code with comments to implement this part on the MIPS R2000 processor.',
       prompt:
-        'If the system is not multicore but the program is multi-processes, would the implementation be different? Explain your answer. [3 marks]',
+        'If the system is not multicore but the program is multi-processes, would the implementation be different? Explain your answer [3 marks]',
       questionType: 'rubric',
       rubric: [
         {
@@ -172,7 +171,7 @@ again:
       groupId: 'mid2026-chain',
       dependsOnId: 'mid2026-q1a',
       parentContext:
-        'Q1(a) MIPS code:\nagain: ll $t0, 8($9)\n       add $t0, $t0, $12\n       sc $t0, 8($9)\n       beq $t0, $zero, again',
+        'Question 1(a): On a multicore system a program needs to modify the 3rd element of an array by adding the content of register 12 to it. The address of the array is in register 9.',
       prompt:
         'Write a C program equivalent to the program in Question 1. [6 marks]',
       questionType: 'rubric',
@@ -267,27 +266,32 @@ int main(void) {
       groupId: 'mid2026-chain',
       dependsOnId: 'mid2026-q1a',
       parentContext:
-        'Four instructions from Q1(a) to encode into MIPS R2000 Machine Code:\n0x00400000: again: ll   $8, 8($9)\n0x00400004:        add  $8, $8, $12\n0x00400008:        sc   $8, 8($9)\n0x0040000C:        beq  $8, $0, again',
+        'Translate the MIPS R2000 Assembly code you wrote for Question 1 into 32-bit Machine Code (fields, binary, and/or hex).',
       prompt:
-        'Translate the Assembly code of Question 1 to Machine Code for the MIPS R2000. [6 marks]\n\n(The interactive widget below checks encoding the backward branch `beq $t0, $zero, again`; the model answer provides the full Decimal, Binary, and Hex encoding for all 4 instructions.)',
-      questionType: 'machinecode',
-      machineCode: {
-        format: 'I',
-        instruction: 'beq $t0, $zero, again   (again = PC - 12, so imm = -4)',
-        fields: [
-          { name: 'op', bits: 6, expectedDecimal: 4, hint: 'beq opcode' },
-          { name: 'rs', bits: 5, expectedDecimal: 8, hint: '$t0 reg #' },
-          { name: 'rt', bits: 5, expectedDecimal: 0, hint: '$zero reg #' },
-          {
-            name: 'imm',
-            bits: 16,
-            expectedDecimal: -4,
-            signed: true,
-            hint: 'signed word offset',
-          },
-        ],
-        expectedHex: '0x1100FFFC',
-      },
+        'Translate the Assembly code of Question 1 to Machine Code for the MIPS R2000. [6 marks]',
+      questionType: 'rubric',
+      rubric: [
+        {
+          id: 'mid2026-q3-r1',
+          label: 'Instruction 1 (ll $8, 8($9)): I-format op=48, rs=9, rt=8, imm=8 → 0xC1280008',
+          marks: 1.5,
+        },
+        {
+          id: 'mid2026-q3-r2',
+          label: 'Instruction 2 (add $8, $8, $12): R-format op=0, rs=8, rt=12, rd=8, shamt=0, funct=32 → 0x010C4020',
+          marks: 1.5,
+        },
+        {
+          id: 'mid2026-q3-r3',
+          label: 'Instruction 3 (sc $8, 8($9)): I-format op=56, rs=9, rt=8, imm=8 → 0xE1280008',
+          marks: 1.5,
+        },
+        {
+          id: 'mid2026-q3-r4',
+          label: 'Instruction 4 (beq $8, $0, again): I-format op=4, rs=8, rt=0, signed PC-relative imm=-4 (0xFFFC, NOT -3) → 0x1100FFFC',
+          marks: 1.5,
+        },
+      ],
       modelAnswer:
         'Full MIPS R2000 machine code for the 4 instructions of Q1(a) (using $t0 = $8, $zero = $0):\n\n1. ll  $8, 8($9)       [I-format] op=48(110000) rs=9(01001) rt=8(01000) imm=8(0000000000001000) → 0xC1280008\n2. add $8, $8, $12     [R-format] op=0(000000) rs=8(01000) rt=12(01100) rd=8(01000) shamt=0(00000) funct=32(100000) → 0x010C4020\n3. sc  $8, 8($9)       [I-format] op=56(111000) rs=9(01001) rt=8(01000) imm=8(0000000000001000) → 0xE1280008\n4. beq $8, $0, again   [I-format] op=4(000100) rs=8(01000) rt=0(00000) imm=-4(1111111111111100) → 0x1100FFFC\n\nNotice why beq offset = -4 (NOT -3): PC+4 points 1 instruction AFTER beq (at index 4), and `again` is at index 0, so offset = 0 - 4 = -4 words = 0xFFFC.',
       answerAr:
@@ -361,28 +365,23 @@ int main(void) {
       scope: 'in',
       topic: 'ch1-performance',
       prompt:
-        'A program runs in 20 seconds. Upon rewriting or recompiling the program we could reduce the number of machine instructions by 40%. When we ran it on the same computer it executed in 16.8 seconds. Explain how that happened. [4 marks]\n\n(Enter the percentage increase in average CPI, then review the complete mathematical proof and architectural explanation.)',
-      questionType: 'numeric',
-      answer: 40,
-      tolerance: 0.5,
-      unit: '%',
-      expectFormat: 'percent',
-      accept: ['40', '40%', '40.0'],
-      diagnoseWrong: [
+        'A program runs in 20 seconds. Upon rewriting or recompiling the program we could reduce the number of machine instructions by 40%. When we ran it on the same computer it executed in 16.8 seconds. Explain how that happened. [4 marks]',
+      questionType: 'rubric',
+      rubric: [
         {
-          value: 1.4,
-          tolerance: 0.05,
-          message: 'ده الـ Ratio نفسه (CPI_new / CPI_old = 1.40)، يعني نسبة الزيادة (% increase) = (1.40 − 1) × 100 = 40%!',
+          id: 'mid2026-q4-r1',
+          label: 'State the CPU Performance Equation (T = IC × CPI × Tc) and note that Tc / clock rate is unchanged on the same computer',
+          marks: 1,
         },
         {
-          value: 20,
-          tolerance: 0.5,
-          message: 'خلي بالك: 16.8 / 20 = 0.84، لازم نقسم 0.84 على 0.60 مش نطرح! 0.84 ÷ 0.60 = 1.40 يعني زيادة 40% في CPI.',
+          id: 'mid2026-q4-r2',
+          label: 'Prove mathematically that CPI_new / CPI_old = (16.8/20) / 0.60 = 0.84 / 0.60 = 1.40 (+40% increase in average CPI)',
+          marks: 2,
         },
         {
-          value: 16,
-          tolerance: 0.5,
-          message: '16% ده الانخفاض الكلي في Execution Time (1 − 0.84)، لكن المطلوب هنا نسبة زيادة الـ CPI وهي 40%!',
+          id: 'mid2026-q4-r3',
+          label: 'Give clear architectural causes (replacing simple low-CPI instructions with higher-CPI instructions, worse cache locality / more stalls)',
+          marks: 1,
         },
       ],
       modelAnswer:

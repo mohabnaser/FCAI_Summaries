@@ -125,7 +125,7 @@ function PaperQuestionCard({
               {question.marks} {question.marks === 1 ? 'mark' : 'marks'}
             </Badge>
             <ScopePill scope={question.scope} />
-            <Badge>{TOPIC_LABEL[question.topic]}</Badge>
+            {mode === 'model' && <Badge>{TOPIC_LABEL[question.topic]}</Badge>}
             {!isOut && <Badge tone={typeMeta.tone}>{typeMeta.label}</Badge>}
             {question.groupId && (
               <Badge tone="violet">
