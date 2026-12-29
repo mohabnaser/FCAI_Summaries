@@ -14,13 +14,13 @@ export const chapter2: Chapter = {
   titleEn: 'Instructions: Language of the Computer',
   subtitle: 'From C to MIPS Assembly, 32-bit Binary/Hex Machine Code, and Atomic Synchronization (ll/sc)',
   description:
-    'الفصل العملي الأهم في الكورس: بنبدأ بأساسيات MIPS R2000 ISA والـ Register File (32 register) والـ Load-Store Architecture والـ Byte Addressing والـ Big-Endian مقابل Little-Endian، بعدين تمثيل الأعداد السالبة بـ Two’s Complement والـ Sign Extension والـ Zero Extension والـ Overflow، وتشفير R-format و I-format و J-format، والعمليات المنطقية والـ Shift والـ Bit Masks، والـ Conditional Branches والـ Loops والتحويل العكسي `MIPS → C`، والـ 5 Addressing Modes وحساب الـ Branch Target Address السالب، وصولًا للـ Atomic Read-Modify-Write بـ Load Linked (`ll`) و Store Conditional (`sc`) (18/22 درجة في Midterm Nov 2026)، وأخيرًا Arrays vs Pointers والـ Temporal/Spatial Locality ورحلة `Compiler → Assembler → Linker → Loader` ومقارنة ARMv7/ARMv8 و x86.',
+    'الفصل العملي الأهم في الكورس (§2.1–§2.7، §2.10–§2.12، §2.14، §2.16–§2.19، بالإضافة لتمهيد Cache Locality من Ch 5 §5.1): بنبدأ بأساسيات MIPS R2000 ISA والـ Register File (32 register) والـ Load-Store Architecture والـ Byte Addressing والـ Big-Endian مقابل Little-Endian، بعدين تمثيل الأعداد السالبة بـ Two’s Complement والـ Sign Extension والـ Zero Extension والـ Overflow، وتشفير R-format و I-format و J-format، والعمليات المنطقية والـ Shift والـ Bit Masks، والـ Conditional Branches والـ Loops والتحويل العكسي `MIPS → C`، والـ 5 Addressing Modes وحساب الـ Branch Target Address السالب، وصولًا للـ Atomic Read-Modify-Write بـ Load Linked (`ll`) و Store Conditional (`sc`) (18/22 درجة في Midterm Nov 2026)، وأخيرًا Arrays vs Pointers والـ Temporal/Spatial Locality ورحلة `Compiler → Assembler → Linker → Loader` ومقارنة ARMv7/ARMv8 و x86. الأقسام غير المشمولة في النطاق الحالي: §2.8 (Procedures/Stack)، §2.9 (Characters/Strings)، §2.13 (C Sort)، §2.15 (Advanced Compilers/Java)، و §2.20–§2.21.',
   scopeNote:
-    'Full Chapter 2 coverage EXCEPT §2.8 (Procedures & Stack) and §2.9 (Characters & Strings), which are excluded from the syllabus through the Final.',
+    'Covered: §2.1–§2.7, §2.10–§2.12, §2.14, and §2.16–§2.19 (plus a Ch 5 §5.1 Cache Locality preview for Final exams). NOT in current scope: §2.8 (Procedures/Stack), §2.9 (Characters/Strings), §2.13 (C Sort), §2.15 (Compilers/Java), and §2.20–§2.21.',
   mindMap: {
     id: 'ch2-root',
     label: 'Chapter 2: MIPS ISA',
-    sublabel: '§2.1–§2.20 (excl. §2.8 & §2.9)',
+    sublabel: '§2.1–§2.7, §2.10–§2.12, §2.14, §2.16–§2.19',
     note: 'قلب الامتحانات العملية: C ↔ MIPS Assembly ↔ Machine Code + Atomic Synchronization (ll/sc)',
     tone: 'blue',
     children: [
@@ -66,7 +66,7 @@ export const chapter2: Chapter = {
       },
       {
         id: 'ch2-mm-control',
-        label: '3. Control Flow & Addressing (§2.7, §2.10, §2.13)',
+        label: '3. Control Flow & Addressing (§2.7, §2.10)',
         sublabel: 'Branches · Loops · 5 Addressing Modes',
         tone: 'amber',
         children: [
@@ -106,8 +106,8 @@ export const chapter2: Chapter = {
       },
       {
         id: 'ch2-mm-systems',
-        label: '5. Performance, Systems & Real ISAs (§2.12, §2.14–§2.20)',
-        sublabel: 'Pointers · Locality · Linker · ARM/x86',
+        label: '5. Performance, Systems & Real ISAs (§2.12, §2.14, §2.16–§2.19)',
+        sublabel: 'Pointers · Locality (Ch 5 §5.1) · Linker · ARM/x86',
         tone: 'blue',
         children: [
           {

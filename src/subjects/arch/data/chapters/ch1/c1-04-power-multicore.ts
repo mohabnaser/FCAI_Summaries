@@ -7,14 +7,14 @@ export const lessonC104: Lesson = {
   title: 'The Power Wall & The Sea Change to Multicores',
   titleEn: 'The Power Wall & The Sea Change to Multicores',
   summary:
-    'ليه `Clock Rate` المعالجات وقف حوالين `3–4 GHz` من سنة 2004 (`Power Wall`)؟ قانون الـ `Dynamic Power` (`V²` هو الملك!)، كارثة الـ `Static/Leakage Power`، التحول الجذري لـ `Multicore`، ومشاكل البرمجة المتوازية (`Parallel Programming`) والـ `Overhead`.',
+    'ليه `Clock Rate` المعالجات وقف حوالين `3–4 GHz` من منتصف الألفينات (`Power Wall`)؟ علاقة الـ `Dynamic Power` (`V²`)، صعود الـ `Static/Leakage Power` عند `~1 V`، التحول الجذري لـ `Multicore`، وتحديات البرمجة المتوازية (`Parallel Programming`) والـ `Overhead`.',
   minutes: 28,
   difficulty: 'medium',
   topic: 'ch1-power-multicore',
   sections: [
     { section: '§1.7 The Power Wall', pages: '40–43', note: 'Dynamic power (½CV²f), leakage/static power & voltage wall' },
     { section: '§1.8 The Sea Change: Uniprocessors to Multiprocessors', pages: '43–46', note: 'Multicore revolution & parallel programming challenges' },
-    { section: '§1.13 Exercises', pages: '56–59', note: 'Ex 1.8 (Pentium 4 vs Core i5), Ex 1.9, Ex 1.15' },
+    { section: '§1.13 Exercises', pages: '56–59', note: 'Ex 1.8 (Pentium 4 vs Core i5) & Ex 1.15 (Parallel Overhead)' },
   ],
   examBadges: ['P&H Ex 1.8', 'P&H Ex 1.15', 'Prep for Ch 2 (ll/sc)'],
   anchors: [
@@ -70,34 +70,38 @@ export const lessonC104: Lesson = {
       title: 'The Power Wall: Why Clock Rates Stopped Scaling',
       titleEn: 'Why Clock Rates Hit a Brick Wall Around 2004',
       intuition:
-        'المعنى بالبلدي: لمدة 30 سنة كنا بنضاعف الـ `Clock Rate` كل سنتين والناس مبسوطة. الـ `Clock Rate` زاد `1000×` لكن الحرارة زادت `30×` بس — ليه؟ عشان كنا بنقلل الـ `Voltage` من `5 V` لحد `1 V`! بس أول ما وصلنا لـ `1 V`، الترانزستور بقى زي الحنفية البايظة اللي بتنقّط كهربا (`Static/Leakage Power`) حتى وهي مقفولة، والمعالج وصل لـ `100 W` ومعدناش نقدر نبرّده بمروحة عادية!',
-      points: [
-        'الطاقة (`Energy` بالـ **Joules**) أهم من القدرة (`Power` بالـ **Watts** = `Joules/sec`) خاصة في الموبايلات (`PMD` — عمر البطارية) ومراكز البيانات (`WSC` — فاتورة الكهربا والتبريد).',
-        'في تكنولوجيا `CMOS`، القدرة نوعين: **Dynamic Power** (وقت ما الترانزستور يقلب من `0 → 1` أو `1 → 0`)، و **Static/Leakage Power** (تيار تسريب بيمشي طول الوقت حتى والترانزستور مطفي!).',
-        'لما وصلنا لـ `Voltage` حوالين `~1 V` (زي معالج `Pentium 4 Prescott` سنة 2004 اللي وصل `103 W` وتلغى خط إنتاجه!)، أي محاولة لتقليل الجهد أكتر بتخلّي الـ `Static/Leakage Power` ينفجر — في سيرفرات اليوم وصل التسريب لـ **`~40%`** من إجمالي الطاقة!',
-        'من غير ما نقلل الـ `Voltage`، لو زوّدنا الـ `Clock Rate` الحرارة هتولّع الشريحة؛ والتبريد بالنيتروجين أو المية غالي جدًا على الـ `PC` والموبايل. ده اللي سمّوه **The Power Wall (جدار الطاقة)**.',
+        'على مدار 30 سنة، تردد الساعة (`Clock Rate`) زاد `1000×` لكن الحرارة زادت `30×` بس — لأن المصممين قدروا ينزّلوا جهد التغذية (`Voltage`) من `5 V` لحد `~1 V`. بمجرد ما وصلنا لـ `1 V`، أي خفض إضافي في الجهد بقى يسبّب تسريب كهربا عالي (`Static/Leakage Power`) حتى والترانزستورات مطفية، وبقت الشريحة تسحب ~`100 W` ومعدش ينفع نرفع التردد بتبريد هوائي عادي.',
+      body: [
+        'الفرق بين القدرة (`Power` بالـ `Watts` = معدل سحب الكهرباء في الثانية) والطاقة (`Energy` بالـ `Joules` = `Power × Time`) مهم جدًا: عمر بطارية الموبايل (`PMD`) وفاتورة كهرباء مراكز البيانات (`WSC`) بيحكمهم الـ `Energy` الكلية، بينما قدرة الشريحة على التبريد بدون ما تتحرق بيحكمها سقف الـ `Power` (`~100 W` للتبريد الهوائي).',
+        'في دوائر `CMOS` الحديثة، القدرة الكلية هي مجموع جزأين: `Dynamic Power` (وقت ما الترانزستورات تقلب بين `0` و `1`) و `Static/Leakage Power` (تيار تسريب مستمر حتى وقت السكون). مع نزول الـ `Voltage` قرب `1 V` (زي `Pentium 4 Prescott` سنة 2004 عند `103 W` اللي اتلغى خط إنتاجه)، وصل تيار التسريب في السيرفرات لحوالي `~40%` من الطاقة الكلية — وده اللي اسمه **The Power Wall**.',
+      ],
+      keyTerms: [
+        { term: 'Dynamic Power', meaning: 'القدرة المستهلكة أثناء تبديل الترانزستورات بين 0 و 1 (`∝ ½CV²f`).', example: 'خفض V للنص يقلل Dynamic Power للربع' },
+        { term: 'Static / Leakage Power', meaning: 'تيار تسريب مستمر حتى والترانزستور مقفول (`I_leak × V`)؛ منع استمرار خفض الجهد تحت ~1 V.', example: 'وصل لـ ~40% في السيرفرات الحديثة' },
+        { term: 'Power Wall', meaning: 'السقف الحراري (~100 W بالتبريد الهوائي) اللي أوقف رفع الـ Clock Rate وأجبر الصناعة على الـ Multicore.' },
+        { term: 'Energy vs Power', meaning: 'الـ Power (Watts) هو معدل الاستهلاك، بينما الـ Energy (Joules = Power × Time) هو اللي بيحدد البطارية وفاتورة الكهربا.' },
       ],
     },
     {
       kind: 'diagram',
       variant: 'power-wall',
-      title: 'Intel Clock Rate and Power Trends Across Generations (Figure 1.16)',
-      caption: 'لاحظ كيف صعد الـ `Clock Rate` والـ `Power` معًا حتى 2004 (`Pentium 4 Prescott` عند `3.6 GHz / 103 W`) ثم تسطّح التردد وبدأ عصر الـ `Multicore`!',
+      title: 'Schematic Trend: Clock Rate & Power Saturation Leading to Multicore (Concept of Fig. 1.16)',
+      caption: 'رسم توضيحي يبيّن كيف صعد الـ `Clock Rate` والـ `Power` معًا حتى حدود `~100 W` سنة 2004، فتسطّح التردد وبدأت الصناعة ترفع الأداء بزيادة عدد الأنوية (`Multicore`) مع استقرار أو انخفاض قدرة الشريحة (مثل نزول Intel من `103 W` في Prescott إلى `77 W` في Ivy Bridge في Figure 1.16).',
     },
     {
       kind: 'formula',
       id: 'c104-formula',
-      title: 'CMOS Dynamic Power Equation (§1.7 p. 41)',
-      latex: 'P_{\\text{dynamic}} = \\frac{1}{2} \\cdot C \\cdot V^2 \\cdot f, \\qquad \\frac{P_{\\text{new}}}{P_{\\text{old}}} = \\frac{C_{\\text{new}}}{C_{\\text{old}}} \\cdot \\left(\\frac{V_{\\text{new}}}{V_{\\text{old}}}\\right)^2 \\cdot \\frac{f_{\\text{new}}}{f_{\\text{old}}}',
+      title: 'CMOS Dynamic & Total Power Equations (§1.7 p. 41)',
+      latex: 'P_{\\text{dynamic}} \\propto \\frac{1}{2} \\cdot C \\cdot V^2 \\cdot f, \\qquad P_{\\text{total}} = P_{\\text{dynamic}} + P_{\\text{static}}, \\qquad \\frac{P_{\\text{dyn,new}}}{P_{\\text{dyn,old}}} = \\frac{C_{\\text{new}}}{C_{\\text{old}}} \\cdot \\left(\\frac{V_{\\text{new}}}{V_{\\text{old}}}\\right)^2 \\cdot \\frac{f_{\\text{new}}}{f_{\\text{old}}}',
       meaning:
-        'الـ `Dynamic Power` بتتناسب طرديًا مع الـ `Capacitive Load (C)` ومع الـ `Clock Rate / Frequency (f)`، ولكن مع **مربع الجهد (`V²`)**! عشان كده الـ `Voltage` هو أقوى زرار في المعادلة: لو قلّلت الجهد للنص بس، الطاقة بتقع للربع (`1/4`)! ولاحظ إن الثابت `1/2` (اللي بيمثل نبضة انتقال واحدة `0→1`) بيختصر تمامًا لما تحسب نسبة `P_new / P_old`.',
+        'الـ `Dynamic Power` بتتناسب طرديًا مع `Capacitive Load (C)` ومع `Frequency Switched (f)`، لكن مع **مربع الجهد (`V²`)**. في الفيزياء و P&H ص41، نبضة كاملة (`0 → 1 → 0`) بتستهلك طاقة تتناسب مع `CV²`، فمتوسط الانتقال الواحد (`0 → 1` أو `1 → 0`) هو `½CV²`. ولما تحسب نسبة `P_new / P_old`، الثابت `1/2` بيختصر بالكامل.',
       variables: [
-        { sym: 'C', desc: 'Capacitive Load (السعة الكهربائية للأسلاك وبوابات الترانزستورات المتصلة — بالـ Farad)' },
-        { sym: 'V', desc: 'Voltage (جهد التشغيل بالـ Volt — يظهر مُربّعًا V²!)' },
+        { sym: 'C', desc: 'Capacitive Load (السعة الكهربائية المكافئة للأسلاك وبوابات الترانزستورات — بالـ Farad)' },
+        { sym: 'V', desc: 'Supply Voltage (جهد التشغيل بالـ Volt — يظهر مُربّعًا V²)' },
         { sym: 'f', desc: 'Frequency Switched (تردد التبديل، دالة في Clock Rate بالـ Hz)' },
-        { sym: 'P_{\\text{static}}', desc: 'Static/Leakage Power (القدرة الساكنة) = I_leak × V (تُضاف إلى Dynamic Power لحساب P_total)' },
+        { sym: 'P_{\\text{static}}', desc: 'Static/Leakage Power = I_leak × V (يُجمع على Dynamic Power لحساب P_total)' },
       ],
-      trap: 'مصيدتان مشهورتان: (1) نسيان تربيع الـ `Voltage` (`V²`) عند حساب النسبة! (2) الخلط بين $P = \\frac{1}{2} C V^2 f$ (التي يذكرها الكتاب ص41 للانتقال المفرد) و $P \\propto C V^2 f$ (في بعض المحاضرات للنسبة) — في أسئلة النسبة `P_new/P_old` الثابت `1/2` بيطير، أما لو طلب قيمة `Capacitive Load (C)` بالـ `nF` فاذكر بوضوح إنك استخدمت صيغة الكتاب `½CV²f`!',
+      trap: 'مصيدتان شائعتان: (1) نسيان تربيع الـ `Voltage` (`V²`) عند حساب النسبة. (2) تعويض `P_total` بدل `P_dynamic` داخل معادلة `½CV²f` — المعادلة دي خاصة بالـ `Dynamic Power` فقط، ولو طُلب `C` بالـ `nF` وضّح إنك استخدمت صيغة الكتاب `½CV²f`.',
     },
     {
       kind: 'example',
@@ -145,11 +149,16 @@ export const lessonC104: Lesson = {
       title: 'The Sea Change: From Uniprocessors to Multicores',
       titleEn: 'The Switch from Uniprocessors to Multiprocessors',
       intuition:
-        'المعنى بالبلدي: زمان كنت تكتب كودك العادي وتنام، وتصحى السنة الجاية تلاقي Intel نزّلت معالج أسرع فبرنامجك يسرع لوحده (مجاني!). بعد 2004، الحفلة المجانية خلصت! بقينا نحط `4` أو `8` أو `16` نواة (`Cores`) على نفس الشريحة (`Multicore`) بدل ما نزود الـ `Clock Rate (GHz)` — لكن لو انت مبرمجتش كودك بالتوازي (`Explicit Parallelism`)، برنامجك هيشتغل على نواة واحدة بس وباقي الأنوية هتتفرج عليه!',
+        'قبل 2002، كان المبرمج يكتب كود متسلسل (`Sequential`) ويحصل على تسريع سنوي مجاني لأن الهاردوير كان بيستغل التوازي الضمني (`Implicit ILP` زي الـ `Pipelining`) ويرفع التردد. بعد `2002` انتهى التسريع المجاني، واتحولت الصناعة سنة `2006` لوضع عدة أنوية (`Cores`) على نفس الشريحة (`Multicore`) — وبقى تسريع البرنامج مسؤولية المبرمج عبر **Explicit Parallelism**.',
       points: [
-        'لحد 2004، أداء الـ `Uniprocessor` كان بيزيد `52%` سنويًا تقريبًا؛ بعد الـ `Power Wall` هبط النمو السنوي للنواة الواحدة لحوالي `22%` بس، فالحل كان مضاعفة عدد الـ **Cores** على الشريحة الواحدة (`Multicore`).',
-        'المشكلة الكبرى انتقلت من مهندس الـ `Hardware` إلى **المبرمج**! الكتابة للـ `Multicore` أصعب بكتير من البرمجة المتسلسلة (`Sequential`) — التشبيه المشهور في الكتاب: كتابة مقال إخباري بـ 8 صحفيين مش هياخد `1/8` الوقت تلقائيًا!',
-        '**أهم 4 تحديات في البرمجة المتوازية (§1.8)**: (1) **Scheduling / Partitioning** (تقسيم المهمة لحتت متساوية)، (2) **Load Balancing** (مفيش نواة تخلص وتقعد فاضية تستنى أبطأ نواة)، (3) **Communication Overhead** (وقت نقل البيانات بين الأنوية)، (4) **Synchronization** (تزامن الوصول لبيانات مشتركة ومنع التضارب — وده اللي هندرس له تعليمات `ll` و `sc` في `Chapter 2`!).',
+        'وفق `Figure 1.17` في الكتاب: نمو أداء المعالج الأحادي (`Uniprocessor`) قفز إلى `~52%/yr` في عصر RISC (1986–2002)، ثم هبط منذ **2002** إلى `~22%/yr` بسبب **3 حدود مجتمعة**: سقف الطاقة (**Power Wall**)، استنفاد التوازي على مستوى التعليمات (**ILP Limits**)، وبطء الوصول للذاكرة (**Long Memory Latency**).',
+        '**الفرق الجوهري (`Implicit` vs `Explicit Parallelism`)**: زمان كان التوازي خفي داخل الهاردوير (المبرمج مش شايفه)، أما في الـ `Multicore` فالمبرمج لازم يكتب الكود صراحةً بالتوازي (`Parallel Programming = Performance Programming`)، وإلا فالبرنامج هيشتغل على نواة واحدة بس.',
+        '**أهم 4 تحديات في البرمجة المتوازية (§1.8 — تشبيه الـ 8 صحفيين)**: (1) **Partitioning / Scheduling** (تقسيم العمل لأجزاء مستقلة)، (2) **Load Balancing** (توزيع الحمل بالتساوي عشان مفيش نواة تخلص وتستنى أبطأ نواة)، (3) **Communication Overhead** (تقليل نقل البيانات بين الأنوية)، (4) **Synchronization** (حماية البيانات المشتركة من تضارب الكتابة — وده السبب اللي هندرس عشانه `ll`/`sc` في `Chapter 2`).',
+      ],
+      keyTerms: [
+        { term: 'Implicit Parallelism (ILP)', meaning: 'توازي يستخرجه الهاردوير تلقائيًا (زي Pipelining) بدون تدخل المبرمج.' },
+        { term: 'Explicit Parallelism', meaning: 'توازي يكتبه المبرمج صراحةً لتشغيل الكود على عدة Cores في نفس الوقت.' },
+        { term: 'Load Balancing', meaning: 'توزيع الشغل بالتساوي على الأنوية عشان أبطأ نواة متبقاش عنق الزجاجة للكل.' },
       ],
     },
     {
@@ -164,7 +173,7 @@ export const lessonC104: Lesson = {
       title: 'Effect of Parallel Overhead on Multicore Speedup (Ex 1.15)',
       source: 'P&H 5th Ed — Exercise 1.15',
       prompt:
-        'A program takes `t = 100 s` on a single processor. When parallelized across `p` processors, computation takes `100 / p` seconds **plus a constant `4 seconds` of synchronization/communication `Overhead`** regardless of `p`.\nCalculate the new `Execution Time`, actual `Speedup`, and parallel efficiency (`Actual Speedup / Ideal Speedup`) for `p = 2, 4, 8, 16, 64, 128`.',
+        'A program takes `t = 100 s` on a single processor. When parallelized across `p` processors, computation takes `100 / p` seconds **plus a constant `4 seconds` of synchronization/communication `Overhead`** regardless of `p`.\nCalculate the new `Execution Time`, actual `Speedup`, and parallel efficiency (`Actual Speedup / Ideal Speedup`) for `p = 2, 4, 8, 16, 32, 64, 128`.',
       steps: [
         {
           title: 'Write Execution Time, Speedup & Efficiency Equations',
@@ -173,7 +182,7 @@ export const lessonC104: Lesson = {
         },
         {
           title: 'Evaluate Metrics Across Core Counts p',
-          detail: 'شوف إزاي الكفاءة (`Efficiency`) بتنهار كل ما `p` يزيد رغم إننا بنشتري أنوية أكتر!',
+          detail: 'شوف إزاي الكفاءة (`Efficiency`) بتتراجع كل ما `p` يزيد رغم زيادة عدد الأنوية:',
           table: {
             headers: ['Cores (p)', 'T(p) = 100/p + 4 (s)', 'Actual Speedup S(p)', 'Efficiency S(p)/p'],
             rows: [
@@ -181,8 +190,9 @@ export const lessonC104: Lesson = {
               ['4', '29.00 s', '3.45×', '86.2%'],
               ['8', '16.50 s', '6.06×', '75.8%'],
               ['16', '10.25 s', '9.76×', '61.0%'],
+              ['32', '7.13 s', '14.04×', '43.9%'],
               ['64', '5.56 s', '17.98×', '28.1%'],
-              ['128', '4.78 s', '20.91×', '16.3%'],
+              ['128', '4.78 s', '20.92×', '16.3%'],
             ],
           },
         },
@@ -192,16 +202,16 @@ export const lessonC104: Lesson = {
           latex: 'S_{\\max} = \\frac{100}{4} = 25\\times',
         },
       ],
-      final: 'عند `p = 4`: الزمن `29 s` (`S = 3.45×`، كفاءة `86.2%`). وعند `p = 128`: الزمن `4.78 s` (`S = 20.91×`، كفاءة `16.3%` بس!). السقف الأقصى (`S_max`) `25×`.',
-      verify: 'لاحظ عند `p = 128`: وقت الحساب الفعلي `0.78 s` بس، بينما `4 s` (يعني `84%` من الوقت!) ضايعة في الـ `Locks` والـ `Communication Overhead`!',
-      trap: 'الـ `Overhead` مش بيصغر لما تزوّد المعالجات (وفي الواقع أحيانًا بيزيد!). ده اللي هيودينا مباشرة للدرس الجاي: **`Amdahl\'s Law` (قانون أمدال)**!',
+      final: 'عند `p = 4`: الزمن `29 s` (`S = 3.45×`، كفاءة `86.2%`). عند `p = 32`: الزمن `7.13 s` (`14.04×`، كفاءة `43.9%`). وعند `p = 128`: الزمن `4.78 s` (`S = 20.92×`، كفاءة `16.3%`). السقف الأقصى (`S_max`) `25×`.',
+      verify: 'لاحظ عند `p = 128`: وقت الحساب الفعلي `0.78 s` بس، بينما `4 s` (`84%` من الوقت) رايحة في الـ `Locks` والـ `Communication Overhead`.',
+      trap: 'الـ `Overhead` مش بيصغر لما تزوّد المعالجات (وفي الواقع أحيانًا بيزيد). ده التمهيد المباشر للدرس الجاي: `Amdahl\'s Law`.',
     },
     {
       kind: 'check',
       question:
-        'If a processor’s `Voltage` is cut in half (`0.5 V`) while `Capacitive Load (C)` and `Frequency (f)` stay constant, to what percentage of its original value does `Dynamic Power` drop?',
+        'If a processor’s `Voltage` is cut in half (`0.5 × V`) while `Capacitive Load (C)` and `Frequency (f)` stay constant, to what percentage of its original value does `Dynamic Power` drop?',
       answer:
-        'هتقل إلى `25%` فقط من قيمتها الأصلية (`(0.5)² = 0.25`) — يعني وفّرنا **`75%`** من الـ `Dynamic Power`! دي قوة التربيع في `V²`.',
+        'بتنزل إلى `25%` فقط من قيمتها الأصلية (`(0.5)² = 0.25`) — يعني وفر **`75%`** من الـ `Dynamic Power` بفضل التأثير التربيعي لـ `V²`.',
       hint: 'عوّض في $(V_{\\text{new}} / V_{\\text{old}})^2$.',
     },
   ],
@@ -251,10 +261,10 @@ export const lessonC104: Lesson = {
       type: 'mcq',
       prompt: 'What primary physical barrier prevented processor designers from continuing to lower `Voltage` below `~1 V` to overcome the `Power Wall`?',
       options: [
+        'Capacitive load grows quadratically whenever supply voltage drops below 1 V',
         'Static / Leakage Power rises sharply as current leaks even when transistors are turned off',
-        'Batteries cannot supply voltages below 1 Volt',
-        'Lowering Voltage increases Dynamic Power proportionally',
-        "Moore's Law completely stopped increasing transistor counts in 2004",
+        'Clock distribution networks cannot oscillate reliably below 1 V',
+        "Moore's Law stopped increasing transistor density on silicon wafers after 2004",
       ],
       answer: 'Static / Leakage Power rises sharply as current leaks even when transistors are turned off',
       explanation:

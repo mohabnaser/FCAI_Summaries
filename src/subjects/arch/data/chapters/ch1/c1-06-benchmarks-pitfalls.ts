@@ -14,16 +14,16 @@ export const lessonC106: Lesson = {
   sections: [
     { section: '§1.9 Real Stuff: Benchmarking the Intel Core i7', pages: '46–49', note: 'SPEC CPU2006, SPECratio, Geometric Mean & SPECpower' },
     { section: '§1.10 Fallacies and Pitfalls', pages: '49–52', note: 'Low-utilization power, energy/performance, MIPS trap' },
-    { section: '§1.11 Concluding Remarks & §1.13 Exercises', pages: '52–58', note: 'Ex 1.11 (SPEC bzip2) & Ex 1.12 (MIPS fallacy)' },
+    { section: '§1.11 Concluding Remarks & §1.13 Exercises', pages: '52–58', note: 'Ex 1.11 (SPEC bzip2) & Check Yourself p. 51 (MIPS pitfall)' },
   ],
-  examBadges: ['P&H Ex 1.11', 'P&H Ex 1.12', 'Check Yourself p. 51'],
+  examBadges: ['P&H Ex 1.11', 'Check Yourself p. 51', 'SPEC CPU2006 & MIPS'],
   anchors: [
     { id: 'c106-map', label: 'Lesson Map' },
     { id: 'c106-spec', label: 'SPEC CPU2006 & Geometric Mean' },
     { id: 'c106-specpower', label: 'SPECpower & Energy Proportionality' },
     { id: 'c106-fallacies', label: '5 Classic Fallacies & Pitfalls' },
     { id: 'c106-mips', label: 'The MIPS Pitfall' },
-    { id: 'c106-examples', label: 'Worked Examples: Ex 1.11 & Ex 1.12' },
+    { id: 'c106-examples', label: 'Worked Examples: Ex 1.11 & p. 51' },
   ],
   blocks: [
     {
@@ -70,11 +70,16 @@ export const lessonC106: Lesson = {
       title: 'Benchmarks, SPEC CPU2006 & Geometric Mean',
       titleEn: 'Real Workloads, SPECratio & Why Geometric Mean Wins',
       intuition:
-        'المعنى بالبلدي: إزاي تقارن بين عربيتين من غير ما تضحك عليك الإعلانات؟ بتجربهم على **طرق حقيقية متنوعة** مش على مضمار فاضي! في الكمبيوتر، بنقيس أداء الجهاز بمجموعة برامج حقيقية (`Benchmark Suite`) زي **SPEC CPU2006** (12 برنامج أعداد صحيحة `CINT2006` زي `gcc` و `bzip2`، و 17 برنامج `Floating-Point` `CFP2006`).',
+        'الحكم العادل على أي معالج بييجي من قياس وقت تنفيذه على مجموعة برامج حقيقية متنوعة (`Benchmark Suite`) مش أرقام إعلانات. أشهر معيار في الكتاب هو **SPEC CPU2006**: 12 برنامج أعداد صحيحة (`CINT2006` زي `gcc` و `bzip2`) و 17 برنامج `Floating-Point` (`CFP2006`).',
       points: [
-        'أنواع البرامج القياسية من الأفضل للأسوأ: **Real Programs** (برامج حقيقية زي `gcc` — الأصدق)، ثم **Kernels** (حتت صغيرة من برامج)، ثم **Synthetic Benchmarks** (برامج مصطنعة مخصصة للقياس بس — يسهل الغش فيها بالـ `Compiler`!).',
-        'لكل برنامج في `SPEC CPU2006`، بنقسم وقت جهاز مرجعي (`Reference Time`) على وقت جهازنا (`Measured Time`) عشان نطلع **`SPECratio`**. الميزة: **الرقم الأكبر = جهاز أسرع** (عكس الـ `Execution Time`!).',
-        '**ليه `SPEC` بتستخدم المتوسط الهندسي (`Geometric Mean`) مش المتوسط الحسابي (`Arithmetic Mean`)؟** لأن الـ `Geometric Mean` للنسب يضمن إن **الترتيب النسبي بين جهازين ميتغيرش أبدًا مهما غيّرنا الجهاز المرجعي (`Reference Computer`)**! أما الـ `Arithmetic Mean` للنسب فممكن يخلي `A` أسرع من `B` بمرجع معين، و `B` أسرع من `A` بمرجع تاني!',
+        'تدرّج مصداقية الاختبارات من الأقوى للأضعف: **Real Programs** (برامج حقيقية زي `gcc`) ← **Kernels** (أجزاء صغيرة متكررة) ← **Synthetic Benchmarks** (برامج مصطنعة يسهل على الـ `Compiler` تحسينها صناعيًا).',
+        'لكل برنامج بنحسب `SPECratio = T_ref / T_measured` (زمن جهاز مرجعي ثابت ÷ زمن جهازك)، فكل ما الرقم يكبر الجهاز أسرع.',
+        '**مثال سريع ليه `Geometric Mean` يكسب `Arithmetic Mean`**: تخيل جهازين على برنامجين؛ `A` أخذ `(1 s, 100 s)` و `B` أخذ `(10 s, 10 s)`. لو اعتبرت `A` هو المرجع، النسب لـ `B` هي `(0.1, 10)` ← متوسطها الحسابي `5.05` (فـ `B` يكسب). لو عكست المرجع لـ `B`، النسب لـ `A` هي `(10, 0.1)` ← متوسطها الحسابي بردو `5.05` (فـ `A` يكسب — تناقض!). أما بالـ **Geometric Mean**: `√(0.1 × 10) = 1.0` في الحالتين (ترتيب ثابت مهما تغيّر المرجع).',
+      ],
+      keyTerms: [
+        { term: 'Workload / Benchmark', meaning: 'مجموعة برامج حقيقية منتقاة لتمثيل استخدام حقيقي وقياس أداء المعالج بعدالة.' },
+        { term: 'SPECratio', meaning: 'نسبة زمن الجهاز المرجعي إلى زمن الجهاز المقاس (`T_ref / T_measured`) — الأكبر أسرع.' },
+        { term: 'Geometric Mean', meaning: 'الجذر النوني لحاصل ضرب النسب؛ يحافظ على نفس الترتيب بين الأجهزة مهما تغير المرجع.' },
       ],
     },
     {
@@ -97,12 +102,27 @@ export const lessonC106: Lesson = {
       title: 'SPECpower & Energy Proportionality',
       titleEn: 'SPECpower_ssj2008 & Why Idle Servers Still Burn Huge Power',
       intuition:
-        'المعنى بالبلدي: أغلب سيرفرات جوجل وأمازون شغالة بـ `10%–50%` بس من طاقتها (`Utilization`) أغلب اليوم، ونادرًا جدًا ما توصل `100%` (أقل من `1%` من الوقت). بس الصدمة إن السيرفر وهو **قاعد فاضي (`0% Load`)** بيسحب لسه `30%–50%` من أقصى كهربا!',
-      points: [
-        'مثال حقيقي من الكتاب (`Figure 1.19` — Intel Xeon X5650): عند `100% Load` بينتج `865,618 ssj_ops` وبيسحب `258 W`. لكن عند **`0% Load` (خامل تمامًا!)** بينتج `0` عمليات ولسه بيسحب **`80 W`** (`31%` من أقصى قدرة!). وعند `10% Load` بيسحب `121 W` (`47%` من أقصى قدرة!).',
-        'النتيجة الكلية لـ `SPECpower` في المثال: `4,787,166 / 1,922 = 2,490 ssj_ops/watt`.',
-        'عشان كده مهندسين جوجل نادوا بمبدأ **Energy Proportionality (`Energy-Proportional Computing`)**: إن الجهاز اللي شغال بـ `10%` من طاقته يستهلك `10%` بس من كهربته، مش نصها!',
+        'معظم سيرفرات مراكز البيانات شغالة بـ `10%–50%` بس من طاقتها أغلب اليوم ونادرًا ما توصل `100%` (أقل من `1%` من الوقت). المشكلة إن السيرفر وهو خامل (`0% Load`) بيفضل يسحب `30%–50%` من أقصى قدرة كهربائية.',
+      body: [
+        'عشان نقيس كفاءة السيرفرات عبر كل مستويات التحميل مش عند الذروة بس، `SPECpower_ssj2008` بتقيس الأداء والقدرة عند 11 مستوى من `0%` لحد `100%`، ومنها ظهر هدف **Energy Proportionality**: إن استهلاك السيرفر للكهرباء يتناسب طرديًا مع نسبة شغله الفعلية. (في مثال `Figure 1.19` على Intel Xeon X5650، النتيجة الكلية `4,787,166 / 1,922 ≈ 2,490 ssj_ops/watt`).',
       ],
+      keyTerms: [
+        { term: 'Energy Proportionality', meaning: 'هدف تصميمي يجعل السيرفر يستهلك طاقة متناسبة مع نسبة تحميله الفعلية بدل ما يحرق 30%–50% وهو خامل.' },
+        { term: 'Fallacy vs Pitfall', meaning: 'الـ Fallacy اعتقاد خاطئ شائع يبطله مثال مضاد؛ والـ Pitfall فخ تصميمي أو تعميم متسرع سهل الوقوع فيه (P&H ص49).' },
+      ],
+    },
+    {
+      kind: 'table',
+      title: 'Real Server Power Curve: Intel Xeon X5650 (P&H Fig. 1.19)',
+      headers: ['Target Load', 'Throughput (ssj_ops)', 'Average Power (W)', '% of Peak Power'],
+      rows: [
+        ['100% (Peak)', '865,618', '258 W', '100%'],
+        ['50%', '432,592', '186 W', '72%'],
+        ['10%', '86,294', '121 W', '47%'],
+        ['0% (Idle)', '0', '80 W', '31%'],
+      ],
+      ltrColumns: [0, 1, 2, 3],
+      note: 'عند حمل `0%` السيرفر لا ينفّذ أي عمل ولكنه ما زال يستهلك `31%` من قدرته القصوى؛ وعند `10%` يستهلك `47%`.',
     },
     {
       kind: 'table',
@@ -150,10 +170,10 @@ export const lessonC106: Lesson = {
     {
       kind: 'example',
       id: 'c106-examples',
-      title: 'SPEC CPU2006 (Ex 1.11) & MIPS Inversion Paradox (p. 51 & Ex 1.12)',
-      source: 'P&H Ex 1.11 + Check Yourself p. 51 + Ex 1.12',
+      title: 'SPEC CPU2006 (Ex 1.11) & MIPS Inversion Paradox (Check Yourself p. 51)',
+      source: 'P&H Ex 1.11 + §1.10 Check Yourself (p. 51)',
       prompt:
-        '**(Example A — Ex 1.11 AMD Barcelona `bzip2`)**: `IC = 2.389 × 10¹²`, `T = 750 s`, `T_ref = 9650 s`, `Tc = 0.333 ns`.\n(1) Compute the `CPI` and `SPECratio`.\n(2) If `IC` increases by `10%` and `CPI` increases by `5%`, find the new `Execution Time` and new `SPECratio`.\n\n**(Example B — Check Yourself p. 51 MIPS Inversion)**:\n• **Computer A**: `IC = 10 × 10⁹`, `f = 4 GHz`, `CPI = 1.0`.\n• **Computer B**: `IC = 8 × 10⁹`, `f = 4 GHz`, `CPI = 1.1`.\nWhich computer has the higher `MIPS` rating, and which is actually **faster**?',
+        '**(Example A — Ex 1.11 AMD Barcelona `bzip2`)**: `IC = 2.389 × 10¹²`, `T = 750 s`, `T_ref = 9650 s`, `Tc = 0.333 ns`.\n(1) Compute the `CPI` and `SPECratio`.\n(2) If `IC` increases by `10%` and `CPI` increases by `5%`, find the new `Execution Time` and new `SPECratio`.\n\n**(Example B — Check Yourself p. 51 MIPS Inversion)**:\n• **Computer A**: `IC = 10 × 10⁹`, `f = 4 GHz`, `CPI = 1.0`.\n• **Computer B**: `IC = 8 × 10⁹`, `f = 4 GHz`, `CPI = 1.1`.\nWhich computer has the higher `MIPS` rating, and which is actually **faster**? (Note: `MFLOPS` in Ex 1.12 suffers the same pitfalls for floating-point code.)',
       steps: [
         {
           title: '(A-1) Compute CPI & SPECratio for AMD Barcelona',
@@ -162,7 +182,7 @@ export const lessonC106: Lesson = {
         },
         {
           title: '(A-2) Compound Increase: +10% IC and +5% CPI',
-          detail: 'الـ `Execution Time` بيتضرب في `1.10 × 1.05 = 1.155` (يعني زيادة **`15.5%`** مش `15%`!):',
+          detail: 'الـ `Execution Time` بيتضرب في `1.10 × 1.05 = 1.155` (زيادة **`15.5%`** مش `15%`):',
           latex: 'T_{\\text{new}} = 750 \\times 1.10 \\times 1.05 = 866.25\\text{ s}, \\qquad \\text{SPECratio}_{\\text{new}} = \\frac{9650}{866.25} = 11.14',
         },
         {
@@ -176,10 +196,10 @@ export const lessonC106: Lesson = {
           latex: '\\text{MIPS}_A = \\frac{4 \\times 10^9}{1.0 \\times 10^6} = 4000\\text{ MIPS}, \\qquad \\text{MIPS}_B = \\frac{4 \\times 10^9}{1.1 \\times 10^6} = 3636.4\\text{ MIPS}',
         },
       ],
-      final: '(A) `CPI = 0.943`, `SPECratio = 12.87`؛ وبعد التعديل `T_new = 866.25 s` (`+15.5%`) و `SPECratio_new = 11.14`. (B) **Computer A أعلى في `MIPS` (`4000 > 3636`)، لكن Computer B أسرع فعليًا (`2.2 s < 2.5 s`)!**',
-      verify: 'شوف الخلاصة في (B): لو اشتريت Computer A عشان رقم الـ `MIPS` بتاعه أكبر، لبست في جهاز أبطأ بـ `13.6%`! المقياس الوحيد الصادق دايمًا هو **Execution Time**!',
-      shortcut: 'بما إن `1 GHz = 1000 MHz`، فـ `MIPS = (f_GHz × 1000) / CPI`. يعني `4 GHz` مع `CPI = 1` يدّي فورًا `4000 MIPS`!',
-      trap: 'في (A-2) لما يزيد عامل `10%` وعامل تاني `5%`، الزيادة الكلية `1.10 × 1.05 - 1 = 15.5%` مش `10 + 5 = 15%`!',
+      final: '(A) `CPI = 0.943`, `SPECratio = 12.87`؛ وبعد التعديل `T_new = 866.25 s` (`+15.5%`) و `SPECratio_new = 11.14`. (B) **Computer A أعلى في `MIPS` (`4000 > 3636`)، لكن Computer B أسرع فعليًا (`2.2 s < 2.5 s`).**',
+      verify: 'في (B): `B` أسرع من `A` بنسبة `13.6%` (`2.5 / 2.2 = 1.136×`، يعني `A` بياخد وقت أطول بـ `13.6%`) رغم إن `MIPS` بتاع `A` أكبر. المقياس الصادق دايمًا هو **Execution Time**.',
+      shortcut: 'بما إن `1 GHz = 1000 MHz`، فـ `MIPS = (f_GHz × 1000) / CPI`. يعني `4 GHz` مع `CPI = 1` يدّي فورًا `4000 MIPS`.',
+      trap: 'في (A-2) لما يزيد عامل `10%` وعامل تاني `5%`، الزيادة الكلية `1.10 × 1.05 − 1 = 15.5%` مش `10 + 5 = 15%`.',
     },
     {
       kind: 'check',
@@ -204,10 +224,10 @@ export const lessonC106: Lesson = {
       type: 'mcq',
       prompt: 'Why does `SPEC` use the **`Geometric Mean`** rather than the `Arithmetic Mean` to summarize `SPECratio` scores across multiple benchmarks?',
       options: [
+        'It directly yields total execution time across all programs in the suite',
+        'It always produces a larger summary number than the Arithmetic Mean',
         'It guarantees the same relative ranking between any two computers regardless of which Reference Computer is chosen',
-        'It always produces a larger number so processors look faster in advertisements',
-        'The Arithmetic Mean cannot be computed on decimal numbers',
-        'It directly measures server power consumption in Watts',
+        'It weights long-running benchmarks more heavily than short-running ones',
       ],
       answer: 'It guarantees the same relative ranking between any two computers regardless of which Reference Computer is chosen',
       explanation:
@@ -303,10 +323,10 @@ export const lessonC106: Lesson = {
       type: 'mcq',
       prompt: 'Why does Patterson & Hennessy classify the statement "Designing for high performance and designing for energy efficiency are unrelated goals" as a **`Fallacy`**?',
       options: [
+        'Because increasing Clock Rate always decreases dynamic power consumption',
+        'Because static leakage drops to zero whenever a processor runs at 100% load',
+        'Because hardware optimizations only affect CPU cores and never memory or disks',
         'Because Energy = Power × Time, finishing work faster lets the whole system enter low-power sleep earlier (Race-to-Sleep)',
-        'Because increasing Clock Rate always decreases electrical Power',
-        'Because server processors consume zero power while executing instructions',
-        'Because computer performance is measured in Watts rather than seconds',
       ],
       answer: 'Because Energy = Power × Time, finishing work faster lets the whole system enter low-power sleep earlier (Race-to-Sleep)',
       explanation:

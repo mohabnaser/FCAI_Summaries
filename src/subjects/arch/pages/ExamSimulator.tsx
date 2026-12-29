@@ -370,6 +370,10 @@ export default function ExamSimulator() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
+  useEffect(() => {
+    document.title = 'Exam Simulator · CS331 Computer Architecture'
+  }, [])
+
   const allPracticePool = useMemo(() => getAllPracticeQuestions(), [])
   const questionLookup = useMemo(() => {
     const map = new Map<string, Question>()
@@ -908,21 +912,13 @@ export default function ExamSimulator() {
         <section className="hero-banner stack">
           <div className="row between wrap" style={{ gap: 16, alignItems: 'flex-start' }}>
             <div className="stack-sm" style={{ flex: 1, minWidth: 260 }}>
-              <span
-                className="badge"
-                style={{
-                  background: 'rgba(16, 185, 129, 0.2)',
-                  borderColor: 'rgba(52, 211, 153, 0.4)',
-                  color: '#d1fae5',
-                  width: 'fit-content',
-                }}
-              >
+              <span className="badge emerald" style={{ width: 'fit-content' }}>
                 <Timer size={15} aria-hidden /> CS331 · Exam Simulator
               </span>
               <h1>Exam Simulator</h1>
               <p>
                 Supports all 6 question types with instant grading: live MIPS execution testing
-                (including <strong style={{ color: '#fff' }}>ll/sc Contention</strong> retries),
+                (including <strong>ll/sc Contention</strong> retries),
                 Machine Code bit-field builder, numeric mistake diagnosis, and structured Rubrics —
                 with chained parent question context &amp; code pinned automatically!
               </p>

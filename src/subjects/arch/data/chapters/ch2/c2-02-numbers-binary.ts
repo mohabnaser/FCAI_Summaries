@@ -47,7 +47,7 @@ export const lessonC202: Lesson = {
           {
             id: 't',
             label: "Two's Complement",
-            sublabel: 'MSB = −2^(n−1)',
+            sublabel: 'MSB = −2ⁿ⁻¹',
             tone: 'violet',
           },
           {
@@ -79,10 +79,10 @@ export const lessonC202: Lesson = {
       title: 'Binary ↔ Hexadecimal Instant Conversion (4-Bit Rule)',
       titleEn: 'Binary ↔ Hexadecimal Instant Conversion',
       intuition:
-        'تخيل إنك في الامتحان بتكتب `10001100011000100000000000000100` — عينك هتزغلل في ثانية! عشان كده المهندسين بيستخدموا نظام **Hexadecimal (Base 16)**: لأن $16 = 2^4$، فكل **4 bits (Nibble)** بتتحول لرقم **Hex واحد** مباشرة بدون أي قسمة ولا ضرب طويل!',
+        'كتابة 32 بت متواصلين زي `10001100011000100000000000000100` في الامتحان بتزغلل العين وتزوّد فرص الغلط. عشان كده المهندسين بيستخدموا نظام **Hexadecimal (Base 16)**: لأن $16 = 2^4$، كل 4 bits (**Nibble**) بتتحول لرقم Hex واحد مباشرة من غير أي قسمة ولا ضرب طويل.',
       points: [
-        'أي كلمة MIPS طولها **32 bit** = بالضبط **8 أرقام Hex** (مثلاً `0x8C620004`).',
-        'أي ثابت **Immediate** في **I-format** طوله **16 bit** = بالضبط **4 أرقام Hex** (مثلاً `-4` هي `0xFFFC`).',
+        'أي كلمة MIPS طولها 32 bit = بالضبط 8 أرقام Hex (مثلاً `0x8C620004`).',
+        'أي ثابت **Immediate** في I-format طوله 16 bit = بالضبط 4 أرقام Hex (مثلاً `-4` هي `0xFFFC`).',
         'طريقة القراءة السريعة لأي 4 bits: اجمع أوزان الوحايد من أوزان **8 – 4 – 2 – 1** (مثلاً `1100` = `8 + 4 = 12 = C`).',
       ],
     },
@@ -126,7 +126,7 @@ export const lessonC202: Lesson = {
       title: "General Value Formula for n-Bit Two's Complement",
       latex: 'x = -b_{n-1} \\cdot 2^{n-1} + \\sum_{i=0}^{n-2} b_i \\cdot 2^i',
       meaning:
-        'الـ **MSB** (`b_{n-1}`) وزنها سالب، وباقي الـ bits من `0` لـ `n-2` أوزانها موجبة. لو عايز تحوّل بسرعة من Unsigned لـ Signed لرقم سالب: اطرح $2^n$ من قيمته الـ Unsigned!',
+        'الـ **MSB** ($b_{n-1}$) وزنها سالب، وباقي الـ bits من `0` لـ `n-2` أوزانها موجبة. لو عايز تحوّل بسرعة من Unsigned لـ Signed لرقم سالب: اطرح $2^n$ من قيمته الـ Unsigned.',
       variables: [
         { sym: 'b_{n-1}', desc: 'الـ Sign Bit (**MSB**): لو `1` تطرح $2^{n-1}$، لو `0` فالرقم موجب.' },
         { sym: '[-2^{n-1},\\; 2^{n-1}-1]', desc: 'المدى الكامل لأي عدد Signed في **Two’s Complement** طوله `n` bit.' },
@@ -143,6 +143,19 @@ export const lessonC202: Lesson = {
         ['8-bit (Byte)', 'حرف أو بايت واحد (1 Byte)', '0 .. 255', '-128 .. +127'],
         ['16-bit (Halfword)', 'حقل Immediate في I-format (`addi`, `lw`, `beq`)', '0 .. 65,535', '-32,768 .. +32,767'],
         ['32-bit (Word)', 'Register كامل أو `int`', '0 .. 4,294,967,295', '-2,147,483,648 .. +2,147,483,647'],
+      ],
+    },
+
+    {
+      kind: 'table',
+      title: 'Signed Integer Representations Compared (§2.4, p. 79)',
+      headers: ['Representation', 'How Negative Values Work', '4-Bit Range', '-1 (4-bit)', 'Hardware Trade-Off'],
+      ltrColumns: [0, 2, 3],
+      rows: [
+        ['Sign-Magnitude', 'MSB = sign (`0` pos, `1` neg); remaining bits = magnitude', '-7 .. +7', '1001', 'لها صفران (`+0`, `-0`) وتحتاج فحص إشارة قبل الجمع/الطرح'],
+        ["One's Complement", 'اقلب كل الـ bits (Invert all bits)', '-7 .. +7', '1110', 'لها صفران (`0000`, `1111`) وتحتاج end-around carry'],
+        ["Two's Complement", 'MSB وزنه سالب ($-2^{n-1}$)؛ السالب = Invert + 1', '-8 .. +7', '1111', 'صفر واحد فقط ونفس دائرة الجمع لكل العمليات (معيار MIPS)'],
+        ['Biased Notation', 'يُخزَّن `value + Bias` (مثلاً `Bias = 7` في 4-bit)', '-7 .. +8', '0110 (6)', 'المقارنة الـ unsigned تطابق الترتيب العددي (تُستخدم في IEEE 754 exponents)'],
       ],
     },
 
@@ -225,9 +238,22 @@ export const lessonC202: Lesson = {
       intuition:
         'الـ ALU جوه MIPS شغال دايمًا على **32 bit**، بس الثابت **Immediate** جوه تعليمة **I-format** (زي `addi` أو `andi`) طوله **16 bit بس**! فلازم نوسّعه لـ 32 bit قبل ما يدخل الـ ALU. يا ترى نملأ الـ 16 خانة اللي على الشمال بإيه؟',
       points: [
-        '**Sign Extension (تمديد الإشارة):** انسخ **bit 15 (الـ MSB / Sign Bit)** وكررها في الخانات من 16 لـ 31! ده بيحافظ على القيمة السالبة والموجبة في **Two’s Complement** زي ما هي بالظبط (`-4` كـ 16-bit هي `0xFFFC` → تتمدد لـ `0xFFFFFFFC` وتفضل `-4`!).',
-        '**Zero Extension (تمديد بالأصفار):** املأ الخانات من 16 لـ 31 بـ **أصفار (`0`) دايمًا**، حتى لو bit 15 كانت `1`! ليه؟ لأن العمليات المنطقية (`andi`, `ori`, `xori`) بتتعامل مع الـ **Immediate** كـ **Bit Mask** (قناع بتات) مش كرقم سالب.',
+        '**Sign Extension (تمديد الإشارة):** انسخ bit 15 (الـ Sign Bit) وكررها في الخانات من 16 لـ 31. ده بيحافظ على القيمة السالبة والموجبة في Two’s Complement زي ما هي (`-4` كـ 16-bit هي `0xFFFC` → تتمدد لـ `0xFFFFFFFC` وتفضل `-4`).',
+        '**Zero Extension (تمديد بالأصفار):** املأ الخانات من 16 لـ 31 بأصفار (`0`) دايمًا، حتى لو bit 15 كانت `1`. لأن العمليات المنطقية (`andi`, `ori`, `xori`) بتتعامل مع الـ Immediate كـ **Bit Mask** (نمط بتات) مش كرقم سالب.',
       ],
+    },
+
+    {
+      kind: 'table',
+      title: 'Visual Trace: 16-Bit → 32-Bit Sign Extension vs Zero Extension',
+      headers: ['Case (16-Bit imm)', 'Bit 15 (Sign)', 'Extended Upper [31:16]', 'Lower [15:0]', '32-Bit Result (Hex & Meaning)'],
+      ltrColumns: [0, 1, 2, 3, 4],
+      rows: [
+        ['`0xFFFC` (-4) → Sign-Ext', '`1`', '`1111 1111 1111 1111` (copy 1)', '`1111 1111 1111 1100`', '`0xFFFFFFFC` (still `-4`!)'],
+        ['`0xFFFC` → Zero-Ext', '`1`', '`0000 0000 0000 0000` (pad 0)', '`1111 1111 1111 1100`', '`0x0000FFFC` (`+65,532`, upper cleared)'],
+        ['`0x0004` (+4) → Both', '`0`', '`0000 0000 0000 0000`', '`0000 0000 0000 0100`', '`0x00000004` (`+4`, identical!)'],
+      ],
+      note: 'الفرق بين Sign Extension و Zero Extension يظهر فقط لما bit 15 تساوي `1` (يعني أي Immediate يبدأ بـ `8..F` في الـ Hex، زي `0x8000..0xFFFF`).',
     },
 
     {
@@ -273,7 +299,7 @@ export const lessonC202: Lesson = {
     {
       kind: 'concept',
       id: 'c202-overflow',
-      badge: '§2.4 · Ex 2.12–2.13',
+      badge: '§2.4 & Ch 3 §3.2 · Ex 2.12–2.13',
       title: 'Signed Overflow Detection & add vs addu',
       titleEn: 'Overflow Detection & Unsigned Arithmetic',
       intuition:
@@ -346,11 +372,11 @@ export const lessonC202: Lesson = {
         },
         {
           title: 'Step 2: Solve the Inequality for $s1',
-          detail: 'عايزين `128 + $s1 > 2^{31} - 1`:',
+          detail: 'عايزين `128 + $s1 > 2³¹ - 1`:',
           latex: '\\$s1 > (2^{31} - 1) - 128 = 2^{31} - 129 = 2{,}147{,}483{,}519',
         },
       ],
-      final: 'يحدث **Signed Overflow** لأي قيمة `$s1` في المدى: `2,147,483,520 ≤ $s1 ≤ 2,147,483,647` (أي `$s1 > 2^{31} - 129`).',
+      final: 'يحدث **Signed Overflow** لأي قيمة `$s1` في المدى: `2,147,483,520 ≤ $s1 ≤ 2,147,483,647` (أي `$s1 > 2³¹ - 129`).',
     },
 
     {
@@ -392,7 +418,7 @@ export const lessonC202: Lesson = {
       difficulty: 'medium',
       type: 'mcq',
       prompt: "What is the 16-bit two's complement hexadecimal representation of `-6`?",
-      options: ['0xFFFA', '0xFFF6', '0x8006', '0xFFF9'],
+      options: ['0xFFF6', '0x8006', '0xFFF9', '0xFFFA'],
       answer: '0xFFFA',
       explanation:
         'الرقم `+6` = `0x0006` (`...0110`). بالطريقة السريعة من جهة الـ **LSB**: سيب `10` واقلب كل اللي على شمالها → `1111 1111 1111 1010` = **`0xFFFA`**. (ملحوظة: `0x8006` ده Sign-Magnitude غلط، و `0xFFF9` ده One’s Complement نسي يجمع +1).',
@@ -407,8 +433,8 @@ export const lessonC202: Lesson = {
       answer: 'False',
       prompt: 'Adding a positive 32-bit signed integer and a negative 32-bit signed integer can cause signed overflow in MIPS.',
       explanation:
-        '**False!** جمع رقم موجب مع رقم سالب **مستحيل** يعمل **Overflow** أبدًا، لأن الناتج دايمًا محصور بين الرقمين ومستحيل يتعدى حدود الـ 32-bit!',
-      source: '§2.4 (p. 78)',
+        '**False!** جمع رقم موجب مع رقم سالب مستحيل يعمل Overflow أبدًا، لأن الناتج دايمًا محصور بين الرقمين ومستحيل يتعدى حدود الـ 32-bit.',
+      source: 'Ch 3 §3.2 (pp. 180–181) / §2.4',
     },
     {
       id: 'q-c202-4',
@@ -447,15 +473,15 @@ export const lessonC202: Lesson = {
       type: 'mcq',
       prompt: 'Why do C compilers normally generate `addu` and `addiu` instead of `add` and `addi`?',
       options: [
-        'Because C ignores integer overflow, and `addu`/`addiu` do not raise a hardware overflow exception',
         'Because `addu` and `addiu` execute in half as many clock cycles as `add` and `addi`',
         'Because `addiu` zero-extends its immediate whereas `addi` sign-extends it',
+        'Because C ignores integer overflow, and `addu`/`addiu` do not raise a hardware overflow exception',
         "Because `add` cannot add negative numbers in two's complement",
       ],
       answer: 'Because C ignores integer overflow, and `addu`/`addiu` do not raise a hardware overflow exception',
       explanation:
-        'لغة C لا تُصدر استثناءً عند حدوث integer **Overflow**، فالـ **Compiler** يستخدم `addu`/`addiu`/`subu` لأنها تنفذ نفس عملية الـ ALU تمامًا لكن بدون رفع Hardware Overflow Exception. (وانتبه: `addiu` لسه بتعمل **Sign Extension**!).',
-      source: '§2.4 (p. 79)',
+        'لغة C لا تُصدر استثناءً عند حدوث integer Overflow، فالـ Compiler يستخدم `addu`/`addiu`/`subu` لأنها تنفذ نفس عملية الـ ALU تمامًا لكن بدون رفع Hardware Overflow Exception. (وانتبه: `addiu` لسه بتعمل Sign Extension!).',
+      source: 'Ch 3 §3.2 (pp. 180–181) / §2.4',
     },
     {
       id: 'q-c202-7',

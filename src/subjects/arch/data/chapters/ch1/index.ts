@@ -12,7 +12,7 @@ export const chapter1: Chapter = {
   titleEn: 'Computer Abstractions and Technology',
   subtitle: 'From the 5 Classic Components & 8 Great Ideas to the Iron Law, Power Wall, Amdahl’s Law, and SPEC Benchmarks',
   description:
-    'الفصل الأول بيأسّسك هندسيًا ورياضيًا لكل مسائل الأداء (`Performance`) والتكلفة (`Cost`) والطاقة (`Power` & `Energy`) في CS331 — ومغطّي بالكامل أسئلة الميدترم والفاينل (`Midterm Nov 2026 Q4`, `Final 2017 Q3`, `Final 2013 Q1–Q3`, و `Final 2009 Q1`) مع تمارين Patterson & Hennessy 5th Ed (`§1.1–§1.11`, `§1.13`).',
+    'الفصل الأول بيأسّسك هندسيًا ورياضيًا لكل مسائل الأداء (`Performance`) والتكلفة (`Cost`) والطاقة (`Power` & `Energy`) في CS331 — ومغطّي بالكامل أسئلة الميدترم والفاينل (`Midterm Nov 2026 Q4`, `Final 2017 Q3`, `Final 2013 Q1–Q3`, و `Final 2009 Q1 & Q6`) مع تمارين Patterson & Hennessy 5th Ed (`§1.1–§1.11`, `§1.13`).',
   scopeNote:
     'كل أقسام `Chapter 1` (`§1.1–§1.11` وتمارين `§1.13`) داخلة بالكامل في منهج CS331؛ القسم التاريخي `§1.12` للقراءة الإثرائية فقط.',
   mindMap: {
@@ -42,7 +42,7 @@ export const chapter1: Chapter = {
       {
         id: 'ch1-mm-power',
         label: '4. Power Wall & Multicore',
-        sublabel: 'P = ½CV²f · Static/Leakage · Overhead',
+        sublabel: 'P ∝ ½CV²f · Static/Leakage · Overhead',
         tone: 'amber',
       },
       {

@@ -35,10 +35,10 @@ export const lessonC407: Lesson = {
   ],
   examBadges: [
     'Final 2017 Q1',
-    'Final 2009 Q3 & Q4',
+    'Final 2009 Q2, Q3 & Q4',
     'Final 2011 Q4, Q6 & Q7',
-    'Final 2016 Q1',
-    'P&H Ex 4.7, 4.8, 4.12 & 4.13',
+    'Final 2014 Q4 · Final 2016 Q1',
+    'P&H 5e Ex 4.4, 4.8, 4.9 & 4e Ex 4.12',
   ],
   anchors: [
     { id: 'c407-goals', label: 'Playbook Goals' },
@@ -113,11 +113,22 @@ export const lessonC407: Lesson = {
       title: 'Pattern 1: Datapath Block Critique (Why Is It Here?)',
       titleEn: 'Pattern 1: Datapath Block Critique (Why Is It Here?)',
       intuition:
-        'فكر في معالج Single-Cycle زي ورشة فيها مكنة واحدة لكل مهمة في نفس اللحظة. **مفيش وحدة هاردوير تقدر تشتغل مرتين** في نفس الدورة الواحدة.',
+        'في معالج Single-Cycle كل تعليمة بتخلص في **دورة ساعة واحدة**، وده يفرض قاعدة هاردوير حاسمة: **مفيش وحدة هاردوير تقدر تشتغل مرتين** في نفس الدورة — فأي حاجة محتاجة تتعمل مرتين لازم نكرر الهاردوير بتاعها.',
       points: [
         '**فصل الذاكرة** بين Instruction Memory و Data Memory بيمنع التصادم لما تعليمة `lw` تقرأ تعليمة وبيانات سوا.',
-        '**وحدات الجمع الثلاثة** لازمة عشان تعليمة `beq` بتحسب عنوان التتابع وعنوان الفرع والمقارنة في نفس الدورة.',
-        'وحدة Shift-Left-2 بتضرب في أربعة بأسلاك بس لتوسيع مدى الفرع بينما **دمج اتنين PC Mux** في واحد بيوفر تأخير.',
+        '**وحدات الجمع الـ 3** لازمة عشان تعليمة `beq` بتحسب `PC + 4` وعنوان الفرع والمقارنة بالتوازي في نفس الدورة.',
+        'وحدة Shift-Left-2 بتضرب في `4` بأسلاك بس لتوسيع مدى الفرع `4×`، بينما **دمج اتنين 2:1 PC Mux** في `3:1 Mux` واحد بيوفر تأخير Mux.',
+      ],
+    },
+    {
+      kind: 'callout',
+      tone: 'exam',
+      title: 'Classic Theory Exam: Final 2009 Q2 — Why Single-Cycle Is Weak (3 Reasons)',
+      body: 'في **Final 2009 Q2** سأل د. شوقي عن نقاط ضعف معالج Single-Cycle — الإجابة الكاملة في 3 نقط:',
+      items: [
+        '**1. Clock Period محكوم بأبطأ تعليمة (`lw`)**: حتى التعليمات السريعة (زي `add` أو `beq`) مضطرة تستنى زمن `lw` الكامل، وده يكسر مبدأ **Make the common case fast**.',
+        '**2. استحالة إعادة استخدام الوحدات (No Unit Sharing)**: لأن كل حاجة بتحصل في دورة واحدة، المعالج مضطر يكرر الموارد (ذاكرتين منفصلتين + 3 Adders) فالتكلفة والمساحة بتزيد.',
+        '**3. انخفاض الكفاءة الإنتاجية (Low Throughput)**: المعالج يبدأ تعليمة واحدة فقط كل دورة طويلة (`800 ps`) بدل تداخل 5 تعليمات كل دورة قصيرة (`200 ps`) في الـ Pipeline.',
       ],
     },
     {
@@ -181,7 +192,7 @@ export const lessonC407: Lesson = {
       title: 'Pattern 2: Per-Class Latency & Critical Path',
       titleEn: 'Pattern 2: Per-Class Latency & Critical Path',
       intuition:
-        'قافلة عربيات ماشية بسرعة واحدة لازم تلتزم بسرعة أبطأ عربية فيها. في معالج Single-Cycle **أطول مسار لتعليمة `lw` بيحدد زمن الدورة** للكل.',
+        'في معالج Single-Cycle، زمن الساعة ثابت لكل التعليمات، فلازم نضبطه على أطول مسار (**Critical Path**)، وده دايمًا مسار `lw` لأنها الوحيدة اللي بتمر على كل المراحل الـ 5.',
       points: [
         'البلوكات اللي ورا بعض في نفس المسار **بنجمع أزمنتها** بالترتيب من خروج PC لحد وصول البيانات.',
         'المسارات المتوازية اللي بتتقابل عند Mux أو Adder **بناخد الأكبر فيهم** ومبنجمعهمش أبدا.',
@@ -192,7 +203,7 @@ export const lessonC407: Lesson = {
       kind: 'callout',
       tone: 'rule',
       title: 'Exam Recipe: Critical Path Latency',
-      body: 'طبق الخطوات دي في أي مسألة حساب أزمنة بلوكات زي P&H Ex 4.7.',
+      body: 'طبق الخطوات دي في أي مسألة حساب أزمنة بلوكات زي P&H 5e Ex 4.4 (4e Ex 4.7).',
       items: [
         'امشي مع مسار التعليمة على الرسمة السوداء من Instruction Memory وحدد كل بلوك شغال لحد النهاية.',
         'حدد أي مسارين شغالين **بالتوازي** زي قراءة السجلات مع Sign-Extend أو حساب Target مع مقارنة ALU.',
@@ -203,7 +214,7 @@ export const lessonC407: Lesson = {
     {
       kind: 'example',
       id: 'c407-ex-ex47',
-      source: 'P&H Ex 4.7',
+      source: 'P&H 5e Ex 4.4 (4e Ex 4.7)',
       title: 'Worked Mini-Example: Critical Path of beq vs. lw',
       prompt:
         'Assume single-cycle black-datapath latencies: I-Mem = 200 ps, Add = 70 ps, Mux = 20 ps, ALU = 90 ps, Regs = 90 ps, D-Mem = 250 ps, Sign-Extend = 15 ps, Shift-Left-2 = 10 ps. Find the latency of beq and the single-cycle clock period (set by lw).',
@@ -301,6 +312,12 @@ export const lessonC407: Lesson = {
           'Sum = 1250 ps',
           'New max = MEM (300 ps)',
           '1250 / 300 = 4.17× (MEM limits)',
+        ],
+        [
+          'Final 2014 Q4(a/b): 4000 ps vs. 1800 ps stage',
+          'Single-Cycle = 4000 ps / instr',
+          'Pipelined stage = 1800 ps (1000 instr → 1004 × 1800 ps)',
+          '4000 / 1800 = 2.22× steady speedup',
         ],
       ],
       note: 'في أي مسألة مقارنة بين Single-Cycle و Pipelined حول الدورات لـ `ps` الأول عشان زمن الدورة مختلف.',
@@ -404,7 +421,7 @@ export const lessonC407: Lesson = {
       kind: 'callout',
       tone: 'rule',
       title: 'Exam Recipe: Pipeline Diagram & Cycle Count',
-      body: 'امشي على الخطوات دي في مسائل رسم الجدول وحساب الدورات زي Final 2009 Q4 و Final 2011 Q6 و P&H Ex 4.12.',
+      body: 'امشي على الخطوات دي في مسائل رسم الجدول وحساب الدورات زي Final 2009 Q4 و Final 2011 Q6 و P&H 4e Ex 4.12 / 5e Ex 4.9.',
       items: [
         'اكتب في أول سطر فروض المسألة: Split-Cycle Register File وحالة Forwarding ومكان حسم الفرع.',
         'علم على كل سجل بيتكتب وكل سجل بيتقرأ وحدد المسافة بين كل منتج ومستهلك.',
@@ -436,59 +453,52 @@ export const lessonC407: Lesson = {
     {
       kind: 'example',
       id: 'c407-ex-2009q4',
-      source: 'Final 2009 Q4',
-      title: 'Worked Mini-Example: Cycle Count Without vs. With Hardware Solutions',
+      source: 'Midterm 2 Synthesis Drill (Load-Use + Chained RAW + Dual Forwarding)',
+      title: 'Worked Mini-Example: 5-Instruction Dependency Chain — No Forwarding vs. Full Forwarding',
       prompt:
-        'Trace the 5-instruction sequence below assuming the branch is Not Taken and a Split-Cycle Register File. Compare (a) no hazard solutions (MEM-resolved beq) vs. (b) hardware Forwarding + Hazard Detection Unit + Predict-Not-Taken, and compute the speedup.',
-      code: `lw    $3, 10($4)
-beq   $3, $5, loop
-sw    $9, 0($7)
-addiu $9, $5, 9
-loop: slt $1, $3, $5`,
+        'Trace the 5-instruction MIPS sequence below assuming a Split-Cycle Register File. Compare total clock cycles (a) WITHOUT forwarding vs. (b) WITH full hardware forwarding + Hazard Detection Unit, and compute the speedup.',
+      code: `lw   $t0, 0($s0)
+sub  $t1, $t0, $s1
+add  $t2, $t1, $s2
+or   $t3, $t1, $t2
+sw   $t3, 4($s0)`,
       language: 'mips',
       steps: [
         {
-          title: 'Without Hazard Solutions (14 Cycles: 2 Data + 3 Control Stalls)',
+          title: 'Without Forwarding: 4 Back-to-Back Distance-1 RAW Chains (17 Cycles)',
           detail:
-            'تعليمة `beq` بتستنى دورتين لحد ما `lw` تكتب `$3` في WB. بعدها `sw` بتستنى تلات دورات لحد حسم الفرع في MEM أما `addiu` فعلاقتها WAR من غير توقف.',
-          pipeline: {
-            cycles: 14,
-            highlightCycles: [3, 4, 5, 6, 7],
-            rows: [
-              { instr: 'lw $3, 10($4)', cells: ['IF', 'ID', 'EX', 'MEM', 'WB', '', '', '', '', '', '', '', '', ''], note: 'WB $3 in CC5' },
-              { instr: 'beq $3, $5, loop', cells: ['', 'IF', 'stall', 'stall', 'ID', 'EX', 'MEM', 'WB', '', '', '', '', '', ''], note: '+2 data stalls' },
-              { instr: 'sw $9, 0($7)', cells: ['', '', '', '', 'stall', 'stall', 'stall', 'IF', 'ID', 'EX', 'MEM', 'WB', '', ''], note: '+3 ctrl stalls' },
-              { instr: 'addiu $9, $5, 9', cells: ['', '', '', '', '', '', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB', ''], note: 'WAR (0 stalls)' },
-              { instr: 'slt $1, $3, $5', cells: ['', '', '', '', '', '', '', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB'], note: 'Done CC14' },
-            ],
-          },
-          latex: '\\text{Cycles}_{\\text{no-opt}} = (5 + 5 - 1) + 2_{\\text{data}} + 3_{\\text{ctrl}} = 14\\text{ cycles}',
+            'كل تعليمة بتقرأ النتيجة اللي حسبتها التعليمة اللي قبلها مباشرة (`$t0`, `$t1`, `$t2`, `$t3` — مسافة 1)، ومع Split-Cycle Register File كل مسافة 1 من غير Forwarding بتعمل `2 stalls` ← إذن `4 × 2 = 8 stalls`.',
+          latex: '\\text{Cycles}_{\\text{no-fwd}} = (5 + 5 - 1) + (2 + 2 + 2 + 2) = 9 + 8 = 17\\text{ cycles}',
         },
         {
-          title: 'With Hardware Forwarding + Predict-Not-Taken (10 Cycles → 1.40× Speedup)',
+          title: 'With Full Forwarding + Hazard Detection Unit (10 Cycles → 1.70× Speedup)',
           detail:
-            'توقف Load-Use بيقل لدورة واحدة مع تمرير `$3` من `MEM/WB` لـ EX وكمان Predict-Not-Taken بيشيل توقفات الفرع بالكامل.',
+            'مسار الـ Forwarding يلغي كل توقفات ALU-to-ALU (`sub → add`, `add → or`, `or → sw`) ويبقّي فقط `1-cycle` Load-Use stall بين `lw` و `sub` في `CC4`. لاحظ إن `or` تستلم **Dual Forwarding** في `CC7` (`$t1` من `MEM/WB` عبر `ForwardA = 01` و `$t2` من `EX/MEM` عبر `ForwardB = 10`)!',
           pipeline: {
             cycles: 10,
-            highlightCycles: [4],
+            highlightCycles: [4, 7],
             rows: [
-              { instr: 'lw $3, 10($4)', cells: ['IF', 'ID', 'EX', 'MEM', 'WB', '', '', '', '', ''], note: 'MEM CC4' },
-              { instr: 'beq $3, $5, loop', cells: ['', 'IF', 'ID', 'stall', 'EX', 'MEM', 'WB', '', '', ''], note: '1 load-use stall' },
-              { instr: 'sw $9, 0($7)', cells: ['', '', 'IF', 'stall', 'ID', 'EX', 'MEM', 'WB', '', ''], note: 'Predict-NT (0 ctrl)' },
-              { instr: 'addiu $9, $5, 9', cells: ['', '', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB', ''], note: 'WAR (0 stalls)' },
-              { instr: 'slt $1, $3, $5', cells: ['', '', '', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB'], note: 'Done CC10' },
+              { instr: 'lw  $t0, 0($s0)', cells: ['IF', 'ID', 'EX', 'MEM', 'WB', '', '', '', '', ''], note: 'MEM end CC4' },
+              { instr: 'sub $t1, $t0, $s1', cells: ['', 'IF', 'ID', 'stall', 'EX', 'MEM', 'WB', '', '', ''], note: '1 Load-Use + FwdA=01' },
+              { instr: 'add $t2, $t1, $s2', cells: ['', '', 'IF', 'stall', 'ID', 'EX', 'MEM', 'WB', '', ''], note: 'FwdA=10 ($t1)' },
+              { instr: 'or  $t3, $t1, $t2', cells: ['', '', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB', ''], note: 'Dual: A=01, B=10' },
+              { instr: 'sw  $t3, 4($s0)', cells: ['', '', '', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB'], note: 'FwdB=10 ($t3), CC10' },
             ],
             forwards: [
-              { fromRow: 0, fromCycle: 4, toRow: 1, toCycle: 5, label: '$3 (01)' },
+              { fromRow: 0, fromCycle: 4, toRow: 1, toCycle: 5, label: '$t0 (01)' },
+              { fromRow: 1, fromCycle: 5, toRow: 2, toCycle: 6, label: '$t1 (10)' },
+              { fromRow: 1, fromCycle: 6, toRow: 3, toCycle: 7, label: '$t1 (01)' },
+              { fromRow: 2, fromCycle: 6, toRow: 3, toCycle: 7, label: '$t2 (10)' },
+              { fromRow: 3, fromCycle: 7, toRow: 4, toCycle: 8, label: '$t3 (10)' },
             ],
           },
-          latex: '\\text{Cycles}_{\\text{HW}} = 9 + 1_{\\text{load-use}} = 10\\text{ cycles}, \\qquad S_{\\text{HW}} = \\frac{14}{10} = 1.40\\times',
+          latex: '\\text{Cycles}_{\\text{fwd}} = 9 + 1_{\\text{load-use}} = 10\\text{ cycles}, \\qquad S = \\frac{17}{10} = 1.70\\times',
         },
       ],
       final:
-        'من غير حلول الكود بياخد `14 cycles` ومع حلول الهاردوير بينزل لـ `10 cycles` بتسريع `1.40×` في مسار Not Taken.',
-      verify: 'اتأكد إن المسار المثالي لخمس تعليمات هو تسع دورات فمع توقف واحد للـ Load-Use الناتج بيبقى عشر دورات بالظبط.',
-      trap: 'متحطش توقف بين `sw` و `addiu` على `$9` عشان العلاقة بينهم WAR مش RAW.',
+        'من غير Forwarding الكود ياخد `17 cycles` (8 stalls)، ومع Full Forwarding ينزل لـ `10 cycles` (1 Load-Use stall فقط) بتسريع `1.70×`.',
+      verify: 'مع `N = 5` تعليمات في `5` مراحل: الأساس المثالي `5 + 5 - 1 = 9 cycles`، نجمع `1` للـ Load-Use ← `10 cycles` بالضبط.',
+      trap: 'في `or $t3, $t1, $t2` لا تنسَ إن التعليمة بتاخد تمريرين في نفس الدورة `CC7`: `$t1` من `MEM/WB` (مسافة 2) و `$t2` من `EX/MEM` (مسافة 1)!',
     },
 
     /* ==================== PATTERN 6: LOAD-USE & CODE SCHEDULING ==================== */
@@ -521,46 +531,43 @@ loop: slt $1, $3, $5`,
     {
       kind: 'pipeline',
       id: 'c407-pipe-sched',
-      title: 'Worked Mini-Example: Scheduled Code for a = b + e; c = b + f (13 → 11 Cycles)',
+      title: 'Worked Mini-Example: Picking the SAFE Independent Instruction to Hoist (10 → 9 Cycles)',
       spec: {
-        cycles: 11,
-        highlightCycles: [3],
+        cycles: 9,
+        highlightCycles: [2],
         rows: [
-          { instr: 'lw  $t1, 0($t0)', cells: ['IF', 'ID', 'EX', 'MEM', 'WB', '', '', '', '', '', ''], note: 'load b' },
-          { instr: 'lw  $t2, 4($t0)', cells: ['', 'IF', 'ID', 'EX', 'MEM', 'WB', '', '', '', '', ''], note: 'load e' },
-          { instr: 'lw  $t4, 8($t0)', cells: ['', '', 'IF', 'ID', 'EX', 'MEM', 'WB', '', '', '', ''], note: 'HOISTED load f' },
-          { instr: 'add $t3, $t1, $t2', cells: ['', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB', '', '', ''], note: '0 stalls' },
-          { instr: 'sw  $t3, 12($t0)', cells: ['', '', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB', '', ''], note: 'store a' },
-          { instr: 'add $t5, $t1, $t4', cells: ['', '', '', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB', ''], note: '0 stalls' },
-          { instr: 'sw  $t5, 16($t0)', cells: ['', '', '', '', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB'], note: 'Done CC11' },
+          { instr: 'lw   $t0, 0($s0)', cells: ['IF', 'ID', 'EX', 'MEM', 'WB', '', '', '', ''], note: 'Loads $t0' },
+          { instr: 'sub  $s2, $s2, $s3', cells: ['', 'IF', 'ID', 'EX', 'MEM', 'WB', '', '', ''], note: 'HOISTED (safe!)' },
+          { instr: 'add  $t1, $t0, $s1', cells: ['', '', 'IF', 'ID', 'EX', 'MEM', 'WB', '', ''], note: '0 stalls ($t0 01)' },
+          { instr: 'sw   $t1, 0($s0)', cells: ['', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB', ''], note: 'Uses old $s0!' },
+          { instr: 'addi $s0, $s0, 4', cells: ['', '', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB'], note: 'Must stay after sw' },
         ],
         forwards: [
-          { fromRow: 1, fromCycle: 5, toRow: 3, toCycle: 6, label: '$t2 (01)' },
-          { fromRow: 3, fromCycle: 6, toRow: 4, toCycle: 7, label: '$t3 (10)' },
-          { fromRow: 5, fromCycle: 8, toRow: 6, toCycle: 9, label: '$t5 (10)' },
+          { fromRow: 0, fromCycle: 4, toRow: 2, toCycle: 5, label: '$t0 (01)' },
+          { fromRow: 2, fromCycle: 5, toRow: 3, toCycle: 6, label: '$t1 (10)' },
         ],
       },
       caption:
-        'نقل تعليمة `lw $t4, 8($t0)` للسطر التالت فصل كل Load عن مستهلكه وشال دورتين التوقف. فنزل الزمن من `13 cycles` لـ `11 cycles` بتسريع `1.18×` في المجموع.',
+        'الترتيب الأصلي كان `lw → add → sw → addi $s0 → sub $s2` (`10 cycles` بسبب Load-Use). نقل `sub $s2, $s2, $s3` بعد `lw` آمن تمامًا ويشيل التوقف (`9 cycles`)، بينما نقل `addi $s0, $s0, 4` قبل `sw $t1, 0($s0)` ممنوع لأنه يكسر WAR على `$s0` ويغيّر عنوان التخزين!',
     },
     {
       kind: 'table',
-      title: 'Before vs. After Scheduling for a = b + e; c = b + f',
-      headers: ['Version', 'Instruction Order', 'Load-Use Stalls & Total Cycles'],
-      ltrColumns: [1, 2],
+      title: 'Safety Check: Which Instruction Can Safely Fill the Load-Use Slot?',
+      headers: ['Candidate Instruction', 'Safe to Move After lw $t0, 0($s0)?', 'Reason & Resulting Cycles'],
+      ltrColumns: [0, 1],
       rows: [
         [
-          'Original (Unscheduled)',
-          'lw $t1 · lw $t2 · add $t3 · sw $t3 · lw $t4 · add $t5 · sw $t5',
-          '2 stalls ($t2, $t4) → 7 + 4 + 2 = 13 cycles',
+          '`addi $s0, $s0, 4`',
+          'NO — Illegal (WAR Violation)',
+          'يعدّل `$s0` قبل `sw $t1, 0($s0)` فيخزّن في عنوان غلط (`4($s0)` بدل `0($s0)`)!',
         ],
         [
-          'Scheduled (Hoist lw $t4)',
-          'lw $t1 · lw $t2 · lw $t4 · add $t3 · sw $t3 · add $t5 · sw $t5',
-          '0 stalls → 7 + 4 + 0 = 11 cycles (1.18× speedup)',
+          '`sub $s2, $s2, $s3`',
+          'YES — Completely Independent',
+          'لا يقرأ `$t0`/`$t1` ولا يكتب في `$s0`/`$s1` ← يشيل الـ stall (`10 → 9 cycles`, تسريع `1.11×`).',
         ],
       ],
-      note: 'النقل فوق `sw $t3, 12($t0)` آمن عشان العنوان `8($t0)` مختلف عن `12($t0)` فمفيش Memory Aliasing.',
+      note: 'دي بالضبط الخدعة اللي بتيجي في الامتحان: دايمًا افحص هل التعليمة اللي هتنقلها بتكسر **WAR** مع تعليمة عدّتها!',
     },
     {
       kind: 'check',
@@ -579,7 +586,7 @@ loop: slt $1, $3, $5`,
       title: 'Pattern 7: Forwarding Unit & Hazard Detection Unit Conditions',
       titleEn: 'Pattern 7: Forwarding Unit & Hazard Detection Unit Conditions',
       intuition:
-        'وحدة Forwarding Unit شغالة كحكم بيختار **أحدث نسخة صح** من السجل قبل دخول الـ ALU. أما Hazard Detection Unit فبتقف في ID عشان توقف القطار دورة قبل فوات الأوان.',
+        'وحدة Forwarding Unit في `EX` بتختار **أحدث نسخة صح** من السجل قبل دخول الـ ALU، بينما Hazard Detection Unit في `ID` بتكشف الـ Load-Use بدري وتوقف الجلب `1 cycle` قبل ما البيانات الغلط توصل لـ `EX`.',
       points: [
         'كل شرط في Forwarding Unit بيتأكد من `RegWrite` وإن **`RegisterRd != 0`** عشان نحمي السجل `$zero` الثابت.',
         'في Double Data Hazard بيكسب **`EX/MEM` بقيمة 10** دايما على `MEM/WB` بقيمة 01 عشان شايل القيمة الأحدث.',
@@ -799,9 +806,9 @@ and $4, $2, $5`,
       prompt:
         'Which register field does the §4.7 Hazard Detection Unit compare against `IF/ID.RegisterRs` and `IF/ID.RegisterRt` to detect a Load-Use hazard?',
       options: [
-        'ID/EX.RegisterRt (because lw is I-format and writes to rt)',
         'ID/EX.RegisterRd (because all register writes use rd)',
         'EX/MEM.RegisterRd (checked one cycle later in MEM)',
+        'ID/EX.RegisterRt (because lw is I-format and writes to rt)',
         'MEM/WB.RegisterRt (checked during write-back)',
       ],
       answer: 'ID/EX.RegisterRt (because lw is I-format and writes to rt)',
@@ -817,14 +824,14 @@ and $4, $2, $5`,
       prompt:
         'On an in-order 5-stage MIPS pipeline with separate Instruction and Data Memories, a split-cycle Register File, and full forwarding, which sequence still requires a stall?',
       options: [
-        'lw $t0, 0($s0) followed immediately by sub $t1, $t0, $s1',
         'add $t0, $s0, $s1 followed immediately by sub $t1, $t0, $s2',
         'sw $t0, 0($s0) followed immediately by addi $t0, $t0, 4',
         'add $t0, $s0, $s1 followed 3 instructions later by or $t2, $t0, $s3',
+        'lw $t0, 0($s0) followed immediately by sub $t1, $t0, $s1',
       ],
       answer: 'lw $t0, 0($s0) followed immediately by sub $t1, $t0, $s1',
       explanation:
-        'الزوج الأول هو Load-Use المباشر فبيحتاج دورة توقف واحدة. أما تتابع `add` وبعده `sub` فبيتحل بالـ Forwarding وعلاقة التخزين وبعدها `addi` هي WAR مبتوقفش التنفيذ.',
+        'الاختيار الأخير هو Load-Use المباشر فبيحتاج `1 stall cycle`. أما تتابع `add` وبعده `sub` فبيتحل بالـ Forwarding وعلاقة `sw` وبعدها `addi` هي WAR مبتوقفش التنفيذ.',
       source: 'P&H §4.5 & §4.7',
     },
     {
@@ -886,7 +893,7 @@ sw  $t2, 4($s0)`,
         {
           value: 8,
           tolerance: 0,
-          message: 'تمان دورات بتفترض صفر توقف ونسيت دورة التوقف الإجبارية لحالة Load-Use بين `lw` و `add` المباشرة.',
+          message: '`8 cycles` بتفترض `0 stalls` ونسيت الـ `1 stall cycle` الإجباري لحالة Load-Use بين `lw` و `add`.',
         },
         {
           value: 10,
@@ -896,11 +903,11 @@ sw  $t2, 4($s0)`,
         {
           value: 11,
           tolerance: 0,
-          message: 'مع Full Forwarding بتحتاج حالة Load-Use توقف واحد بس مش توقفين فتبقى النتيجة تسع دورات.',
+          message: 'مع Full Forwarding بتحتاج حالة Load-Use توقف واحد بس مش توقفين فتبقى النتيجة `9 cycles`.',
         },
       ],
       explanation:
-        'فيه توقف Load-Use واحد بس بين `lw` و `add` على `$t0` وباقي التبعيات بتتحل بالتمرير المباشر. يبقى الإجمالي تمان دورات مثالية زائد توقف واحد يعني `9 cycles` بالظبط.',
+        'فيه `1` Load-Use stall بس بين `lw` و `add` على `$t0` وباقي التبعيات بتتحل بالـ Forwarding المباشر. يبقى الإجمالي `8` دورات مثالية + `1` stall = `9 cycles` بالضبط.',
       steps: [
         {
           title: 'Identify Stalls Under Full Hardware Forwarding',
@@ -909,7 +916,7 @@ sw  $t2, 4($s0)`,
         },
         {
           title: 'Compute Total Execution Cycles',
-          detail: 'بنجمع الدورات المثالية لأربع تعليمات في خمس مراحل مع دورة التوقف الواحدة.',
+          detail: 'بنجمع الدورات المثالية لـ `4` تعليمات في `5` مراحل مع دورة التوقف الواحدة.',
           latex: '\\text{Total Cycles} = (5 + 4 - 1) + 1 = 8 + 1 = 9\\text{ cycles}',
         },
       ],

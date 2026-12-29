@@ -13,7 +13,7 @@ export const lessonC105: Lesson = {
   topic: 'ch1-amdahl',
   sections: [
     { section: '§1.10 Fallacies and Pitfalls (Amdahl’s Law)', pages: '49–50', note: 'Diminishing returns & impossibility proof' },
-    { section: '§1.13 Exercises', pages: '58–59', note: 'Ex 1.13 & Ex 1.14 (Backwards Amdahl)' },
+    { section: '§1.13 Exercises', pages: '58–59', note: 'Ex 1.13 (Backwards Amdahl & Impossibility)' },
   ],
   examBadges: ['Final 2009 Q1', 'Final 2013 Q1 & Q2', 'P&H Ex 1.13'],
   anchors: [
@@ -69,11 +69,17 @@ export const lessonC105: Lesson = {
       title: "Amdahl's Law: Quantitative Diminishing Returns",
       titleEn: 'The Quantitative Law of Diminishing Returns',
       intuition:
-        'المعنى بالبلدي: تخيل مشوارك للجامعة بياخد `100 دقيقة`: `60 دقيقة` مشي وزحمة متقدرش تغيرها (`Unenhanced Fraction`)، و `40 دقيقة` على الطريق السريع. حتى لو ركبت صاروخ يطير الطريق السريع في صفر ثانية، مشوارك عمره ما هيقل عن `60 دقيقة`! يعني أقصى `Speedup` ممكن في حياتك `100 / 60 = 1.667×` وبس!',
+        'تخيل مشوارك للجامعة بياخد `100 دقيقة`: `60 دقيقة` مشي وزحمة ثابتة (`Unenhanced Fraction`)، و `40 دقيقة` على الطريق السريع (`Enhanced Fraction`). حتى لو قطعت الطريق السريع في صفر ثانية، مشوارك عمره ما يقل عن `60 دقيقة` — يعني أقصى `Speedup` ممكن هو `100 / 60 = 1.667×` وبس.',
       points: [
-        '`Amdahl\'s Law` (قانون أمدال) هو الوجه التاني لفكرة `Make the Common Case Fast`: أقصى `Speedup` تقدر توصلّه مقيد بالجزء اللي **متأثرش** بالتحسين (`Unenhanced Fraction = 1 - f`).',
-        'لو حسّنت جزء نادر بيمثّل `10%` بس، مهما صرفت عليه ملايين، الـ `90%` (`Unenhanced Fraction`) الباقيين قاعدين مكانهم ومش هتزيد سرعتك أكتر من `1 / 0.90 = 1.11×`!',
-        'العبرة الهندسية لـ `Final 2013 Q1`: **زيادة النسبة المتوازية `f` في السوفتوير بتفرق أكتر بكتير من مضاعفة عدد المعالجات `s` في الهاردوير!**',
+        '`Amdahl\'s Law` هو الوجه الكمي لمبدأ `Make the Common Case Fast`: أقصى تسريع تقدر توصلّه مقيد بالجزء اللي **متأثرش** بالتحسين (`Unenhanced Fraction = 1 − f`).',
+        'لو حسّنت جزء نادر بيمثّل `10%` بس من وقت التنفيذ، مهما سرّعته فالـ `90%` الباقيين قاعدين مكانهم وأقصى تسريع هو `1 / 0.90 = 1.11×`.',
+        'الدرس العملي في `Final 2013 Q1`: رفع النسبة المتوازية `f` في الكود بيفرق أكتر بكتير من مضاعفة عدد المعالجات `s` في الهاردوير.',
+      ],
+      keyTerms: [
+        { term: 'Enhanced Fraction (f)', meaning: 'نسبة وقت التنفيذ الأصلي اللي التحسين أو التوازي بيؤثر عليه (بين 0 و 1).' },
+        { term: 'Unenhanced Fraction (1 − f)', meaning: 'النسبة المتسلسلة أو غير المتأثرة بالتحسين — وهي اللي بتفرض السقف الأقصى.' },
+        { term: 'Speedup Ceiling (S_max)', meaning: 'الحد الأقصى للسرعة لما s → ∞، ويساوي `1 / (1 − f)` ولا يمكن تجاوزه.' },
+        { term: 'Diminishing Returns', meaning: 'تناقص العائد: مضاعفة الهاردوير فوق حد معين تضيف كسر ضئيل جدًا من التسريع.' },
       ],
     },
     {
@@ -176,8 +182,8 @@ export const lessonC105: Lesson = {
         },
         {
           title: 'Q1(b) — Doubling Hardware to 4096 Processors (f = 0.40)',
-          detail: 'شوف الفرق التافه (`+0.00024×` فقط!) بعد ما دفعنا ثمن Rack كامل:',
-          latex: 'S_b = \\frac{1}{0.60 + \\frac{0.40}{4096}} = \\frac{1}{0.6000977} = 1.6664\\times \\quad (\\Delta S = +0.00024\\times)',
+          detail: 'الفرق ضئيل جدًا (`+0.00027×` فقط — حوالي `0.02%`) رغم مضاعفة عدد المعالجات:',
+          latex: 'S_b = \\frac{1}{0.60 + \\frac{0.40}{4096}} = \\frac{1}{0.6000977} = 1.6664\\times \\quad (\\Delta S = +0.00027\\times)',
         },
         {
           title: 'Q1(c) — Improving Software Parallelism to f = 0.60 (2048 Processors)',
@@ -195,7 +201,7 @@ export const lessonC105: Lesson = {
         },
       ],
       final: '`Q1`: `(a) 1.6661×` · `(b) 1.6664×` (مضاعفة المعالجات بلا فائدة!) · `(c) 2.4982×` (تحسين التوازي في الكود كسب بفرق ضخم!). `Q2`: **No (لا أوافق)** لأن `S = 9.91×` (السقف `10×`) مقابل سعر `100×`!',
-      verify: 'درس ذهبي في `Q1` و `Q2`: في `Q1(c)` رفع `f` من `40%` لـ `60%` زوّد السرعة `50%` إضافية، بينما مضاعفة المعالجات لـ `4096` زوّدت `0.01%` بس!',
+      verify: 'في `Q1(c)` رفع `f` من `40%` لـ `60%` زوّد السرعة ~`50%` إضافية، بينما مضاعفة المعالجات لـ `4096` زوّدت `~0.02%` بس (`+0.00027×`).',
       trap: 'في `Q2` متتخدعش بإن `90%` رقم كبير وإن `1000×` أكبر من `100×`! الـ `10%` الباقية (`Unenhanced Fraction`) بتحبس النظام كله تحت سقف `10×`!',
     },
     {
@@ -287,14 +293,19 @@ export const lessonC105: Lesson = {
       prompt:
         'A program with `40%` parallelizable code runs on `1024` processors (`Final 2009 Q1`). Calculate the **Percentage of Speedup** (how many `%` faster? Round to 2 decimal places).',
       answer: 66.56,
-      tolerance: 0.15,
+      tolerance: 0.05,
       unit: '%',
       expectFormat: 'percent',
       diagnoseWrong: [
         {
+          value: 66.67,
+          tolerance: 0.04,
+          message: '`66.67%` ده السقف النظري عند عدد لا نهائي من المعالجات (`n → ∞`)! السؤال هنا حدد `1024` معالج فالناتج الدقيق هو `66.56%`.',
+        },
+        {
           value: 166.56,
           tolerance: 0.5,
-          message: 'انت نسيت تطرح `1` قبل الضرب في 100! `Speedup = 1.6656×` معناه زيادة في السرعة قدرها `(1.6656 - 1) × 100 = 66.56%` مش `166.56%`!',
+          message: 'انت نسيت تطرح `1` قبل الضرب في 100 — `Speedup = 1.6656×` معناه زيادة في السرعة قدرها `(1.6656 − 1) × 100 = 66.56%`.',
         },
         {
           value: 1.67,
@@ -376,12 +387,12 @@ export const lessonC105: Lesson = {
       prompt:
         'In `Final 2013 Q1`, which change delivered a dramatically larger `Speedup` on IBM Blue Gene (`2048` processors, `40%` parallel)?',
       options: [
-        'Increasing code parallelism from 40% to 60% on the same 2048 processors (jumped to 2.50×)',
         'Doubling the hardware to 4096 processors while keeping 40% parallelism (reached 1.6664×)',
-        'Both produce almost the exact same Speedup because 2048 processors is already huge',
-        'Increasing code parallelism has no effect when the processor count stays fixed',
+        'Increasing code parallelism from 40% to 60% on the same 2048 processors (jumped to ~2.50× / 2.498×)',
+        'Both produce nearly the same Speedup because 2048 processors is already saturated',
+        'Halving the processor count while keeping 40% parallelism cuts the ceiling in half',
       ],
-      answer: 'Increasing code parallelism from 40% to 60% on the same 2048 processors (jumped to 2.50×)',
+      answer: 'Increasing code parallelism from 40% to 60% on the same 2048 processors (jumped to ~2.50× / 2.498×)',
       explanation:
         'مضاعفة الهاردوير من `2048` لـ `4096` رفعت الـ `Speedup` من `1.6661×` لـ `1.6664×` فقط (لأن السقف `1.667×` محكوم بالـ `60%` `Unenhanced Fraction`). أما تقليل الجزء المتسلسل لـ `40%` فرفع السقف والـ `Speedup` الفعلي إلى `2.498×`!',
       source: 'Final 2013 Q1(a, b, c)',

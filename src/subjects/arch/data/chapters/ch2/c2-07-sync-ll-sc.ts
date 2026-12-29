@@ -12,7 +12,7 @@ export const lessonC207: Lesson = {
   difficulty: 'exam',
   topic: 'ch2-sync',
   sections: [
-    { section: '§2.11', pages: 'pp. 121–124', note: 'Parallelism and Instructions: Synchronization (ll/sc + Uniprocessor Elaboration p. 122)' },
+    { section: '§2.11', pages: 'pp. 121–123', note: 'Parallelism and Instructions: Synchronization (ll/sc + Uniprocessor Elaboration p. 122)' },
   ],
   examBadges: ['Midterm Nov 2026 Q1a', 'Midterm Nov 2026 Q1b', 'Midterm Nov 2026 Q2', 'Midterm Nov 2026 Q3'],
   anchors: [
@@ -45,8 +45,8 @@ export const lessonC207: Lesson = {
       rows: [
         ['t = 0', '—', '—', '`10`'],
         ['t = 1', '`lw $t0, 8($9)` -> reads `10`', '—', '`10`'],
-        ['t = 2', '`add $t0, $t0, 5` -> `$t0 = 15`', '`lw $t0, 8($9)` -> also reads `10`!', '`10`'],
-        ['t = 3', '`sw $t0, 8($9)` -> writes `15`', '`add $t0, $t0, 7` -> `$t0 = 17`', '`15`'],
+        ['t = 2', '`addi $t0, $t0, 5` -> `$t0 = 15`', '`lw $t0, 8($9)` -> also reads `10`!', '`10`'],
+        ['t = 3', '`sw $t0, 8($9)` -> writes `15`', '`addi $t0, $t0, 7` -> `$t0 = 17`', '`15`'],
         ['t = 4', 'Done (assumes success)', '`sw $t0, 8($9)` -> overwrites `15` with `17`!', '**`17` (WRONG! Expected `22`)**'],
       ],
       note: 'الـ `+5` بتاعة Core 1 اختفت تمامًا (**Lost Update**) لأن عملية القراءة-التعديل-الكتابة مكانتش **Atomic Read-Modify-Write** (عملية ذرية)!',
@@ -74,23 +74,38 @@ export const lessonC207: Lesson = {
       kind: 'diagram',
       variant: 'll-sc-timeline',
       title: 'Timeline of Atomic ll / sc Execution Under Contention',
-      caption: 'شاهد كيف يكشف الهاردوير تعديل Core 2 ويلغي الـ **Reservation**، فيُرجع `sc` في Core 1 القيمة `0` ويعيد Core 1 المحاولة من `ll` ليقرأ القيمة المحدّثة ويصل للنتيجة الصحيحة `22`.',
+      caption: 'شاهد مسار التنفيذ في الرسمة (`ll $t1, 0($s1)` → تدخل Core 2 أو Context Switch يلغي الـ **Reservation** → فشل `sc $t0, 0($s1)` وإرجاع `$t0 = 0` → إعادة المحاولة عبر `beq` حتى تنجح `ll → sc` وترجع `$t0 = 1`).',
+    },
+    {
+      kind: 'table',
+      title: 'Cycle-by-Cycle Contention & Retry Trace on A[2] = 10 (Core 1: +5, Core 2: +7)',
+      headers: ['Step', 'Core 1 (+5 with ll/sc)', 'Core 2 (+7 with ll/sc)', 'Core 1 Res', 'A[2]'],
+      ltrColumns: [0, 1, 2, 3, 4],
+      rows: [
+        ['t = 1', '`ll $t0, 8($9)` → reads `10`', '—', 'Valid (1)', '`10`'],
+        ['t = 2', '`addi $t0, $t0, 5` → `$t0 = 15`', '`ll $t0, 8($9)` → reads `10`', 'Valid (1)', '`10`'],
+        ['t = 3', '—', '`addi` → `17`, `sc` SUCCEEDS (`$t0 = 1`)', '**Cleared (0)!**', '`17`'],
+        ['t = 4', '`sc $t0, 8($9)` FAILS → `$t0 = 0`', 'Done', 'Cleared (0)', '`17`'],
+        ['t = 5', '`beq $t0, $0, again` → retries `ll` (`17`)', '—', 'Valid (1)', '`17`'],
+        ['t = 6', '`addi` → `22`, `sc` SUCCEEDS (`$t0 = 1`)', '—', 'Valid (1)', '**`22` ✓**'],
+      ],
+      note: 'على عكس `lw`/`sw` العادية (اللي ضيّعت `+5` وطلعت `17`), آلية `ll`/`sc` اكتشفت تعديل Core 2، ألغت الـ **Reservation**، وأجبرت Core 1 يعيد القراءة من `17` ليوصل للنتيجة الصحيحة `22`!',
     },
     {
       kind: 'callout',
       tone: 'trap',
-      title: 'Fatal ll/sc Coding Traps: Label Placement & Clobbering $rt',
+      title: 'Fatal ll/sc Coding Traps: Label Placement, Clobbering $rt & Register-Only Rule (P&H p. 123)',
       body: 'تذكر إن **Store Conditional (`sc $t0, 8($9)`)** **بتدمّر القيمة اللي جوه `$t0`** وبتكتب مكانها `1` أو `0`!',
       items: [
-        '1️⃣ **مكان الـ Label `again:`**: لازم يكون عند **`ll`** مش عند `add`! لأن لو `sc` فشلت، `$t0` بقى `0` والـ **Reservation** اتلغى — فلو رجعت عند `add` هتجمع `0 + $12` بدل القيمة الجديدة من الذاكرة وهتفشل تاني أو تبوّظ الذاكرة!',
-        '2️⃣ **حماية القيمة المراد تبديلها**: في الـ Atomic Swap (لو بتبدّل `$s4` مع الذاكرة)، لازم تنسخ `$s4` في مؤقت زي `$t0` (`add $t0, $zero, $s4`) قبل `sc $t0, 0($s1)` عشان `sc` تمسح `$t0` مش `$s4`!',
-        '3️⃣ **متحطش تعليمات كتير بين `ll` و `sc`**: أي load/store غير ضرورية أو تأخير كبير بين `ll` و `sc` يزود احتمال كسر الـ **Reservation** وفشل `sc` ويسبب Livelock.',
+        '**1. مكان الـ Label `again:`**: لازم يكون عند **`ll`** مش عند `add`! لأن لو `sc` فشلت، `$t0` بقى `0` والـ **Reservation** اتلغى — فلو رجعت عند `add` هتجمع `0 + $12` بدل القيمة الجديدة من الذاكرة وهتفشل تاني أو تبوّظ الذاكرة!',
+        '**2. حماية القيمة المراد تبديلها**: في الـ Atomic Swap (لو بتبدّل `$s4` مع الذاكرة)، لازم تنسخ `$s4` في مؤقت زي `$t0` (`add $t0, $zero, $s4`) قبل `sc $t0, 0($s1)` عشان `sc` تمسح `$t0` مش `$s4`!',
+        '**3. قاعدة الأمان بين `ll` و `sc` (P&H p. 123)**: اجعل التعليمات بين `ll` و `sc` **register-to-register فقط** (وأقصر ما يمكن) — تجنّب أي load/store أو system call بينهما لأن أي Exception أو طرد من الـ Cache (Cache Eviction) بيلغي الـ **Reservation** وممكن يسبب **Livelock** لا ينتهي.',
       ],
     },
     {
       kind: 'bridge',
       id: 'spin-lock',
-      title: 'Classic Textbook Patterns (P&H §2.11, Ex 2.43–2.45): Atomic Swap & Spin Lock',
+      title: 'Classic Textbook Patterns (P&H §2.11, p. 122): Atomic Swap & Spin Lock',
       subtitle: 'Building a Spin Lock to protect any Critical Section using ll / sc (0 = unlocked, 1 = locked)',
       leftLabel: 'C / Concept',
       rightLabel: 'MIPS Assembly',
@@ -129,20 +144,25 @@ export const lessonC207: Lesson = {
       title: 'Midterm Nov 2026 Q1(b): Multicore vs Uniprocessor Multi-Process',
       body: 'نص السؤال في الامتحان: *"If the system is not multicore, but the program is multi-processes, would the implementation be different? Justify your answer."* — والإجابة القاطعة من P&H §2.11 (صـ 122 Elaboration):',
       items: [
-        '✅ **الإجابة: لا (NO)! هنستخدم نفس كود `ll` / `sc` بالضبط بدون أي تغيير!**',
-        '📌 **السبب الأول (الخطر ما زال موجودًا)**: حتى على معالج **Uniprocessor** (أحادي النواة)، لما يكون البرنامج **Multi-Process** (أو Multi-Threaded) بيتشارك نفس الذاكرة (`A[2]`)، نظام التشغيل (OS Scheduler) ممكن يعمل **Context Switch** (بسبب Timer Interrupt) في اللحظة اللي بين `lw` و `sw`!',
-        '📌 **تتبع الكارثة على Uniprocessor**: Process 1 تعمل `lw` وتقرأ `10` ← يحصل Interrupt و **Context Switch** فيدخل Process 2 يقرأ `10` ويجمع ويكتب `17` ← يرجع Process 1 يكمل `add` و `sw` فيكتب `15` ويمسح شغل Process 2! نفس الـ **Lost Update** و **Data Race** بالضبط!',
-        '📌 **السبب الثاني (حماية الهاردوير — P&H p. 122)**: هاردوير MIPS مصمم إن **أي Exception أو Interrupt أو Context Switch بيلغي الـ Reservation بتاع `ll` تلقائيًا**! فـ Process 1 لما يرجع ينفذ `sc` هيلاقيها رجّعت `0` ورفضت الكتابة، فيرجع لـ `again:` ويقرأ القيمة المحدّثة (`17`) ويجمع صح (`22`)!',
+        '**الإجابة: لا (NO)! هنستخدم نفس كود `ll` / `sc` بالضبط بدون أي تغيير!**',
+        '**السبب الأول (الخطر ما زال موجودًا)**: حتى على معالج **Uniprocessor** (أحادي النواة)، لما يكون البرنامج **Multi-Process** (أو Multi-Threaded) بيتشارك نفس الذاكرة (`A[2]`)، نظام التشغيل (OS Scheduler) ممكن يعمل **Context Switch** (بسبب Timer Interrupt) في اللحظة اللي بين `lw` و `sw`!',
+        '**تتبع الكارثة على Uniprocessor**: Process 1 تعمل `lw` وتقرأ `10` ← يحصل Interrupt و **Context Switch** فيدخل Process 2 يقرأ `10` ويجمع ويكتب `17` ← يرجع Process 1 يكمل `add` و `sw` فيكتب `15` ويمسح شغل Process 2! نفس الـ **Lost Update** و **Data Race** بالضبط!',
+        '**السبب الثاني (حماية الهاردوير — P&H p. 122)**: هاردوير MIPS مصمم إن **أي Exception أو Interrupt أو Context Switch بيلغي الـ Reservation بتاع `ll` تلقائيًا**! فـ Process 1 لما يرجع ينفذ `sc` هيلاقيها رجّعت `0` ورفضت الكتابة، فيرجع لـ `again:` ويقرأ القيمة المحدّثة (`17`) ويجمع صح (`22`)!',
       ],
     },
     {
       kind: 'code',
       language: 'mips',
       title: 'Try It Yourself in the Lab: Midterm Nov 2026 Q1(a) Atomic Update (With Contention!)',
-      caption: 'جرّب الكود في الـ MIPS Lab مرة عادي ومرة بتفعيل Contention وشوف `sc` بترجع `0` وترجع لـ `again:` تلقائيًا!',
+      caption: 'جرّب الكود في الـ MIPS Lab مرة عادي ومرة بتفعيل Contention وشوف `A[2]` يتحدث من `40` إلى `55` و `sc` ترجع `0` وترجع لـ `again:` تلقائيًا!',
       tryInLab: true,
-      code: `# Midterm Nov 2026 Q1(a):
-# Atomically add content of $12 to the 3rd element (A[2]) of shared array (base in $9)
+      code: `# Sample Lab setup: A[2] at 0x10010008 = 40, $12 = 15 (expected final A[2] = 55)
+       lui  $9, 0x1001         # $9 = &A[0] = 0x10010000
+       addi $t1, $zero, 40
+       sw   $t1, 8($9)         # A[2] = 40
+       addi $12, $zero, 15     # value to add = 15
+
+# --- Midterm Nov 2026 Q1(a) Atomic Solution ---
 again: ll   $t0, 8($9)         # $t0 ($8) = A[2] + set reservation (offset = 2*4 = 8)
        add  $t0, $t0, $12      # $t0 = A[2] + $12
        sc   $t0, 8($9)         # try atomic store to A[2]; $t0 = 1 (ok) or 0 (fail)
@@ -235,8 +255,8 @@ void add_to_third(_Atomic int A[], int val) {
       type: 'mcq',
       prompt: 'Shared memory location `A[2]` initially holds `10`. Core 1 adds `+5` and Core 2 adds `+7` using ordinary `lw`, `add`, and `sw` instructions. If both cores execute `lw` before either executes `sw`, what final value ends up in `A[2]`?',
       options: [
-        '15 or 17 (Lost Update / Data Race — one update overwrites the other)',
         'Always 22 because hardware automatically serializes ordinary stores',
+        '15 or 17 (Lost Update / Data Race — one update overwrites the other)',
         '10 because both stores cancel each other out',
         '0 due to integer overflow',
       ],
@@ -264,9 +284,9 @@ void add_to_third(_Atomic int A[], int val) {
       type: 'mcq',
       prompt: 'In the atomic sequence:\n`again: ll $t0, 8($9)`\n`add $t0, $t0, $12`\n`sc $t0, 8($9)`\n`beq $t0, $zero, again`\nWhat goes wrong if the programmer mistakenly places the `again:` label on the `add` instruction instead of the `ll` instruction?',
       options: [
-        'When `sc` fails, `$t0` has been overwritten with `0`, no new `ll` reservation is established, and the updated value in memory is never re-read',
         'The code runs faster because it avoids re-executing `ll` on every retry',
         'Nothing goes wrong because `sc` leaves `$t0` unchanged when it fails',
+        'When `sc` fails, `$t0` has been overwritten with `0`, no new `ll` reservation is established, and the updated value in memory is never re-read',
         'The `beq` instruction becomes a forward branch instead of a backward branch',
       ],
       answer: 'When `sc` fails, `$t0` has been overwritten with `0`, no new `ll` reservation is established, and the updated value in memory is never re-read',
@@ -292,22 +312,22 @@ void add_to_third(_Atomic int A[], int val) {
       difficulty: 'exam',
       type: 'machinecode',
       prompt:
-        'Midterm Nov 2026 Q3: Encode `ll $8, 8($9)` field-by-field and in 32-bit hexadecimal (recall `ll` has `op = 48`).',
-      answer: '0xC1280008',
-      accept: ['0xC1280008', 'C1280008', '0xc1280008'],
+        'Midterm Nov 2026 Q3: Encode the Store Conditional instruction `sc $8, 8($9)` field-by-field and in 32-bit hexadecimal (recall `sc` has `op = 56`, whereas `ll` has `op = 48`).',
+      answer: '0xE1280008',
+      accept: ['0xE1280008', 'E1280008', '0xe1280008'],
       machineCode: {
         format: 'I',
-        instruction: 'll $8, 8($9)',
+        instruction: 'sc $8, 8($9)',
         fields: [
-          { name: 'op', bits: 6, expectedDecimal: 48, hint: 'Opcode for ll = 48 (110000)' },
+          { name: 'op', bits: 6, expectedDecimal: 56, hint: 'Opcode for sc = 56 (111000)' },
           { name: 'rs', bits: 5, expectedDecimal: 9, hint: 'Base register is $9' },
-          { name: 'rt', bits: 5, expectedDecimal: 8, hint: 'Destination register is $8 ($t0)' },
+          { name: 'rt', bits: 5, expectedDecimal: 8, hint: 'Source/status register is $8 ($t0)' },
           { name: 'imm', bits: 16, expectedDecimal: 8, signed: true, hint: '3rd element A[2] -> offset = 2 * 4 = 8' },
         ],
-        expectedHex: '0xC1280008',
+        expectedHex: '0xE1280008',
       },
       explanation:
-        '**Load Linked (`ll`)** في **I-format**: **`Opcode = 48 (110000)`**، `rs = 9 (01001)`، `rt = 8 (01000)`، **`Offset = 8 (0000000000001000)`**. نجمع Nibbles: `1100 0001 0010 1000 0000 0000 0000 1000` = **`0xC1280008`**.',
+        '**Store Conditional (`sc`)** في **I-format**: **`Opcode = 56 (111000)`**، `rs = 9 (01001)`، `rt = 8 (01000)`، **`Offset = 8 (0000000000001000)`**. نجمع Nibbles: `1110 0001 0010 1000 0000 0000 0000 1000` = **`0xE1280008`** (لاحظ الفرق الوحيد عن `ll` `0xC1280008` هو أول nibble: `E` بدل `C`!).',
       source: 'Midterm Nov 2026 Q3',
     },
     {

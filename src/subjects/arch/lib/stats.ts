@@ -1,6 +1,8 @@
 import { TOPICS, TOPIC_MAP, type TopicId } from '../types'
 import { ALL_LESSONS, CHAPTERS } from '../data/chapters'
+import { DRILLS } from '../data/drills'
 import { ALL_EXAM_QUESTIONS, PAST_EXAMS } from '../data/exams'
+import { TEXTBOOK_EXERCISES } from '../data/exams/textbookExercises'
 import type { ProgressState } from './progress'
 
 export interface TopicMastery {
@@ -62,6 +64,12 @@ export function computeTopicMastery(state: ProgressState): TopicMastery[] {
   }
   for (const eq of ALL_EXAM_QUESTIONS) {
     questionTopic.set(eq.id, eq.topic)
+  }
+  for (const ex of TEXTBOOK_EXERCISES) {
+    questionTopic.set(ex.id, ex.topic)
+  }
+  for (const dr of DRILLS) {
+    questionTopic.set(dr.id, dr.topic)
   }
 
   // 1. Lesson quizzes
@@ -195,16 +203,18 @@ export function computeReadinessBreakdown(state: ProgressState): ReadinessBreakd
 
   // 3. Past exam & drill practice (30% weight: 20% exam questions + 10% drills)
   const inScopeQuestions = ALL_EXAM_QUESTIONS.filter((q) => q.scope !== 'out')
+  const inScopeIds = new Set(inScopeQuestions.map((q) => q.id))
   const examTarget = Math.min(20, Math.max(1, inScopeQuestions.length))
   const solvedExamQuestionIds = new Set<string>()
   for (const attempt of state.examAttempts) {
     for (const d of attempt.details) {
+      if (!inScopeIds.has(d.questionId)) continue
       const ok = typeof d.ok === 'boolean' ? d.ok : d.marks > 0 ? d.earned >= d.marks : false
       if (ok) solvedExamQuestionIds.add(d.questionId)
     }
   }
   const examPracticeRatio = Math.min(1, solvedExamQuestionIds.size / examTarget)
-  const drillRatio = Math.min(1, state.drillDone.length / 8)
+  const drillRatio = Math.min(1, state.drillDone.length / Math.max(1, DRILLS.length))
   const combinedPracticeRatio = examPracticeRatio * (2 / 3) + drillRatio * (1 / 3)
 
   // 4. Penalty for active unresolved mistakes (-2 points each, max -15)

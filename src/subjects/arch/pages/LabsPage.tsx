@@ -138,6 +138,15 @@ export default function LabsPage() {
     }
   }, [searchParams, activeTab, locState?.code])
 
+  useEffect(() => {
+    const titleMap: Record<LabTab, string> = {
+      mips: 'MIPS Simulator & Codec · CS331 Labs',
+      pipeline: 'Datapath & Pipeline Lab · CS331 Labs',
+      perf: 'Performance & Amdahl Lab · CS331 Labs',
+    }
+    document.title = titleMap[activeTab]
+  }, [activeTab])
+
   function handleSelectTab(nextTab: LabTab) {
     setActiveTab(nextTab)
     setSearchParams({ tab: nextTab }, { replace: true })
@@ -149,15 +158,7 @@ export default function LabsPage() {
       <section className="hero-banner">
         <div className="row between wrap" style={{ gap: 20, alignItems: 'flex-start' }}>
           <div className="stack-sm" style={{ flex: '1 1 460px' }}>
-            <span
-              className="badge"
-              style={{
-                alignSelf: 'flex-start',
-                background: 'rgba(56, 189, 248, 0.16)',
-                color: '#7dd3fc',
-                borderColor: 'rgba(56, 189, 248, 0.35)',
-              }}
-            >
+            <span className="badge blue" style={{ alignSelf: 'flex-start' }}>
               <Sparkles size={14} aria-hidden />
               CS331 Interactive Labs
             </span>
@@ -166,9 +167,9 @@ export default function LabsPage() {
             </h1>
             <p>
               Step through MIPS R2000 programs, test multicore{' '}
-              <strong style={{ color: '#fff' }}>ll / sc</strong> contention, encode &amp; decode
+              <strong>ll / sc</strong> contention, encode &amp; decode
               32-bit R/I/J Machine Code, trace the{' '}
-              <strong style={{ color: '#fff' }}>Chapter 4 Black Datapath, 5-Stage Pipeline</strong>,
+              <strong>Chapter 4 Black Datapath, 5-Stage Pipeline</strong>,
               forwarding, and load-use stalls (up to §4.7 — §4.8 excluded), and master CPU
               performance equations, Amdahl&apos;s Law, and graded drills.
             </p>

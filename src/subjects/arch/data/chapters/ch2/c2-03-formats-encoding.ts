@@ -94,7 +94,7 @@ export const lessonC203: Lesson = {
       keyTerms: [
         {
           term: 'Opcode (op — 6 bits)',
-          meaning: 'بتات `[31:26]`: بتحدد نوع التعليمة وصيغتها. لو `0` تبقى **R-format**، لو `2` أو `3` تبقى **J-format**، غير كده تبقى **I-format**!',
+          meaning: 'بتات `[31:26]`: بتحدد نوع التعليمة وصيغتها. في تعليمات الأعداد الصحيحة الأساسية (Ch 2 Core Subset): لو `0` تبقى **R-format**، لو `2` أو `3` تبقى **J-format**، غير كده تبقى **I-format**.',
         },
         {
           term: 'rs / rt / rd (5 bits each)',
@@ -240,6 +240,19 @@ export const lessonC203: Lesson = {
     },
 
     {
+      kind: 'callout',
+      tone: 'rule',
+      title: '4-Step Encoding Recipe (Assembly → 32-Bit Binary → Hex)',
+      body: 'امشِ على نفس الـ 4 خطوات الثابتة دول مع أي تعليمة MIPS في الامتحان:',
+      items: [
+        '**الخطوة 1 (حدّد الصيغة والـ Opcode/Funct):** اعرف التعليمة R ولا I ولا J، واكتب قيمة `op` (و `funct` لو R-format) من الجدول.',
+        '**الخطوة 2 (حوّل أسماء الـ Registers لأرقام ورتّبهم للـ Binary):** راجع مصايد الترتيب (`rd` التالت في R، والـ Base Register جوه القوس هو `rs` قبل `rt` في I، و `rs = 0` في `sll`/`srl`).',
+        '**الخطوة 3 (حوّل كل Field بالعرض المضبوط):** `6-5-5-5-5-6` لـ R، أو `6-5-5-16` لـ I (ولو الـ Immediate سالب حوّله لـ 16-bit Two’s Complement)، أو `6-26` لـ J.',
+        '**الخطوة 4 (لزّق الـ 32 bit وقسّم أربعات للـ Hex):** اجمع كل 4 bits (Nibble) لرقم Hex عشان تطلع 8 أرقام Hex، واتأكد إن مجموع العروض = 32 bit.',
+      ],
+    },
+
+    {
       kind: 'example',
       id: 'c203-worked',
       title: 'Past Exam 1: Final 2013 Q4 — Encoding lw $v0, 4($v1)',
@@ -338,10 +351,17 @@ add $t0, $t0, $12   # Add content of register 12`,
         'في أسئلة زي **Ex 2.14** و **Ex 2.16** بيدّيك رقم Hex أو Binary ويقولك: "إيه تعليمة الـ MIPS دي؟". الموضوع أسهل مما تتخيل — خطوات ميكانيكية ثابتة مش محتاجة تخمين!',
       points: [
         '**الخطوة 1:** فك كل رقم Hex لـ 4 bits عشان يبقى عندك 32 bit.',
-        '**الخطوة 2:** اقرأ **أول 6 bits على الشمال (`Opcode`)**: لو `000000` (صفر) يبقى **R-format**، لو `2` أو `3` يبقى **J-format**، أي رقم تاني يبقى **I-format**!',
+        '**الخطوة 2:** اقرأ أول 6 bits على الشمال (`Opcode`): في تعليمات الأعداد الصحيحة الأساسية (Ch 2 Core Subset)، لو `000000` (صفر) يبقى **R-format**، لو `2` أو `3` يبقى **J-format**، وأي رقم تاني يبقى **I-format**.',
         '**الخطوة 3:** قسّم باقي الـ bits حسب الـ format (`5-5-5-5-6` لـ R، أو `5-5-16` لـ I، أو `26` لـ J).',
-        '**الخطوة 4:** رجّع كل رقم لاسمه في الـ **Register File** (مثلاً `17 = $s1`) وأعد ترتيب المعاملات لصيغة الـ Assembly الصح!',
+        '**الخطوة 4:** رجّع كل رقم لاسمه في الـ Register File (مثلاً `17 = $s1`) وأعد ترتيب المعاملات لصيغة الـ Assembly الصح.',
       ],
+    },
+
+    {
+      kind: 'callout',
+      tone: 'tip',
+      title: 'Special Case (P&H §2.10 Check Yourself, p. 120): What Is 0x00000000?',
+      body: 'لو فكّيت الكلمة **`0x00000000`** (32 صفر) كتعليمة MIPS: `op = 0` (R-format)، `rs = 0`، `rt = 0`، `rd = 0`، `shamt = 0`، `funct = 0` (`sll`) → تطلع **`sll $zero, $zero, 0`**. وبما إن `$zero` ثابت على 0 ومش بيتغير أبدًا، التعليمة دي ما بتعملش أي تأثير — وده بالضبط كود تعليمة **`nop`** (No Operation) في MIPS!',
     },
 
     {
@@ -405,10 +425,10 @@ add $t0, $t0, $12   # Add content of register 12`,
         {
           title: 'Step 3: Sum the New Total Bit Widths for R-Format & I-Format',
           detail:
-            'في **R-format** (فيها 3 registers): `op(8) + rs(7) + rt(7) + rd(7) + shamt(5) + funct(6) = 40 bits` (زيادة 8 bits، والـ 3 registers لوحدهم بقوا `21 bits` بدل `15`). وفي **I-format** (فيها 2 registers): `op(8) + rs(7) + rt(7) + imm(16) = 38 bits` (زيادة 6 bits). إذن كل تعليمة لم تعد تسع في 32 bit!',
+            'في **R-format** (3 registers): `op(8) + rs(7) + rt(7) + rd(7) + shamt(5) + funct(6) = 40 bits` (زيادة 8 bits، والـ 3 registers لوحدهم بقوا `21 bits` بدل `15`). وفي **I-format** (2 registers): `op(8) + rs(7) + rt(7) + imm(16) = 38 bits` (زيادة 6 bits). إذن كل تعليمة لم تعد تسع في 32 bit.\nملاحظة (تفسير P&H البديل): لو افترضنا إن التوسّع 4× يشمل أيضًا خانة `funct` (`6 → 8` bits) عشان تستوعب 4× تعليمات R-format، فـ R-format بتوصل لـ **42 bits** بدل 40 (بينما I-format تفضل 38 bits).',
         },
       ],
-      final: 'R-format grows to **40 bits** (+8 bits) and I-format grows to **38 bits** (+6 bits) — breaking the 32-bit fixed instruction word!',
+      final: 'R-format grows to **40 bits** (+8 bits; or **42 bits** if `funct` also widens `6→8`) and I-format grows to **38 bits** (+6 bits) — breaking the 32-bit fixed instruction word!',
     },
 
     {
@@ -555,7 +575,7 @@ add $t0, $t0, $12   # Add content of register 12`,
       diagnoseWrong: [
         { value: 15, message: '`15` bits ده الوضع الحالي مع 32 register في الـ Register File (`5 × 3`). مع 128 register كل خانة تحتاج `7` bits → `7 × 3 = 21`!' },
         { value: 7, message: '`7` bits لخانة register واحدة بس! في **R-format** عندنا 3 خانات (`rs`, `rt`, `rd`) → `7 × 3 = 21`.' },
-        { value: 24, message: '`128 = 2^7` مش `2^8`! إذن كل register يحتاج `7` bits، والمجموع للثلاثة `7 × 3 = 21`.' },
+        { value: 24, message: '$128 = 2^7$ مش $2^8$! إذن كل register يحتاج `7` bits، والمجموع للثلاثة `7 × 3 = 21`.' },
       ],
       explanation:
         'لتمثيل 128 register في الـ **Register File** نحتاج $\\log_2(128) = 7$ bits لكل خانة register. وبما إن **R-format** فيها 3 خانات (`rs`, `rt`, `rd`) إذن المجموع = `7 × 3 = 21 bits`.',

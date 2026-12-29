@@ -207,7 +207,7 @@ const GREEN_CARD_INSTRUCTIONS: GreenCardInstruction[] = [
     functDec: 2,
     functHex: '0x02',
     syntax: 'srl rd, rt, shamt',
-    meaning: 'إزاحة يمين منطقية (تُدخل أصفاراً من اليسار — قسمة Unsigned).',
+    meaning: 'إزاحة يمين منطقية (تُدخل أصفاراً من اليسار — قسمة Unsigned، وحقل `rs = 0`).',
   },
   {
     mnemonic: 'sra',
@@ -217,7 +217,7 @@ const GREEN_CARD_INSTRUCTIONS: GreenCardInstruction[] = [
     functDec: 3,
     functHex: '0x03',
     syntax: 'sra rd, rt, shamt',
-    meaning: 'إزاحة يمين حسابية (تنسخ بت الإشارة MSB للحفاظ على الأعداد السالبة).',
+    meaning: 'إزاحة يمين حسابية (تنسخ بت الإشارة MSB للحفاظ على الأعداد السالبة، وحقل `rs = 0`).',
   },
   {
     mnemonic: 'jr',
@@ -332,12 +332,21 @@ const GREEN_CARD_INSTRUCTIONS: GreenCardInstruction[] = [
     examHot: 'Final 2017 Q1',
   },
   {
-    mnemonic: 'lb / lbu',
+    mnemonic: 'lb',
     format: 'I',
     opDec: 32,
-    opHex: '0x20 / 0x24',
+    opHex: '0x20',
     syntax: 'lb rt, imm(rs)',
-    meaning: 'تحميل Byte واحد (موقّع `32` أو غير موقّع `36`) — للمرجعية فقط (قسم النصوص §2.9 محذوف من المنهج).',
+    meaning: 'تحميل Byte واحد مع Sign-Extension — للمرجعية فقط (قسم النصوص §2.9 خارج المنهج الحالي).',
+    examHot: 'Ref only (§2.9 excluded)',
+  },
+  {
+    mnemonic: 'lbu',
+    format: 'I',
+    opDec: 36,
+    opHex: '0x24',
+    syntax: 'lbu rt, imm(rs)',
+    meaning: 'تحميل Byte واحد بدون إشارة (Zero-Extension، لقراءة ASCII) — للمرجعية فقط (§2.9 خارج المنهج الحالي).',
     examHot: 'Ref only (§2.9 excluded)',
   },
   {
@@ -372,13 +381,14 @@ const GREEN_CARD_INSTRUCTIONS: GreenCardInstruction[] = [
 
 const EXAM_REGISTER_NOTES: Record<number, { note: string; tone: BadgeTone }> = {
   0: { note: 'Hardwired 0 — used in beq $t0, $zero, again & nor', tone: 'blue' },
-  2: { note: 'Frequently used in past finals (2017 Q1/Q2 & 2011 Q1)', tone: 'violet' },
-  3: { note: 'Frequently used in past finals (2017 Q1/Q2 & 2011 Q1)', tone: 'violet' },
+  2: { note: 'Used in past finals: Final 2013 Q4 (lw $v0, 4($v1)) & Final 2013 Q5', tone: 'violet' },
+  3: { note: 'Used in past finals: Final 2013 Q4 (lw $v0, 4($v1)) & Final 2009 Q5 (lw $3, 10($4))', tone: 'violet' },
   8: { note: 'Ideal temporary for holding value & sc status in Midterm 2026', tone: 'emerald' },
   9: { note: 'Midterm Nov 2026 Q1–Q3: base address of A[] ($9 = $t1)', tone: 'rose' },
   12: { note: 'Midterm Nov 2026 Q1–Q3: added value ($12 = $t4)', tone: 'rose' },
-  29: { note: 'Stack Pointer — §2.8 Procedures/Stack (excluded from CS331)', tone: 'amber' },
-  31: { note: 'Return Address — §2.8 Procedures/Stack (excluded from CS331)', tone: 'amber' },
+  29: { note: 'Stack Pointer — §2.8 Procedures/Stack (excluded from midterm scope)', tone: 'amber' },
+  30: { note: 'Frame Pointer — §2.8 Procedures/Stack (excluded from midterm scope)', tone: 'amber' },
+  31: { note: 'Return Address — §2.8 Procedures/Stack (excluded from midterm scope)', tone: 'amber' },
 }
 
 function normalizeText(v: string): string {

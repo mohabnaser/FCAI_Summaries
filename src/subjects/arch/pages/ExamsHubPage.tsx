@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { archPath } from '../paths'
 import {
@@ -282,6 +282,15 @@ export default function ExamsHubPage() {
 
   const activeTab = parseTab(searchParams.get('tab'))
 
+  useEffect(() => {
+    const titleMap: Record<HubTab, string> = {
+      papers: 'Past Exams · CS331 Computer Architecture',
+      textbook: 'Textbook Exercises (P&H 5e) · CS331',
+      bank: 'Practice Question Bank · CS331',
+    }
+    document.title = titleMap[activeTab]
+  }, [activeTab])
+
   const allBankQuestions = useMemo(() => getAllPracticeQuestions(), [])
   const midterm2026 = useMemo(
     () => PAST_EXAMS.find((e) => e.id === 'midterm-2026') ?? PAST_EXAMS[0],
@@ -473,20 +482,12 @@ export default function ExamsHubPage() {
       <section className="hero-banner stack">
         <div className="row between wrap" style={{ gap: 16, alignItems: 'flex-start' }}>
           <div className="stack-sm" style={{ flex: 1, minWidth: 260 }}>
-            <span
-              className="badge"
-              style={{
-                background: 'rgba(56, 189, 248, 0.18)',
-                borderColor: 'rgba(56, 189, 248, 0.4)',
-                color: '#bae6fd',
-                width: 'fit-content',
-              }}
-            >
+            <span className="badge blue" style={{ width: 'fit-content' }}>
               <GraduationCap size={15} aria-hidden /> CS331 · Exam Center &amp; Practice Bank
             </span>
             <h1>Dr. Ahmed Shawky Moussa Past Exams &amp; Textbook Bank</h1>
             <p>
-              Dr. Ahmed Shawky&apos;s <strong style={{ color: '#fff' }}>Open Book</strong> exams
+              Dr. Ahmed Shawky&apos;s <strong>Open Book</strong> exams
               focus on deep architectural reasoning and chained problems (Architecture → MIPS
               Assembly → Machine Code → Amdahl &amp; CPI analysis). Browse every official paper
               fully solved with smart interactive grading across all 6 question types.
@@ -498,9 +499,9 @@ export default function ExamsHubPage() {
                 marginTop: 4,
                 padding: '10px 14px',
                 borderRadius: 12,
-                background: 'rgba(245, 158, 11, 0.16)',
-                border: '1px solid rgba(251, 191, 36, 0.38)',
-                color: '#fef3c7',
+                background: 'var(--amber-soft)',
+                border: '1px solid var(--amber-border)',
+                color: 'var(--amber)',
                 fontSize: 'var(--text-sm)',
                 width: 'fit-content',
               }}
@@ -743,7 +744,7 @@ export default function ExamsHubPage() {
 
                       <div className="row wrap" style={{ gap: 7, marginTop: 2 }}>
                         <Badge tone="emerald">
-                          {stats.inScope} in-scope Qs ({stats.inScopeMarks} marks)
+                          {stats.inScope + stats.partial} testable Qs ({stats.inScopeMarks} marks)
                         </Badge>
                         {stats.partial > 0 && (
                           <Badge tone="amber">{stats.partial} partial</Badge>

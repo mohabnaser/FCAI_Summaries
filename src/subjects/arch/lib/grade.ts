@@ -47,18 +47,89 @@ export function normalizeDigits(raw: string): string {
   return raw.replace(/[٠-٩۰-۹٫٬٪−–—]/g, (ch) => ARABIC_INDIC_MAP[ch] ?? ch)
 }
 
+const SUPERSCRIPT_MAP: Record<string, string> = {
+  '⁰': '0',
+  '¹': '1',
+  '²': '2',
+  '³': '3',
+  '⁴': '4',
+  '⁵': '5',
+  '⁶': '6',
+  '⁷': '7',
+  '⁸': '8',
+  '⁹': '9',
+  '⁻': '-',
+  '⁺': '+',
+}
+
 const TRAILING_MULTI_UNIT_RE =
-  /\s*(?:seconds?|secs?|ms|ns|ps|us|µs|ghz|mhz|khz|hz|mips|ips|cpi|cycles?|bytes?|bits?|words?|kb|mb|gb|watts?|mm2|mm²|cm2|cm²|dies?|%|×|ثانية|ثواني|ثانيتين|ث|جيجاهرتز|ميجاهرتز|كيلوهرتز|هرتز|دورات|دورة|بايت|بت|وات|مرة|أضعاف|ضعف)\s*$/i
+  /\s*(?:seconds?|secs?|ms|ns|ps|us|µs|ghz|mhz|khz|hz|gcycles?|mcycles?|cycles?\/instr(?:uction)?|instructions?|instrs?|mips|ips|cpi|cycles?|bytes?|bits?|words?|kb|mb|gb|watts?|ssj_ops\/watt|specratio|mm2|mm²|cm2|cm²|dies?|%|×|ثانية|ثواني|ثانيتين|ث|جيجاهرتز|ميجاهرتز|كيلوهرتز|هرتز|دورات|دورة|بايت|بت|وات|مرة|أضعاف|ضعف)\s*$/i
 
 const TRAILING_SINGLE_UNIT_RE = /(?<=[\d.\s])\s*[swx]\s*$/i
+
+const UNIT_SCALES: Record<string, { family: string; scale: number }> = {
+  s: { family: 'time', scale: 1 },
+  sec: { family: 'time', scale: 1 },
+  secs: { family: 'time', scale: 1 },
+  second: { family: 'time', scale: 1 },
+  seconds: { family: 'time', scale: 1 },
+  'ث': { family: 'time', scale: 1 },
+  'ثانية': { family: 'time', scale: 1 },
+  ms: { family: 'time', scale: 1e-3 },
+  us: { family: 'time', scale: 1e-6 },
+  'µs': { family: 'time', scale: 1e-6 },
+  ns: { family: 'time', scale: 1e-9 },
+  ps: { family: 'time', scale: 1e-12 },
+  hz: { family: 'freq', scale: 1 },
+  'هرتز': { family: 'freq', scale: 1 },
+  khz: { family: 'freq', scale: 1e3 },
+  'كيلوهرتز': { family: 'freq', scale: 1e3 },
+  mhz: { family: 'freq', scale: 1e6 },
+  'ميجاهرتز': { family: 'freq', scale: 1e6 },
+  ghz: { family: 'freq', scale: 1e9 },
+  'جيجاهرتز': { family: 'freq', scale: 1e9 },
+  b: { family: 'bytes', scale: 1 },
+  byte: { family: 'bytes', scale: 1 },
+  bytes: { family: 'bytes', scale: 1 },
+  kb: { family: 'bytes', scale: 1e3 },
+  mb: { family: 'bytes', scale: 1e6 },
+  gb: { family: 'bytes', scale: 1e9 },
+}
+
+function extractTrailingUnitToken(raw: string): string | null {
+  const s = normalizeDigits(raw).trim()
+  const m = s.match(
+    /(?:(?<=[\d.\s])(?:seconds?|secs?|ms|ns|ps|us|µs|ghz|mhz|khz|hz|kb|mb|gb|bytes?|byte|ثانية|ث|جيجاهرتز|ميجاهرتز|كيلوهرتز|هرتز|s))\s*$/i,
+  )
+  return m ? m[0].trim().toLowerCase() : null
+}
+
+function normalizeUnicodeExponents(s: string): string {
+  return s.replace(/10([⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, sup: string) => {
+    const exp = [...sup].map((c) => SUPERSCRIPT_MAP[c] ?? c).join('')
+    return `10^${exp}`
+  })
+}
 
 export function parseSmartNumber(
   raw: string,
   expectFormat?: 'decimal' | 'percent' | 'hex' | 'binary',
+  expectedUnit?: string,
 ): number | null {
   if (!raw || !raw.trim()) return null
 
-  let s = normalizeDigits(raw).trim()
+  const rawUnitToken = expectedUnit ? extractTrailingUnitToken(raw) : null
+  const expUnitToken = expectedUnit ? extractTrailingUnitToken(`1 ${expectedUnit}`) : null
+  let unitFactor = 1
+  if (rawUnitToken && expUnitToken) {
+    const givenMeta = UNIT_SCALES[rawUnitToken]
+    const expMeta = UNIT_SCALES[expUnitToken]
+    if (givenMeta && expMeta && givenMeta.family === expMeta.family) {
+      unitFactor = givenMeta.scale / expMeta.scale
+    }
+  }
+
+  let s = normalizeUnicodeExponents(normalizeDigits(raw)).trim()
   // Strip leading currency sign and thousands commas
   s = s.replace(/^\$\s*/, '').replace(/,/g, '').trim()
   if (!s) return null
@@ -111,7 +182,7 @@ export function parseSmartNumber(
   if (sciMatch) {
     const mantissa = Number.parseFloat(sciMatch[1])
     const exp = Number.parseInt(sciMatch[2], 10)
-    const val = mantissa * Math.pow(10, exp)
+    const val = mantissa * Math.pow(10, exp) * unitFactor
     return Number.isFinite(val) ? val : null
   }
 
@@ -119,7 +190,7 @@ export function parseSmartNumber(
   if (pow10Match) {
     const sign = pow10Match[1] === '-' ? -1 : 1
     const exp = Number.parseInt(pow10Match[2], 10)
-    const val = sign * Math.pow(10, exp)
+    const val = sign * Math.pow(10, exp) * unitFactor
     return Number.isFinite(val) ? val : null
   }
 
@@ -129,13 +200,13 @@ export function parseSmartNumber(
     const num = Number.parseFloat(fracMatch[1])
     const den = Number.parseFloat(fracMatch[2])
     if (den === 0 || !Number.isFinite(num) || !Number.isFinite(den)) return null
-    return num / den
+    return (num / den) * unitFactor
   }
 
   // 7. Standard decimal / JS scientific notation (2.5e9, -4, 66.56)
   const compactDec = s.replace(/\s+/g, '')
   if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(compactDec)) {
-    const val = Number(compactDec)
+    const val = Number(compactDec) * unitFactor
     return Number.isFinite(val) ? val : null
   }
 
@@ -170,12 +241,12 @@ export function gradeNumeric(
   expected: number | string,
   options: NumericGradeOptions = {},
 ): NumericGradeResult {
-  const { tolerance = 0, accept = [], expectFormat, diagnoseWrong = [] } = options
+  const { tolerance = 0, accept = [], expectFormat, diagnoseWrong = [], unit } = options
 
   const expectedValue =
     typeof expected === 'number'
       ? expected
-      : parseSmartNumber(String(expected), expectFormat)
+      : parseSmartNumber(String(expected), expectFormat, unit)
 
   if (!raw || !raw.trim()) {
     return {
@@ -190,7 +261,7 @@ export function gradeNumeric(
   const normGiven = normalizeTextToken(raw)
   const normAccepted = [String(expected), ...accept].map(normalizeTextToken)
   if (normAccepted.includes(normGiven)) {
-    const parsed = parseSmartNumber(raw, expectFormat) ?? expectedValue
+    const parsed = parseSmartNumber(raw, expectFormat, unit) ?? expectedValue
     return {
       ok: true,
       parsedValue: parsed,
@@ -199,7 +270,7 @@ export function gradeNumeric(
     }
   }
 
-  const parsed = parseSmartNumber(raw, expectFormat)
+  const parsed = parseSmartNumber(raw, expectFormat, unit)
   if (parsed === null) {
     return {
       ok: false,
@@ -260,7 +331,7 @@ export function gradeNumeric(
         parsedValue: parsed,
         expectedValue,
         diagnosed: true,
-        feedbackAr: `You computed the speedup factor (${parsed}×), but the question asks for the percentage increase = ${expectedValue}%.`,
+        feedbackAr: `You entered the multiplier (${parsed}×), but the question asks for the percentage = ${expectedValue}%.`,
       }
     }
     if (Math.abs(parsed - asRatio) <= Math.max(0.01, tolerance / 100 + 0.005)) {
@@ -319,11 +390,14 @@ function gradeSingleMachineField(givenRaw: string, field: MachineCodeFieldSpec):
   const expectedUnsigned = (field.expectedDecimal >>> 0) & mask
   const expectedSigned = field.expectedDecimal
 
-  // 1. Explicit hex (0x...)
+  // 1. Explicit hex (0x...) — reject out-of-range values rather than masking extra high bits
   if (/^[+-]?0x[0-9a-f]+$/i.test(cleaned)) {
     const neg = cleaned.startsWith('-')
     const val = Number.parseInt(cleaned.replace(/^[+-]?0x/i, ''), 16)
     const signedVal = neg ? -val : val
+    const minSigned = -(2 ** (field.bits - 1))
+    const maxUnsigned = field.bits === 32 ? 0xffffffff : 2 ** field.bits - 1
+    if (signedVal < minSigned || signedVal > maxUnsigned) return false
     return ((signedVal >>> 0) & mask) === expectedUnsigned
   }
 
@@ -375,7 +449,6 @@ export function gradeMachineCodeFields(
 
   const correctCount = fields.filter((f) => f.ok).length
   const totalCount = fields.length
-  const earnedRatio = totalCount > 0 ? correctCount / totalCount : 0
 
   const cleanedUserHex = normalizeDigits(userHex ?? '')
     .trim()
@@ -393,6 +466,10 @@ export function gradeMachineCodeFields(
   const hexOk = hexChecked
     ? cleanedUserHex.padStart(8, '0') === cleanedExpectedHex
     : undefined
+
+  const totalParts = totalCount + (hexChecked ? 1 : 0)
+  const correctParts = correctCount + (hexChecked && hexOk ? 1 : 0)
+  const earnedRatio = totalParts > 0 ? correctParts / totalParts : 0
 
   const ok = correctCount === totalCount && (hexOk !== false)
 

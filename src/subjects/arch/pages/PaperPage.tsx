@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { archPath } from '../paths'
 import {
@@ -369,6 +369,12 @@ export default function PaperPage() {
     )
   }, [id])
 
+  useEffect(() => {
+    document.title = exam
+      ? `${getExamDisplayTitle(exam)} · CS331`
+      : 'Exam Paper Not Found · CS331'
+  }, [exam])
+
   if (!exam) {
     return (
       <div className="stack">
@@ -432,20 +438,7 @@ export default function PaperPage() {
         <div className="row between wrap" style={{ gap: 16, alignItems: 'flex-start' }}>
           <div className="stack-sm" style={{ flex: 1, minWidth: 260 }}>
             <div className="row wrap" style={{ gap: 8 }}>
-              <span
-                className="badge"
-                style={{
-                  background:
-                    exam.kind === 'midterm'
-                      ? 'rgba(167, 139, 250, 0.24)'
-                      : 'rgba(56, 189, 248, 0.2)',
-                  borderColor:
-                    exam.kind === 'midterm'
-                      ? 'rgba(196, 181, 253, 0.45)'
-                      : 'rgba(56, 189, 248, 0.4)',
-                  color: '#f8fafc',
-                }}
-              >
+              <span className={`badge ${exam.kind === 'midterm' ? 'violet' : 'blue'}`}>
                 {exam.kind === 'midterm' ? 'Official Midterm' : 'Official Final'} · {exam.courseCode}
               </span>
               <span className="badge emerald">Open Book</span>
@@ -454,12 +447,12 @@ export default function PaperPage() {
             <h1>{getExamDisplayTitle(exam)}</h1>
 
             {exam.highlight && (
-              <div style={{ color: 'rgba(226, 232, 240, 0.92)' }}>
+              <div style={{ color: 'var(--ink-2)' }}>
                 <BiDiText text={exam.highlight} block />
               </div>
             )}
 
-            <div className="row wrap" style={{ gap: 14, color: 'rgba(203, 213, 225, 0.92)', fontSize: 14.5 }}>
+            <div className="row wrap" style={{ gap: 14, color: 'var(--muted)', fontSize: 14.5 }}>
               <span className="row" style={{ gap: 6 }}>
                 <Calendar size={15} aria-hidden />
                 <span>Date: {exam.date}</span>

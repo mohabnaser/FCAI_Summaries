@@ -471,7 +471,7 @@ body {
   background-attachment: fixed;
   direction: ltr;
   text-align: start;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

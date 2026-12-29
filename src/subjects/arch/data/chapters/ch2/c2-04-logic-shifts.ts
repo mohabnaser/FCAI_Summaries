@@ -81,9 +81,9 @@ export const lessonC204: Lesson = {
       intuition:
         'في النظام العشري لو حطيت صفر على يمين رقم `7` بيبقى `70` (يعني ضربت في 10!). في النظام الثنائي نفس السحر بالظبط: إزاحة الـ bits شمال بخانة واحدة بتضرب في `2`، وبخانتين بتضرب في `4` — في **سيكل واحد سريع جدًا** بدل عملية ضرب بطيئة!',
       points: [
-        '**`Shift Left Logical (sll)` — `sll $t1, $s3, 2`:** أزِح بتات `$s3` شمال بمقدار `Shamt = 2` واملأ الخانات الفاضية على اليمين بـ **`0`**. النتيجة: `$t1 = $s3 × 2^2 = $s3 × 4`! (دي التعليمة الأساسية لحساب الـ Byte Offset `4 * i` في كل Loops المصفوفات زي Final 2011 Q1!).',
-        '**`Shift Right Logical (srl)` — `srl $t1, $s3, 2`:** أزِح بتات `$s3` يمين بمقدار `2` واملأ الخانات الفاضية على الشمال بـ **`0`**. بتقسم الأعداد **الـ Unsigned فقط** على $2^2 = 4$.',
-        '**الفرق مع `sra` (Shift Right Arithmetic):** لو الرقم **سالب (Signed)** وعملت `Shift Right Logical (srl)`، هتدخل أصفار على الشمال فيقلب لموجب فجأة! عشان كده فيه `sra` اللي بتكرّر الـ **MSB (Sign Bit)** فتحافظ على الإشارة السالبة.',
+        '**`Shift Left Logical (sll)` — `sll $t1, $s3, 2`:** أزِح بتات `$s3` شمال بمقدار `Shamt = 2` واملأ الخانات الفاضية على اليمين بـ `0`. النتيجة: `$t1 = $s3 × 2² = $s3 × 4` (دي التعليمة الأساسية لحساب الـ Byte Offset `4 * i` في Loops المصفوفات زي Final 2011 Q1).',
+        '**`Shift Right Logical (srl)` — `srl $t1, $s3, 2`:** أزِح بتات `$s3` يمين بمقدار `2` واملأ الخانات الفاضية على الشمال بـ `0`. بتقسم الأعداد الـ **Unsigned فقط** على $2^2 = 4$.',
+        '**الفرق مع `sra` (Shift Right Arithmetic):** لو الرقم سالب (Signed) وعملت `srl`، هتدخل أصفار على الشمال فيقلب لموجب فجأة! عشان كده فيه `sra` اللي بتكرّر الـ **MSB (Sign Bit)** فتحافظ على الإشارة السالبة.',
       ],
     },
 
@@ -203,7 +203,7 @@ nor  $t3, $s0, $zero  # $t3 = ~$s0 = -14 (0xFFFFFFF2)`,
       kind: 'callout',
       tone: 'trap',
       title: 'Deadly Zero-Extension Trap in andi (Textbook Ex 2.19.2)',
-      body: 'تخيل إن `$t0 = 0xAAAAAAAA`، ونفذنا السطرين دول:\n`sll $t2, $t0, 4` ثم `andi $t2, $t2, -1`.\nأغلب الطلبة بيفتكروا إن `-1` هو `0xFFFFFFFF` فالناتج هيفضل `0xAAAAAAA0`... **غلط!!** لأن `-1` كـ 16-bit **Immediate** هو `0xFFFF`، وتعليمة `andi` بتعمل **Zero Extension** لـ `0x0000FFFF`! فالناتج الحقيقي هو **`0x0000AAA0`** (اتصفّرت الـ 16 bit اللي فوق كلها!).',
+      body: 'لو `$t0 = 0xAAAAAAAA` ونفذنا السطرين:\n`sll $t2, $t0, 4` ثم `andi $t2, $t2, -1`.\nأغلب الطلبة بيفتكروا إن `-1` بيتمدد لـ `0xFFFFFFFF` فالناتج هيفضل `0xAAAAAAA0` — وده غلط! تعليمة `andi $t2, $t2, -1` بتكتب **`0xFFFF`** في حقل الـ 16-bit Immediate، ووقت التنفيذ `andi` بيمدده بـ **Zero Extension** إلى **`0x0000FFFF`** (وليس `0xFFFFFFFF`)، فالناتج الحقيقي هو **`0x0000AAA0`** (اتصفّرت الـ 16 bit العلوية كلها).',
     },
 
     {
@@ -213,7 +213,7 @@ nor  $t3, $s0, $zero  # $t3 = ~$s0 = -14 (0xFFFFFFF2)`,
       title: 'Bit-Field Extraction & Insertion Recipe',
       titleEn: 'Bit-Field Extraction & Insertion Recipe',
       intuition:
-        'تخيل إن Register واحد شايل جواه أكتر من قيمة مضغوطة (زي تعليمة MIPS نفسها أو لون RGB!). عشان تطلع جزء معين (Extract) وتحطه جوه Register تاني من غير ما تبوّظ باقي الـ bits بتاعته (Insert)، امشي على الوصفة الثابتة دي:',
+        'في البرامج الفعلية، Register واحد ممكن يشيل جواه أكتر من حقل مضغوط (زي حقول تعليمة MIPS نفسها أو قنوات لون RGB). عشان تطلع حقل معين (Extract) وتحطه جوه Register تاني من غير ما تغيّر باقي البتات (Insert)، امشِ على الوصفة الثابتة دي:',
       points: [
         '**الاستخراج (Extract) بطريقتين:** لاستخراج البتات `[hi:lo]` لقيمة في `[width-1:0]`: إما تعمل **`Shift Right Logical (srl)` بمقدار `lo` + `andi` بـ Bit Mask**، أو طريقة الـ **Pure Shifts** (بتشتغل لأي عرض حتى لو أكبر من 16 bit!): **`Shift Left Logical (sll)`** لتطير اللي على الشمال (`31 - hi`) ثم **`srl`** لتنزّلهم لليمين!',
         '**الحقن (Insert) في 3 خطوات ثابتة:** (1) **صفّر المكان الهدف** في `$t1` بدون لمس باقي الـ bits، (2) **حرّك القيمة المستخرجة** لمكانها الصحيح بالـ Shift، (3) **ادمجهم بـ `or`**!',
@@ -280,9 +280,26 @@ srl  $t1, $t1, 6       # restore [25:0] with [31:26] cleared`,
         },
         {
           title: 'Step 3: Merge the Two Registers with Bitwise OR',
-          detail: 'الآن `$t1` عنده أصفار في `[31:26]` و `$t2` عنده أصفار في `[25:0]` → `or` تدمجهم بكمال تام!',
+          detail: 'الآن `$t1` عنده أصفار في `[31:26]` و `$t2` عنده أصفار في `[25:0]` → `or` تدمجهم بنظافة تامة:',
           code: 'or   $t1, $t1, $t2     # replace [31:26] cleanly',
           language: 'mips',
+        },
+        {
+          title: 'Step 4: Visual 32-Bit Ruler Trace Across All 5 Instructions',
+          detail:
+            'افرض إن البتات المطلوبة `$t0[16:11]` اسمها `XXXXXX` (6 bits)، وإن `$t1` متقسمة لـ `OLD` في `[31:26]` وباقي البتات المحفوظة `A` (`[25:17]`) · `B` (`[16:11]`) · `C` (`[10:6]`) · `D` (`[5:0]`). تتبّع حركة كل حقل خطوة بخطوة:',
+          table: {
+            headers: ['Instruction / Register', '[31:26] (6b)', '[25:17] (9b)', '[16:11] (6b)', '[10:6] (5b)', '[5:0] (6b)'],
+            rows: [
+              ['Initial `$t0`', 't0_hi (6)', 't0_mid (9)', 'XXXXXX', 't0_lo1 (5)', 't0_lo2 (6)'],
+              ['1. `srl $t2, $t0, 11`', '000000', '00000·t0[31:28]', 't0[27:22]', 't0[21:17]', 'XXXXXX'],
+              ['2. `sll $t2, $t2, 26`', 'XXXXXX', '000000000', '000000', '00000', '000000'],
+              ['Initial `$t1`', 'OLD (6)', 'A (9)', 'B (6)', 'C (5)', 'D (6)'],
+              ['3. `sll $t1, $t1, 6`', 'A[25:20]', 'A[19:17]·B', 'C·D[5]', 'D[4:0]', '000000'],
+              ['4. `srl $t1, $t1, 6`', '000000', 'A (9)', 'B (6)', 'C (5)', 'D (6)'],
+              ['5. `or $t1, $t1, $t2`', 'XXXXXX', 'A (9)', 'B (6)', 'C (5)', 'D (6)'],
+            ],
+          },
         },
       ],
       final: '5 instructions total: `srl $t2,$t0,11` → `sll $t2,$t2,26` → `sll $t1,$t1,6` → `srl $t1,$t1,6` → `or $t1,$t1,$t2`',
@@ -299,9 +316,9 @@ srl  $t1, $t1, 6       # restore [25:0] with [31:26] cleared`,
         {
           title: 'Step 1: Solve (a) — sll by 4 Followed by andi with -1',
           detail:
-            '`sll $t2, $t0, 4` بتزيح كل رقم Hex خانة واحدة شمال (4 bits = رقم Hex واحد!) وتدخل `0` على اليمين → `$t2 = 0xAAAAAAA0`. بعدين `andi $t2, $t2, -1` بتمد `-1` (`0xFFFF`) بـ **Zero Extension** لـ `0x0000FFFF`! إذن `0xAAAAAAA0 & 0x0000FFFF = 0x0000AAA0`.',
+            '`sll $t2, $t0, 4` بتزيح كل رقم Hex خانة واحدة شمال (4 bits = رقم Hex واحد) وتدخل `0` على اليمين → `$t2 = 0xAAAAAAA0`. بعدين `andi $t2, $t2, -1` بتخزّن `-1` كـ 16-bit Immediate = `0xFFFF` وتمدده بـ **Zero Extension** إلى `0x0000FFFF` (وليس `0xFFFFFFFF`!). إذن `0xAAAAAAA0 & 0x0000FFFF = 0x0000AAA0`.',
           code: `sll  -> 0xAAAAAAA0
-mask -> 0x0000FFFF   (Zero-Extended!)
+mask -> 0x0000FFFF   (16-bit 0xFFFF Zero-Extended, NOT 0xFFFFFFFF!)
 AND  -> 0x0000AAA0`,
           language: 'binary',
         },
@@ -398,10 +415,10 @@ AND  -> 0x0000AAA0`,
       type: 'mcq',
       prompt: 'Which single real MIPS instruction implements the bitwise NOT operation `$t1 = ~$t2` (Textbook Ex 2.21)?',
       options: [
-        'nor $t1, $t2, $zero',
         'not $t1, $t2',
         'and $t1, $t2, $zero',
         'ori $t1, $t2, 0xFFFF',
+        'nor $t1, $t2, $zero',
       ],
       answer: 'nor $t1, $t2, $zero',
       explanation:
@@ -445,8 +462,8 @@ AND  -> 0x0000AAA0`,
       prompt:
         'Executing `srl $t0, $s0, 1` always computes the correct signed integer division `$s0 / 2`, even when `$s0` holds a negative number.',
       explanation:
-        '**False!** تعليمة **Shift Right Logical (`srl`)** بتملأ الشمال دايمًا بـ **`0`**، فلو `$s0` سالب (**MSB = `1`**) هيتحول لموجب كبير غلط! للحفاظ على إشارة السالب نحتاج `sra` (Shift Right Arithmetic).',
-      source: '§2.6 (p. 88)',
+        '**False!** تعليمة Shift Right Logical (`srl`) بتملأ الشمال دايمًا بـ `0`، فلو `$s0` سالب (MSB = `1`) هيتحول لموجب كبير غلط. للحفاظ على إشارة السالب نحتاج `sra` (Shift Right Arithmetic).',
+      source: '§2.6 (p. 88) & Fig. 2.19 (p. 119)',
     },
     {
       id: 'q-c204-6',
@@ -455,9 +472,9 @@ AND  -> 0x0000AAA0`,
       type: 'mcq',
       prompt: 'Which bitwise operation is used to **clear** specific bits to `0` while preserving all other bits unchanged?',
       options: [
-        'AND with a mask having 0s at target bits and 1s elsewhere',
         'OR with a mask having 0s at target bits and 1s elsewhere',
         'OR with a mask having 1s at target bits and 0s elsewhere',
+        'AND with a mask having 0s at target bits and 1s elsewhere',
         'XOR with a mask having 0s everywhere',
       ],
       answer: 'AND with a mask having 0s at target bits and 1s elsewhere',

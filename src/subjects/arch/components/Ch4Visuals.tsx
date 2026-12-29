@@ -687,8 +687,16 @@ export function InteractiveDatapath({
           {/* PC -> +4 Adder */}
           <path d="M 96 232 L 96 68 L 122 68" fill="none" {...wireProps('pc-add4')} />
 
-          {/* +4 Adder -> Branch Adder */}
-          <path d="M 212 68 L 560 68" fill="none" {...wireProps('add4-badd', selected === 'beq-t')} />
+          {/* +4 Adder shared trunk (always active on every instruction) -> Branch Adder & Next-PC Mux */}
+          <line
+            x1={212}
+            y1={68}
+            x2={526}
+            y2={68}
+            stroke={selected === 'beq-t' ? 'var(--diag-emerald)' : 'var(--diag-blue)'}
+            strokeWidth={2.8}
+          />
+          <path d="M 526 68 L 560 68" fill="none" {...wireProps('add4-badd', selected === 'beq-t')} />
 
           {/* +4 Adder -> Next-PC Mux (input 0) */}
           <path d="M 526 68 L 526 36 L 732 36 L 732 52 L 764 52" fill="none" {...wireProps('add4-nextpc')} />
@@ -709,9 +717,17 @@ export function InteractiveDatapath({
             [25:21] rs
           </text>
 
-          {/* [20:16] rt -> RegFile RR2 */}
-          <path d="M 248 216 L 332 216" fill="none" {...wireProps('imem-rt')} />
-          <text x={288} y={209} textAnchor="middle" fill="var(--diag-ink)" fontSize={12} fontFamily={MONO} fontWeight={600}>
+          {/* [20:16] rt shared stub -> RegFile RR2 & Write-Reg Mux */}
+          <line
+            x1={248}
+            y1={216}
+            x2={262}
+            y2={216}
+            stroke={selected === 'lw' ? 'var(--diag-emerald)' : 'var(--diag-blue)'}
+            strokeWidth={2.6}
+          />
+          <path d="M 262 216 L 332 216" fill="none" {...wireProps('imem-rt')} />
+          <text x={294} y={209} textAnchor="middle" fill="var(--diag-ink)" fontSize={12} fontFamily={MONO} fontWeight={600}>
             [20:16] rt
           </text>
 
@@ -720,7 +736,7 @@ export function InteractiveDatapath({
 
           {/* [15:11] rd -> Write-Reg Mux (input 1) */}
           <path d="M 248 276 L 281 276" fill="none" {...wireProps('imem-rd', selected === 'r-type')} />
-          <text x={264} y={292} textAnchor="middle" fill="var(--diag-muted)" fontSize={12} fontFamily={MONO}>
+          <text x={238} y={302} textAnchor="end" fill="var(--diag-muted)" fontSize={11.5} fontFamily={MONO}>
             [15:11] rd
           </text>
 
@@ -729,15 +745,31 @@ export function InteractiveDatapath({
 
           {/* [15:0] imm -> Sign-Extend */}
           <path d="M 248 360 L 340 360" fill="none" {...wireProps('imem-imm')} />
-          <text x={294} y={352} textAnchor="middle" fill="var(--diag-ink)" fontSize={12} fontFamily={MONO} fontWeight={600}>
+          <text x={238} y={365} textAnchor="end" fill="var(--diag-ink)" fontSize={11.5} fontFamily={MONO} fontWeight={600}>
             [15:0] imm
           </text>
 
           {/* RegFile Read Data 1 -> Main ALU top input */}
           <path d="M 460 194 L 564 194" fill="none" {...wireProps('rf-rd1-alu')} />
 
-          {/* RegFile Read Data 2 -> ALU Src Mux (input 0) */}
-          <path d="M 460 242 L 502 242" fill="none" {...wireProps('rf-rd2-alumux')} />
+          {/* RegFile Read Data 2 shared stub -> ALU Src Mux & Data Memory Write Data */}
+          <line
+            x1={460}
+            y1={242}
+            x2={484}
+            y2={242}
+            stroke={
+              selected === 'sw'
+                ? 'var(--diag-emerald)'
+                : selected === 'lw'
+                  ? (showUnused ? 'var(--diag-amber)' : 'var(--diag-stroke)')
+                  : 'var(--diag-blue)'
+            }
+            strokeWidth={selected === 'lw' ? (showUnused ? 1.8 : 1.5) : 2.6}
+            strokeDasharray={selected === 'lw' && showUnused ? '5 4' : undefined}
+            opacity={selected === 'lw' ? (showUnused ? 0.85 : 0.25) : 1}
+          />
+          <path d="M 484 242 L 502 242" fill="none" {...wireProps('rf-rd2-alumux')} />
 
           {/* RegFile Read Data 2 -> Data Memory Write Data (sw path!) */}
           <path
@@ -746,8 +778,22 @@ export function InteractiveDatapath({
             {...wireProps('rf-rd2-dmem', selected === 'sw')}
           />
 
-          {/* Sign-Extend Output -> Shift Left 2 */}
-          <path d="M 456 360 L 472 360 L 472 122 L 484 122" fill="none" {...wireProps('signext-shift', selected === 'beq-t')} />
+          {/* Sign-Extend shared trunk -> Shift Left 2 & ALU Src Mux */}
+          <path
+            d="M 456 360 L 472 360 L 472 268"
+            fill="none"
+            stroke={
+              selected === 'beq-t'
+                ? 'var(--diag-emerald)'
+                : selected === 'r-type'
+                  ? (showUnused ? 'var(--diag-amber)' : 'var(--diag-stroke)')
+                  : 'var(--diag-blue)'
+            }
+            strokeWidth={selected === 'r-type' ? (showUnused ? 1.8 : 1.5) : 2.6}
+            strokeDasharray={selected === 'r-type' && showUnused ? '5 4' : undefined}
+            opacity={selected === 'r-type' ? (showUnused ? 0.85 : 0.25) : 1}
+          />
+          <path d="M 472 268 L 472 122 L 484 122" fill="none" {...wireProps('signext-shift', selected === 'beq-t')} />
 
           {/* Sign-Extend Output -> ALU Src Mux (input 1) */}
           <path d="M 472 268 L 502 268" fill="none" {...wireProps('signext-alumux')} />
@@ -758,8 +804,22 @@ export function InteractiveDatapath({
           {/* ALU Src Mux -> Main ALU bottom input */}
           <line x1={538} y1={255} x2={564} y2={255} {...wireProps('alumux-alu')} />
 
-          {/* Main ALU Result -> Data Memory Address */}
-          <line x1={666} y1={232} x2={700} y2={232} {...wireProps('alu-dmem-addr', selected === 'sw' || selected === 'lw')} />
+          {/* Main ALU Result shared stub -> Data Memory Address & WB Bypass */}
+          <line
+            x1={666}
+            y1={232}
+            x2={676}
+            y2={232}
+            stroke={
+              selected === 'r-type' || selected === 'lw' || selected === 'sw'
+                ? 'var(--diag-emerald)'
+                : (showUnused ? 'var(--diag-amber)' : 'var(--diag-stroke)')
+            }
+            strokeWidth={selected === 'beq-t' || selected === 'beq-nt' ? (showUnused ? 1.8 : 1.5) : 2.8}
+            strokeDasharray={(selected === 'beq-t' || selected === 'beq-nt') && showUnused ? '5 4' : undefined}
+            opacity={selected === 'beq-t' || selected === 'beq-nt' ? (showUnused ? 0.85 : 0.25) : 1}
+          />
+          <line x1={676} y1={232} x2={700} y2={232} {...wireProps('alu-dmem-addr', selected === 'sw' || selected === 'lw')} />
 
           {/* Main ALU Result -> Bypass under Data Memory -> WB Mux (input 0) */}
           <path
@@ -1333,16 +1393,16 @@ const PIPELINE_PRESETS: Record<PipelinePresetId, PipelinePresetSpec> = {
           3: {
             forwardA: '00',
             forwardB: '00',
-            hazardUnit: 'TRIGGERED! ID/EX.MemRead=1 & ID/EX.Rt == IF/ID.Rs ($2)',
+            hazardUnit: 'STALL ASSERTED IN CC3! PCWrite=0 · IF/IDWrite=0 · ID/EX←NOP',
             noteAr:
-              'في `CC3` (مرحلة `ID` بتاعة `and`): الـ `Hazard Detection Unit` بيشوف إن اللي قدامه في `ID/EX` هو `lw` (`MemRead = 1`) وبيكتب في `$2` اللي `and` محتاجاه! فـ يجهّز الـ 3 أوامر لـ `CC4`: يثبّت `PCWrite = 0` و `IF/IDWrite = 0` ويصفّر Control Signals عشان يدخل `Bubble/NOP` في `ID/EX`.',
+              'في `CC3` (مرحلة `ID` بتاعة `and`): الـ `Hazard Detection Unit` يكتشف إن `ID/EX.MemRead = 1` (`lw` في `EX`) وإن `ID/EX.Rt == IF/ID.Rs ($2)`. في نفس اللحظة يفعّل التلات إجراءات على حافة الساعة `CC3 → CC4`: `PCWrite = 0`، `IF/IDWrite = 0`، وتصفير إشارات `ID/EX` لحقن `Bubble/NOP` في `EX` خلال `CC4`.',
           },
           4: {
             forwardA: '00 (NOP in EX)',
             forwardB: '00 (NOP in EX)',
-            hazardUnit: 'PCWrite=0 · IF/IDWrite=0 · Bubble in EX!',
+            hazardUnit: 'Bubble in EX · PCWrite=1 · IF/IDWrite=1 (Resuming)',
             noteAr:
-              'في `CC4`: `lw` بتقرأ `$2` من الـ `Data Memory` وتطلّعه مع نهاية `CC4`. في نفس الوقت، الـ **Bubble (NOP)** بيمشي في `EX` بدل `and`، و `and` بتعيد `ID` و `or` بتفضل متجمدة في `IF/ID`!',
+              'في `CC4`: `lw` بتقرأ `$2` من الـ `Data Memory` وتجهّزه مع نهاية `CC4`. الـ **Bubble (NOP)** ماشي في `EX` (فـ `ID/EX.MemRead = 0`)، و `and` بتعيد `ID` بينما `PCWrite` و `IF/IDWrite` يرجعوا `1` عشان على حافة `CC4 → CC5` تدخل `and` مرحلة `EX` وتستقبل `$2` عبر `MEM/WB → EX`.',
           },
           5: {
             forwardA: '01 (MEM/WB → ALU A)',
@@ -1693,7 +1753,7 @@ export function PipelineTimingLab({
     forwardA: '00 (RegFile)',
     forwardB: '00 (RegFile)',
     hazardUnit: activeStageRows.some((x) => x.cell?.stage === 'STALL')
-      ? 'STALL Active (PCWrite=0, IF/IDWrite=0)'
+      ? 'Bubble in Pipeline (PCWrite/IF/IDWrite were 0 on prior edge)'
       : 'Normal (PCWrite=1, IF/IDWrite=1)',
     noteAr: `في الدورة \`CC${selectedCC}\`: التعليمات النشطة بتتحرك خطوة لقدام عبر الـ Pipeline Registers (\`IF/ID\`, \`ID/EX\`, \`EX/MEM\`, \`MEM/WB\`). اضغط على الـ Cycles اللي عليها شارات Forwarding أو STALL عشان تشوف إشارات الـ Hardware بالتفصيل!`,
   }
@@ -2147,9 +2207,9 @@ export function SingleVsPipelinedCompare({
       for (const e of entries) {
         if (!didSplit && e.key === slowest.key) {
           didSplit = true
-          const half = Math.round(e.val / 2)
+          const half = e.val / 2
           pipeStages.push({ label: `${e.key}₁`, val: half, color: STAGE_COLORS[e.key] })
-          pipeStages.push({ label: `${e.key}₂`, val: e.val - half, color: STAGE_COLORS[e.key] })
+          pipeStages.push({ label: `${e.key}₂`, val: half, color: STAGE_COLORS[e.key] })
         } else {
           pipeStages.push({ label: e.key, val: e.val, color: STAGE_COLORS[e.key] })
         }
@@ -2471,8 +2531,12 @@ export function SingleVsPipelinedCompare({
         <BiDiText
           text={
             splitSlowest
-              ? `ملاحظة \`Ex 4.8.3\` القاتلة: لما قسمنا أبطأ مرحلة (\`${metrics.slowest.key} = ${metrics.slowest.val} ps\`) لنصين، الساعة الجديدة مش نصها — الساعة الجديدة بقت **\`${metrics.pipeClock} ps\`** (لأن تاني أبطأ مرحلة \`${metrics.bottleneckStage}\` هي اللي مسكت الـ Bottleneck دلوقتي!) والـ Steady-State Speedup وصل لـ **\`${metrics.steadySpeedup.toFixed(2)}×\`**.`
-              : `أشهر فخ في امتحانات \`§4.5\`: الـ **Pipelining مبيسرّعش التعليمة الواحدة!** بالعكس، التعليمة الواحدة هنا زادت من \`${metrics.singleClock} ps\` لـ **\`${metrics.singleInstrPipeLatency} ps\`** (\`+${metrics.latencyPctChange.toFixed(0)}%\` أبطأ بسبب الـ Padding بتاع المراحل الأسرع). لكن على \`N\` كبير، الـ **Throughput** بيزيد لحد **\`${metrics.steadySpeedup.toFixed(2)}×\`** — ومش \`${metrics.stageCount}.00×\` لأن المراحل مش متساوية في الوقت!`
+              ? metrics.bottleneckStage.startsWith(metrics.slowest.key)
+                ? `لما قسمنا أبطأ مرحلة (\`${metrics.slowest.key} = ${metrics.slowest.val} ps\`) لنصين، نصها (\`${metrics.pipeClock} ps\`) لسه هو الأبطأ بين باقي المراحل، فالـ Steady-State Speedup ارتفع لـ **\`${metrics.steadySpeedup.toFixed(2)}×\`**.`
+                : metrics.pipeClock === metrics.slowest.val
+                  ? `لما قسمنا \`${metrics.slowest.key}\` لنصين، فضلت مرحلة تانية متساوية معاها (\`${metrics.bottleneckStage} = ${metrics.pipeClock} ps\`) هي اللي ماسكة الـ Bottleneck، فالساعة متغيرتش وفضل التسريع **\`${metrics.steadySpeedup.toFixed(2)}×\`**.`
+                  : `نقطة \`Ex 4.8.3\`: لما قسمنا أبطأ مرحلة (\`${metrics.slowest.key} = ${metrics.slowest.val} ps\`) لنصين، الساعة الجديدة مش نصها — بقت **\`${metrics.pipeClock} ps\`** (لأن مرحلة \`${metrics.bottleneckStage}\` مسكت الـ Bottleneck الجديدة)، والـ Steady-State Speedup وصل لـ **\`${metrics.steadySpeedup.toFixed(2)}×\`**.`
+              : `أهم فكرة في \`§4.5\`: الـ **Pipelining مبيسرّعش التعليمة الواحدة.** بالعكس، زمن التعليمة الواحدة هنا زاد من \`${metrics.singleClock} ps\` لـ **\`${metrics.singleInstrPipeLatency} ps\`** (\`+${metrics.latencyPctChange.toFixed(0)}%\` بسبب الـ Padding بتاع المراحل الأسرع). لكن مع \`N\` كبير، الـ **Throughput** بيزيد لحد **\`${metrics.steadySpeedup.toFixed(2)}×\`** (أقل من \`${metrics.stageCount}.00×\` لأن المراحل مش متساوية في الزمن).`
           }
           block
         />

@@ -18,7 +18,7 @@ export const lessonC406: Lesson = {
       note: 'Load-Use Data Hazards, Hazard Detection Unit in ID, three hardware stall actions, and pipeline cycle-counting',
     },
   ],
-  examBadges: ['Final 2009 Q4 (15 Marks)', 'Final 2011 Q6 & Q7 (20 Marks)', 'P&H Ex 4.12 & 4.13'],
+  examBadges: ['Final 2009 Q4 (15 Marks)', 'Final 2011 Q6 & Q7 (20 Marks)', 'P&H 4e Ex 4.12 & 5e Ex 4.9'],
   anchors: [
     { id: 'c406-goals', label: 'Learning Goals' },
     { id: 'c406-map', label: 'Lesson Map' },
@@ -29,7 +29,7 @@ export const lessonC406: Lesson = {
     { id: 'c406-recipe', label: 'Cycle-Counting Exam Recipe' },
     { id: 'c406-ex-2009', label: 'Worked Example 1: Final 2009 Q4' },
     { id: 'c406-ex-2011', label: 'Worked Example 2: Final 2011 Q6 & Q7' },
-    { id: 'c406-ex-ph', label: 'Worked Example 3: P&H Ex 4.12 & 4.13' },
+    { id: 'c406-ex-ph', label: 'Worked Example 3: 4e Ex 4.12 & 5e Ex 4.9' },
     { id: 'c406-mistakes', label: 'Common Mistakes' },
   ],
   blocks: [
@@ -95,7 +95,7 @@ export const lessonC406: Lesson = {
       title: 'Why Forwarding Alone Fails on a Load-Use Hazard',
       titleEn: 'Why Forwarding Alone Fails on a Load-Use Hazard',
       intuition:
-        'تخيل طرد مش هيوصل المخزن قبل الساعة أربعة، وأنت محتاج تفتحه الساعة تلاتة. مهما كان التوصيل سريع مش هتقدر تستلمه قبل ما يوصل، فهتستنى ساعة واحدة.',
+        'في تعليمة `lw`، القيمة بتخرج من الذاكرة في **نهاية `MEM` (`CC4`)** بينما التعليمة اللي بعدها مباشرة محتاجاها في **بداية `EX` (`CC4`)**. مهما كان الـ Forwarding سريع، مستحيل يبعت بيانات قبل ما تتقرأ — فلازم نأخر التعليمة الثانية `1 cycle`.',
       points: [
         'لما ييجي `lw $2, 20($1)` وبعده مباشرة `and $4, $2, $5` بيحصل **Load-Use Data Hazard** على السجل `$2` فوراً.',
         'بيانات `lw` مش بتطلع من Data Memory غير في **نهاية مرحلة MEM** عند `CC4` بس.',
@@ -128,7 +128,7 @@ export const lessonC406: Lesson = {
       title: 'The Hazard Detection Unit Condition (Runs in ID)',
       titleEn: 'The Hazard Detection Unit Condition (Runs in ID)',
       intuition:
-        'محتاجين مراقب قاعد بدري في مرحلة ID عشان يوقف القطر قبل ما يحصل تصادم. الوحدة دي هي Hazard Detection Unit اللي بتكشف الخطر قبل دخول EX.',
+        'عشان نوقف التعليمة المستهلكة قبل ما تدخل `EX` ببيانات غلط، لازم نكتشف الـ Load-Use بدري في مرحلة **`ID`** — وده بالظبط دور الـ **Hazard Detection Unit**.',
       points: [
         'الـ Hazard Detection Unit بتشتغل في **مرحلة ID** وقت ما تكون `lw` في EX والأمر اللي معتمد عليها في ID.',
         'بتفحص الأول إشارة `ID/EX.MemRead` لأن `lw` هو الأمر الوحيد في MIPS الأساسي اللي بيقرأ Data Memory.',
@@ -164,7 +164,7 @@ export const lessonC406: Lesson = {
       title: 'The 3 Hardware Actions That Create a 1-Cycle Stall',
       titleEn: 'The 3 Hardware Actions That Create a 1-Cycle Stall',
       intuition:
-        'عشان ندخل فراغ آمن في نص خط الإنتاج، بنوقف أول محطتين دورة واحدة ونعدي عربية فاضية في التالتة. الدورة اللي بعدها الحركة بترجع و Forwarding بيكمل التسليم.',
+        'لإدخال **1-Cycle Bubble (`nop`)** بين `lw` (الداخلة لـ `MEM`) والتعليمة المعتمدة عليها (اللي هتعيد `ID`)، الـ Hazard Detection Unit بتنفذ 3 إجراءات متزامنة قبل حافة الساعة `CC3 → CC4`.',
       points: [
         '**تصفير خطوط تحكم** `ID/EX` عشان ندخل bubble آمنة، وأهم حاجة تصفير `RegWrite` و `MemWrite` لمنع أي كتابة.',
         '**تجميد سجل** `IF/ID` بضبط `IF/IDWrite = 0` عشان الأمر المعتمد يعيد مرحلة ID في الدورة الجاية.',
@@ -207,14 +207,14 @@ export const lessonC406: Lesson = {
         highlightCycles: [4, 5],
       },
       caption:
-        'في الدورة التالتة بنكتشف الخطر، وفي الرابعة بندخل Bubble مع تجميد `PC` و `IF/ID` سوا. وفي الدورة الخامسة بيكمل Forwarding تمرير `$2` مباشرة.',
+        'في `CC3` بتكتشف الوحدة الخطر وتفعّل إشارات التوقف قبل حافة الساعة `CC3 → CC4`، ففي `CC4` تدخل Bubble لـ `EX` مع تجميد `PC` و `IF/ID`. وفي `CC5` بيكمل Forwarding تمرير `$2` من `MEM/WB` إلى `EX`.',
     },
     {
       kind: 'check',
       question:
-        'When a load-use hazard is detected in CC3, what exact values must the Hazard Detection Unit set for `PCWrite`, `IF/IDWrite`, and the `ID/EX` write-enable signals in CC4?',
+        'When a load-use hazard is detected in CC3, what exact values must the Hazard Detection Unit drive (before the CC3 → CC4 clock edge) for `PCWrite`, `IF/IDWrite`, and the `ID/EX` control-mux outputs so CC4 executes a safe bubble?',
       answer:
-        'الوحدة بتخلي `PCWrite = 0` لتجميد العداد و `IF/IDWrite = 0` لتثبيت الأمر في ID. وكمان بتصفر خطوط تحكم `ID/EX` وخصوصاً `RegWrite` و `MemWrite` عشان ندخل bubble آمنة.',
+        'الوحدة بتثبّت `PCWrite = 0` لتجميد العداد و `IF/IDWrite = 0` لتثبيت الأمر في `ID`، وبتصفّر مخرجات الـ control mux الداخلة لـ `ID/EX` (خصوصًا `RegWrite = 0` و `MemWrite = 0`) قبل حافة `CC3 → CC4` عشان `CC4` تنفّذ bubble آمنة بدون أي تعديل في السجلات أو الذاكرة.',
       hint: 'افتكر التلات إجراءات الهاردويرية عشان نأخر الجلب وفك الشفرة ونمرر nop في EX.',
     },
     {
@@ -315,7 +315,7 @@ loop: slt $1, $3, $5`,
         {
           title: 'Step 4: Part (c) — Software Reordering Alone Gives 0% Speedup (1.00x)',
           detail:
-            'ما ينفعش ننقل `sw` أو `addiu` قبل `beq` بسبب Control Dependence، وكمان WAR على السجل التاسع بيمنع الإضافة تسبق التخزين. وأمر `slt` نفسه ما ينفعش يملى الفجوة لأنه بيعتمد على `$3` بنفس RAW مع التحميل.',
+            'ما ينفعش ننقل `sw` أو `addiu` قبل `beq` بسبب Control Dependence، وكمان WAR على `$9` بيمنع `addiu` تسبق `sw`. وأمر `slt` نفسه ما ينفعش يملى الفجوة لأنه بيعتمد على `$3` بنفس RAW مع `lw`.',
         },
       ],
       final:
@@ -356,7 +356,8 @@ Exit:`,
               ['`I2 (beq) -> I3 (sll)`', 'Branch (MEM)', 'Control (§4.5)', '3 / iter', '0 (Predict-NT)'],
               ['`I3 (sll) -> I4 (add)`', '`$t1`', 'RAW Data', '2 / iter', '0 (`EX/MEM -> EX`)'],
               ['`I4 (add) -> I5 (lw)`', '`$t1`', 'RAW Data', '2 / iter', '0 (`EX/MEM -> EX`)'],
-              ['`I5 (lw) -> I6 (sw)`', '`$t2`', 'Load-Use RAW', '2 / iter', '0 (move `addi` between)'],
+              ['`I5 (lw) -> I6 (sw)`', '`$t2`', 'Load-Use RAW', '2 / iter', '0 (move `addi` between; or `MEM→MEM` bypass p. 312)'],
+              ['`I7 (addi) -> next I1 (slt)`', '`$s0` (across loop)', 'RAW Data (Dist 2)', '0 extra (hidden by `j`)', '0 (`MEM/WB -> EX` / Split RF)'],
               ['`I8 (j) -> next I1`', 'Jump (ID)', 'Control (§4.5)', '1 / iter', '1 (hides `addi -> slt`)'],
             ],
           },
@@ -372,7 +373,7 @@ Exit:`,
         {
           title: 'Step 3 (Q7): Software Scheduling Hoists addi Between lw and sw (~9n Cycles)',
           detail:
-            'حتى مع Forwarding بيفضل Load-Use stall بين `lw` و `sw` مباشرة، بس أمر `addi $s0, $s0, 1` مستقل عنهم خالص. لما ننقله بينهم التوقف بيختفي ويوصل `$t2` عبر `MEM/WB` إلى EX في الدورة التاسعة من غير ولا Bubble.',
+            'في الهاردوير القياسي (P&H Fig. 4.60 بدون مسار `MEM → MEM` مخصص لـ `sw`) بيفضل `1-cycle` Load-Use stall بين `lw` و `sw` على `$t2`، بس أمر `addi $s0, $s0, 1` مستقل عنهم تمامًا. لما ننقله بينهم التوقف بيختفي ويوصل `$t2` عبر `MEM/WB → EX` في `CC9` بدون أي Bubble (وملاحظة p. 312: لو أضفنا مسار `MEM → MEM` مخصص لبيانات التخزين فقط، حتى من غير النقل مش هيكون فيه stall).',
           code: `Loop: slt  $t0, $s0, $s1       # EX/MEM -> EX to beq
       beq  $t0, $zero, Exit    # Predict-Not-Taken
       sll  $t1, $s0, 2
@@ -426,14 +427,14 @@ Exit:`,
       kind: 'example',
       id: 'c406-ex-ph',
       title: 'Worked Example 3: Dual Forwarding & Back-to-Back RAW Chains',
-      source: 'P&H 5th Ed — Ex 4.12 & Ex 4.13',
+      source: 'P&H 4e Ex 4.12 & 5e Ex 4.9 (4e Ex 4.13, p. 361)',
       prompt:
-        'Compare total clock cycles WITHOUT forwarding vs. WITH full forwarding (split-cycle Register File) for both 3-instruction sequences:\n• Sequence A (Ex 4.12): `lw $1, 40($6); add $6, $2, $2; sw $6, 50($1)`\n• Sequence B (Ex 4.13): `or $1, $2, $3; or $2, $1, $4; or $1, $1, $2`',
+        'Compare total clock cycles WITHOUT forwarding vs. WITH full forwarding (split-cycle Register File) for both 3-instruction sequences:\n• Sequence A (4e Ex 4.12): `lw $1, 40($6); add $6, $2, $2; sw $6, 50($1)`\n• Sequence B (5e Ex 4.9 / 4e Ex 4.13): `or $1, $2, $3; or $2, $1, $4; or $1, $1, $2`',
       steps: [
         {
           title: 'Step 1: Sequence A (lw -> add -> sw) — Hidden Distance 2 & Dual Forwarding',
           detail:
-            'أمر `add` بيفصل بين `lw` و `sw` بمسافة 2، فمفيش Load-Use Stall وكمان WAR على السجل السادس مش بيوقف التنفيذ. مع Forwarding أمر `sw` بيستلم السجلين في `CC5` سوا فيخلص في 7 دورات بدل 9 دورات من غير Forwarding.',
+            'أمر `add` بيفصل بين `lw` و `sw` بمسافة 2، فمفيش Load-Use Stall وكمان WAR على `$6` مش بيوقف التنفيذ. مع Forwarding أمر `sw` بيستلم `$1` و `$6` سوا في `CC5` فيخلص في `7 cycles` بدل `9 cycles` من غير Forwarding.',
           pipeline: {
             cycles: 7,
             rows: [
@@ -451,9 +452,9 @@ Exit:`,
             '\\text{Seq A: No-Fwd} = 3 + 4 + 2 = 9\\text{ cycles}, \\qquad \\text{With Fwd} = 3 + 4 + 0 = 7\\text{ cycles} \\; (1.29\\times)',
         },
         {
-          title: 'Step 2: Sequence B (Ex 4.13 OR Chain) — 11 Cycles Without Forwarding vs. 7 With Forwarding',
+          title: 'Step 2: Sequence B (5e Ex 4.9 / 4e Ex 4.13 OR Chain) — 11 Cycles Without Forwarding vs. 7 With Forwarding',
           detail:
-            'هنا فيه روابط WAR على `$2` و WAW على `$1` وكلهم أمان، بس رابطين RAW ورا بعض بيعملوا 4 stalls من غير Forwarding بمجموع 11 دورة. مع Forwarding التوقفات بتتشال خالص وتخلص الأوامر التلاتة في 7 دورات.',
+            'هنا فيه روابط WAR على `$2` و WAW على `$1` وكلهم أمان، بس رابطين RAW ورا بعض بيعملوا `4 stalls` من غير Forwarding بمجموع `11 cycles`. مع Forwarding التوقفات بتتشال خالص وتخلص الـ 3 أوامر في `7 cycles`.',
           pipeline: {
             cycles: 11,
             rows: [
@@ -511,9 +512,9 @@ Exit:`,
       prompt:
         'In which pipeline stage does the Hazard Detection Unit operate, and which destination register field of `ID/EX` does it compare against `IF/ID.RegisterRs` and `IF/ID.RegisterRt`?',
       options: [
-        'ID stage; compares `ID/EX.RegisterRt` (because `lw` is I-format) when `ID/EX.MemRead == 1`',
         'EX stage; compares `ID/EX.RegisterRd` when `ID/EX.MemRead == 1`',
         'ID stage; compares `ID/EX.RegisterRd` when `ID/EX.RegWrite == 1`',
+        'ID stage; compares `ID/EX.RegisterRt` (because `lw` is I-format) when `ID/EX.MemRead == 1`',
         'MEM stage; compares `EX/MEM.RegisterRt` when `EX/MEM.MemRead == 1`',
       ],
       answer: 'ID stage; compares `ID/EX.RegisterRt` (because `lw` is I-format) when `ID/EX.MemRead == 1`',
@@ -530,8 +531,8 @@ Exit:`,
       prompt:
         'Which combination lists ALL THREE hardware actions executed by the Hazard Detection Unit to insert a safe 1-cycle stall bubble?',
       options: [
-        'Zero `ID/EX` control lines (RegWrite = 0, MemWrite = 0), set `IF/IDWrite = 0`, and set `PCWrite = 0`',
         'Zero `EX/MEM` control lines, set `PCWrite = 1`, and flush Data Memory',
+        'Zero `ID/EX` control lines (RegWrite = 0, MemWrite = 0), set `IF/IDWrite = 0`, and set `PCWrite = 0`',
         'Set `ForwardA = 10`, set `ForwardB = 10`, and advance `PC` by 4',
         'Zero `ID/EX` control lines only, while allowing `PC` and `IF/ID` to update normally',
       ],
@@ -622,12 +623,12 @@ Exit:`,
         {
           value: 9,
           tolerance: 0,
-          message: 'أنت زودت توقفين بس بين الأول والتاني ونسيت التوقفين بين التاني والتالت على السجل التاني.',
+          message: 'أنت زودت `2 stalls` بس بين الأول والتاني ونسيت الـ `2 stalls` بين التاني والتالت على `$2`.',
         },
       ],
       explanation:
-        'الأمر التاني بيستنى دورتين عشان `$1` والأمر التالت بيستنى دورتين عشان `$2` بالتتابع. فالإجمالي كله بيساوي `3 + 4 + 2 + 2 = 11 cycles` بالكامل.',
-      source: 'P&H Ex 4.13',
+        'الأمر التاني بيستنى `2 cycles` عشان `$1` والأمر التالت بيستنى `2 cycles` عشان `$2` بالتتابع. فالإجمالي كله بيساوي `3 + 4 + 2 + 2 = 11 cycles` بالكامل.',
+      source: 'P&H 5e Ex 4.9 (4e Ex 4.13)',
     },
     {
       id: 'c4-06-q6',

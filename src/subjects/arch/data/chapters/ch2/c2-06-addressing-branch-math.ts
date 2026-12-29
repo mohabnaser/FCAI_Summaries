@@ -12,7 +12,7 @@ export const lessonC206: Lesson = {
   difficulty: 'exam',
   topic: 'ch2-addressing',
   sections: [
-    { section: '§2.10', pages: 'pp. 112–120', note: 'MIPS Addressing for 32-Bit Immediates and Addresses' },
+    { section: '§2.10', pages: 'pp. 111–120', note: 'MIPS Addressing for 32-Bit Immediates and Addresses' },
   ],
   examBadges: ['Final 2017 Q1a/b', 'Midterm Nov 2026 Q3', 'Final 2017 Q2b'],
   anchors: [
@@ -32,15 +32,15 @@ export const lessonC206: Lesson = {
       intuition:
         'حقل الـ **Immediate** في تعليمات **I-format** حجمه 16 بت بس! طب لو عايز تحط رقم كبير زي `0x003D0900` (4,000,000) في `$s0`؟ بتبنيه على خطوتين: النص العلوي بـ `lui` ثم النص السفلي بـ `ori`.',
       points: [
-        '1️⃣ **`lui rt, upper16`** (Load Upper Immediate, **`Opcode = 15`**): بتحط الـ 16 بت في النص **العلوي** (bits `31..16`) وتصفّر النص **السفلي** (bits `15..0`) تمامًا.',
-        '2️⃣ **`ori rt, rt, lower16`** (OR Immediate, **`Opcode = 13`**): بتعمل **Zero Extension** للـ 16 بت السفلية وتعمل `OR` مع الـ register فتملأ النص السفلي من غير ما تلمس النص العلوي!',
+        '**1. `lui rt, upper16`** (Load Upper Immediate, **`Opcode = 15`**): بتحط الـ 16 بت في النص **العلوي** (bits `31..16`) وتصفّر النص **السفلي** (bits `15..0`) تمامًا.',
+        '**2. `ori rt, rt, lower16`** (OR Immediate, **`Opcode = 13`**): بتعمل **Zero Extension** للـ 16 بت السفلية وتعمل `OR` مع الـ register فتملأ النص السفلي من غير ما تلمس النص العلوي!',
         'مثال (`0x003D0900`): `lui $s0, 0x003D` → `$s0 = 0x003D0000`، ثم `ori $s0, $s0, 0x0900` → `$s0 = 0x003D0900`.',
       ],
     },
     {
       kind: 'callout',
       tone: 'trap',
-      title: 'Textbook Trap (Ex 2.24): Why ori (Not addi) Must Follow lui',
+      title: 'Textbook Trap (§2.10 Elaboration, p. 113): Why ori (Not addi) Must Follow lui',
       body: 'لو عايز تبني الثابت `0x00018000` وكتبت `lui $t0, 1` ثم غلطت وكتبت `addi $t0, $t0, 0x8000` بدل `ori` — إيه اللي هيحصل؟',
       items: [
         'الـ bit رقم 15 في `0x8000` يساوي `1`، وتعليمة `addi` بتعمل **Sign Extension** فتحوّل `0x8000` إلى `0xFFFF8000` (`-32768`)!',
@@ -138,7 +138,7 @@ export const lessonC206: Lesson = {
         { sym: 'op', desc: 'قيمة **`Opcode`** لتعليمة `j` هي `2` (`000010` بالثنائي).' },
         { sym: 'addr26', desc: 'بتجيبه من العنوان الهدف بأنك **تشيل أعلى 4 بت وتقسم الباقي على 4** (تشيل آخر بتين `00`).' },
       ],
-      trap: 'مينفعش `j` تقفز عبر حدود `256 MB` (لو أعلى 4 بت مختلفين عن `PC+4`) — ساعتها لازم تستخدم `jr` (**Register Addressing**) بـ register فيه العنوان الكامل 32-bit.',
+      trap: 'مينفعش `j` تقفز عبر حدود `256 MB` (لو أعلى 4 بت مختلفين عن `PC+4` — مثلًا في **P&H Ex 2.24** القفز من `0x20000000` إلى `0x40000000` مستحيل بتعليمة `j` واحدة لأن أعلى 4 بت اتغيرت من `0010` إلى `0100`). ساعتها لازم نحمل العنوان الكامل 32-bit في register ونستخدم `jr` (**Register Addressing**).',
     },
     {
       kind: 'example',
@@ -184,9 +184,17 @@ export const lessonC206: Lesson = {
           latex: String.raw`\text{Range}_{\text{byte}} = \pm 2^{15}\text{ B} = \pm 32\text{ KB} \;\xrightarrow{\ll 2}\; \text{Range}_{\text{word}} = \pm 2^{15}\text{ words} = \pm 128\text{ KB}`,
         },
         {
-          title: 'Part (b): Is Shift Left 2 Strictly Necessary? Alternatives & Trade-offs',
+          title: 'Part (b): Is Shift Left 2 Strictly Necessary? Alternatives & Trade-Offs',
           detail:
-            '**لا، ليس ضروريًا حتمًا!** ممكن نشيل **Shift Left 2** بواحد من البدائل التالية، لكن كل بديل ليه ثمن:\n• **البديل 1**: نخزن **Byte offset** مباشرة في حقل الـ 16 بت ← نشيل الـ shifter، لكن بنضيع 2 بت دايمًا أصفار و**مدى الـ branch يقل 4 مرات** (يبقى `±32 KB` بدل `±128 KB`).\n• **البديل 2**: نوسّع حقل الـ `Immediate` لـ 18 بت ← ده **يكسر التصميم الثابت 32-bit** لتعليمات MIPS.\n• **البديل 3**: نخلي الـ `PC` وذاكرة التعليمات **Word-addressed** داخليًا ← ساعتها نجمع مباشرة بدون shift، لكن ده يغيّر تصميم الذاكرة.',
+            '**لا، ليس ضروريًا حتمًا!** يمكن إزالة **Shift Left 2** عبر أحد البدائل الثلاثة التالية، لكن لكل بديل ثمن هندسي واضح:',
+          table: {
+            headers: ['Design Alternative', 'How It Removes Shift Left 2', 'Architectural Trade-Off'],
+            rows: [
+              ['1. Store Byte Offset in `imm16`', 'تخزين الإزاحة بالـ bytes مباشرة في الـ 16 بت وجمعها مباشرة مع `PC + 4`', 'نضيع آخر بتين (`00` دايمًا) ويقل مدى الـ branch **4×** (`±32 KB` بدل `±128 KB`)'],
+              ['2. Widen `imm` to 18 bits', 'توسيع حقل الـ Immediate لاستيعاب Byte offset بنفس المدى', 'يكسر طول التعليمة الثابت 32-bit في MIPS ويزيد حجم الكود وتعقيد الـ Fetch'],
+              ['3. Word-Addressed PC & I-Mem', 'جعل الـ `PC` وذاكرة التعليمات تعد بالـ Words بدل الـ Bytes داخليًا', 'يُغني عن الضرب في 4، لكنه يغيّر تصميم الـ PC ونظام عنونة الذاكرة (`Byte Addressing`)'],
+            ],
+          },
         },
       ],
       final:
@@ -204,7 +212,7 @@ export const lessonC206: Lesson = {
     'لبناء ثابت 32-bit: نستخدم `lui` للنص العلوي ثم **`ori`** (وليس `addi`!) للنص السفلي عشان نتفادى مصيدة الـ **Sign Extension** عند bit 15.',
     'الـ 5 **Addressing Modes** في MIPS: **Immediate Addressing**، **Register Addressing**، **Base/Displacement Addressing**، **PC-Relative Addressing**، و **Pseudodirect Addressing**.',
     'في الـ **Conditional Branch**: احسب دايمًا `imm = (Target - (PC + 4)) / 4`، ولو سالب حوّله لـ 16-bit **Two’s Complement** (زي `-4 → 0xFFFC`).',
-    'في الـ **Unconditional Jump (`j`)** (**Pseudodirect Addressing**): شيل أعلى 4 بت وآخر بتين (`addr26 = Target >> 2`)، والهاردوير بيرجعهم مع `(PC+4)[31:28]` و `00`.',
+    'في الـ **Unconditional Jump (`j`)** (**Pseudodirect Addressing**): شيل أعلى 4 بت وآخر بتين (`addr26 = (Target >> 2) & 0x03FFFFFF`)، والهاردوير بيرجعهم مع `(PC+4)[31:28]` و `00`.',
     'وحدة **Shift Left 2** بتستغل إن التعليمات **Word-Aligned** فتضاعف مدى الـ **Branch Target Address** 4 أضعاف (`±128 KB`) بتوصيل أسلاك مجاني.',
   ],
   quiz: [
@@ -215,15 +223,15 @@ export const lessonC206: Lesson = {
       type: 'mcq',
       prompt: 'To load the 32-bit constant `0x00018000` into `$t0` after executing `lui $t0, 1`, why must you use `ori $t0, $t0, 0x8000` instead of `addi $t0, $t0, 0x8000`?',
       options: [
-        'Because `addi` sign-extends `0x8000` to `0xFFFF8000` (subtracting 1 from the upper half), whereas `ori` zero-extends it to `0x00008000`',
         'Because `addi` does not accept hexadecimal immediate operands',
+        'Because `addi` sign-extends `0x8000` to `0xFFFF8000` (subtracting 1 from the upper half), whereas `ori` zero-extends it to `0x00008000`',
         'Because `ori` clears and rewrites the upper 16 bits of `$t0`',
         'Because `addi` is an R-format instruction rather than an I-format instruction',
       ],
       answer: 'Because `addi` sign-extends `0x8000` to `0xFFFF8000` (subtracting 1 from the upper half), whereas `ori` zero-extends it to `0x00008000`',
       explanation:
         'الرقم `0x8000` البت رقم 15 فيه يساوي `1`. عند `addi` بيحصل **Sign Extension** إلى `0xFFFF8000` (`-32768`) فيطلع الناتج `0x00008000` (غلط!). أما `ori` فبتعمل **Zero Extension** (`0x00008000`) وتطلع `0x00018000` بالضبط.',
-      source: 'P&H Ex 2.24',
+      source: 'P&H §2.10 Elaboration (p. 113)',
     },
     {
       id: 'q-c2-06-2',
@@ -232,9 +240,9 @@ export const lessonC206: Lesson = {
       type: 'mcq',
       prompt: 'Which MIPS addressing mode is used by the instruction `lw $t0, 8($s1)`?',
       options: [
-        'Base / Displacement addressing',
         'PC-Relative addressing',
         'Pseudodirect addressing',
+        'Base / Displacement addressing',
         'Immediate addressing',
       ],
       answer: 'Base / Displacement addressing',

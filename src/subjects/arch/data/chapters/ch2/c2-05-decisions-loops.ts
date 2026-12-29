@@ -13,7 +13,6 @@ export const lessonC205: Lesson = {
   topic: 'ch2-decisions-loops',
   sections: [
     { section: '§2.7', pages: 'pp. 90–96', note: 'Instructions for Making Decisions, Loops, Basic Blocks & Switch' },
-    { section: '§2.13', pages: 'pp. 129–134', note: 'C Sort Example — Loop Structure Patterns' },
   ],
   examBadges: ['Final 2011 Q1–Q3', 'Final 2009 Q5', 'Final 2013 Q5'],
   anchors: [
@@ -89,7 +88,8 @@ export const lessonC205: Lesson = {
       points: [
         '`slt rd, rs, rt` (Set on Less Than — Signed): لو `rs < rt` يحط `rd = 1`، وإلا `rd = 0`.',
         '`slti rt, rs, imm`: نفس الكلام لكن بيقارن `rs` مع ثابت 16-bit **Immediate** معمول له **Sign Extension**.',
-        '`sltu rd, rs, rt` و `sltiu rt, rs, imm`: مقارنة **بدون إشارة** (Unsigned) — مهمة جدًا للعناوين وللـ **Bounds Check**!',
+        '`sltu rd, rs, rt` و `sltiu rt, rs, imm`: مقارنة **بدون إشارة** (Unsigned) — مهمة جدًا للعناوين وللـ **Bounds Check**! مثال رقمي يوضح الفرق: لو `$s0 = 0xFFFFFFFF` (`-1` كـ Signed، أو `4,294,967,295` كـ Unsigned) و `$s1 = 0x00000001` (`+1`)، فإن `slt $t0, $s0, $s1` تعطي `$t0 = 1` (لأن `-1 < +1`)، بينما `sltu $t0, $s0, $s1` تعطي `$t0 = 0` (لأن `4,294,967,295 > 1`).',
+        'الفرق بين `& / |` و `&& / ||` في C (§2.7): عوامل البت (`&`, `|`) بتُترجم مباشرة لتعليمات `and` / `or`؛ أما العوامل المنطقية (`&&`, `||`) فبتشتغل بـ **Short-Circuit Evaluation** وبتُترجم لسلسلة **Conditional Branches** (`beq` / `bne`) عشان لو الشرط الأول حسم النتيجة نتخطى تقييم الشرط التاني.',
         'ليه مفيش تعليمة `blt` حقيقية في الهاردوير؟ لأن دمج المقارنة + الـ **Conditional Branch** في تعليمة واحدة يا إما هيطوّل الـ **Clock Cycle** لكل تعليمات الجهاز، يا إما هيخليها تاخد cycles زيادة. فالـ **Assembler** بيقدم `blt` كـ **Pseudoinstruction** ويفكها لتعليمتين: `slt $at, rs, rt` ثم `bne $at, $zero, Label`.',
       ],
       keyTerms: [
@@ -141,7 +141,19 @@ export const lessonC205: Lesson = {
       title: 'Try It Yourself in the Lab: Array Shift Loop (z[i] = z[i + 1])',
       caption: 'نفس فكرة Final 2011 Q1 — راقب `$t1` (عنوان `z[i]`) و `lw $t2, 4($t1)` (قراءة `z[i+1]` عبر Offset = 4)',
       tryInLab: true,
-      code: `# Final 2011 Q1: for (i = 0; i < n; i++) z[i] = z[i + 1];
+      code: `# Sample setup for interactive Lab run: z = [10, 20, 30, 40] at 0x10010000, n = 3
+        lui  $s2, 0x1001         # $s2 = &z[0] = 0x10010000
+        addi $s1, $zero, 3       # $s1 = n = 3
+        addi $t3, $zero, 10
+        sw   $t3, 0($s2)         # z[0] = 10
+        addi $t3, $zero, 20
+        sw   $t3, 4($s2)         # z[1] = 20
+        addi $t3, $zero, 30
+        sw   $t3, 8($s2)         # z[2] = 30
+        addi $t3, $zero, 40
+        sw   $t3, 12($s2)        # z[3] = 40
+
+# --- Final 2011 Q1 Solution: for (i = 0; i < n; i++) z[i] = z[i + 1]; ---
 # $s0 = i, $s1 = n, $s2 = &z[0]
         add  $s0, $zero, $zero   # i = 0
 Loop:   slt  $t0, $s0, $s1       # $t0 = (i < n) ? 1 : 0
@@ -190,7 +202,7 @@ Exit:`,
         {
           title: 'Step 3 (Q2): Decimal Field Breakdown for Every Instruction',
           detail:
-            'تذكر أرقام الـ **Register File**: `$zero=0`, `$t0=8`, `$t1=9`, `$t2=10`, `$s0=16`, `$s1=17`, `$s2=18`. لاحظ إن `beq` عند `0x00400008` و `PC+4 = 0x0040000C` و `Exit` عند `0x00400024`، إذن `imm = (0x24 - 0x0C)/4 = 6`. و `Loop` عند `0x00400004` إذن `j` بتخزن `0x00400004 >> 2 = 0x00100001 = 1048577`.',
+            'تذكر أرقام الـ **Register File**: `$zero=0`, `$t0=8`, `$t1=9`, `$t2=10`, `$s0=16`, `$s1=17`, `$s2=18`. لحساب `beq` offset: التعليمة عند `0x00400008` ← إذن `PC + 4 = 0x0040000C`، والهدف `Exit` عند `0x00400024` (تتخطى 6 تعليمات: `sll`, `add`, `lw`, `sw`, `addi`, `j`) ← إذن `imm = (0x00400024 - 0x0040000C) / 4 = 24 / 4 = +6` words. ولـ `j Loop`: `Loop` عند `0x00400004` ← `addr26 = (0x00400004 >> 2) & 0x03FFFFFF = 0x00100001 = 1,048,577`.',
           table: {
             headers: ['Address', 'Instruction', 'Format & Fields (Decimal)', 'Hex'],
             rows: [
@@ -236,10 +248,10 @@ j    : 00001000000100000000000000000001`,
       intuition:
         'في الامتحانات، د. شوقي بيحب جدًا يديك كود MIPS ويقولك «ترجمه لـ C» (زي Final 2009 Q5 و Midterm Nov 2026 Q2). لو مشيت بالخطوات الـ 4 دي مستحيل تتلخبط:',
       points: [
-        '1️⃣ **اعرف دور كل Register**: مين فيهم **Base Address** (داخل جوه قوسين `offset($r)`)؟ مين فيهم قيمة محمّلة من الذاكرة؟ مين عداد؟ سمّيهم أسماء واضحة في الورقة (`p4`, `r5`, `x`).',
-        '2️⃣ **حدد نوع القفزات (Forward vs Backward)**: لو فيه **Conditional Branch** أو `j` بيرجع لـ label **فوقه** ← ده **Loop** (`while` / `for`). لو القفزة بتعدي سطور **تحتها** ومفيش رجوع ← ده **`if` statement** (حتى لو الدكتور مسمّي الـ label `loop:` خدعة!).',
-        '3️⃣ **فك `lw` / `sw` والـ Offsets**: لو شوفت `sll` بـ 2 + `add` مع **Base Address** ← ده `A[i]`. لو شوفت `offset($base)` ثابت ومضاعف للـ 4 (زي `8($9)`) ← ده `A[offset/4]` (يعني `A[2]`). لو الـ **Offset** مش مضاعف للـ 4 (زي `10($4)` في Final 2009 Q5) ← اكتبه كـ byte offset `*(int *)((char *)p4 + 10)` واكتب ملاحظة إن العنوان مش **Word-Aligned**!',
-        '4️⃣ **لمّ الشروط (`slt` + `beq`/`bne`)**: ادمج `beq`/`bne` مع السطور اللي بتنط فوقها في شرط `if` (باعتماد **عكس** شرط القفز!)، ولو لقيت `slt $1, $3, $5` لوحدها من غير branch ← ترجمها لتعبير شرطي مباشر `r1 = (r3 < r5);`.',
+        '1. **اعرف دور كل Register**: مين فيهم **Base Address** (داخل جوه قوسين `offset($r)`)؟ مين فيهم قيمة محمّلة من الذاكرة؟ مين عداد؟ سمّيهم أسماء واضحة في الورقة (`p4`, `r5`, `x`).',
+        '2. **حدد نوع القفزات (Forward vs Backward)**: لو فيه **Conditional Branch** أو `j` بيرجع لـ label **فوقه** ← ده **Loop** (`while` / `for`). لو القفزة بتعدي سطور **تحتها** ومفيش رجوع ← ده **`if` statement** (حتى لو الدكتور مسمّي الـ label `loop:` خدعة!).',
+        '3. **فك `lw` / `sw` والـ Offsets**: لو شوفت `sll` بـ 2 + `add` مع **Base Address** ← ده `A[i]`. لو شوفت `offset($base)` ثابت ومضاعف للـ 4 (زي `8($9)`) ← ده `A[offset/4]` (يعني `A[2]`). لو الـ **Offset** مش مضاعف للـ 4 (زي `10($4)` في Final 2009 Q5) ← اكتبه كـ byte offset `*(int *)((char *)p4 + 10)` واكتب ملاحظة إن العنوان مش **Word-Aligned**!',
+        '4. **لمّ الشروط (`slt` + `beq`/`bne`)**: ادمج `beq`/`bne` مع السطور اللي بتنط فوقها في شرط `if` (باعتماد **عكس** شرط القفز!)، ولو لقيت `slt $1, $3, $5` لوحدها من غير branch ← ترجمها لتعبير شرطي مباشر `r1 = (r3 < r5);`.',
       ],
     },
     {
@@ -329,9 +341,9 @@ r1 = (r3 < r5);`,
       type: 'mcq',
       prompt: 'Why does MIPS omit a hardware `blt` (Branch on Less Than) instruction and instead synthesize it using `slt` followed by `beq`/`bne`?',
       options: [
-        'Combining a less-than comparison and a branch in one instruction would complicate hardware, slowing the clock cycle or requiring extra cycles per instruction',
         'MIPS does not support comparing signed negative integers',
         'J-format instructions cannot encode two register operands',
+        'Combining a less-than comparison and a branch in one instruction would complicate hardware, slowing the clock cycle or requiring extra cycles per instruction',
         'A hardware `blt` instruction would require 64 bits in memory',
       ],
       answer: 'Combining a less-than comparison and a branch in one instruction would complicate hardware, slowing the clock cycle or requiring extra cycles per instruction',
@@ -358,8 +370,8 @@ r1 = (r3 < r5);`,
       type: 'mcq',
       prompt: 'In Final 2011 Q1 (`for (i = 0; i < n; i++) z[i] = z[i + 1];`), assuming `$t1` already holds the byte address `&z[i]`, which instruction correctly loads `z[i + 1]` into `$t2`?',
       options: [
-        'lw $t2, 4($t1)',
         'lw $t2, 1($t1)',
+        'lw $t2, 4($t1)',
         'lw $t2, 0($t1)',
         'lw $t2, 8($t1)',
       ],
@@ -407,10 +419,10 @@ r1 = (r3 < r5);`,
       type: 'mcq',
       prompt: 'In Final 2013 Q5 (counting array elements less than `m`), what logic bug caused Listing 1 to fail when `m` was stored in register `$7`?',
       options: [
-        'The instruction `slt $7, $3, $8` overwrote `$7` with 0 or 1, clobbering `m` for all subsequent iterations',
         'The `slt` instruction cannot be executed inside a loop',
         'Register `$7` is read-only like `$zero`',
         'Using `j` inside a loop causes arithmetic overflow',
+        'The instruction `slt $7, $3, $8` overwrote `$7` with 0 or 1, clobbering `m` for all subsequent iterations',
       ],
       answer: 'The instruction `slt $7, $3, $8` overwrote `$7` with 0 or 1, clobbering `m` for all subsequent iterations',
       explanation:

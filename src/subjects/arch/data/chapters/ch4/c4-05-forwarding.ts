@@ -18,7 +18,7 @@ export const lessonC405: Lesson = {
       note: 'Classic 5-instruction dependence trace, EX/MEM forwarding equations, Double Data Hazard (p. 311 erratum), and ALUSrc mux placement',
     },
   ],
-  examBadges: ['P&H Fig. 4.52–4.57', 'P&H p. 311 Erratum', 'P&H Ex 4.12–4.13'],
+  examBadges: ['P&H Fig. 4.52–4.57', 'P&H p. 311 Erratum', 'P&H 4e Ex 4.12 & 5e Ex 4.9'],
   anchors: [
     { id: 'c405-goals', label: 'Learning Goals' },
     { id: 'c405-map', label: 'Lesson Map' },
@@ -94,7 +94,7 @@ export const lessonC405: Lesson = {
       title: 'The Classic 5-Instruction Dependence Sequence',
       titleEn: 'The Classic 5-Instruction Dependence Sequence',
       intuition:
-        'تخيل طباخ جهز الصلصة في المحطة التالتة بس مش هيحطها على الرف غير في المحطة الخامسة. بدل ما زميله يستنى الرف، بنبعتله الصلصة مباشرة من إيد الطباخ عبر Forwarding.',
+        'أمر `sub $2, $1, $3` بيحسب قيمة `$2` الجديدة في نهاية `EX` (`CC3`)، لكنه مبيكتبهاش في الـ Register File غير في `WB` (`CC5`). أي أمر يقرأ `$2` في النص هيشوف القيمة القديمة الغلط — والحل هو تمرير الناتج مباشرة من سجلات الـ Pipeline لمداخل الـ ALU عبر **Forwarding**.',
       points: [
         'أمر `sub $2, $1, $3` بيحسب قيمة `$2` الجديدة في **نهاية مرحلة EX** عند `CC3` بالظبط.',
         'القيمة الجديدة دي مش بتتكتب في Register File غير في **النصف الأول من WB** عند `CC5` بس.',
@@ -205,7 +205,7 @@ export const lessonC405: Lesson = {
       title: 'Forwarding Unit Equations & 3:1 Mux Controls',
       titleEn: 'Forwarding Unit Equations & 3:1 Mux Controls',
       intuition:
-        'الـ Forwarding Unit بتشتغل جوه مرحلة EX زي عسكري مرور بيقارن رقم السجل المكتوب بأرقام السجلات المقروءة. ولو لقيت تطابق بتوجه القيمة الأحدث للـ ALU.',
+        'الـ **Forwarding Unit** دايرة منطقية في مرحلة `EX` بتقارن أرقام السجلات المقروءة (`ID/EX.Rs`, `ID/EX.Rt`) مع السجلات اللي بتتكتب في المراحل اللي قدامها (`EX/MEM`, `MEM/WB`)، وتوجّه القيمة الأحدث لمداخل الـ ALU عبر اتنين 3:1 Mux.',
       points: [
         'بنضيف اتنين 3:1 Mux قبل مداخل ALU بتتحكم فيهم `ForwardA` للمدخل الأول و `ForwardB` للمدخل التاني.',
         '**شرط الكتابة** `RegWrite` ضروري عشان أوامر زي `sw` و `beq` مش بتكتب في Register File أصلاً.',
@@ -250,7 +250,7 @@ export const lessonC405: Lesson = {
       title: 'Double Data Hazard: Why EX Always Beats MEM',
       titleEn: 'Double Data Hazard: Why EX Always Beats MEM',
       intuition:
-        'تخيل اتنين بعتولك سعر منتج، واحد قبل دقيقة والتاني قبل ثانيتين. بالمنطق هتاخد السعر الأحدث، وده بالظبط مبدأ أولوية Double Data Hazard.',
+        'لما تعليمتين ورا بعض يكتبوا في نفس السجل (`$1`)، التعليمة التالتة هتلاقي `$1` متطابق في `EX/MEM` وفي `MEM/WB` في نفس اللحظة. القاعدة المنطقية: دايمًا ناخد القيمة **الأحدث** من `EX/MEM` لأنها آخر تعديل على `$1`.',
       points: [
         'في تسلسل `add $1, $1, $2` ثم `add $1, $1, $3` ثم `add $1, $1, $4` الأمرين الأول والتاني بيكتبوا في نفس السجل.',
         'لما الأمر التالت يدخل مرحلة EX بيتحقق **شرطين EX Hazard و MEM Hazard مع بعض** على `$1` في نفس الدورة.',
@@ -325,6 +325,7 @@ export const lessonC405: Lesson = {
         'لازم نحط **`ALUSrc` 2:1 Mux بعد `ForwardB` 3:1 Mux** مباشرة مش قبله.',
         'الترتيب ده بيخلي قيمة Immediate في أوامر `addi` و `lw` تدخل للـ ALU من غير ما مسار Forwarding يغطي عليها.',
         'في أمر `sw` سلك بيانات الكتابة بياخد القيمة المتمررة من مخرج `ForwardB` قبل `ALUSrc` بينما الإزاحة بتدخل للـ ALU.',
+        '**ملاحظة `MEM → MEM` Forwarding (P&H p. 312)**: في حالة `lw $t0, 0($s0)` وراها مباشرة `sw $t0, 4($s1)` (حيث `$t0` هو **البيانات اللي هتتكتب في الذاكرة** مش الـ base address)، الكتاب يوضح إن إضافة مسار تمرير مباشر من `MEM/WB` لمدخل Write Data في Data Memory يقدر يحلها من غير Stall؛ أما لو `$t0` هو الـ base address (`sw $s1, 0($t0)`) فلازم يوصل لـ `EX` الأول فيعمل `1-cycle` Load-Use stall.',
       ],
     },
     {
@@ -466,8 +467,8 @@ sw  $15, 100($2)`,
       prompt:
         'Consider the sequence `sub $2, $1, $3; and $12, $2, $5; or $13, $6, $2`. With full forwarding enabled, what are the mux control values for `and` (in EX) and `or` (in EX), respectively?',
       options: [
-        'For `and`: ForwardA = 10, ForwardB = 00; for `or`: ForwardA = 00, ForwardB = 01',
         'For `and`: ForwardA = 01, ForwardB = 00; for `or`: ForwardA = 00, ForwardB = 10',
+        'For `and`: ForwardA = 10, ForwardB = 00; for `or`: ForwardA = 00, ForwardB = 01',
         'For `and`: ForwardA = 10, ForwardB = 10; for `or`: ForwardA = 01, ForwardB = 01',
         'For `and`: ForwardA = 00, ForwardB = 10; for `or`: ForwardA = 01, ForwardB = 00',
       ],
@@ -486,14 +487,14 @@ sw  $15, 100($2)`,
       prompt:
         'In the Double Data Hazard `add $1, $1, $2; add $1, $1, $3; add $1, $1, $4`, which guard condition inside the MEM hazard equation correctly gives priority to `EX/MEM` (fixing the P&H 5e p. 311 erratum)?',
       options: [
-        'and not(EX/MEM.RegWrite and (EX/MEM.RegisterRd != 0) and (EX/MEM.RegisterRd == ID/EX.RegisterRs))',
         'and not(EX/MEM.RegWrite and (EX/MEM.RegisterRd != 0) and (EX/MEM.RegisterRd != ID/EX.RegisterRs))',
         'and (MEM/WB.RegisterRd != EX/MEM.RegisterRd) without checking RegWrite',
+        'and not(EX/MEM.RegWrite and (EX/MEM.RegisterRd != 0) and (EX/MEM.RegisterRd == ID/EX.RegisterRs))',
         'No guard is needed because MEM/WB always takes priority over EX/MEM',
       ],
       answer: 'and not(EX/MEM.RegWrite and (EX/MEM.RegisterRd != 0) and (EX/MEM.RegisterRd == ID/EX.RegisterRs))',
       explanation:
-        'بنمنع MEM Hazard بس لما تكون وجهة `EX/MEM` بتساوي نفس السجل `ID/EX.RegisterRs` اللي بنقرأه. الاختيار التاني هو غلطة الطباعة الموجودة في صفحة 311 بالكتاب.',
+        'بنمنع MEM Hazard بس لما تكون وجهة `EX/MEM` بتساوي نفس السجل `ID/EX.RegisterRs` اللي بنقرأه. الاختيار الأول هو غلطة الطباعة الموجودة في صفحة 311 بالكتاب.',
       pitfall: 'ما تنقلش علامة `!=` من صفحة 311 في الامتحان لأن الشرط الصح جوه النفي بيستخدم المساواة `==` دايماً.',
       source: 'P&H §4.7 (p. 311 Erratum)',
     },
@@ -505,10 +506,10 @@ sw  $15, 100($2)`,
       prompt:
         'In the forwarding datapath (P&H Fig. 4.57), where must the 2:1 `ALUSrc` multiplexor (selecting between register data and sign-extended immediate) be placed relative to the 3:1 `ForwardB` multiplexor?',
       options: [
-        'AFTER `ForwardB`, so immediates reach the ALU cleanly and `sw` taps forwarded store data from ForwardB output',
         'BEFORE `ForwardB`, so forwarding paths can override the sign-extended immediate',
         'In the ID stage before the `ID/EX` pipeline register',
         'In the MEM stage directly before Data Memory',
+        'AFTER `ForwardB`, so immediates reach the ALU cleanly and `sw` taps forwarded store data from ForwardB output',
       ],
       answer:
         'AFTER `ForwardB`, so immediates reach the ALU cleanly and `sw` taps forwarded store data from ForwardB output',

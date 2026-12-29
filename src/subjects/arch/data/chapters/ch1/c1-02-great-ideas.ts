@@ -7,13 +7,13 @@ export const lessonC102: Lesson = {
   title: '8 Great Ideas in Computer Architecture & Silicon Yield',
   titleEn: '8 Great Ideas in Computer Architecture & Silicon Yield',
   summary:
-    'الأفكار الثمانية العظمى (`Eight Great Ideas`) اللي بتحكم تصميم كل كمبيوتر حديث (مع مبدأ الـ `Temporal Locality` و `Spatial Locality` اللي بيجي في الامتحان)، وكيفية تصنيع الشرائح من الـ `Silicon Wafer` وحسابات الـ `Wafer Yield` و `Die Area` و `Defects per Area` و `Cost per Die`.',
+    'الأفكار الثمانية العظمى (`Eight Great Ideas`) التي تحكم تصميم الحاسبات الحديثة بتشبيهاتها البصرية ومطابقتها في `Ex 1.2`، مبدأ الـ `Temporal Locality` و `Spatial Locality` بمثال عملي في لغة `C`، ثم خطوات تصنيع الشرائح من السيليكون (`Silicon Wafer` → `Wafer Tester` → `Dicer`) وحسابات `Wafer Yield` و `Cost per Die`.',
   minutes: 28,
   difficulty: 'medium',
   topic: 'ch1-ideas-chips',
   sections: [
-    { section: '§1.2 Eight Great Ideas in Computer Architecture', pages: '11–13', note: 'Core design principles & analogies' },
-    { section: '§1.5 Technologies for Building Processors and Memory', pages: '24–28', note: 'Transistors, Wafers, Dies, Yield & Cost equations' },
+    { section: '§1.2 Eight Great Ideas in Computer Architecture', pages: '11–13', note: 'Core design principles, visual icons & analogies' },
+    { section: '§1.5 Technologies for Building Processors and Memory', pages: '24–28', note: 'Transistors, IC vs VLSI, Fig. 1.12 pipeline, Yield & Cost equations' },
     { section: '§1.13 Exercises', pages: '54–55, 57', note: 'Ex 1.2 & Ex 1.10 (Wafer Yield & Cost)' },
   ],
   examBadges: ['P&H Ex 1.2', 'P&H Ex 1.10', 'Prep for Final 2014 Q1'],
@@ -45,13 +45,13 @@ export const lessonC102: Lesson = {
           {
             id: 'c102-m2',
             label: 'Principle of Locality',
-            sublabel: 'Temporal Locality + Spatial Locality',
+            sublabel: 'Temporal Locality + Spatial Locality (Row-Major C Loop)',
             tone: 'emerald',
           },
           {
             id: 'c102-m3',
             label: 'Silicon Manufacturing (§1.5)',
-            sublabel: 'Ingot → Wafer → Dicing → Yield → Package',
+            sublabel: 'Ingot → Wafer → Patterning → Wafer Tester (Yield) → Dicer → Package',
             tone: 'amber',
           },
           {
@@ -70,64 +70,64 @@ export const lessonC102: Lesson = {
       title: 'Eight Great Ideas in Computer Architecture',
       titleEn: 'Eight Great Ideas in Computer Architecture',
       intuition:
-        'المعنى بالبلدي: الكتاب كله مبني على 8 أفكار هندسية عبقرية (`Eight Great Ideas`) بتتكرر في كل فصل. لو فهمت التشبيه بتاع كل فكرة في الحياة اليومية، عمرك ما هتتلخبط فيها في الامتحان!',
+        'فصول المنهج كلها بتدور حوالين 8 مبادئ تصميمية أساسية (`Eight Great Ideas`). الكتاب بيربط كل فكرة بصورة بصرية واضحة في `§1.2` عشان تفتكر وظيفتها فورًا، ثم بيختبر فهمك ليها بتشبيهات هندسية من مجالات تانية في `Ex 1.2`.',
       points: [
-        'الـ 8 أفكار دول ظهروا في التمرين الكلاسيكي `Ex 1.2` بتشبيهات من مجالات تانية (زي خطوط إنتاج العربيات وكابلات الكباري المعلقة).',
-        'لاحظ إن 3 أفكار منهم بيبدأوا بـ `Performance via ...`: التوازي (`Parallelism`)، خط التجميع (`Pipelining`)، والتنبؤ (`Prediction`).',
-        'وأهم فكرتين هيتكرروا معاك طول الترم في CS331 هما الـ `Abstraction` (الفصل 2) و `Make the Common Case Fast` (تصميم تعليمات `MIPS` و `Amdahl\'s Law`).',
+        'لاحظ إن 3 أفكار منها مخصصة مباشرة لرفع السرعة (`Performance via ...`): التوازي (`Parallelism`)، خط التجميع (`Pipelining`)، والتنبؤ (`Prediction`).',
+        'الفكرتان الأكثر حضورًا طوال مقرر CS331 هما `Abstraction` (تصميم الـ `ISA` في الفصل 2) و `Make the Common Case Fast` (الأساس المنطقي لـ `MIPS` و `Amdahl\'s Law`).',
+        'الجدول التالي يفصل بين التشبيه البصري الأصلي في `§1.2` وبين مطابقة التمرين `Ex 1.2` عشان ميتداخلوش في المذاكرة.',
       ],
     },
     {
       kind: 'table',
-      title: 'Eight Great Ideas — Intuition, Ex 1.2 Analogies & Course Map',
-      headers: ['Great Idea', 'Plain Intuition', 'Ex 1.2 Real-World Analogy', 'Where in CS331?'],
+      title: 'Eight Great Ideas — §1.2 Visual Analogies, Ex 1.2 Mappings & Course Map',
+      headers: ['Great Idea', '§1.2 Visual Analogy & Core Purpose', 'Ex 1.2 Mapping', 'CS331 Map'],
       rows: [
         [
           "1. `Design for Moore's Law`",
-          'عدد الترانزستورات (`Moore\'s Law`) بيتضاعف كل 18–24 شهر؛ صمّم للمستقبل اللي هيوصل وقت ما مشروعك يخلص!',
-          'إضافة منجنيق كهربائي لحاملات الطائرات اعتمادًا على زيادة طاقة المفاعل الجديد `(g)`',
+          '**منحنى نمو أُسّي (`Upward Curve`)**: عدد الترانزستورات يتضاعف كل 18–24 شهرًا، فالمصمم يبني على قدرات السيليكون وقت إطلاق المنتج لا وقت بدايته.',
+          'إضافة منجنيق كهربائي لحاملات الطائرات اعتمادًا على زيادة قدرة المفاعل المستقبلي `(g)`',
           'Ch 1 (§1.5)',
         ],
         [
           '2. `Use Abstraction to Simplify Design`',
-          'اخفي التفاصيل المعقدة تحت واجهة بسيطة (`Abstraction`) عشان تشتغل أسرع وتغلط أقل.',
-          'عربيات ذاتية القيادة بتبني على حساسات موجودة بالفعل زي مثبت السرعة `(h)`',
+          '**لوحة فنية مجردة (`Abstract Painting`)**: إخفاء التفاصيل الدقيقة تحت واجهة أبسط لرفع الإنتاجية وتقليل الأخطاء.',
+          'بناء السيارات ذاتية القيادة فوق حساسات موجودة بالفعل مثل مثبت السرعة `(h)`',
           'Ch 1 & Ch 2 (`ISA`)',
         ],
         [
           '3. `Make the Common Case Fast`',
-          'اصرف مجهودك والترانزستورات في تسريع الحاجة اللي بتحصل 90% من الوقت مش النادرة.',
-          'الأسانسير السريع (`Express Elevator`) اللي بيطلع للأدوار المزدحمة مباشرة `(d)`',
+          '**سيارة رياضية سريعة (`Sports Car`)**: توجيه الترانزستورات والجهد لتسريع العمليات الأكثر تكرارًا بدل النادرة.',
+          'الأسانسير السريع (`Express Elevator`) للأدوار المزدحمة مباشرة `(d)`',
           "Ch 1 (`Amdahl's Law`) & Ch 2 (`MIPS`)",
         ],
         [
           '4. `Performance via Parallelism`',
-          'نفّذ كذا شغلانة في نفس اللحظة (`Parallelism`) بدل ما تستنى واحدة تخلص.',
-          'زيادة عرض بوابة الترانزستور (`CMOS gate area`) عشان التيار يمشي في مسارات متوازية أسرع `(f)`',
+          '**طائرة متعددة المحركات (`Multi-Engine Jet`)**: تنفيذ عدة مهام أو حسابات في نفس اللحظة لرفع الإنتاجية والسرعة.',
+          'زيادة عرض بوابة الترانزستور (`CMOS gate area`) ليمر التيار في مسارات متوازية أسرع `(f)`',
           'Ch 1 (`Multicore`) & Ch 6',
         ],
         [
           '5. `Performance via Pipelining`',
-          'قسّم المهمة لمراحل (`Pipelining`) زي خط الإنتاج؛ أول ما مرحلة تخلص تبدأ في المهمة اللي بعدها فورًا.',
+          '**سلسلة دلاء إطفاء الحريق (`Bucket Brigade`)**: تقسيم المهمة لمراحل متداخلة بحيث تبدأ مهمة جديدة قبل انتهاء السابقة.',
           'خطوط تجميع السيارات في المصانع (`Assembly lines`) `(a)`',
           'Ch 4 (`Pipelined CPU`)',
         ],
         [
           '6. `Performance via Prediction`',
-          'خمّن النتيجة الجاية (`Prediction`) وابدأ اشتغل؛ لو طلع صح كسبت وقت، ولو غلط تراجع بتكلفة بسيطة.',
-          'أنظمة ملاحة الطيارات والسفن اللي بتتوقع اتجاه الرياح مسبقًا `(c)`',
+          '**الكرة البلورية (`Crystal Ball`)**: توقّع المسار القادم والبدء مبكرًا، مع التراجع بتكلفة محدودة عند الخطأ.',
+          'أنظمة ملاحة الطائرات والسفن التي تتنبأ باتجاه الرياح مسبقًا `(c)`',
           'Ch 4 (`Branch Prediction`)',
         ],
         [
           '7. `Hierarchy of Memories`',
-          'ذاكرة صغيرة وسريعة جدًا فوق (`Cache`)، وتحتها ذاكرة كبيرة ورخيصة (`DRAM` / `Disk`).',
-          'رف الكتب المحجوزة في المكتبة (`Library reserve desk`) قريب من إيدك بدل المخزن `(e)`',
+          '**مكتب المكتبة (`Library Desk`)**: وضع البيانات الأكثر استخدامًا في ذاكرة صغيرة سريعة قريبة (`Cache`)، والباقي في `DRAM` ثم `Disk`.',
+          'رف الكتب المحجوزة في المكتبة (`Library reserve desk`) قريبًا من القارئ `(e)`',
           'Ch 5 (`Cache` & `Locality`)',
         ],
         [
           '8. `Dependability via Redundancy`',
-          'اعمل نسخ احتياطية (`Redundancy`) عشان لو جزء عطل، السيستم يكمل شغل وميقعش (`Dependability`).',
-          'كابلات الكوبري المعلق (`Suspension bridge cables`) — لو كابل اتقطع الباقي يشيل `(b)`',
+          '**إطارات الشاحنة المزدوجة (`Dual Truck Tires`)**: توفير عناصر احتياطية حتى يستمر النظام في العمل عند تعطل أحدها.',
+          'كابلات الجسر المعلّق (`Suspension bridge cables`) التي تتحمل الحمل لو انقطع كابل `(b)`',
           'Ch 5 (`RAID` / `ECC`)',
         ],
       ],
@@ -140,45 +140,61 @@ export const lessonC102: Lesson = {
       title: 'Why Memory Hierarchy Works: Temporal & Spatial Locality',
       titleEn: 'Temporal Locality vs Spatial Locality',
       intuition:
-        'المعنى بالبلدي: إزاي ذاكرة `Cache` صغيرة أوي بتخدع المعالج وتخليه يحس إن كل الـ `Memory` سريعة؟ لأن البرامج بطبيعتها مش عشوائية — بتحب ترجع لنفس الحاجة (`Temporal Locality`) وتحب تمشي بالترتيب (`Spatial Locality`)!',
+        'الـ `Cache` مساحته صغيرة جدًا مقارنة بالـ `DRAM`، ومع ذلك يخدم أغلب طلبات المعالج لأن وصول البرامج للذاكرة ليس عشوائيًا بل يتبع نمطين واضحين يُعرفان بمبدأ القرب (`Principle of Locality`).',
       points: [
-        '**Temporal Locality (القرب الزمني)**: لو المعالج استخدم بيانات أو تعليمة دلوقتي، غالبًا هيحتاجها **تاني قريب جدًا** (زي متغير `sum` والعداد `i` وتعليمات جوه `for loop`).',
-        '**Spatial Locality (القرب المكاني)**: لو المعالج قرأ عنصر في عنوان معين، غالبًا هيحتاج **العناصر اللي جنبه في الذاكرة** فورًا (زي المشي على `array` بالترتيب `a[i][j]`, `a[i][j+1]`).',
-        'في سؤال `Final 2014 Q1` طلب برنامج `C` يثبت أثر الـ `Locality`: جمع `Matrix` صف-بصف (`Row-major`) بيستغل الـ `Spatial Locality` فيكون أسرع بكتير من الجمع عمود-بعمود (`Column-major`)!',
+        '**Temporal Locality (القرب الزمني)**: إذا استُخدم عنصر بيانات أو تعليمة الآن، فمن المرجح إعادة استخدامه **قريبًا** (مثل المتغير `sum` وعداد اللوب `i` وتعليمات جسم الـ `for loop`).',
+        '**Spatial Locality (القرب المكاني)**: إذا قرأ المعالج عنوانًا معينًا، فمن المرجح أن يقرأ **العناوين المجاورة له** فورًا (مثل المشي بالترتيب على عناصر مصفوفة `a[i][0], a[i][1], a[i][2]`).',
+        'في سؤال `Final 2014 Q1` طلب كتابة برنامج `C` يوضح أثر الـ `Locality`: بما أن لغة `C` تخزّن المصفوفات صفًا تلو الآخر (`Row-major`)، فإن المرور على الصفوف (`a[i][j]`) يستفيد من الـ `Spatial Locality` ويكون أسرع كثيرًا من المرور على الأعمدة (`a[j][i]`).',
       ],
+    },
+    {
+      kind: 'code',
+      language: 'c',
+      title: 'Row-Major vs Column-Major Memory Access (4-Byte int Elements)',
+      code: `/* Row-major (Spatial Locality — contiguous addresses: 0, 4, 8, 12 ...) */
+for (i = 0; i < N; i++)
+    for (j = 0; j < N; j++) sum += a[i][j];
+
+/* Column-major (Poor Spatial Locality — stride 4N: 0, 4N, 8N, 12N ...) */
+for (i = 0; i < N; i++)
+    for (j = 0; j < N; j++) sum += a[j][i];`,
+      caption: 'في الحلقتين يستفيد `sum` و `i` من الـ `Temporal Locality`، لكن الحلقة الأولى تقرأ عناوين متلاصقة (`0, 4, 8, 12`) فيستفيد بلوك الـ `Cache` الواحد من عدة عناصر متتالية (`Spatial Locality`)، بينما الثانية تقفز بمسافة `4N` بايت في كل خطوة.',
     },
     {
       kind: 'callout',
       tone: 'exam',
       title: 'Exam Alert: Final 2014 Q1 (Row-Major Locality)',
-      body: 'في لغة `C`، المصفوفات ثنائية الأبعاد `a[N][N]` متخزنة في الذاكرة `Row-major` (صف ورا صف). عشان كده اللوب الداخلي لازم يمشي على الأعمدة `j` (`a[i][j]`) عشان يقرأ عناوين متجاورة ويستفيد من الـ `Spatial Locality`، بينما `sum` و `i` بيستفيدوا من الـ `Temporal Locality`.',
+      body: 'في لغة `C` تُخزَّن المصفوفات ثنائية الأبعاد `a[N][N]` بترتيب `Row-major` (عناصر الصف الواحد متجاورة في الذاكرة). لذلك اجعل اللوب الداخلي يتحرك على مؤشر العمود `j` (`a[i][j]`) لتحقيق `Spatial Locality` إلى جانب الـ `Temporal Locality` لمتغيرات اللوب و `sum`.',
     },
     {
       kind: 'concept',
       id: 'c102-wafer',
       badge: '§1.5 · Silicon Manufacturing',
       title: 'From Sand to Chips: Silicon Wafer Manufacturing & Yield',
-      titleEn: 'Ingot → Wafer → Patterning → Dicing → Yield',
+      titleEn: 'Fig. 1.12 Pipeline: Ingot → Patterning → Wafer Tester (Yield) → Dicer → Package',
       intuition:
-        'المعنى بالبلدي: السيليكون أصله رمل عادي! بنسيّحه ونعمل منه أسطوانة نقية (`Silicon Ingot`) ونقطّعها شرايح دائرية رفيعة زي البيتزا (`Wafer`)، نطبع عليها عشرات المعالجات (`Dies`)، ونقطّعها (`Dicing`). أي نقطة تراب ميكروسكوبية (`Defect`) تبوّظ الـ `Die` اللي وقعت عليها بس — مش البيتزا كلها!',
-      points: [
-        'الـ **Transistor** هو مفتاح إلكتروني بيتحكم فيه الكهربا، والـ `Integrated Circuit (IC / Chip)` بيجمع مليارات الترانزستورات على قطعة سيليكون واحدة.',
-        'الـ **Wafer**: قرص سيليكون دائري (قطره مثلاً `15 cm` أو `20 cm` أو `30 cm`) بنطبع عليه الشرائح في خطوات كيميائية متتالية.',
-        'الـ **Die (Chip)**: كل مستطيل فردي بنقطّعه (`Dicing`) من الـ `Wafer`. الأطراف الدائرية بتتهدر لأنها مش كاملة.',
-        'الـ **Wafer Yield (العائد)**: نسبة الشرائح السليمة من إجمالي الـ `Dies` على الـ `Wafer`. كل ما الـ `Die Area` تكبر، احتمال يقع عليها `Defect` بيزيد، فـ `Cost per Die` بتزيد **بشكل غير خطي (أسرع بكتير من زيادة المساحة)**!',
+        'سعر المعالج يتحدد أساسًا بكفاءة استغلال قرص السيليكون الدائري (`Wafer`) وعدد الشرائح السليمة التي تنجو من العيوب الميكروسكوبية (`Defects`) أثناء التصنيع.',
+      body: [
+        'تبدأ العملية من السيليكون المستخرج من الرمل بعد تنقيته وصهره لتشكيل أسطوانة بلورية نقية (`Silicon Ingot`)، ثم يقوم الـ **`Slicer`** بتقطيعها إلى أقراص دائرية رفيعة (`Blank Wafers`). بعد ذلك يمر كل `Wafer` بـ **`20–40` خطوة تصنيع وطباعة ضوئية (`Patterning`)** لبناء الدوائر الإلكترونية المتكاملة؛ فالـ **`IC (Integrated Circuit)`** يدمج عشرات إلى آلاف الترانزستورات على قطعة واحدة، أما الـ **`VLSI (Very Large-Scale Integrated Circuit)`** فيدمج مئات الآلاف إلى مليارات الترانزستورات على شريحة واحدة كما في المعالجات الحديثة.',
+        'النقطة الحاسمة في ترتيب **`Figure 1.12`** هي أن **`Wafer Tester`** يأتي **قبل** التقطيع (`Dicing`): يُفحص كل `Die` وهو ما يزال على الـ `Wafer` وتُحدد نسبة الشرائح السليمة (**`Wafer Yield`**) حتى لا نُهدر تكلفة التغليف على شرائح تالفة. بعدها يقوم **`Dicer`** بتقطيع القرص إلى شرائح مفردة (`Tested Dies`)، ثم تُثبّت السليمة داخل أغلفتها وتُوصّل أطرافها (**`Bonding / Packaging`**)، وتخضع لاختبار نهائي (**`Part Tester`**) قبل الشحن (**`Ship`**).',
+        'لماذا ترتفع تكلفة الشريحة أسرع كثيرًا من زيادة مساحتها؟ تخيّل أنك ضاعفت مساحة الشريحة (`Die Area`) من `1 cm²` إلى `2 cm²` على نفس الـ `Wafer`: أولًا سينخفض عدد الـ `Dies` الكلي على القرص إلى النصف، وثانيًا سيتضاعف احتمال سقوط عيب ميكروسكوبي (`Defect`) داخل كل شريحة فينخفض الـ `Yield` أيضًا؛ اجتماع الأثرين معًا يجعل **`Cost per Good Die`** تقفز بأكثر من الضعف (بمعدل غير خطي يقارب $\\text{Area}^3$ إلى $\\text{Area}^4$ في الشرائح الكبيرة).',
       ],
       keyTerms: [
         {
+          term: 'IC vs VLSI',
+          meaning: 'الـ `IC` (دائرة متكاملة) يجمع عشرات إلى آلاف الترانزستورات على شريحة واحدة، بينما الـ `VLSI` يدمج مئات الآلاف إلى مليارات الترانزستورات في شريحة معالج واحدة.',
+        },
+        {
           term: 'Defect',
-          meaning: 'عيب ميكروسكوبي في السيليكون أو الطباعة بيبوّظ الـ `Die` اللي وقع جواه، ويُقاس بكثافة `Defects per Area`.',
+          meaning: 'عيب ميكروسكوبي في السيليكون أو الطباعة يُتلف الـ `Die` الذي يقع داخله فقط، ويُقاس بكثافة `Defects per Area` (مثل `defects/cm²`).',
         },
         {
           term: 'Wafer Yield',
-          meaning: 'نسبة الشرائح السليمة = عدد الـ `Dies` السليمة ÷ إجمالي `Dies per Wafer`.',
+          meaning: 'نسبة الشرائح السليمة إلى إجمالي الشرائح على الـ `Wafer`؛ يُقاس في مرحلة `Wafer Tester` قبل التقطيع (`Dicing`) والتغليف.',
         },
         {
           term: 'Feature Size (e.g., 32 nm)',
-          meaning: 'أصغر بُعد للـ `Transistor` على الشريحة؛ تصغيره بيصغّر الـ `Die Area` فيزود `Dies per Wafer` والـ `Wafer Yield` معًا!',
+          meaning: 'أصغر بُعد للـ `Transistor` أو السلك على الشريحة؛ تصغيره يقلّص `Die Area` فيزيد `Dies per Wafer` ويرفع الـ `Yield` معًا.',
         },
       ],
     },
@@ -186,7 +202,7 @@ export const lessonC102: Lesson = {
       kind: 'diagram',
       variant: 'chip-yield',
       title: 'Silicon Chip Manufacturing & Effect of Defects on Yield (Fig. 1.12 & 1.13)',
-      caption: 'كل ما الـ `Die Area` تكبر، يقل عدد `Dies per Wafer` وكمان يقل الـ `Wafer Yield`، فـ `Cost per Die` للشريحة السليمة تنط لفوق!',
+      caption: 'زيادة `Die Area` تخفّض `Dies per Wafer` وتخفّض `Wafer Yield` في آن واحد، فترتفع `Cost per Die` للشريحة السليمة بصورة غير خطية.',
     },
     {
       kind: 'formula',
@@ -194,14 +210,14 @@ export const lessonC102: Lesson = {
       title: 'Wafer Yield, Dies per Wafer & Cost per Die (§1.5 p. 28)',
       latex: '\\text{Cost per die} = \\frac{\\text{Cost per wafer}}{\\text{Dies per wafer} \\times \\text{Yield}}, \\qquad \\text{Dies per wafer} \\approx \\frac{\\text{Wafer area}}{\\text{Die area}}, \\qquad \\text{Yield} = \\frac{1}{\\left(1 + \\text{Defects per area} \\times \\frac{\\text{Die area}}{2}\\right)^2}',
       meaning:
-        'أولاً احسب مساحة القرص (`Wafer Area`) $\\pi r^2$ (نصف القطر مش القطر!). ثانيًا اقسمها على `Dies per Wafer` تجيب `Die Area` (أو العكس). ثالثًا عوض في معادلة `Wafer Yield` (لاحظ القسمة على `2` والتربيع `^2`!). أخيرًا اقسم `Cost per Wafer` على عدد الشرائح السليمة (`Dies per Wafer × Yield`) تجيب `Cost per Die`.',
+        'تبدأ الحسابات بمساحة القرص الدائري (`Wafer Area = π r²`) باستخدام نصف القطر، ثم تقسمها على `Dies per Wafer` لإيجاد `Die Area` (أو العكس). بعدها تعوّض في معادلة `Wafer Yield` (مع القسمة على `2` والتربيع `^2`)، وأخيرًا تقسم `Cost per Wafer` على عدد الشرائح السليمة (`Dies per Wafer × Yield`) للحصول على `Cost per Die`.',
       variables: [
         { sym: '\\text{Wafer area}', desc: 'مساحة القرص الدائري = π × r² = π × (d/2)² (بوحدة cm²)' },
-        { sym: '\\text{Die area}', desc: 'مساحة الشريحة الواحدة (لازم تكون بنفس وحدة Defects per Area، عادةً cm²!)' },
+        { sym: '\\text{Die area}', desc: 'مساحة الشريحة الواحدة (يجب أن تطابق وحدة Defects per Area، عادةً cm²)' },
         { sym: '\\text{Defects per area}', desc: 'كثافة العيوب لكل سنتيمتر مربع (defects/cm²)' },
-        { sym: '\\text{Yield}', desc: 'Wafer Yield — رقم بين 0 و 1 (أو نسبة مئوية %)' },
+        { sym: '\\text{Yield}', desc: 'Wafer Yield — كسر بين 0 و 1 (أو نسبة مئوية %)' },
       ],
-      trap: 'مصيدتان قاتلتان في مسائل `Wafer Yield`: (1) المسألة بتدي **القطر (`Diameter`)** فلازم تقسمه على `2` عشان تجيب نصف القطر `r`! (2) لو `Die Area` بالـ `mm²` و `Defects per Area` بالـ `defects/cm²`، افتكر إن `1 cm² = 100 mm²` مش `10 mm²`!',
+      trap: 'أكثر خطأين تكرارًا في مسائل `Wafer Yield`: (1) استخدام القطر (`Diameter`) بدل نصف القطر `r = d/2`، مما يضاعف المساحة 4 مرات؛ (2) التحويل الخاطئ من `mm²` إلى `cm²`: تذكّر أن `1 cm² = 100 mm²` وليس `10 mm²`.',
     },
     {
       kind: 'example',
@@ -218,7 +234,7 @@ export const lessonC102: Lesson = {
         },
         {
           title: 'Wafer Yield for Wafer 1',
-          detail: 'نعوض في معادلة `Wafer Yield` (متنساش القسمة على 2 والتربيع!):',
+          detail: 'نعوض في معادلة `Wafer Yield` (مع القسمة على 2 والتربيع):',
           latex: '\\text{Yield}_1 = \\frac{1}{\\left(1 + 0.020 \\times \\frac{2.104}{2}\\right)^2} = \\frac{1}{(1.02104)^2} = 0.9592 \\;(95.9\\%)',
         },
         {
@@ -233,29 +249,29 @@ export const lessonC102: Lesson = {
         },
         {
           title: 'Part (b) — Convert 200 mm² to cm² & Solve for Defects per Area',
-          detail: 'التحويل الذهبي: $1\\text{ cm}^2 = 100\\text{ mm}^2 \\implies 200\\text{ mm}^2 = 2.0\\text{ cm}^2$. إذًا $\\frac{\\text{Die area}}{2} = 1.0\\text{ cm}^2$! نقلب معادلة الـ `Yield`:',
+          detail: 'بالتحويل $1\\text{ cm}^2 = 100\\text{ mm}^2$ نجد أن $200\\text{ mm}^2 = 2.0\\text{ cm}^2$، وبالتالي $\\frac{\\text{Die area}}{2} = 1.0\\text{ cm}^2$. نعكس معادلة الـ `Yield`:',
           latex: 'D = \\frac{1/\\sqrt{\\text{Yield}} - 1}{A_{\\text{die}}/2} \\implies D_{0.92} = \\frac{1}{\\sqrt{0.92}} - 1 = 0.0426\\text{ /cm}^2, \\quad D_{0.95} = \\frac{1}{\\sqrt{0.95}} - 1 = 0.0260\\text{ /cm}^2',
         },
       ],
-      final: '(a) `Wafer 1`: `Yield = 95.9%`, `Cost/die = 0.149` (أرخص!) · `Wafer 2`: `Yield = 90.9%`, `Cost/die = 0.165`. (b) عند `Yield = 0.92`: `0.0426 defects/cm²`، وعند `0.95`: `0.0260 defects/cm²`.',
-      verify: 'لاحظ إن رفع الـ `Wafer Yield` من `92%` لـ `95%` (مجرد 3% زيادة!) احتاج تقليل `Defects per Area` في المصنع بنسبة تقارب `39%` (من `0.0426` إلى `0.0260`)!',
-      shortcut: 'لما تعكس معادلة الـ `Yield`: خُد `1 / sqrt(Yield)`، اطرح `1`، واقسم على `(Die area / 2)`.',
-      trap: 'أشهر غلطة في `Ex 1.10`: الطالب بيعوض بالقطر (`Diameter = 15`) مكان نصف القطر (`r = 7.5`) فيطلع المساحة 4 أضعاف الصح! وتاني أشهر غلطة: يقسم `200 mm²` على `10` بدل `100`!',
+      final: '(a) `Wafer 1`: `Yield = 95.9%`, `Cost/die = 0.149` (الأرخص) · `Wafer 2`: `Yield = 90.9%`, `Cost/die = 0.165`. (b) عند `Yield = 0.92`: `0.0426 defects/cm²`، وعند `0.95`: `0.0260 defects/cm²`.',
+      verify: 'لاحظ الحساسية العالية للعيوب: رفع الـ `Wafer Yield` بمقدار 3 نقاط مئوية فقط (من `92%` إلى `95%`) تطلب خفض `Defects per Area` بنحو `39%` (من `0.0426` إلى `0.0260`).',
+      shortcut: 'لعكس معادلة الـ `Yield` بسرعة: احسب `1 / sqrt(Yield)`، اطرح `1`، ثم اقسم الناتج على `(Die area / 2)`.',
+      trap: 'التعويض بالقطر (`15`) بدل نصف القطر (`7.5`) يضرب المساحة في 4؛ وقسمة `200 mm²` على `10` بدل `100` يعطي `20 cm²` بدل `2.0 cm²`.',
     },
     {
       kind: 'check',
       question:
-        'Why does manufacturing a processor in `High Volume` significantly reduce the `Cost per Die`? (Give two reasons from P&H §1.5 Check Yourself.)',
+        'Why does manufacturing a processor in `High Volume` significantly reduce the `Cost per Die`? (Give all three reasons from P&H §1.5.)',
       answer:
-        '1) تكلفة التصميم والأقنعة (`Masks & Engineering costs`) ثابتة وضخمة (`Fixed Cost`)، فلما تتقسم على ملايين الشرائح نصيب كل `Die` بيقل جدًا. 2) الإنتاج بكميات كبيرة بيسمح للمصنع يضبط العملية ويحسّن الـ `Wafer Yield` مع الوقت.',
-      hint: 'فكر في التكلفة الثابتة (`Fixed Cost`) اللي بتتقسم على عدد الوحدات، وتحسّن الـ `Wafer Yield` في خط الإنتاج.',
+        '1) **تحسين الـ `Yield` عبر ضبط خط الإنتاج (`Process Tuning / Learning Curve`)**: مع تصنيع كميات كبيرة يتقن المصنع ضبط خطوات التصنيع فينخفض معدل العيوب ويرتفع الـ `Wafer Yield`.\n2) **توزيع تكلفة الأقنعة الثابتة (`Fixed Mask Cost`)**: أقنعة الطباعة الضوئية باهظة الثمن وتُصنع مرة واحدة، فتقسيمها على ملايين الشرائح يقلّص نصيب كل `Die`.\n3) **توزيع تكلفة البحث والتطوير الثابتة (`Fixed R&D / Engineering Cost`)**: تكاليف تصميم المعالج واختباره ثابتة، وبيع كميات ضخمة يخفض نصيب الشريحة الواحدة من هذه التكاليف.',
+      hint: 'فكّر في ثلاثة عوامل: تحسّن الـ `Yield` مع الخبرة، والتكلفتان الثابتتان اللتان تُقسّمان على عدد الشرائح (`Masks` و `R&D`).',
     },
   ],
   keyTakeaways: [
-    'احفظ الـ `Eight Great Ideas` بتشبيهاتها: `Pipelining` (خط تجميع سيارات)، `Make the Common Case Fast` (أسانسير سريع)، `Hierarchy of Memories` (رف الكتب المحجوزة)، `Dependability via Redundancy` (كابلات الكوبري المعلق)، و `Moore\'s Law` و `Abstraction` و `Parallelism` و `Prediction`.',
-    'الـ `Locality` نوعان: `Temporal Locality` (إعادة استخدام نفس المتغير قريبًا) و `Spatial Locality` (استخدام عناوين متجاورة في الذاكرة زي الـ `Row-major` array).',
-    'تكلفة الـ `Die` (`Cost per Die`) تزيد **أسرع من خطيًا** مع زيادة `Die Area` لأن زيادة المساحة تقلل `Dies per Wafer` وتقلل الـ `Wafer Yield` في نفس الوقت!',
-    'في مسائل الـ `Wafer`: $r = d/2$ (نصف القطر!)، و $1\\text{ cm}^2 = 100\\text{ mm}^2$، ومعادلة `Wafer Yield` فيها `(Die area / 2)` والكل تربيع `^2` في المقام.',
+    'اربط كل فكرة من `Eight Great Ideas` بتشبيهها البصري في `§1.2` (مثل `Sports Car` لـ `Common Case`، و `Bucket Brigade` لـ `Pipelining`، و `Crystal Ball` لـ `Prediction`، و `Dual Truck Tires` لـ `Redundancy`) ومطابقتها في `Ex 1.2`.',
+    'الـ `Locality` نوعان: `Temporal Locality` (إعادة استخدام نفس المتغير قريبًا) و `Spatial Locality` (الوصول لعناوين متجاورة في الذاكرة مثل `a[i][j]` في مصفوفة `Row-major`).',
+    'ترتيب تصنيع السيليكون (`Fig. 1.12`): `Ingot → Slicer → Blank Wafer → Patterning (20–40 steps) → Wafer Tester (Yield) → Dicer → Tested Dies → Bonding/Packaging → Part Tester → Ship` — اختبار الـ `Wafer` يسبق التقطيع لتجنب تغليف الشرائح التالفة.',
+    'في مسائل الـ `Wafer`: $r = d/2$، و $1\\text{ cm}^2 = 100\\text{ mm}^2$، و `Cost per Die` تزيد أسرع من خطيًا مع زيادة `Die Area` لأنها تقلل `Dies per Wafer` و `Yield` معًا.',
   ],
   quiz: [
     {
@@ -265,14 +281,14 @@ export const lessonC102: Lesson = {
       type: 'mcq',
       prompt: 'In `P&H Exercise 1.2`, which of the Eight Great Ideas corresponds to the analogy of "Express Elevators in tall buildings"?',
       options: [
-        'Make the Common Case Fast',
         'Performance via Pipelining',
         'Hierarchy of Memories',
         'Dependability via Redundancy',
+        'Make the Common Case Fast',
       ],
       answer: 'Make the Common Case Fast',
       explanation:
-        'الأسانسير السريع (`Express Elevator`) بيتجاهل الأدوار قليلة الاستخدام عشان يوصّل الناس للأدوار الأكثر ازدحامًا بأقصى سرعة — وده بالضبط مبدأ `Make the Common Case Fast`.',
+        'الأسانسير السريع (`Express Elevator`) يتجاوز الأدوار قليلة الاستخدام ليوصل الركاب إلى الأدوار الأكثر ازدحامًا بأسرع وقت — وهو تطبيق مباشر لمبدأ `Make the Common Case Fast`.',
       source: 'P&H Ex 1.2(d)',
     },
     {
@@ -289,8 +305,8 @@ export const lessonC102: Lesson = {
       ],
       answer: 'Spatial Locality',
       explanation:
-        'في لغة `C` عناصر الصف الواحد متخزنة جنب بعض في الذاكرة (`Row-major`). قراءتهم بالترتيب بتستغل الـ `Spatial Locality` فبلوك واحد في الـ `Cache` بيخدم عناصر كتير متتالية.',
-      pitfall: 'أما إعادة استخدام المتغير `sum` أو عداد اللوب `i` في كل لفة فده `Temporal Locality`.',
+        'في لغة `C` تُخزَّن عناصر الصف الواحد في عناوين ذاكرة متجاورة (`Row-major`: `0, 4, 8, 12...`). قراءتها بالترتيب تستغل الـ `Spatial Locality` فيخدم بلوك الـ `Cache` الواحد عدة عناصر متتالية.',
+      pitfall: 'أما إعادة استخدام المتغير `sum` أو عداد اللوب `i` في كل لفة فتمثل `Temporal Locality`.',
       source: 'P&H §1.2 & Final 2014 Q1',
     },
     {
@@ -303,7 +319,7 @@ export const lessonC102: Lesson = {
       prompt:
         'If we double the `Die Area` on the same `Wafer` with the same `Defects per Area`, the `Cost per Die` of a working chip increases by exactly `2×`.',
       explanation:
-        'غلط! الـ `Cost per Die` بتزيد **أكتر من الضعف** (علاقة غير خطية)، لأن مضاعفة الـ `Die Area` مش بس بتقلل `Dies per Wafer` للنص، لكن كمان بتقلل الـ `Wafer Yield` لأن الشريحة الأكبر معرضة أكتر للـ `Defects`!',
+        'خطأ. الـ `Cost per Die` تزيد بأكثر من الضعف (علاقة غير خطية)، لأن مضاعفة الـ `Die Area` لا تقتصر على خفض `Dies per Wafer` للنصف، بل تخفّض الـ `Wafer Yield` أيضًا بسبب زيادة احتمال وقوع عيوب (`Defects`) داخل الشريحة الأكبر.',
       pitfall: 'تذكر قاعدة `§1.5`: `Cost per Die` لا تتناسب خطيًا مع `Die Area`.',
       source: 'P&H §1.5 p. 27–28',
     },
@@ -317,7 +333,7 @@ export const lessonC102: Lesson = {
       prompt:
         'In the Eight Great Ideas analogies (`Ex 1.2`), "Automobile Assembly Lines" illustrates `Performance via Pipelining`, while a "Library Reserve Desk" illustrates `Hierarchy of Memories`.',
       explanation:
-        'صح! خط التجميع (`Assembly Line`) بيقسّم العمل لمراحل متداخلة (`Pipelining`)، ورف الكتب المحجوزة (`Library Reserve Desk`) بيخلي الكتب الأكثر طلبًا قريبة وسريعة الوصول زي الـ `Cache` (`Hierarchy of Memories`).',
+        'صحيح. خط التجميع (`Assembly Line`) يقسّم العمل إلى مراحل متداخلة (`Pipelining`)، ورف الكتب المحجوزة (`Library Reserve Desk`) يضع الكتب الأكثر طلبًا قريبة وسريعة الوصول مثل الـ `Cache` (`Hierarchy of Memories`).',
       source: 'P&H Ex 1.2(a, e)',
     },
     {
@@ -335,26 +351,26 @@ export const lessonC102: Lesson = {
         {
           value: 59.17,
           tolerance: 0.5,
-          message: 'انت قسمت `150 mm²` على `10` بدل `100` فطلعت الـ `Die Area` = `15 cm²` بدل `1.5 cm²`! افتكر: `1 cm² = 100 mm²`.',
+          message: 'قسمت `150 mm²` على `10` بدل `100` فطلعت الـ `Die Area` = `15 cm²` بدل `1.5 cm²`. تذكر: `1 cm² = 100 mm²`.',
         },
         {
           value: 89.0,
           tolerance: 0.5,
-          message: 'انت نسيت تقسم `Die Area` على `2` جوه قوس معادلة `Wafer Yield`!',
+          message: 'نسيت قسمة `Die Area` على `2` داخل قوس معادلة `Wafer Yield`.',
         },
         {
           value: 97.09,
           tolerance: 0.3,
-          message: 'انت نسيت التربيع `^2` في مقام معادلة `Wafer Yield`!',
+          message: 'نسيت التربيع `^2` في مقام معادلة `Wafer Yield`.',
         },
       ],
       explanation:
-        'أولاً نحوّل `Die Area`: `150 mm² = 1.5 cm²`. ثم نعوض في معادلة `Wafer Yield`: `Yield = 1 / (1 + 0.04 × 1.5 / 2)² = 1 / (1.03)² = 1 / 1.0609 = 0.9426 = 94.26%`.',
+        'أولًا نحوّل `Die Area`: `150 mm² = 1.5 cm²`. ثم نعوض في معادلة `Wafer Yield`: `Yield = 1 / (1 + 0.04 × 1.5 / 2)² = 1 / (1.03)² = 1 / 1.0609 = 0.9426 = 94.26%`.',
       steps: [
         { title: 'Convert Die Area to cm²', detail: '150 mm² ÷ 100 = 1.5 cm².', latex: 'A_{\\text{die}} = \\frac{150}{100} = 1.5\\text{ cm}^2' },
         { title: 'Apply the Wafer Yield Formula', detail: 'نعوض بـ D = 0.04 و A/2 = 0.75:', latex: '\\text{Yield} = \\frac{1}{(1 + 0.04 \\times 0.75)^2} = \\frac{1}{(1.03)^2} = 0.9426 = 94.26\\%' },
       ],
-      pitfall: 'تأكد من 3 حاجات: تحويل `mm² → cm²` بالقسمة على `100`، القسمة على `2`، والتربيع `^2`!',
+      pitfall: 'تحقق من 3 نقاط قبل الحساب النهائي: تحويل `mm² → cm²` بالقسمة على `100`، القسمة على `2`، والتربيع `^2`.',
       source: 'P&H Ex 1.10 Pattern',
     },
     {
@@ -372,12 +388,12 @@ export const lessonC102: Lesson = {
         {
           value: 8,
           tolerance: 0.1,
-          message: 'انت قسمت `2000 / 250 = 8` ونسيت تضرب المقام في الـ `Wafer Yield (0.80)`! انت بتدفع ثمن الشرائح البايظة كمان.',
+          message: 'قسمت `2000 / 250 = 8` ونسيت ضرب المقام في `Wafer Yield (0.80)`؛ تكلفة الـ `Wafer` تتوزع على الشرائح السليمة فقط.',
         },
         {
           value: 6.4,
           tolerance: 0.1,
-          message: 'انت ضربت في `0.80` بدل ما تقسم عليها! لما الـ `Yield` يقل، الـ `Cost per Die` لازم تزيد مش تقل.',
+          message: 'ضربت في `0.80` بدل القسمة عليها؛ انخفاض الـ `Yield` يرفع `Cost per Die` لا يخفضها.',
         },
       ],
       explanation:

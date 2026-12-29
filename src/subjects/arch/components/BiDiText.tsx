@@ -337,6 +337,37 @@ function parseLine(line: string, keyPrefix: string, rtlContext: boolean): ReactN
       }
     }
 
+    // Priority 5: Italic *...* (avoiding C pointers like *i or *array)
+    if (ch === '*' && line[i + 1] !== '*') {
+      const prev = i > 0 ? line[i - 1] : ''
+      if (!/[A-Za-z0-9]/.test(prev)) {
+        const close = line.indexOf('*', i + 1)
+        if (close > i + 1 && line[close + 1] !== '*') {
+          const inner = line.slice(i + 1, close)
+          const charAfter = line[close + 1] ?? ''
+          if (
+            inner.length >= 2 &&
+            !/^\s|\s$/.test(inner) &&
+            !/[A-Za-z0-9]/.test(charAfter)
+          ) {
+            flushPlain()
+            const isPureLatin = /[A-Za-z]/.test(inner) && !ARABIC_CHAR_RE.test(inner)
+            nodes.push(
+              <em
+                key={`${keyPrefix}-em${partIdx++}`}
+                dir={isPureLatin ? 'ltr' : undefined}
+                className={isPureLatin ? 'bidi-ltr' : undefined}
+              >
+                {parseLine(inner, `${keyPrefix}-emi${partIdx}`, rtlContext && !isPureLatin)}
+              </em>,
+            )
+            i = close + 1
+            continue
+          }
+        }
+      }
+    }
+
     plainBuf += ch
     i += 1
   }

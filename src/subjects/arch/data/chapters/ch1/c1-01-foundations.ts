@@ -7,23 +7,25 @@ export const lessonC101: Lesson = {
   title: 'Foundations, Layers, Five Components & Memory',
   titleEn: 'Foundations, Layers, Five Components & Memory',
   summary:
-    'الخريطة الكبيرة للكمبيوتر: أنواع الأجهزة (`Classes of Computers`)، إزاي كود الـ `C` بيتحول لـ `Machine Language (Binary)`، المكونات الخمسة الكلاسيكية (`Five Classic Components`)، معنى الـ `ISA` والـ `ABI`، الفرق بين `Volatile` و `Non-Volatile Memory`، وحسابات الـ `Frame Buffer` والشبكة (`LAN` / `WAN`).',
-  minutes: 25,
+    'الخريطة الكبيرة للكمبيوتر: فئات الأجهزة الكلاسيكية وعصر ما بعد الـ PC (`Classes of Computers`)، الفرق بين الوحدات العشرية والثنائية (`KB` vs `KiB`)، رحلة الكود من `C` إلى `Machine Language (Binary)`، المكونات الخمسة الكلاسيكية (`Five Classic Components`)، الـ `ISA` والـ `ABI`، مقارنة `Volatile` و `Non-Volatile Memory`، ثم شاشات العرض (`Frame Buffer`) والشبكات (`LAN`, `WAN`, `Wi-Fi`).',
+  minutes: 26,
   difficulty: 'easy',
   topic: 'ch1-foundations',
   sections: [
-    { section: '§1.1 Introduction', pages: '3–10', note: 'Classes of computers & binary vs decimal units (Fig. 1.1)' },
-    { section: '§1.3 Below Your Program', pages: '13–16', note: 'Software/Hardware layers & C → Assembly → Machine code' },
-    { section: '§1.4 Under the Covers', pages: '16–24', note: '5 classic components, ISA/ABI, memory types & networks' },
+    { section: '§1.1 Introduction', pages: '3–10', note: '3 classical classes, PostPC shift (PMD/WSC) & Fig. 1.1 units' },
+    { section: '§1.3 Below Your Program', pages: '13–16', note: 'Software/Hardware layers & C → Assembly → Machine code (Fig. 1.4)' },
+    { section: '§1.4 Under the Covers', pages: '16–24', note: '5 classic components, ISA/ABI, memory technologies, displays & networks' },
     { section: '§1.13 Exercises', pages: '54–55', note: 'Ex 1.1, Ex 1.3, Ex 1.4' },
   ],
   examBadges: ['P&H Ex 1.1', 'P&H Ex 1.3', 'P&H Ex 1.4'],
   anchors: [
     { id: 'c101-map', label: 'Lesson Map' },
-    { id: 'c101-classes', label: 'Classes of Computers' },
+    { id: 'c101-classes', label: 'Classes of Computers & Units' },
     { id: 'c101-layers', label: 'Below Your Program' },
     { id: 'c101-five', label: '5 Components, ISA & ABI' },
     { id: 'c101-memory', label: 'Volatile vs Non-Volatile Memory' },
+    { id: 'c101-displays', label: 'Displays & Frame Buffer' },
+    { id: 'c101-networks', label: 'Networks (LAN, WAN & Wi-Fi)' },
     { id: 'c101-example', label: 'Worked Example: Ex 1.4' },
   ],
   blocks: [
@@ -39,26 +41,26 @@ export const lessonC101: Lesson = {
         children: [
           {
             id: 'c101-m1',
-            label: 'Classes of Computers',
-            sublabel: 'PC · Server · Embedded · PMD / WSC',
+            label: 'Classes & Units (§1.1)',
+            sublabel: '3 Classical (PC · Server · Embedded) + PostPC (PMD · WSC) · Fig. 1.1',
             tone: 'emerald',
           },
           {
             id: 'c101-m2',
-            label: 'System Layers',
+            label: 'System Layers (§1.3)',
             sublabel: 'App → Systems SW (OS + Compiler) → Hardware',
             tone: 'violet',
           },
           {
             id: 'c101-m3',
             label: 'Five Classic Components + ISA',
-            sublabel: 'Input · Output · Memory · Datapath · Control',
+            sublabel: 'Input · Output · Memory · Datapath · Control · ABI',
             tone: 'amber',
           },
           {
             id: 'c101-m4',
-            label: 'Memory & Networks',
-            sublabel: 'Volatile vs Non-Volatile · Frame Buffer · LAN / WAN',
+            label: 'Memory, Displays & Networks',
+            sublabel: 'SRAM/DRAM vs Flash/Disk · Frame Buffer · Ethernet/Wi-Fi/WAN',
             tone: 'rose',
           },
         ],
@@ -67,100 +69,122 @@ export const lessonC101: Lesson = {
     {
       kind: 'concept',
       id: 'c101-classes',
-      badge: '§1.1 · Ex 1.1',
-      title: 'Four Classes of Computers',
-      titleEn: 'PC, Server, Embedded & PostPC (PMD / Cloud)',
+      badge: '§1.1 · Ex 1.1 & Fig. 1.1',
+      title: 'Classes of Computers & the PostPC Era',
+      titleEn: 'Three Classical Classes & the PostPC Shift (PMD / Cloud)',
       intuition:
-        'المعنى بالبلدي: مش كل كمبيوتر هدفه نفس الحاجة! الموبايل (`PMD`) همه الـ `Energy` (البطارية) والسعر، الـ `Server` همه يتحمل آلاف المستخدمين (`Throughput`) وميقعش (`Dependability`)، والـ `Embedded Computer` اللي جوه العربية همه ميعطلش ويكون رخيص وصغير.',
-      points: [
-        'كل فئة ليها أولوية تصميم مختلفة (`Performance` vs `Cost` vs `Energy` vs `Dependability`).',
-        'في عصر ما بعد الـ PC (`PostPC Era`)، الموبايلات والتابلت (`PMD`) والسحابة (`Cloud / WSC`) هما المحرك الأساسي للسوق.',
-        'خلي بالك من الفرق بين `MB` (عشري = $10^6$ بايت) و `MiB` (ثنائي = $2^{20} = 1{,}048{,}576$ بايت) عشان متغلطش في مسائل الحجم!',
+        'في تصميم الحاسبات مفيش جهاز واحد مثالي لكل الاستخدامات؛ كل فئة بتضحي بحاجة عشان تكسب أولويتها الهندسية بين الأداء (`Performance`) والتكلفة (`Cost`) والطاقة (`Energy`) والاعتمادية (`Dependability`).',
+      body: [
+        'كتاب Patterson & Hennessy بيقسّم أجهزة الكمبيوتر تاريخيًا إلى **3 فئات كلاسيكية (`Three Classical Classes`)**: الحاسب الشخصي (`PC`)، الخوادم (`Servers`)، والأنظمة المدمجة (`Embedded Computers` — وهي الأكبر عددًا بفارق شاسع لأنها موجودة جوه العربيات والأجهزة المنزلية والراوترات).',
+        'مع دخول عصر ما بعد الـ PC (`PostPC Era`)، ظهر بديلان يقودان السوق اليوم: الأجهزة المحمولة الشخصية (`PMD`) التي حلت محل الـ `PC` لدى أغلب المستخدمين، وحواسيب مراكز البيانات الضخمة (`WSC / Cloud`) التي حلت محل السيرفرات التقليدية لتشغيل تطبيقات `SaaS`.',
       ],
       keyTerms: [
         {
-          term: 'Personal Computer (PC)',
-          meaning: 'كمبيوتر شخصي لمستخدم واحد، يوازن بين الأداء (`Performance`) الجيد والسعر (`Cost`) المناسب.',
-          example: 'Laptop / Desktop',
+          term: 'PostPC Era',
+          meaning: 'التحوّل الصناعي الذي أصبحت فيه الأجهزة المحمولة (`PMD`) متصلة بالإنترنت ومرتبطة بخدمات السحابة (`Cloud / WSC`) بدل الاعتماد على الحاسب المكتبي التقليدي.',
+          example: 'Smartphones & Tablets backed by Cloud servers',
         },
         {
-          term: 'Server',
-          meaning: 'جهاز قوي بيشغّل برامج ضخمة أو يخدم مستخدمين كتير على الشبكة؛ أهم حاجة فيه الـ `Throughput` والـ `Dependability`.',
-          example: 'Web Servers أو `Supercomputers`',
+          term: 'SaaS (Software as a Service)',
+          meaning: 'تقديم التطبيقات والبيانات كخدمة عبر الإنترنت، بحيث يعمل جزء من البرنامج على جهازك (`PMD`) والجزء الأثقل على سيرفرات السحابة (`WSC`).',
+          example: 'Google Search, Gmail, Web Apps',
         },
         {
           term: 'Embedded Computer',
-          meaning: 'أكبر فئة من حيث العدد! كمبيوتر مستخبي جوه جهاز تاني لتشغيل وظيفة محددة بقيود شديدة على السعر (`Cost`) والطاقة (`Energy`) والـ `Real-time`.',
-          example: 'كمبيوتر العربية (`ABS`)، الغسالة، الميكروويف، الراوتر',
+          meaning: 'حاسب مدمج داخل منتج أكبر لتشغيل تطبيق محدد مسبقًا تحت قيود صارمة في التكلفة والطاقة وأحيانًا زمن الاستجابة اللحظي (`Real-time`).',
+          example: 'Car ABS controller, Microwave, Network Router',
         },
         {
-          term: 'PMD & WSC (Cloud)',
-          meaning: '`PMD` (Personal Mobile Devices) هي الأجهزة المحمولة بالبطارية، و `WSC` (Warehouse Scale Computers) هي مراكز بيانات ضخمة فيها 100 ألف سيرفر تخدم الـ `SaaS`.',
-          example: 'موبايلك (`PMD`) بيتصل بسيرفرات Google/AWS (`WSC`)',
+          term: 'WSC (Warehouse Scale Computer)',
+          meaning: 'مبنى ضخم يضم عشرات الآلاف من الخوادم المترابطة التي تعمل كحاسب عملاق واحد، وتكون أولويته تكلفة التشغيل والكهرباء والتبريد (`TCO`).',
+          example: 'AWS, Google & Microsoft Data Centers',
         },
       ],
     },
     {
       kind: 'table',
-      title: 'Classes of Computers Comparison (Ex 1.1)',
-      headers: ['Class', 'Primary Use', 'Top Design Priority', 'Examples'],
+      title: 'Three Classical Classes + Two PostPC Replacements (P&H §1.1 & Ex 1.1)',
+      headers: ['Class (Era)', 'Primary Role', 'Top Engineering Priority', 'Examples'],
       rows: [
-        ['`Personal Computer (PC)`', 'مستخدم واحد، تطبيقات متنوعة', 'توازن السعر مع الأداء (`Cost / Performance`)', 'Laptop / Desktop'],
-        ['`Server`', 'تشغيل أحمال ضخمة لعدة مستخدمين عبر الشبكة', 'الاعتمادية (`Dependability`) والـ `Throughput`', 'Bank Server / `Supercomputer`'],
-        ['`Embedded Computer`', 'مدمج جوه منتج أكبر لتنفيذ مهمة محددة', 'أقل تكلفة (`Cost`) وطاقة (`Energy`) + التزام بالوقت (`Real-time`)', 'Car `ABS` / Printer / Router'],
-        ['`PMD` (PostPC)', 'جهاز شخصي محمول بالإنترنت اللاسلكي', 'عمر البطارية (`Energy`) والحجم والسعر (`Cost`)', 'Smartphone / Tablet'],
-        ['`WSC / Cloud`', 'عشرات الآلاف من السيرفرات ككمبيوتر عملاق واحد', 'تكلفة التشغيل والتبريد والطاقة (`TCO` & `Energy`)', 'Google / Amazon Data Centers'],
+        ['`Personal Computer (PC)` · Classical', 'مستخدم واحد يشغّل تطبيقات متنوعة', 'توازن السعر مع الأداء (`Cost / Performance`)', 'Laptop / Desktop'],
+        ['`Server` · Classical', 'تشغيل أحمال ضخمة أو خدمة مستخدمين كُثر عبر الشبكة', 'الاعتمادية (`Dependability`) وإنتاجية المهام (`Throughput`)', 'Enterprise Server / `Supercomputer`'],
+        ['`Embedded Computer` · Classical', 'مدمج داخل جهاز أكبر لتنفيذ وظيفة محددة', 'أقل تكلفة (`Cost`) وطاقة (`Energy`) + قيود `Real-time`', 'Car `ABS` / Printer / Router'],
+        ['`PMD` · PostPC (replaces PC)', 'جهاز شخصي محمول يعمل بالبطارية ومتصل لاسلكيًا', 'عمر البطارية (`Energy`) والحجم والسعر (`Cost`)', 'Smartphone / Tablet'],
+        ['`WSC / Cloud` · PostPC (replaces Server)', 'عشرات الآلاف من السيرفرات لتقديم خدمات `SaaS`', 'كفاءة الطاقة والتبريد والتكلفة الكلية (`TCO` & `Energy`)', 'Google / Amazon Data Centers'],
       ],
       ltrColumns: [0, 3],
     },
     {
+      kind: 'table',
+      title: 'Decimal (Base-10) vs Binary (Base-2) Capacity Prefixes (P&H Fig. 1.1)',
+      headers: ['Decimal Prefix (10ⁿ)', 'Exact Value', 'Binary Prefix (2ⁿ)', 'Exact Value', 'Binary % Larger'],
+      rows: [
+        ['`KB` (Kilobyte)', '$10^3 = 1{,}000$', '`KiB` (Kibibyte)', '$2^{10} = 1{,}024$', '`+2.4%`'],
+        ['`MB` (Megabyte)', '$10^6 = 1{,}000^2$', '`MiB` (Mebibyte)', '$2^{20} = 1{,}048{,}576$', '`+4.9%`'],
+        ['`GB` (Gigabyte)', '$10^9 = 1{,}000^3$', '`GiB` (Gibibyte)', '$2^{30} = 1{,}073{,}741{,}824$', '`+7.4%`'],
+        ['`TB` (Terabyte)', '$10^{12} = 1{,}000^4$', '`TiB` (Tebibyte)', '$2^{40} = 1{,}099{,}511{,}627{,}776$', '`+10.0%`'],
+      ],
+      ltrColumns: [0, 2, 4],
+      note: 'نفس التفرقة تنطبق على الـ `bits` (الحرف الصغير `b`): مثل `Gb` ($10^9\\text{ bits}$) مقابل `Gib` ($2^{30}\\text{ bits}$)، بينما `B` (الكبير) يعني `Byte = 8 bits`. لاحظ أن الفجوة تكبر مع كل مضاعفة، وأن سرعات الشبكات وأقراص التخزين تُقاس عادةً بالبادئات العشرية (`10ⁿ`) بينما سعة الـ `DRAM` تُصنع بقوى الاثنين (`2ⁿ`).',
+    },
+    {
       kind: 'concept',
       id: 'c101-layers',
-      badge: '§1.3 · Ex 1.3',
+      badge: '§1.3 · Ex 1.3 & Fig. 1.4',
       title: 'Below Your Program: From C to Binary',
-      titleEn: 'Below Your Program: Hierarchical Layers',
+      titleEn: 'Below Your Program: Hierarchical Abstraction Layers',
       intuition:
-        'المعنى بالبلدي: الـ `Hardware` مبيفهمش غير `0` و `1` (كهربا مطفية وشغالة). عشان منقعدش نكتب أصفار ووحايد بإيدينا، عملنا طبقات سوفتوير (`Abstraction Layers`) فوق الهاردوير تترجم كلامنا خطوة بخطوة.',
+        'الـ `Hardware` في النهاية دوائر كهربائية لا تفهم إلا إشارات ثنائية (`0` و `1`). بدل ما يكتب المبرمج سلاسل أصفار ووحايد، نضع فوق الهاردوير طبقات برمجية (`Abstraction Layers`) تترجم الكود تدريجيًا وتدير موارد الجهاز.',
+      body: [
+        'ينقسم نظام الحاسب إلى ثلاث طبقات متداخلة: في الخارج `Application Software` (البرامج التي يستخدمها الشخص)، تحتها `Systems Software` (التي تقدم خدمات أساسية وعلى رأسها الـ `Operating System` والـ `Compiler`)، وفي المركز الـ `Hardware`.',
+      ],
       points: [
-        'الكمبيوتر متقسم 3 طبقات زي البصلة: بره خالص `Application Software` (برامجك زي المتصفح)، تحتها `Systems Software` (زي الـ `Operating System (OS)` والـ `Compiler`)، وجوه خالص الـ `Hardware`.',
-        'الـ **Operating System (OS)** هو المدير: بيدير الـ `I/O` الأساسية، يوزع الـ `Memory` والتخزين (`Storage`)، ويشارك الـ `Processor` بأمان بين البرامج اللي شغالة سوا.',
-        'الـ **Compiler** بيترجم كود لغة عالية المستوى (`High-Level Language` زي `C` أو `Java`) إلى `Assembly Language` (رموز بشرية زي `add A, B`).',
-        'الـ **Assembler** بيحوّل الـ `Assembly Language` إلى `Machine Language` (أصفار ووحايد `Binary` يقدر المعالج ينفذها مباشرة).',
+        '**Operating System (OS)**: يدير عمليات الـ `I/O` الأساسية، ويوزع الـ `Memory` والتخزين (`Storage`)، ويشارك الـ `Processor` بحماية وعزل بين عدة تطبيقات تعمل في نفس الوقت.',
+        '**Compiler**: يترجم برنامجًا مكتوبًا بلغة عالية المستوى (`High-Level Language` مثل `C` أو `Java`) إلى `Assembly Language` مناسبة لمعالج معين.',
+        '**Assembler**: يحوّل السطور الرمزية في الـ `Assembly Language` إلى `Machine Language` (تعليمات ثنائية `Binary` ينفذها المعالج مباشرة).',
       ],
       keyTerms: [
         {
           term: 'High-Level Language (HLL)',
-          meaning: 'لغة قريبة من تفكير الإنسان ومستقلة عن نوع المعالج (`Portable`) وتزود إنتاجية المبرمج.',
+          meaning: 'لغة برمجة قريبة من تفكير الإنسان ومستقلة عن نوع المعالج (`Portable`)، ترفع إنتاجية المبرمج وتسمح بإعادة ترجمة الكود على أي جهاز.',
           example: '`C`, `C++`, `Java`, `Python`',
         },
         {
           term: 'Assembly Language',
-          meaning: 'تمثيل رمزي مقروء لتعليمات الآلة (`Machine Instructions`)، كل سطر فيها تقريبًا بيقابل تعليمة واحدة في الـ `Hardware`.',
-          example: '`add $t0, $s1, $s2`',
+          meaning: 'تمثيل رمزي مقروء لتعليمات الآلة (`Machine Instructions`)؛ كل تعليمة فيها تقابل عادةً تعليمة واحدة في الـ `Hardware`.',
+          example: '`lw $15, 0($2)`',
         },
         {
           term: 'Machine Language',
-          meaning: 'التعليمات في صورتها الثنائية (`0` و `1` — `Binary`) اللي بيفهمها المعالج مباشرة.',
-          example: '`000000 10001 10010 01000 00000 100000`',
+          meaning: 'التمثيل الثنائي (`Binary`) الفعلي للتعليمات الذي يقرأه المعالج من الذاكرة وينفذه مباشرة.',
+          example: '`100011 00010 01111 0000000000000000` (`0x8C4F0000`)',
         },
       ],
     },
     {
       kind: 'code',
       language: 'c',
-      title: 'A Single Function Across 3 Abstraction Levels (Figure 1.4)',
+      title: 'The swap Function Across 3 Abstraction Levels (P&H Fig. 1.4)',
       code: `/* 1) High-Level Language (C) */
-swap(int v[], int k) {
+void swap(int v[], int k) {
     int temp;
     temp = v[k];
     v[k] = v[k+1];
     v[k+1] = temp;
 }
-/* ↓ Compiler translates C into Assembly Language ↓ */
-/* 2) MIPS Assembly: lw $t0, 0($t1) ; lw $t1, 4($t1) ... */
-/* ↓ Assembler translates Assembly into Machine Language (Binary) ↓ */
-/* 3) Binary: 00000000101000010000000000011000 ... */`,
-      caption: 'نفس كود الـ `C` تقدر تعمله `Compile` على `Intel x86` أو `MIPS` أو `ARM` من غير ما تعيد كتابته — دي قوة الـ `Abstraction`!',
+
+/* ↓ Compiler translates C into MIPS Assembly (with $2 = address of v[k]) ↓ */
+/*
+    lw   $15, 0($2)    # $15 (temp) = v[k]
+    lw   $16, 4($2)    # $16        = v[k+1]
+    sw   $16, 0($2)    # v[k]       = $16
+    sw   $15, 4($2)    # v[k+1]     = $15 (temp)
+*/
+
+/* ↓ Assembler translates each MIPS instruction into 32-bit Binary ↓ */
+/*  lw $15, 0($2)  →  op=35(100011) rs=$2(00010) rt=$15(01111) offset=0  */
+/*  Binary:  100011 00010 01111 0000000000000000  =  0x8C4F0000          */`,
+      caption: 'نفس كود الـ `C` يمكن عمل `Compile` له على `MIPS` أو `x86` أو `ARM` دون تعديل؛ والـ `Assembler` يترجم كل تعليمة بدقة 32-bit مثل `lw $15, 0($2)` → `0x8C4F0000`.',
     },
     {
       kind: 'concept',
@@ -169,82 +193,97 @@ swap(int v[], int k) {
       title: 'Five Classic Components, ISA & ABI',
       titleEn: 'Five Classic Components, ISA & ABI',
       intuition:
-        'المعنى بالبلدي: مهما الكمبيوتر اتطور من سنة 1950 للنهارده — سواء كان موبايل أو `Supercomputer` — جواه نفس الـ `Five Classic Components` دول مبيتغيروش! والـ `ISA` هو "كتالوج التعليمات" اللي متفق عليه السوفتوير مع الهاردوير.',
+        'رغم التطور الهائل في التكنولوجيا من 1950 وحتى اليوم، أي حاسب — من ساعة ذكية إلى `Supercomputer` — يتكون من نفس المكونات الخمسة الكلاسيكية، ويربط بين السوفتوير والهاردوير عقد ثابت اسمه الـ `ISA`.',
       points: [
-        'المكونات الخمسة هما: `Input` (إدخال)، `Output` (إخراج)، `Memory` (ذاكرة)، وداخل الـ **Processor (CPU)** حاجتين: `Datapath` (العضلات اللي بتعمل الحسابات) و `Control` (المخ اللي بيدي الأوامر للـ `Datapath` والـ `Memory` والـ `I/O`).',
-        'الـ **ISA (Instruction Set Architecture)** هو أهم `Abstraction` في الكمبيوتر كله: الواجهة بين الـ `Hardware` والـ `Low-level Software` (التعليمات، الـ `Registers`، طرق الوصول للـ `Memory`، والـ `I/O`).',
-        'ميزة ثبات الـ `ISA`: تقدر تنزل معالج جديد أسرع وأرخص (`Implementation` مختلفة) وتشغّل عليه نفس البرامج القديمة من غير ما تعدل سطر كود! عيبه: أحيانًا بيقيد الابتكار لو فكرة جديدة محتاجة تغيير الواجهة.',
-        'الـ **ABI (Application Binary Interface)** = `ISA` + واجهة الـ `Operating System` للتطبيقات (زي الـ `System Calls`). ده اللي بيضمن إن نفس الملف التنفيذي يشتغل على أجهزة مختلفة عليها نفس الـ `OS` والـ `ISA`.',
+        '**Five Classic Components**: وحدات الإدخال (`Input`)، الإخراج (`Output`)، الذاكرة (`Memory`)، وداخل المعالج (`Processor / CPU`) وحدتان: الـ **`Datapath`** (تنفيذ العمليات الحسابية والمنطقية) والـ **`Control`** (إصدار إشارات التحكم التي توجّه الـ `Datapath` والـ `Memory` والـ `I/O` وفقًا للتعليمات).',
+        '**ISA (Instruction Set Architecture)**: أهم `Abstraction` في هندسة الحاسبات؛ يحدد الواجهة بين الـ `Hardware` والـ `Low-level Software` (مجموعة التعليمات، الـ `Registers`، طرق عنونة الذاكرة، والـ `I/O`).',
+        '**قوة ثبات الـ ISA**: يسمح بتصميم `Implementations` جديدة أسرع أو أرخص أو أقل استهلاكًا للطاقة وتشغيل نفس البرامج القديمة عليها بدون إعادة كتابة. أما قيده فهو أن الحفاظ على التوافق القديم قد يحدّ أحيانًا من تغييرات معمارية جذرية.',
+        '**ABI (Application Binary Interface)**: يساوي `ISA` + واجهة نظام التشغيل (`Operating System Interface` مثل `System Calls`)، وهو ما يضمن تشغيل نفس الملف التنفيذي (`Binary`) على أجهزة مختلفة تحمل نفس الـ `ISA` ونفس الـ `OS`.',
       ],
     },
     {
       kind: 'diagram',
       variant: 'cpu',
       title: 'Five Classic Components of a Computer (Figure 1.5)',
-      caption: 'لاحظ إن الـ `Processor` = `Datapath` + `Control`، وكلهم بيتكلموا مع الـ `Memory` وأجهزة الـ `Input` و `Output`.',
+      caption: 'المعالج (`Processor`) يتكوّن من `Datapath` + `Control`، ويتبادل البيانات والتعليمات مع الـ `Memory` وأجهزة الـ `Input` و `Output`.',
     },
     {
       kind: 'callout',
       tone: 'exam',
       title: 'Exam Distinction: ISA vs Implementation vs ABI',
-      body: 'في الامتحان ممكن يسألك: إزاي `Intel Core i7` و `AMD Ryzen` الاتنين بيشغّلوا نفس ألعاب Windows رغم إن تصميمهم من جوه مختلف تمامًا؟',
+      body: 'سؤال نظري متكرر: كيف يشغّل معالج `Intel Core i7` ومعالج `AMD Ryzen` نفس البرامج على Windows رغم اختلاف تصميمهما الداخلي بالكامل؟',
       items: [
-        'السبب إن الاتنين بيطبقوا نفس الـ `ISA` (`x86-64`)، بس كل واحد ليه `Implementation` (هاردوير داخلي) مختلف في السرعة (`Performance`) والسعر (`Cost`) والطاقة (`Power`).',
-        'ولما كمان نظام التشغيل (`OS`) يكون واحد (Windows)، يبقى عندك نفس الـ `ABI` فالبرامج تشتغل `Binary-compatible` بدون إعادة ترجمة (`Recompilation`)!',
+        'لأن المعالجين ينفذان نفس الـ `ISA` (`x86-64`)، لكن لكل منهما `Implementation` (تصميم هاردوير داخلي) مختلف في الأداء (`Performance`) والتكلفة (`Cost`) والطاقة (`Power`).',
+        'وعندما يشترك الجهازان في نفس نظام التشغيل (`OS`) أيضًا، يصبح لهما نفس الـ `ABI` فتعمل البرامج مباشرة (`Binary-compatible`) بدون إعادة ترجمة (`Recompilation`).',
       ],
     },
     {
       kind: 'compare',
       id: 'c101-memory',
-      title: 'Volatile vs Non-Volatile Memory (§1.4)',
+      title: 'Volatile (Primary) vs Non-Volatile (Secondary) Memory (§1.4)',
       left: {
-        title: 'Volatile Memory',
+        title: 'Volatile Memory (Primary)',
         badge: 'Loses Data Without Power',
         tone: 'blue',
         items: [
-          'ذاكرة `Volatile` (متطايرة — بتتمسح لما الكهربا تفصل) زي الـ `Cache (SRAM)` والـ `Main Memory (DRAM)`.',
-          'سريعة جدًا: الـ `DRAM` زمن الوصول ليها `50–70 ns`، والـ `SRAM` أسرع منها بكتير (جوه الـ `Processor`).',
-          'بتحتفظ بالبرامج والبيانات اللي شغالة حاليًا فقط (`Primary Memory`).',
-          'أغلى لكل جيجابايت (`$5–$10 / GB` في أرقام الكتاب) من التخزين الثانوي (`Secondary Memory`).',
+          'تفقد محتواها فور انقطاع الكهرباء، وتُستخدم للاحتفاظ بالبرامج والبيانات قيد التشغيل حاليًا.',
+          '`Cache Memory (SRAM)`: داخل شريحة المعالج، أسرع ذاكرة (أجزاء من النانوثانية إلى بضع نانوثوانٍ)، وأغلى تكلفة لكل جيجابايت.',
+          '`Main Memory (DRAM)`: زمن الوصول تقريبًا **`~50 ns`** (`50–70 ns`)، بتكلفة تقريبية **`$5–$10 / GB`** في أرقام الكتاب.',
+          'تُبنى في صورة هرمية (`Cache` فوق `DRAM`) لموازنة السرعة مع السعة.',
         ],
       },
       right: {
-        title: 'Non-Volatile Memory',
+        title: 'Non-Volatile Memory (Secondary)',
         badge: 'Retains Data Without Power',
         tone: 'emerald',
         items: [
-          'ذاكرة `Non-Volatile` (غير متطايرة — بتحفظ البيانات بدون كهربا) زي الـ `Flash Memory (SSD)` والـ `Magnetic Disk (HDD)`.',
-          'بتحفظ الملفات والبرامج بين مرات تشغيل الجهاز (`Secondary Memory`).',
-          'الـ `Flash` أبطأ من `DRAM` بـ `100–1,000×` وأرخص بـ `7–10×` (ومناسبة للـ `PMD`).',
-          'الـ `Magnetic Disk` أبطأ من `DRAM` بـ `100,000–400,000×` لكن أرخص بـ `100×` (مساحة ضخمة).',
+          'تحتفظ بالملفات والبرامج بين مرات تشغيل الجهاز حتى بعد فصل الكهرباء.',
+          '`Flash Memory (SSD)`: زمن الوصول **`5–50 µs`** (أبطأ من `DRAM` بـ `100–1,000×`)، وأرخص بـ `7–10×` (`~$0.75–$1 / GB`)، وتناسب أجهزة الـ `PMD` لعدم وجود أجزاء متحركة.',
+          '**قيد تآكل الفلاش (`Flash Wear-Out`)**: خلايا الفلاش تتآكل بعد **`100k–1M` عملية كتابة** على نفس البلوك؛ لذلك تستخدم وحدات التحكم تقنية **`Wear Leveling`** لتوزيع الكتابة وإعادة توجيه البلوكات الأكثر كتابة.',
+          '`Magnetic Disk (HDD)`: زمن الوصول **`5–20 ms`** (أبطأ من `DRAM` بـ `100,000–400,000×`)، لكنها أرخص بنحو **`100×`** (`~$0.05–$0.10 / GB`) وتوفر أكبر سعة تخزين.',
         ],
       },
     },
     {
       kind: 'concept',
-      badge: '§1.4 · Networks & Displays',
-      title: 'Networks (LAN vs WAN) & Frame Buffer',
-      titleEn: 'Networks & Raster Refresh Buffer',
+      id: 'c101-displays',
+      badge: '§1.4 · Displays & Graphics',
+      title: 'Displays & the Frame Buffer',
+      titleEn: 'LCD Displays, Pixels & the Raster Refresh (Frame) Buffer',
       intuition:
-        'المعنى بالبلدي: الشاشة عبارة عن شبكة نقط (`Pixels`)، وكل نقطة محتاجة أرقام تحدد لونها (أحمر وأخضر وأزرق `RGB`). المنطقة في الـ `Memory` اللي بتحفظ ألوان كل النقط دي اسمها `Frame Buffer`.',
+        'الشاشة الرقمية (`LCD`) عبارة عن مصفوفة ضخمة من النقاط المضيئة (`Pixels`). لكي تعرض الشاشة صورة ثابتة أو متحركة، يحتفظ الجهاز بمصفوفة مطابقة في الذاكرة تخزّن ألوان كل نقطة وتُسمّى **`Frame Buffer`**.',
       points: [
-        'الشبكات ليها 3 فوايد أساسية: `Communication` (تبادل بيانات بسرعات عالية)، `Resource Sharing` (مشاركة ملفات وطابعات)، و `Nonlocal Access` (الاتصال بأجهزة بعيدة).',
-        '`LAN` (Local Area Network): شبكة محدودة جوه مبنى واحد زي `Ethernet` (`100 Mbit/s` إلى `40 Gbit/s`).',
-        '`WAN` (Wide Area Network): شبكة تمتد عبر قارات وبتشكّل العمود الفقري للإنترنت (`Optical Fiber`).',
-        'في الشاشات (`LCD` / `Raster Display`)، كل `Pixel` بيتخزن في الـ `Frame Buffer`، ولو الشاشة بتستخدم `8 bits` لكل لون من الـ 3 ألوان (`R, G, B`) يبقى كل بيكسل محتاج `24 bits = 3 bytes`.',
+        'في شاشات `Active Matrix LCD` يتحكم ترانزستور دقيق في شدة الضوء عند كل `Pixel` لتكوين صورة حادة وثابتة.',
+        'كل `Pixel` يتكوّن من 3 ألوان أساسية (`Red, Green, Blue` — `RGB`)؛ عند تخصيص `8 bits` لكل لون يحتاج الـ `Pixel` الواحد `24 bits = 3 bytes` في الـ `Frame Buffer` (`Raster Refresh Buffer`).',
+        'حجم الـ `Frame Buffer` يساوي ببساطة: عدد الـ `Pixels` (`Width × Height`) × عدد البايتات لكل `Pixel`.',
+      ],
+    },
+    {
+      kind: 'concept',
+      id: 'c101-networks',
+      badge: '§1.4 · Networking',
+      title: 'Computer Networks: LAN, WAN & Wireless (Wi-Fi)',
+      titleEn: 'Networks: Ethernet LAN, WAN & IEEE 802.11 Wireless',
+      intuition:
+        'توصيل الحاسبات عبر الشبكات يحوّل الأجهزة المعزولة إلى منظومة متعاونة، ويوفّر 3 مزايا جوهرية: **`Communication`** (تبادل البيانات بسرعة)، **`Resource Sharing`** (مشاركة الملفات والطابعات)، و **`Nonlocal Access`** (الوصول لأجهزة بعيدة).',
+      points: [
+        '**LAN (Local Area Network)**: شبكة تغطي نطاقًا جغرافيًا محدودًا مثل مبنى واحد؛ أشهر أمثلتها **`Ethernet`** بسرعات تمتد من **`1–40 Gbit/s`**.',
+        '**WAN (Wide Area Network)**: شبكة تمتد عبر دول وقارات بالاعتماد على الألياف الضوئية (`Optical Fiber`) وتشكّل العمود الفقري للإنترنت.',
+        '**Wireless Networking (`IEEE 802.11` / `Wi-Fi`)**: سرعات ذروة تتراوح بين **`1–100 Mbit/s`**؛ دمج دوائر الراديو اللاسلكية على نفس تكنولوجيا **`CMOS`** الرخيصة كان العامل الحاسم الذي أطلق ثورة أجهزة الـ **`PostPC` (`PMD`)**.',
       ],
     },
     {
       kind: 'formula',
       title: 'Frame Buffer Size & Network Transfer Time',
       latex: '\\text{Size (bytes)} = W \\times H \\times \\frac{\\text{bits/pixel}}{8}, \\qquad t_{\\text{transfer}} = \\frac{\\text{Size (bits)}}{\\text{Bandwidth (bits/s)}}',
-      meaning: 'اضرب أبعاد الشاشة في عدد الـ `bytes` لكل `pixel` تجيب حجم الـ `Frame Buffer`. وعشان تحسب وقت النقل على الشبكة (`Transfer Time`)، حوّل الحجم لـ `bits` (اضرب البايت × 8) واقسم على سرعة الشبكة (`Bandwidth`) بالـ `bits/s`!',
+      meaning:
+        'أولًا نحسب حجم الإطار بالبايت (`W × H × bytes/pixel`). ولحساب أقل زمن لنقل الصورة عبر الشبكة، نحوّل الحجم إلى `bits` (بالضرب في `8`) ثم نقسم على سرعة الشبكة (`Bandwidth`) بوحدة `bits/s` العشرية ($1\\text{ Mbit/s} = 10^6\\text{ bits/s}$).',
       variables: [
-        { sym: 'W \\times H', desc: 'عدد الـ Pixels في الصورة (العرض × الطول)' },
-        { sym: '\\text{bits/pixel}', desc: 'لـ RGB بـ 8 bits لكل لون = 24 bits = 3 bytes' },
-        { sym: '\\text{Bandwidth}', desc: 'سرعة الشبكة (مثلاً 100 Mbit/s = 100 × 10⁶ bits/s)' },
+        { sym: 'W \\times H', desc: 'إجمالي عدد الـ Pixels في الإطار (العرض × الارتفاع)' },
+        { sym: '\\text{bits/pixel}', desc: 'لألوان RGB بـ 8 bits لكل لون = 24 bits = 3 bytes' },
+        { sym: '\\text{Bandwidth}', desc: 'سرعة الشبكة بالـ bits/s (مثلاً 100 Mbit/s = 100 × 10⁶ bits/s)' },
       ],
-      trap: 'مصيدة قاتلة! سرعات الشبكة (`Bandwidth`) دايمًا بالـ `bits/s` (`Mbit/s`) بينما حجم الـ `Frame Buffer` بيتطلب بالـ `Bytes`. لو نسيت تضرب البايتات في `8` إجابتك هتطلع أصغر 8 مرات!',
+      trap: 'انتبه لاختلاف الوحدات: الـ `Bandwidth` دائمًا بالـ `bits/s` بينما الـ `Frame Buffer` يُطلب عادةً بالـ `Bytes`. نسيان الضرب في `8` يعطي زمنًا أصغر 8 مرات من الصحيح.',
     },
     {
       kind: 'example',
@@ -266,7 +305,7 @@ swap(int v[], int k) {
         },
         {
           title: 'Convert Size from Bytes to Bits',
-          detail: 'سرعة الشبكة (`Bandwidth`) بوحدة `Mbit/s` (ميجابت في الثانية، حيث `1 Mbit = 10⁶ bits`). نضرب الـ `Bytes` في 8:',
+          detail: 'سرعة الشبكة (`Bandwidth`) بوحدة `Mbit/s` (`1 Mbit = 10⁶ bits`)، فنضرب عدد البايتات في 8:',
           latex: '\\text{Size in bits} = 3{,}932{,}160 \\times 8 = 31{,}457{,}280\\text{ bits}',
         },
         {
@@ -276,25 +315,26 @@ swap(int v[], int k) {
         },
       ],
       final: '(a) `3,932,160 bytes` (`3.75 MiB`) — (b) `0.315 s` (`314.6 ms`).',
-      verify: 'شوف المنطق: `100 Mbit/s` = `12.5 MB/s`. وحجم الـ `Frame Buffer` تقريبًا `3.93 MB`. `3.93 / 12.5 = 0.3146 s` ✓!',
-      shortcut: 'أسرع طريقة في الامتحان: اقسم الـ `Bandwidth` على `8` تحوّلها لـ `MB/s` (`100 Mbit/s = 12.5 MB/s`)، وبعدين اقسم حجم الصورة بالـ `MB` على `12.5`!',
-      trap: 'لو قسمت `3,932,160` مباشرة على `100 × 10⁶` من غير الضرب في `8` هتطلع `0.0393 s` ودي غلط 100%!',
+      verify: 'مراجعة سريعة: `100 Mbit/s = 12.5 MB/s`، وحجم الإطار تقريبًا `3.93 MB`، وبقسمة `3.932 / 12.5` نحصل على `0.3146 s` ✓.',
+      shortcut: 'للتبسيط في الامتحان: اقسم الـ `Bandwidth` على `8` لتحويلها إلى `MB/s` (`100 Mbit/s = 12.5 MB/s`)، ثم اقسم حجم الصورة بالـ `MB` على `12.5`.',
+      trap: 'قسمة `3,932,160` مباشرة على `100 × 10⁶` دون الضرب في `8` تعطي `0.0393 s` وهي إجابة خاطئة بسبب خلط `Bytes` مع `bits`.',
     },
     {
       kind: 'check',
       question:
-        'If power is suddenly lost to a computer, which memory loses its contents and which retains them: `DRAM` (Main Memory) or `Flash SSD`?',
+        'Compare `DRAM`, `Flash Memory`, and `Magnetic Disk (HDD)` across **volatility**, **relative access speed**, and **cost per GB** (P&H §1.4 Check Yourself).',
       answer:
-        'محتوى الـ `DRAM` بيضيع فورًا لأنها `Volatile Memory` (متطايرة)، بينما محتوى الـ `Flash SSD` بيفضل محفوظ لأنها `Non-Volatile Memory` (غير متطايرة).',
-      hint: 'افتكر كلمة `Volatile` = متطاير زي البنزين، أول ما تفصل الكهربا يطير!',
+        '• **Volatility**: الـ `DRAM` فقط `Volatile` (تفقد بياناتها بدون كهرباء)، بينما `Flash` و `Magnetic Disk` كلاهما `Non-Volatile`.\n• **Relative Speed**: الـ `DRAM` هي الأسرع (`~50 ns`)؛ الـ `Flash` أبطأ منها بـ `100–1,000×` (`5–50 µs`)؛ والـ `Magnetic Disk` أبطأ من الـ `DRAM` بـ `100,000–400,000×` (`5–20 ms`).\n• **Cost / GB**: الـ `DRAM` هي الأغلى (`~$5–$10/GB`)، والـ `Flash` أرخص منها بـ `7–10×`، والـ `Magnetic Disk` هي الأرخص بحوالي `100×` مقارنة بالـ `DRAM`.',
+      hint: 'رتب التقنيات الثلاث من الأسرع والأغلى (`Volatile`) إلى الأبطأ والأرخص (`Non-Volatile`).',
     },
   ],
   keyTakeaways: [
-    'المكونات الخمسة لأي حاسب (`Five Classic Components`): `Input`, `Output`, `Memory`, `Datapath`, `Control` (والاثنين الآخرين مع بعض هما الـ `Processor`).',
-    'الـ `ISA` هو العقد (`Abstraction`) بين الـ `Hardware` والسوفتوير، وثباته بيسمح بتشغيل نفس البرامج على معالجات أحدث (`Implementations`) بدون إعادة كتابة؛ والـ `ABI = ISA + OS interface`.',
+    'التصنيف المعماري (§1.1): 3 فئات كلاسيكية (`PC`, `Server`, `Embedded`) + فئتا عصر الـ `PostPC` (`PMD`, `WSC / Cloud`)؛ وانتبه لفرق البادئات العشرية (`MB = 10⁶`) مقابل الثنائية (`MiB = 2²⁰`).',
+    'المكونات الخمسة لأي حاسب (`Five Classic Components`): `Input`, `Output`, `Memory`, `Datapath`, `Control` (والاثنان الأخيران يشكّلان معًا الـ `Processor`).',
+    'الـ `ISA` هو العقد (`Abstraction`) بين الهاردوير والسوفتوير ويسمح بتشغيل نفس البرامج على معالجات (`Implementations`) مختلفة، بينما `ABI = ISA + OS interface`.',
     'رحلة الكود: `High-Level Language (C)` → (`Compiler`) → `Assembly Language` → (`Assembler`) → `Machine Language (Binary)`.',
-    'الـ `SRAM/DRAM` ذاكرة `Volatile` (متطايرة) وسريعة (`Primary Memory`)؛ أما الـ `Flash` والـ `Magnetic Disk` فهما `Non-Volatile` (`Secondary Memory`) وأبطأ لكن أرخص.',
-    'في مسائل الشبكة والـ `Frame Buffer`: حوّل دايمًا الوحدات قبل القسمة (`1 Byte = 8 bits`، والـ `Bandwidth` بالـ `bits/s` العشرية $10^6$).',
+    'الـ `SRAM/DRAM` ذاكرة `Volatile` وسريعة (`~50 ns` للـ `DRAM`)؛ أما الـ `Flash` (`5–50 µs`، تحتاج `Wear Leveling`) والـ `Magnetic Disk` (`5–20 ms`) فهما `Non-Volatile` وأرخص لكل جيجابايت.',
+    'في مسائل الشبكة والـ `Frame Buffer`: راعِ تحويل `1 Byte = 8 bits` واستخدام الوحدات العشرية لسرعات الشبكة (`10⁶` / `10⁹`).',
   ],
   quiz: [
     {
@@ -306,13 +346,13 @@ swap(int v[], int k) {
       options: [
         'Datapath and Control',
         'Memory and Control',
-        'Datapath and Input',
-        'Compiler and Assembler',
+        'Datapath and Cache Memory',
+        'Datapath and Input/Output',
       ],
       answer: 'Datapath and Control',
       explanation:
-        'المكونات الخمسة (`Five Classic Components`) هي: `Input`, `Output`, `Memory`, `Datapath`, `Control`. والـ `Processor` بيتكون من الـ `Datapath` (اللي بينفذ العمليات الحسابية) والـ `Control` (اللي بيوجّه باقي الوحدات حسب التعليمات).',
-      pitfall: 'متخلطش بين الـ `Memory` والـ `CPU`؛ الـ `Main Memory` مكون مستقل من المكونات الخمسة.',
+        'المكونات الخمسة (`Five Classic Components`) هي: `Input`, `Output`, `Memory`, `Datapath`, `Control`. والـ `Processor` يتكوّن من الـ `Datapath` (الذي ينفذ العمليات الحسابية والمنطقية) والـ `Control` (الذي يوجّه باقي الوحدات وفق التعليمات).',
+      pitfall: 'لا تخلط بين الـ `Memory` والـ `CPU`؛ الذاكرة مكون مستقل من المكونات الخمسة حتى لو وُجد `Cache` قريب من المعالج.',
       source: 'P&H §1.4 Fig. 1.5',
     },
     {
@@ -325,7 +365,7 @@ swap(int v[], int k) {
       prompt:
         'The `ISA (Instruction Set Architecture)` allows multiple hardware `Implementations` differing in cost and performance to run the exact same binary software.',
       explanation:
-        'صح! دي بالضبط أهم فائدة للـ `Abstraction` في الـ `ISA`: طالما الـ `Hardware` بيلتزم بنفس التعليمات والـ `Registers`، نفس البرنامج هيشتغل على معالج اقتصادي ومعالج فائق السرعة.',
+        'صحيح. هذه هي الفائدة الأساسية للـ `Abstraction` في الـ `ISA`: طالما يلتزم الهاردوير بنفس مجموعة التعليمات والـ `Registers`، يعمل البرنامج نفسه على معالج اقتصادي أو معالج عالي الأداء.',
       source: 'P&H §1.4 & §1.11',
     },
     {
@@ -338,8 +378,8 @@ swap(int v[], int k) {
       prompt:
         'The `Assembler` is the program responsible for translating code written in a High-Level Language such as `C` directly into `Assembly Language`.',
       explanation:
-        'غلط! اللي بيترجم من `C` (`High-Level Language`) إلى `Assembly Language` هو الـ `Compiler`. أما الـ `Assembler` فوظيفته الخطوة اللي بعدها: ترجمة الـ `Assembly Language` إلى `Machine Language (Binary)`.',
-      pitfall: 'الترتيب الصحيح دايمًا: `C` → **Compiler** → `Assembly` → **Assembler** → `Binary`.',
+        'خطأ. البرنامج الذي يترجم من `C` (`High-Level Language`) إلى `Assembly Language` هو الـ `Compiler`. أما الـ `Assembler` فوظيفته الخطوة التالية: تحويل `Assembly Language` إلى `Machine Language (Binary)`.',
+      pitfall: 'الترتيب الصحيح دائمًا: `C` → **Compiler** → `Assembly` → **Assembler** → `Binary`.',
       source: 'P&H §1.3 & Ex 1.3',
     },
     {
@@ -349,14 +389,14 @@ swap(int v[], int k) {
       type: 'mcq',
       prompt: 'What is the exact relationship between the `ISA` and the `ABI`?',
       options: [
+        'The ISA combines the ABI with the hardware microarchitecture and pipeline stages',
+        'The ABI defines only CPU registers and instruction encoding, whereas the ISA adds OS system calls',
+        'The ABI translates High-Level Language code into Assembly, whereas the ISA translates Assembly into Binary',
         'The ABI combines the ISA with the Operating System (OS) interface provided to applications',
-        'The ISA is broader than the ABI because it includes the Operating System and Compiler',
-        'The ABI applies only to hardware while the ISA applies only to networks',
-        'There is no difference; ISA and ABI are synonyms',
       ],
       answer: 'The ABI combines the ISA with the Operating System (OS) interface provided to applications',
       explanation:
-        'الـ `ABI = ISA + Operating System Interface`. الـ `ISA` بيحدد تعليمات المعالج بس، لكن البرنامج عشان يفتح ملف أو يطبع على الشاشة محتاج يكلم الـ `OS` (عبر الـ `System Calls`)، وده اللي بيكمّله الـ `ABI`.',
+        'الـ `ABI = ISA + Operating System Interface`. الـ `ISA` يحدد واجهة المعالج وتعليماته فقط، بينما يحتاج التطبيق للتعامل مع نظام التشغيل (مثل فتح الملفات عبر `System Calls`)، ودمج الواجهتين معًا هو ما يكوّن الـ `ABI`.',
       source: 'P&H §1.4 p. 22',
     },
     {
@@ -374,17 +414,17 @@ swap(int v[], int k) {
         {
           value: 2.07,
           tolerance: 0.05,
-          message: 'انت حسبت عدد الـ `Pixels` بس (`2.07M`) ونسيت تضرب في `3 bytes` لكل `pixel` (`24 bits` للـ `RGB`)!',
+          message: 'انت حسبت عدد الـ `Pixels` بس (`2.07M`) ونسيت تضرب في `3 bytes` لكل `pixel` (`24 bits` للـ `RGB`).',
         },
         {
           value: 49.77,
           tolerance: 0.2,
-          message: 'انت حسبت الحجم بالـ `Megabits` مش بالـ `Megabytes`! اقسم على `8` عشان تحول من `bits` لـ `Bytes`.',
+          message: 'انت حسبت الحجم بالـ `Megabits` مش بالـ `Megabytes`؛ اقسم على `8` للتحويل من `bits` إلى `Bytes`.',
         },
         {
           value: 5.93,
           tolerance: 0.05,
-          message: 'قريب جدًا! الرقم `5.93` ده بوحدة `MiB` (القسمة على $2^{20}$). السؤال طالب `MB` العشرية (القسمة على $10^6$).',
+          message: 'قريب جدًا: الرقم `5.93` ده بوحدة `MiB` (القسمة على $2^{20}$)، بينما السؤال طالب `MB` العشرية (القسمة على $10^6$).',
         },
       ],
       explanation:
@@ -393,7 +433,7 @@ swap(int v[], int k) {
         { title: 'Compute Total Pixels', detail: '1920 × 1080 = 2,073,600 pixels.', latex: '1920 \\times 1080 = 2{,}073{,}600' },
         { title: 'Multiply by 3 Bytes per Pixel', detail: '24 bits/pixel ÷ 8 = 3 bytes/pixel.', latex: '2{,}073{,}600 \\times 3 = 6{,}220{,}800\\text{ bytes} = 6.22\\text{ MB}' },
       ],
-      pitfall: 'تأكد دايمًا السؤال طالب `MB` ($10^6$) ولا `MiB` ($2^{20}$)، وطالب `Bytes` ولا `Bits`!',
+      pitfall: 'تحقق دائمًا هل المطلوب `MB` ($10^6$) أم `MiB` ($2^{20}$)، وهل المطلوب `Bytes` أم `Bits`.',
       source: 'P&H Ex 1.4 Pattern',
     },
     {
@@ -411,7 +451,7 @@ swap(int v[], int k) {
         {
           value: 0.06,
           tolerance: 0.01,
-          message: 'مصيدة الـ `Bits` vs `Bytes`! انت قسمت البايتات مباشرة على `100 Mbit/s` من غير ما تضرب البايتات في `8`!',
+          message: 'مصيدة الـ `Bits` vs `Bytes`: قسمت البايتات مباشرة على `100 Mbit/s` بدون ضرب البايتات في `8`.',
         },
       ],
       explanation:

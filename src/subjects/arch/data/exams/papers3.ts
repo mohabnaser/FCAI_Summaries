@@ -70,7 +70,7 @@ I6: Done: sw   $t2, 4($s0)       # Secondary RAW on $t2 (I3 -> I6 if Taken)`,
               ['H-D1', 'I1 (lw) → I2 (add)', '$t0 (dist = 1)', 'Data Hazard (Load-Use RAW)', 'lw ready end of MEM; add needs in EX'],
               ['H-D2', 'I2 (add) → I3 (sub)', '$t1 (dist = 1)', 'Data Hazard (EX-EX RAW)', 'Forwardable EX/MEM → EX (0 stalls)'],
               ['H-D3', 'I3 (sub) → I4 (beq)', '$t2 (dist = 1)', 'Data Hazard (ALU→Branch RAW)', 'Forwardable EX/MEM → EX (0 stalls)'],
-              ['H-D4', 'I3 (sub) → I6 (sw)', '$t2 (dist = 2 if T)', 'Data Hazard (Secondary RAW)', 'MEM/WB → EX if Taken (RF if NT)'],
+              ['H-D4', 'I3 (sub) → I6 (sw)', '$t2 (dist = 2 if T)', 'Data Hazard (Secondary RAW)', 'MEM/WB→EX if 0-flush delay slot; RF if Predict-NT flushes ≥1 cycle'],
               ['H-C1', 'I4 (beq) → I5 / I6', 'Next PC', 'Control Hazard', 'I5 fetched before branch outcome known'],
             ],
           },
@@ -120,13 +120,13 @@ I6: Done: sw   $t2, 4($s0)       # Secondary RAW on $t2 (I3 -> I6 if Taken)`,
       label: 'Q2',
       marks: 20,
       scope: 'out',
-      scopeReason: 'Chapter 5 (Direct-Mapped Cache Actual Size — 64-bit vs 32-bit) — out of Ch 1–2 scope',
+      scopeReason: 'Chapter 5 §5.3 (Direct-Mapped Cache Actual Size — 64-bit vs 32-bit) — out of current Ch 1/2/4 scope',
       topic: 'ch1-foundations',
       prompt:
         '(a) Your computer has 2 MB of cache memory. What is the actual cache size if you have a 64-bit system using a direct-mapped cache with 4-words block size? [10 marks]\n(b) What if the same cache was on a 32-bit addressing system? [10 marks]',
       questionType: 'rubric',
       modelAnswer:
-        'Out of scope (Chapter 5 — Cache Organization). Enrichment: blocks = 2 MiB / 16 B = 2^17; offset=4, index=17. (a) 64-bit: tag=43, overhead = 2^17 × 44 bits = 704 KiB → 2.6875 MiB. (b) 32-bit: tag=11, overhead = 2^17 × 12 bits = 192 KiB → 2.1875 MiB.',
+        'Out of scope (Chapter 5 — Cache Organization). Enrichment (MIPS convention: 1 word = 4 bytes → 4 words = 16 B block): blocks = 2 MiB / 16 B = 2^17; offset=4, index=17. (a) 64-bit: tag=43, overhead = 2^17 × 44 bits = 704 KiB → 2.6875 MiB. (b) 32-bit: tag=11, overhead = 2^17 × 12 bits = 192 KiB → 2.1875 MiB.',
       answerAr:
         'السؤال ده Out of Scope (Chapter 5 — حساب الـ Actual Cache Size بإضافة الـ Tag والـ Valid Bit على 64-bit ثم 32-bit Address System).',
       steps: [{ title: 'Syllabus Scope Classification', detail: 'مادة Chapter 5 (Cache Design).' }],
@@ -265,7 +265,7 @@ export const exam2017: PastExam = {
       ],
       pitfalls:
         'في الجزء (b) متكتبش No وبس من غير ما تشرح بديل الإزالة وتذكر المقابل وهو تقلص مدى الفرع أربع مرات لو خزنا Byte Offset مباشرة.',
-      sourceNote: 'Spring/Jan 2017 Final (CS322) — Q1(a,b) [16 marks] · P&H 5th Ed §4.3 Black Datapath (Figs. 4.9/4.11) & §2.10.',
+      sourceNote: 'Fall 2016 / Jan 2017 Final (CS322) — Q1(a,b) [16 marks] · P&H 5th Ed §4.3 Black Datapath (Figs. 4.9/4.11) & §2.10.',
     },
     {
       id: '2017-q2',
@@ -366,12 +366,12 @@ Done2:`,
         {
           title: '3. Part (c) Performance Analysis: 8 vs 6 (or 9 vs 7) + Compiler Optimization',
           detail:
-            'في كل Iteration، نسخة الـ Pointer بتشيل `sll` و `add` (توفير 25% في Dynamic Instruction Count جوه الـ Loop: 6 مقابل 8 في صيغة الكتاب §2.14 أو 7 مقابل 9 فوق). لكن الـ Modern Optimizing Compiler بيعمل Strength Reduction وبيطلع نفس الكود السريع للاتنين!',
+            'في كل Iteration، نسخة الـ Pointer بتشيل `sll` و `add` (توفير 22.2% في الكود فوق: 7 مقابل 9 تعليمات/دورة، أو 25% في صيغة الكتاب §2.14 بالـ bottom-tested loop: 6 مقابل 8). لكن الـ Modern Optimizing Compiler بيعمل Strength Reduction وبيطلع نفس الكود السريع للاتنين!',
         },
       ],
       pitfalls:
         'فخّين مشهورين: (1) زيادة الـ Pointer بـ `+1` بدل `+4` في `increment2`، (2) إنك تقول في (c) "الـ Pointers أسرع دايماً" من غير ما تذكر إن الـ Optimizing Compiler بيحوّل الـ Array Indexing لـ Pointer Walk تلقائياً!',
-      sourceNote: 'Spring/Jan 2017 Final (CS322) — Q2(a,b,c) [24 marks] · P&H 5th Ed §2.14 (Arrays vs Pointers).',
+      sourceNote: 'Fall 2016 / Jan 2017 Final (CS322) — Q2(a,b,c) [24 marks] · P&H 5th Ed §2.14 (Arrays vs Pointers).',
     },
     {
       id: '2017-q3a',
@@ -417,7 +417,7 @@ Done2:`,
       ],
       pitfalls:
         'أوعى ترتب الـ Processors حسب الـ Clock Rate لوحده! أعلى Clock Rate (`4 GHz` في P3) ضاع تماماً بسبب الـ CPI العالي (`2.2`).',
-      sourceNote: 'Spring/Jan 2017 Final — Q3(a) [8 marks] · Identical to P&H 5th Ed Exercise 1.5(a).',
+      sourceNote: 'Fall 2016 / Jan 2017 Final — Q3(a) [8 marks] · Identical to P&H 5th Ed Exercise 1.5(a).',
     },
     {
       id: '2017-q3b',
@@ -474,7 +474,7 @@ Done2:`,
       ],
       pitfalls:
         'أوعى تضرب الـ Clock Cycles في CPI بدل ما تقسمها عليه! الـ Instruction Count لازم يكون أقل من أو يساوي الـ Cycles طالما `CPI ≥ 1`.',
-      sourceNote: 'Spring/Jan 2017 Final — Q3(b) [8 marks] · Identical to P&H 5th Ed Exercise 1.5(b).',
+      sourceNote: 'Fall 2016 / Jan 2017 Final — Q3(b) [8 marks] · Identical to P&H 5th Ed Exercise 1.5(b).',
     },
     {
       id: '2017-q3c',
@@ -546,7 +546,7 @@ Done2:`,
       ],
       pitfalls:
         'فخّين كلاسيكيين: (1) كتابة `0.30` بدل `0.70` (تقليل 30% يعني بيتبقى 70%)، (2) جمع `+0.20` على CPI بدل الضرب في `1.20` (الزيادة نسبية 20%!).',
-      sourceNote: 'Spring/Jan 2017 Final — Q3(c) [8 marks] · Identical to P&H 5th Ed Exercise 1.5(c).',
+      sourceNote: 'Fall 2016 / Jan 2017 Final — Q3(c) [8 marks] · Identical to P&H 5th Ed Exercise 1.5(c).',
     },
     {
       id: '2017-q4',
@@ -599,7 +599,7 @@ long long sum_fast(int A[1024][1024]) {
       ],
       pitfalls:
         'أوعى تكتب حيلة برمجية عادية من غير ما تربطها بمفاهيم الكورس (Spatial/Temporal Locality، Cache Misses، Dynamic IC، Average CPI، أو Strength Reduction)!',
-      sourceNote: 'Spring/Jan 2017 Final (CS322) — Q4 [8 marks] · P&H 5th Ed §§1.2, 1.6, 2.14.',
+      sourceNote: 'Fall 2016 / Jan 2017 Final (CS322) — Q4 [8 marks] · P&H 5th Ed §§1.2, 1.6, 2.14.',
     },
   ],
 }

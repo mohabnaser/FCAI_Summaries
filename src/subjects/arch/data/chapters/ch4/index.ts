@@ -13,9 +13,9 @@ export const chapter4: Chapter = {
   titleEn: 'The Processor: Datapath & Pipelining',
   subtitle: 'Single-Cycle Black Datapath, 5-Stage Pipelining, Forwarding, Load-Use Stalls & Midterm 2 Playbook',
   description:
-    'بنبني معالج MIPS خطوة بخطوة من خطوط البيانات السوداء في Single-Cycle لحد 5-Stage Pipelining وحل Data Hazards بالـ Forwarding و Load-Use Stalls. الفصل متقسم لستة دروس أساسية ومعاهم Exam Playbook يجمع كل أنماط أسئلة Midterm 2.',
+    'بنبني معالج MIPS خطوة بخطوة من خطوط البيانات السوداء في Single-Cycle لحد 5-Stage Pipelining وحل Data Hazards بالـ Forwarding و Load-Use Stalls. الفصل متقسم لـ 6 دروس أساسية ومعاهم Exam Playbook يجمع كل أنماط Midterm 2 ومسائل Final 2009 Q2 و Final 2014 Q4.',
   scopeNote:
-    'Midterm 2 scope (updated): §4.1, §4.3 (black data lines only), §4.5, §4.7. Excluded: §4.2, §4.4, §4.6, §4.8 and beyond.',
+    'Midterm 2 scope (updated): §4.1, §4.3 (black data lines + 4 data muxes from Fig. 4.11/4.15), §4.5, §4.7. Excluded: §4.2, §4.4 blue control unit, §4.6, §4.8 and beyond.',
   mindMap: {
     id: 'ch4-root',
     label: 'Chapter 4: The Processor',
@@ -25,13 +25,13 @@ export const chapter4: Chapter = {
       {
         id: 'ch4-mm-01',
         label: '1. Processor Big Picture (§4.1)',
-        sublabel: 'Core Subset · Common Steps · Muxes',
+        sublabel: 'Ch 1→4 Tie-In · Core Subset · 3 Muxes',
         tone: 'emerald',
       },
       {
         id: 'ch4-mm-02',
         label: '2. Single-Cycle Black Datapath (§4.3)',
-        sublabel: 'PC · IM/DM · ALU · 4 Data Muxes',
+        sublabel: 'PC · IM/DM · ALU · 4 Data Muxes · 5e Ex 4.4',
         tone: 'blue',
       },
       {
@@ -55,13 +55,13 @@ export const chapter4: Chapter = {
       {
         id: 'ch4-mm-06',
         label: '6. Stalls & Hazard Unit (§4.7)',
-        sublabel: 'Load-Use Bubble · Freeze PC & IF/ID',
+        sublabel: 'Load-Use Bubble · 5e Ex 4.9 / 4e Ex 4.12',
         tone: 'amber',
       },
       {
         id: 'ch4-mm-07',
         label: '7. Chapter 4 Exam Playbook',
-        sublabel: '7 Question Recipes · 10-Min Review',
+        sublabel: '7 Recipes · Final 2009 Q2 & 2014 Q4',
         tone: 'emerald',
       },
     ],

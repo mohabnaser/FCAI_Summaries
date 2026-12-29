@@ -20,7 +20,7 @@ export const lessonC201: Lesson = {
       note: 'Registers, Load-Store Memory, Byte Addressing, Alignment, Big/Little Endian',
     },
   ],
-  examBadges: ['Midterm Nov 2026 Q1a', 'Final 2011 Q1', 'Final 2009 Q5', 'Ex 2.1–2.5, 2.7'],
+  examBadges: ['Midterm Nov 2026 Q1a', 'Final 2011 Q1', 'Final 2009 Q5', 'Ex 2.1–2.2, 2.4–2.5, 2.7'],
   anchors: [
     { id: 'c201-map', label: 'Lesson Map' },
     { id: 'c201-principles', label: '3 MIPS Design Principles' },
@@ -82,11 +82,11 @@ export const lessonC201: Lesson = {
       title: 'The 3 MIPS Hardware Design Principles',
       titleEn: 'The 3 MIPS Hardware Design Principles',
       intuition:
-        'تخيل إنك بتصمّم خط إنتاج عربيات سريع جدًا: كل ما القطع كانت موحَّدة وصغيرة وبسيطة، المكنة تشتغل أسرع بكتير. مهندسي MIPS (معمارية RISC) بنوا كل تعليمة في الـ ISA على 3 مبادئ هاردوير ذهبية — لو فهمتهم هتفهم ليه كل قاعدة في المنهج موجودة!',
+        'في تصميم أي معالج سريع، كل ما كانت التعليمات موحَّدة والوحدات صغيرة وبسيطة، الدوائر الكهربائية بتشتغل أسرع بكتير. مهندسي MIPS (معمارية RISC) بنوا كل تعليمة في الـ ISA على 3 مبادئ هاردوير أساسية — لو فهمتهم هتفهم سبب كل قاعدة في الفصل ده.',
       points: [
-        '**Design Principle 1 — Simplicity favors regularity (البساطة تفضّل الانتظام):** كل تعليمة حسابية (`add`, `sub`) بتاخد بالضبط **3 operands** مش 2 ولا 4، وكل تعليمات MIPS طولها ثابت **32 bit**. الانتظام ده بيخلي دوائر الـ CPU أبسط وأسرع وأرخص.',
-        '**Design Principle 2 — Smaller is faster (الأصغر أسرع):** الـ **Register File** في MIPS فيه **32 Register بس** (مش 500 ولا 1000). ليه؟ لأن كل ما تزوّد عدد الـ Registers، الأسلاك بتطول وزمن الإشارة الكهربائية بيزيد، فـ **Clock Cycle Time** بيكبر والـ CPU يبطّأ!',
-        '**Design Principle 3 — Good design demands good compromises (التصميم الجيد يحتاج تنازلات ذكية):** عايزين كل التعليمات تفضل بطول واحد **32 bit** (انتظام)، بس في نفس الوقت `lw` محتاجة رقم **Offset** كبير و `add` محتاجة 3 registers. الحل الوسط؟ نثبّت الطول 32 bit ونسمح بـ **3 instruction formats** مختلفة (`R-format`, `I-format`, `J-format`).',
+        '**Design Principle 1 — Simplicity favors regularity (البساطة تفضّل الانتظام):** كل تعليمة حسابية (`add`, `sub`) بتاخد بالضبط 3 operands مش 2 ولا 4، وكل تعليمات MIPS طولها ثابت 32 bit. الانتظام ده بيخلي دوائر الـ CPU أبسط وأسرع وأرخص.',
+        '**Design Principle 2 — Smaller is faster (الأصغر أسرع):** الـ **Register File** في MIPS فيه 32 Register بس (مش 500 ولا 1000). كل ما تزوّد عدد الـ Registers، الأسلاك بتطول وزمن الإشارة الكهربائية بيزيد، فـ Clock Cycle Time بيكبر والـ CPU يبطّأ.',
+        '**Design Principle 3 — Good design demands good compromises (التصميم الجيد يحتاج تنازلات ذكية):** عايزين كل التعليمات تفضل بطول واحد 32 bit (انتظام)، بس في نفس الوقت `lw` محتاجة Offset كبير و `add` محتاجة 3 registers. الحل الوسط: نثبّت الطول 32 bit ونسمح بـ 3 instruction formats مختلفة (`R-format`, `I-format`, `J-format`).',
       ],
       keyTerms: [
         {
@@ -133,7 +133,7 @@ export const lessonC201: Lesson = {
     {
       kind: 'bridge',
       title: 'C ↔ MIPS Translation Bridge: Arithmetic Operations',
-      subtitle: 'See how each C statement expands into fixed 3-operand MIPS instructions (Ex 2.1–2.3)',
+      subtitle: 'See how each C statement expands into fixed 3-operand MIPS instructions (Ex 2.1–2.2)',
       leftLabel: 'C Code',
       rightLabel: 'MIPS Assembly',
       rows: [
@@ -192,10 +192,11 @@ sub  $s0, $t0, $t1    # $s0 (f) = 20`,
       intuition:
         'الـ **Register File** هو "مكتب البروسيسور" — أسرع مكان يقدر يقرأ منه ويكتب فيه. الهاردوير ما بيعرفش أسماء زي `$t0` أو `$s3`، الهاردوير بيعرف بس أرقام من `0` لـ `31` (5 bits). الأسماء دي مجرد اختصارات مريحة للمبرمجين!',
       points: [
-        'عددهم **32 Register** بالظبط، وكل واحد عرضه **32 bit** (4 bytes = 1 Word).',
+        'عددهم 32 Register بالظبط، وكل واحد عرضه 32 bit (4 bytes = 1 Word).',
         'المتغيرات الأساسية في البرنامج بنحطها عادة في `$s0`–`$s7` (**Saved registers**, أرقام `16`–`23`).',
         'الحسابات المؤقتة بنحطها في `$t0`–`$t7` (**Temporaries**, أرقام `8`–`15`) و `$t8`–`$t9` (أرقام `24`–`25`).',
-        'تقدر تكتب في MIPS Assembly اسم السجل (`$t0`) **أو** رقمه مباشرة (`$8`) — الاتنين نفس الحاجة تمامًا!',
+        'تقدر تكتب في MIPS Assembly اسم السجل (`$t0`) أو رقمه مباشرة (`$8`) — الاتنين نفس الحاجة تمامًا.',
+        '**Register Spilling (تفريغ السجلات — P&H §2.3 p. 71):** لما البرنامج يحتاج متغيرات أكتر من الـ 32 Register المتاحين، الـ Compiler بيحتفظ بالمتغيرات الأكثر استخدامًا داخل الـ Registers ويفرّغ الأقل استخدامًا مؤقتًا في الـ Memory، لأن الوصول للـ Register أسرع بكتير وأقل استهلاكًا للطاقة من الذاكرة.',
       ],
     },
 
@@ -280,7 +281,7 @@ sub  $s0, $t0, $t1    # $s0 (f) = 20`,
     {
       kind: 'example',
       title: 'Worked Example 1: Array Load-Modify-Store (A[12] = h + A[8])',
-      source: 'Patterson & Hennessy §2.3 (p. 69)',
+      source: 'Patterson & Hennessy §2.3 (p. 71)',
       prompt:
         'Assume `h` is in `$s2` and the base address of integer array `A` is in `$s3`. Compile the C statement `A[12] = h + A[8];` into MIPS assembly.',
       code: 'A[12] = h + A[8];',
@@ -317,7 +318,7 @@ sub  $s0, $t0, $t1    # $s0 (f) = 20`,
     {
       kind: 'example',
       title: 'Worked Example 2: Reverse Translation & Instruction Minimization (Ex 2.4 & Ex 2.5)',
-      source: 'Textbook Exercises 2.4 & 2.5 (p. 166)',
+      source: 'Textbook Exercises 2.4 & 2.5 (p. 165)',
       prompt:
         'Given `f=$s0, g=$s1`, base of `A=$s6`, base of `B=$s7`: (a) Find the C statement for the MIPS code below. (b) Minimize the number of MIPS instructions.',
       code: `sll  $t0, $s0, 2     # $t0 = f * 4
@@ -363,7 +364,8 @@ sw   $t0, 0($t1)     # B[g] = A[f] + A[f + 1]`,
       kind: 'code',
       language: 'mips',
       title: 'Try It Yourself: Load & Modify the 3rd Element A[2] in Memory',
-      code: `# Assume base address of array A is in $9 (0 in Lab or 0x10010000)
+      code: `# Initialize base address of array A in $9 = 0x10010000 (Data Segment)
+lui  $9, 0x1001       # $9 = 0x10010000 (valid user data address)
 addi $12, $zero, 15   # Value to add in $12 = 15
 addi $t0, $zero, 40   # Initial value for A[2] = 40
 sw   $t0, 8($9)       # Store 40 into 3rd element A[2] (offset = 8)
@@ -484,8 +486,8 @@ sw   $t0, 8($9)       # A[2] = 55`,
       ],
       answer: 'Smaller is faster',
       explanation:
-        'حسب مبدأ **Smaller is faster (Design Principle 2)**، وجود عدد كبير جدًا من الـ Registers في الـ **Register File** بيزوّد طول المسارات الكهربائية وزمن القراءة، فبيبطّأ الـ Clock Cycle. عشان كده MIPS اكتفى بـ 32 Register بس.',
-      source: '§2.3 (p. 66)',
+        'حسب مبدأ **Smaller is faster (Design Principle 2)**، وجود عدد كبير جدًا من الـ Registers في الـ Register File بيزوّد طول المسارات الكهربائية وزمن القراءة، فبيبطّأ الـ Clock Cycle. عشان كده MIPS اكتفى بـ 32 Register بس.',
+      source: '§2.3 (p. 67)',
     },
     {
       id: 'q-c201-2',
@@ -543,15 +545,15 @@ sw   $t0, 8($9)       # A[2] = 55`,
       prompt:
         'Assume `h` is in `$s2` and the base address of 32-bit integer array `A` is in `$s3`. Which MIPS sequence correctly implements `A[12] = h + A[8];`?',
       options: [
-        'lw $t0, 32($s3); add $t0, $s2, $t0; sw $t0, 48($s3)',
         'lw $t0, 8($s3); add $t0, $s2, $t0; sw $t0, 12($s3)',
         'lw $t0, 48($s3); add $t0, $s2, $t0; sw $t0, 32($s3)',
         'sw $t0, 32($s3); add $t0, $s2, $t0; lw $t0, 48($s3)',
+        'lw $t0, 32($s3); add $t0, $s2, $t0; sw $t0, 48($s3)',
       ],
       answer: 'lw $t0, 32($s3); add $t0, $s2, $t0; sw $t0, 48($s3)',
       explanation:
-        '`A[8]` عند **Byte Offset** = `8 × 4 = 32` من الـ **Base Address** `$s3`، بنجيبه بـ `lw $t0, 32($s3)`. بعدين نجمع عليه `h` (`$s2`) بـ `add $t0, $s2, $t0`. وأخيرًا نخزنه في `A[12]` عند **Offset** = `12 × 4 = 48` بـ `sw $t0, 48($s3)`.',
-      source: '§2.3 (p. 69)',
+        '`A[8]` عند Byte Offset = `8 × 4 = 32` من الـ Base Address `$s3`، بنجيبه بـ `lw $t0, 32($s3)`. بعدين نجمع عليه `h` (`$s2`) بـ `add $t0, $s2, $t0`. وأخيرًا نخزنه في `A[12]` عند Offset = `12 × 4 = 48` بـ `sw $t0, 48($s3)`.',
+      source: '§2.3 (p. 71)',
     },
     {
       id: 'q-c201-6',
@@ -561,9 +563,9 @@ sw   $t0, 8($9)       # A[2] = 55`,
       prompt:
         'If the 32-bit word `0xABCDEF12` is stored starting at byte address `0` on a **Big-Endian (MIPS)** machine, which byte is stored at address `0` and which byte is stored at address `3`?',
       options: [
-        'Address 0: 0xAB, Address 3: 0x12',
         'Address 0: 0x12, Address 3: 0xAB',
         'Address 0: 0xBA, Address 3: 0x21',
+        'Address 0: 0xAB, Address 3: 0x12',
         'Address 0: 0xEF, Address 3: 0xCD',
       ],
       answer: 'Address 0: 0xAB, Address 3: 0x12',

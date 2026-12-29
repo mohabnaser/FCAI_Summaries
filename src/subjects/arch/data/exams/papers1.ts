@@ -30,10 +30,10 @@ export const exam2009: PastExam = {
         'A program takes 5 hours to run on a regular computer. 40% of the program code is parallelizable. What is the maximum percentage of speedup possible if the program runs on an IBM Blue Gene computer with 1024 processors? Justify your answer. [10 marks]\n\n(Enter the maximum percentage of speedup %.)',
       questionType: 'numeric',
       answer: 66.56,
-      tolerance: 0.25,
+      tolerance: 0.12,
       unit: '%',
       expectFormat: 'percent',
-      accept: ['66.56', '66.6', '66.67', '66.56%', '66.6%'],
+      accept: ['66.56', '66.6', '66.56%', '66.6%'],
       diagnoseWrong: [
         {
           value: 1.6656,

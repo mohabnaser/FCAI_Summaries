@@ -81,7 +81,7 @@ export function getAllPracticeQuestions(): Question[] {
   }
 
   for (const eq of ALL_EXAM_QUESTIONS) {
-    if (eq.scope === 'in') {
+    if (eq.scope !== 'out') {
       pushUnique(pastExamQuestionToQuestion(eq))
     }
   }

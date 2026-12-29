@@ -122,10 +122,10 @@ function CpuDiagram({ uid }: { uid: string }) {
         Five Classic Components of a Computer (Patterson &amp; Hennessy)
       </text>
 
-      {/* Input & Output */}
+      {/* Input & Output (P&H Fig. 1.5: Input -> Memory -> Output; Control directs all 4) */}
       <SvgBox
         x={22}
-        y={128}
+        y={252}
         w={136}
         h={78}
         title="Input"
@@ -135,7 +135,7 @@ function CpuDiagram({ uid }: { uid: string }) {
       />
       <SvgBox
         x={682}
-        y={128}
+        y={252}
         w={136}
         h={78}
         title="Output"
@@ -149,7 +149,7 @@ function CpuDiagram({ uid }: { uid: string }) {
         x={204}
         y={46}
         width={432}
-        height={194}
+        height={162}
         rx={14}
         fill="var(--diag-box)"
         stroke="var(--diag-blue)"
@@ -162,44 +162,33 @@ function CpuDiagram({ uid }: { uid: string }) {
 
       <SvgBox
         x={226}
-        y={88}
-        w={178}
-        h={68}
+        y={92}
+        w={170}
+        h={98}
         title="Control"
-        sub="Directs Datapath"
+        sub="Directs All 4 Units"
         fill="var(--diag-amber-fill)"
         stroke="var(--diag-amber)"
         titleColor="var(--diag-ink)"
       />
       <SvgBox
-        x={436}
-        y={88}
-        w={178}
-        h={68}
+        x={430}
+        y={92}
+        w={186}
+        h={98}
         title="Datapath"
-        sub="ALU + Operations"
+        sub="ALU + Registers"
         fill="var(--diag-blue-fill)"
         stroke="var(--diag-blue)"
         titleColor="var(--diag-ink)"
-      />
-      <SvgBox
-        x={226}
-        y={174}
-        w={388}
-        h={50}
-        title="Register File (32 × 32-bit)"
-        sub="Fast On-Chip Working Storage"
-        fill="var(--surface-2)"
-        stroke="var(--diag-stroke)"
-        titleSize={13}
       />
 
       {/* Memory */}
       <SvgBox
         x={240}
-        y={278}
+        y={260}
         w={360}
-        h={64}
+        h={70}
         title="Main Memory (DRAM)"
         sub="Stores Instructions + Data"
         fill="var(--diag-emerald-fill)"
@@ -207,42 +196,58 @@ function CpuDiagram({ uid }: { uid: string }) {
         titleColor="var(--diag-ink)"
       />
 
-      {/* Solid Data Arrows */}
-      <line x1={158} y1={167} x2={201} y2={167} stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
-      <line x1={636} y1={167} x2={679} y2={167} stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
+      {/* Solid Data Arrows: Input -> Memory -> Output (P&H Fig. 1.5) */}
+      <line x1={158} y1={295} x2={237} y2={295} stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
+      <line x1={600} y1={295} x2={679} y2={295} stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
 
-      {/* Bidirectional CPU <-> Memory Data Bus */}
-      <line x1={460} y1={240} x2={460} y2={275} stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
-      <line x1={525} y1={275} x2={525} y2={240} stroke="var(--diag-emerald)" strokeWidth={2.2} markerEnd={`url(#${uid}-emerald)`} />
-      <text x={450} y={263} textAnchor="end" fill="var(--diag-blue)" fontSize={12} fontFamily={MONO}>
+      {/* Bidirectional Datapath <-> Memory Data Bus */}
+      <line x1={478} y1={208} x2={478} y2={257} stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
+      <line x1={556} y1={257} x2={556} y2={208} stroke="var(--diag-emerald)" strokeWidth={2.2} markerEnd={`url(#${uid}-emerald)`} />
+      <text x={470} y={238} textAnchor="end" fill="var(--diag-blue)" fontSize={12} fontFamily={MONO}>
         Addr / Store
       </text>
-      <text x={536} y={263} textAnchor="start" fill="var(--diag-emerald)" fontSize={12} fontFamily={MONO}>
+      <text x={564} y={238} textAnchor="start" fill="var(--diag-emerald)" fontSize={12} fontFamily={MONO}>
         Fetch / Load
       </text>
 
-      {/* Dashed Control Signals */}
+      {/* Dashed Control Signals: Control -> Datapath, Memory, Input, Output */}
       <line
-        x1={404}
-        y1={122}
-        x2={433}
-        y2={122}
+        x1={396}
+        y1={141}
+        x2={427}
+        y2={141}
         stroke="var(--diag-amber)"
         strokeWidth={2}
         strokeDasharray="5 4"
         markerEnd={`url(#${uid}-amber)`}
       />
       <path
-        d="M 272 156 L 272 275"
+        d="M 284 190 L 284 257"
         fill="none"
         stroke="var(--diag-amber)"
         strokeWidth={1.8}
         strokeDasharray="5 4"
         markerEnd={`url(#${uid}-amber)`}
       />
-      <text x={282} y={263} fill="var(--diag-amber)" fontSize={12} fontFamily={MONO}>
-        Read/Write Ctrl
+      <text x={292} y={238} fill="var(--diag-amber)" fontSize={12} fontFamily={MONO}>
+        Mem Ctrl
       </text>
+      <path
+        d="M 226 141 L 90 141 L 90 249"
+        fill="none"
+        stroke="var(--diag-amber)"
+        strokeWidth={1.7}
+        strokeDasharray="5 4"
+        markerEnd={`url(#${uid}-amber)`}
+      />
+      <path
+        d="M 311 92 L 311 36 L 750 36 L 750 249"
+        fill="none"
+        stroke="var(--diag-amber)"
+        strokeWidth={1.7}
+        strokeDasharray="5 4"
+        markerEnd={`url(#${uid}-amber)`}
+      />
 
       {/* Legend */}
       <line x1={210} y1={362} x2={246} y2={362} stroke="var(--diag-blue)" strokeWidth={2.2} />
@@ -494,7 +499,7 @@ function ChipYieldDiagram({ uid }: { uid: string }) {
         y={256}
         w={442}
         h={84}
-        title="3. Cost per Working Die  (Grows ~ Area³ to Area⁴!)"
+        title="3. Cost per Working Die (Non-Linear, up to ~Area³)"
         sub="Cost/Die = Cost/Wafer ÷ (Dies/Wafer × Yield)"
         fill="var(--diag-rose-fill)"
         stroke="var(--diag-rose)"
@@ -841,7 +846,7 @@ function FormatsDiagram() {
     },
     {
       name: 'J-type',
-      example: 'j 2500',
+      example: 'j 10000  (word index = 10000 ÷ 4 = 2500)',
       fields: [
         { label: 'op', bits: 6, bin: '000010', fill: 'var(--diag-blue-fill)', stroke: 'var(--diag-blue)' },
         { label: 'target word address (26 bits)', bits: 26, bin: '00 0000 0000 0000 1001 1100 0100', fill: 'var(--diag-rose-fill)', stroke: 'var(--diag-rose)' },
@@ -849,23 +854,22 @@ function FormatsDiagram() {
     },
   ]
 
-  const bitMarks = [
-    { bit: 31, offset: 0 },
-    { bit: 26, offset: 6 },
-    { bit: 21, offset: 11 },
-    { bit: 16, offset: 16 },
-    { bit: 11, offset: 21 },
-    { bit: 6, offset: 26 },
-    { bit: 0, offset: 32 },
+  const bitSpans = [
+    { range: '31–26', start: 0, width: 6 },
+    { range: '25–21', start: 6, width: 5 },
+    { range: '20–16', start: 11, width: 5 },
+    { range: '15–11', start: 16, width: 5 },
+    { range: '10–6', start: 21, width: 5 },
+    { range: '5–0', start: 26, width: 6 },
   ]
 
   return (
     <svg viewBox="0 0 884 405" role="img" aria-label="MIPS 32-bit R I J Instruction Formats">
-      {/* Bit ruler */}
-      {bitMarks.map((bm) => (
+      {/* Bit-span ruler centered over each R-format slice */}
+      {bitSpans.map((sp) => (
         <text
-          key={bm.bit}
-          x={startX + bm.offset * scale + (bm.offset === 0 ? 6 : bm.offset === 32 ? -6 : 0)}
+          key={sp.range}
+          x={startX + (sp.start + sp.width / 2) * scale}
           y={24}
           textAnchor="middle"
           fill="var(--diag-muted)"
@@ -873,7 +877,7 @@ function FormatsDiagram() {
           fontFamily={MONO}
           fontWeight={700}
         >
-          {bm.bit}
+          [{sp.range}]
         </text>
       ))}
 
@@ -1292,14 +1296,19 @@ function DatapathOverviewDiagram({ uid }: { uid: string }) {
         §4.1 Abstract MIPS Datapath: 5 Core Stages, 3 Convergence Muxes &amp; Edge-Triggered Clocking
       </text>
 
-      {/* Top PC Update & Branch Path */}
-      <SvgBox x={136} y={44} w={162} h={50} title="+4 & Branch Adders" sub="PC+4 / Branch Target" fill="var(--diag-blue-fill)" stroke="var(--diag-blue)" titleSize={13} />
-      <SvgBox x={346} y={44} w={146} h={50} title="Mux 3: Next PC" sub="PC+4 vs Branch" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" titleSize={13} />
+      {/* Top PC Update & Branch Path (Two Separate Adders -> Two Inputs into Mux 3) */}
+      <SvgBox x={115} y={44} w={92} h={50} title="+4 Adder" sub="PC + 4" fill="var(--diag-blue-fill)" stroke="var(--diag-blue)" titleSize={13} />
+      <SvgBox x={232} y={44} w={110} h={50} title="Branch Add" sub="PC+4 + off<<2" fill="var(--diag-emerald-fill)" stroke="var(--diag-emerald)" titleSize={12.5} />
+      <SvgBox x={388} y={44} w={132} h={50} title="Mux 3: Next PC" sub="PC+4 vs Branch" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" titleSize={13} />
 
       {/* Next-PC feedback loop */}
-      <path d="M 492 69 L 516 69 L 516 32 L 10 32 L 10 166 L 20 166" fill="none" stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
-      <path d="M 60 132 L 60 69 L 133 69" fill="none" stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
-      <line x1={298} y1={69} x2={343} y2={69} stroke="var(--diag-amber)" strokeWidth={2.2} markerEnd={`url(#${uid}-amber)`} />
+      <path d="M 520 69 L 542 69 L 542 32 L 10 32 L 10 166 L 20 166" fill="none" stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
+      <path d="M 60 132 L 60 69 L 112 69" fill="none" stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
+      {/* +4 -> Branch Adder & directly to Mux 3 top input */}
+      <line x1={207} y1={69} x2={229} y2={69} stroke="var(--diag-blue)" strokeWidth={2} markerEnd={`url(#${uid}-blue)`} />
+      <path d="M 218 69 L 218 39 L 364 39 L 364 56 L 385 56" fill="none" stroke="var(--diag-blue)" strokeWidth={2} markerEnd={`url(#${uid}-blue)`} />
+      {/* Branch Adder -> Mux 3 bottom input */}
+      <path d="M 342 78 L 385 78" fill="none" stroke="var(--diag-emerald)" strokeWidth={2.2} markerEnd={`url(#${uid}-emerald)`} />
 
       {/* Core 5-Unit Row */}
       <SvgBox x={22} y={132} w={62} h={68} title="PC" sub="State" fill="var(--diag-violet-fill)" stroke="var(--diag-violet)" titleSize={14} monoTitle />
@@ -1310,13 +1319,17 @@ function DatapathOverviewDiagram({ uid }: { uid: string }) {
 
       <SvgBox x={269} y={126} w={124} h={80} title="Register File" sub="32 × 32-bit" fill="var(--diag-violet-fill)" stroke="var(--diag-violet)" titleSize={13.5} />
 
-      {/* RegFile -> ALU top & Mux 1 bottom */}
+      {/* RegFile -> ALU top, Mux 1 bottom, and sw Write Data -> Data Memory */}
       <line x1={393} y1={148} x2={545} y2={148} stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
       <path d="M 393 182 L 420 182" fill="none" stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
-      <text x={470} y={244} textAnchor="middle" fill="var(--diag-muted)" fontSize={12} fontFamily={MONO}>
-        Sign-Ext Imm16
+      <path d="M 407 182 L 407 238 L 664 238 L 664 190 L 676 190" fill="none" stroke="var(--diag-amber)" strokeWidth={1.9} markerEnd={`url(#${uid}-amber)`} />
+      <text x={556} y={232} textAnchor="middle" fill="var(--diag-amber)" fontSize={11.5} fontFamily={MONO}>
+        sw Write Data (RD2)
       </text>
-      <path d="M 470 230 L 470 218" fill="none" stroke="var(--diag-amber)" strokeWidth={2} markerEnd={`url(#${uid}-amber)`} />
+      <text x={470} y={226} textAnchor="middle" fill="var(--diag-muted)" fontSize={11.5} fontFamily={MONO}>
+        Imm16
+      </text>
+      <path d="M 470 218 L 470 215" fill="none" stroke="var(--diag-amber)" strokeWidth={2} markerEnd={`url(#${uid}-amber)`} />
 
       <SvgBox x={423} y={162} w={94} h={52} title="Mux 1" sub="RD2 / Imm" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" titleSize={13} />
       <line x1={517} y1={188} x2={545} y2={188} stroke="var(--diag-amber)" strokeWidth={2.2} markerEnd={`url(#${uid}-amber)`} />
@@ -1369,8 +1382,8 @@ function DatapathSingleCycleDiagram({ uid }: { uid: string }) {
   return (
     <svg viewBox="0 0 920 440" role="img" aria-label="MIPS Single-Cycle Datapath Black Data Paths Only">
       <ArrowDefs uid={uid} />
-      <rect x={170} y={6} width={580} height={24} rx={12} fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" strokeWidth={1.3} />
-      <text x={460} y={22} textAnchor="middle" fill="var(--diag-ink)" fontSize={12} fontFamily={MONO} fontWeight={700}>
+      <rect x={120} y={4} width={680} height={22} rx={11} fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" strokeWidth={1.3} />
+      <text x={460} y={19} textAnchor="middle" fill="var(--diag-ink)" fontSize={12} fontFamily={MONO} fontWeight={700}>
         §4.3 MIPS Single-Cycle Datapath — Black Data Paths Only (Blue Control Wires Excluded)
       </text>
 
@@ -1384,7 +1397,7 @@ function DatapathSingleCycleDiagram({ uid }: { uid: string }) {
       {/* +4 Adder -> Branch Adder & Next-PC Mux */}
       <line x1={212} y1={76} x2={560} y2={76} stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
       <path d="M 526 76 L 526 48 L 732 48 L 732 62 L 764 62" fill="none" stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
-      <text x={630} y={44} textAnchor="middle" fill="var(--diag-muted)" fontSize={12} fontFamily={MONO}>PC + 4</text>
+      <text x={370} y={69} textAnchor="middle" fill="var(--diag-muted)" fontSize={12} fontFamily={MONO} fontWeight={600}>PC + 4</text>
 
       {/* Branch Adder -> Next-PC Mux */}
       <path d="M 678 82 L 732 82 L 732 92 L 764 92" fill="none" stroke="var(--diag-emerald)" strokeWidth={2.2} markerEnd={`url(#${uid}-emerald)`} />
@@ -1400,11 +1413,11 @@ function DatapathSingleCycleDiagram({ uid }: { uid: string }) {
 
       <path d="M 262 224 L 262 258 L 281 258" fill="none" stroke="var(--diag-ink)" strokeWidth={1.8} markerEnd={`url(#${uid}-muted)`} />
       <line x1={248} y1={284} x2={281} y2={284} stroke="var(--diag-ink)" strokeWidth={1.8} markerEnd={`url(#${uid}-muted)`} />
-      <text x={270} y={310} textAnchor="middle" fill="var(--diag-muted)" fontSize={12} fontFamily={MONO}>[15:11] rd</text>
+      <text x={238} y={310} textAnchor="end" fill="var(--diag-muted)" fontSize={11.5} fontFamily={MONO}>[15:11] rd</text>
       <line x1={317} y1={271} x2={332} y2={271} stroke="var(--diag-amber)" strokeWidth={2} markerEnd={`url(#${uid}-amber)`} />
 
       <line x1={248} y1={366} x2={340} y2={366} stroke="var(--diag-violet)" strokeWidth={2} markerEnd={`url(#${uid}-violet)`} />
-      <text x={294} y={358} textAnchor="middle" fill="var(--diag-violet)" fontSize={12} fontFamily={MONO} fontWeight={600}>[15:0] imm</text>
+      <text x={238} y={371} textAnchor="end" fill="var(--diag-violet)" fontSize={11.5} fontFamily={MONO} fontWeight={600}>[15:0] imm</text>
 
       {/* RegFile -> ALU & ALU Src Mux & Data Memory Write Data */}
       <line x1={460} y1={202} x2={564} y2={202} stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
@@ -1587,10 +1600,12 @@ function PipelineStagesDiagram() {
             {mipsStages.map((s, si) => {
               const x = 148 + (idx + si) * 56
               const activeW = s.ps === 100 ? 28 : 54
+              // Split-Cycle Register File: WB writes in 1st half (left), ID reads in 2nd half (right)
+              const activeX = s.name === 'ID' ? x + 26 : x
               return (
                 <g key={`${idx}-${s.name}`}>
                   <rect x={x} y={y} width={54} height={22} rx={4} fill="var(--surface-2)" stroke={s.stroke} strokeWidth={1.2} strokeDasharray={s.ps === 100 ? '3 2' : undefined} />
-                  <rect x={x} y={y} width={activeW} height={22} rx={4} fill={s.fill} stroke={s.stroke} strokeWidth={1.3} />
+                  <rect x={activeX} y={y} width={activeW} height={22} rx={4} fill={s.fill} stroke={s.stroke} strokeWidth={1.3} />
                   <text x={x + 27} y={y + 15} textAnchor="middle" fill="var(--diag-ink)" fontSize={12} fontFamily={MONO} fontWeight={700}>
                     {s.name}
                   </text>
@@ -1669,7 +1684,7 @@ function ForwardingPathsDiagram({ uid }: { uid: string }) {
       <text x={241} y={229} textAnchor="middle" fill="var(--diag-ink)" fontSize={12} fontFamily={MONO} fontWeight={700}>00</text>
       <text x={241} y={249} textAnchor="middle" fill="var(--diag-emerald)" fontSize={12} fontFamily={MONO} fontWeight={800}>10</text>
       <text x={241} y={269} textAnchor="middle" fill="var(--diag-amber)" fontSize={12} fontFamily={MONO} fontWeight={800}>01</text>
-      <text x={241} y={298} textAnchor="middle" fill="var(--diag-blue)" fontSize={12} fontFamily={MONO} fontWeight={700}>ForwardB</text>
+      <text x={232} y={298} textAnchor="end" fill="var(--diag-blue)" fontSize={12} fontFamily={MONO} fontWeight={700}>ForwardB</text>
 
       {/* Main ALU */}
       <polygon points="318,128 426,158 426,234 318,264 318,214 338,196 318,178" fill="var(--diag-blue-fill)" stroke="var(--diag-blue)" strokeWidth={2.2} strokeLinejoin="round" />
@@ -1680,9 +1695,10 @@ function ForwardingPathsDiagram({ uid }: { uid: string }) {
       <line x1={270} y1={244} x2={315} y2={244} stroke="var(--diag-blue)" strokeWidth={2.4} markerEnd={`url(#${uid}-blue)`} />
       <line x1={426} y1={190} x2={473} y2={190} stroke="var(--diag-emerald)" strokeWidth={2.4} markerEnd={`url(#${uid}-emerald)`} />
 
-      {/* Data Memory between EX/MEM and MEM/WB */}
+      {/* Data Memory between EX/MEM and MEM/WB + ALU-result bypass around Data Memory */}
       <SvgBox x={586} y={144} w={96} h={90} title="Data" sub="Memory" fill="var(--diag-box)" stroke="var(--diag-emerald)" titleSize={13.5} />
       <line x1={550} y1={190} x2={583} y2={190} stroke="var(--diag-emerald)" strokeWidth={2.2} markerEnd={`url(#${uid}-emerald)`} />
+      <path d="M 566 190 L 566 254 L 698 254 L 698 214 L 715 214" fill="none" stroke="var(--diag-emerald)" strokeWidth={1.8} strokeDasharray="4 3" markerEnd={`url(#${uid}-emerald)`} />
       <line x1={682} y1={190} x2={715} y2={190} stroke="var(--diag-amber)" strokeWidth={2.2} markerEnd={`url(#${uid}-amber)`} />
 
       {/* EX/MEM -> EX Forwarding Feedback Bus (10 - Emerald) */}
@@ -1726,6 +1742,10 @@ function ForwardingPathsDiagram({ uid }: { uid: string }) {
       <path d="M 61 300 L 61 403 L 164 403" fill="none" stroke="var(--diag-violet)" strokeWidth={1.9} markerEnd={`url(#${uid}-violet)`} />
       <path d="M 513 300 L 513 363" fill="none" stroke="var(--diag-emerald)" strokeWidth={1.9} markerEnd={`url(#${uid}-emerald)`} />
       <path d="M 755 300 L 755 350 L 454 350 L 454 363" fill="none" stroke="var(--diag-amber)" strokeWidth={1.9} markerEnd={`url(#${uid}-amber)`} />
+      {/* Forwarding Unit -> ForwardA & ForwardB select control wires */}
+      <path d="M 248 366 L 248 285" fill="none" stroke="var(--diag-violet)" strokeWidth={1.8} strokeDasharray="4 3" markerEnd={`url(#${uid}-violet)`} />
+      <path d="M 284 366 L 284 196 L 252 196 L 252 191" fill="none" stroke="var(--diag-violet)" strokeWidth={1.8} strokeDasharray="4 3" markerEnd={`url(#${uid}-violet)`} />
+      <text x={292} y={322} fill="var(--diag-violet)" fontSize={11.5} fontFamily={MONO} fontWeight={700}>FwdA/B</text>
 
       <rect x={556} y={366} width={302} height={74} rx={11} fill="var(--diag-rose-fill)" stroke="var(--diag-rose)" strokeWidth={1.8} />
       <text x={707} y={390} textAnchor="middle" fill="var(--diag-rose)" fontSize={13} fontFamily={EN} fontWeight={800}>
@@ -1953,7 +1973,7 @@ function Branch2BitFsmDiagram({ uid }: { uid: string }) {
       {/* RIGHT PANEL: 2-BIT SATURATING COUNTER FSM (P&H Fig 4.63) */}
       <rect x={434} y={42} width={450} height={362} rx={14} fill="var(--diag-box)" stroke="var(--diag-amber)" strokeWidth={1.6} />
       <text x={659} y={68} textAnchor="middle" fill="var(--diag-amber)" fontSize={14} fontFamily={EN} fontWeight={700}>
-        2. 2-Bit Saturating Counter FSM (P&amp;H Fig. 4.63)
+        2. 2-Bit Saturating Counter FSM (11 ↔ 10 ↔ 01 ↔ 00)
       </text>
 
       {/* Midline */}
@@ -1994,7 +2014,7 @@ function Branch2BitFsmDiagram({ uid }: { uid: string }) {
       <SvgBox x={474} y={274} w={134} h={62} title="00 Strong NT" sub="Predict NT" fill="var(--diag-rose-fill)" stroke="var(--diag-rose)" titleSize={13} monoTitle />
 
       <text x={659} y={394} textAnchor="middle" fill="var(--diag-muted)" fontSize={12} fontFamily={MONO}>
-        Requires 2 consecutive misses to flip prediction!
+        From Strong (11/00), requires 2 consecutive misses to flip!
       </text>
     </svg>
   )

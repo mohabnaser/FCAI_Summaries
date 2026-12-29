@@ -542,12 +542,16 @@ function expandLine(
     }
     const val = parseIntegerLiteral(parts[2])
     if (val === null) return { ops: [], error: `سطر ${lineNumber}: قيمة غير صالحة في subi.` }
+    const negVal = -val
+    if (negVal < -32768 || negVal > 32767) {
+      return { ops: [], error: `سطر ${lineNumber}: قيمة subi (-${val} = ${negVal}) خارج نطاق 16-bit الموقّع [-32768, 32767].` }
+    }
     return {
       ops: [
         {
           op: 'addi',
-          args: [parts[0], parts[1], String(-val)],
-          text: `addi ${parts[0]}, ${parts[1]}, ${-val}`,
+          args: [parts[0], parts[1], String(negVal)],
+          text: `addi ${parts[0]}, ${parts[1]}, ${negVal}`,
           isPseudoExpansion: true,
         },
       ],
@@ -613,8 +617,8 @@ function expandLine(
       return { ops: [], error: `سطر ${lineNumber}: التعليمة lui تحتاج معاملين: lui $rt, imm` }
     }
     const immVal = parseIntegerLiteral(parts[1])
-    if (parseReg(parts[0]) === null || immVal === null || immVal < -32768 || immVal > 65535) {
-      return { ops: [], error: `سطر ${lineNumber}: معامل غير صالح في lui.` }
+    if (parseReg(parts[0]) === null || immVal === null || immVal < 0 || immVal > 65535) {
+      return { ops: [], error: `سطر ${lineNumber}: قيمة lui immediate يجب أن تكون بين 0 و 65535.` }
     }
     return { ops: [{ op, args: [parts[0], String(immVal)], text: `lui ${parts[0]}, ${immVal}` }] }
   }
@@ -627,13 +631,14 @@ function expandLine(
     if (parseReg(parts[0]) === null || parseReg(parts[1]) === null || immVal === null) {
       return { ops: [], error: `سطر ${lineNumber}: معامل غير صالح في ${op}.` }
     }
-    if (spec.kind === 'imm-unsigned' && (immVal < 0 || immVal > 65535)) {
-      return { ops: [], error: `سطر ${lineNumber}: قيمة immediate في ${op} يجب أن تكون بين 0 و 65535.` }
+    if (spec.kind === 'imm-unsigned' && (immVal < -32768 || immVal > 65535)) {
+      return { ops: [], error: `سطر ${lineNumber}: قيمة immediate في ${op} خارج نطاق 16-bit.` }
     }
     if (spec.kind === 'imm-signed' && (immVal < -32768 || immVal > 65535)) {
       return { ops: [], error: `سطر ${lineNumber}: قيمة immediate في ${op} خارج نطاق 16-bit.` }
     }
-    return { ops: [{ op, args: [parts[0], parts[1], String(immVal)], text: `${op} ${parts[0]}, ${parts[1]}, ${immVal}` }] }
+    const normalizedImm = spec.kind === 'imm-unsigned' ? immVal & 0xffff : immVal
+    return { ops: [{ op, args: [parts[0], parts[1], String(normalizedImm)], text: `${op} ${parts[0]}, ${parts[1]}, ${normalizedImm}` }] }
   }
 
   if (spec.kind === 'load' || spec.kind === 'store') {
@@ -925,9 +930,7 @@ function resolveJumpTargetPc(
   }
   const num = parseIntegerLiteral(target)
   if (num !== null) {
-    const isByteAddr =
-      num >= 0x00400000 ||
-      (target.toLowerCase().startsWith('0x') && target.length >= 6 && (num & 3) === 0)
+    const isByteAddr = num >= 0x00400000
     const byteAddr = isByteAddr
       ? num >>> 0
       : (((inst.address + 4) & 0xf0000000) | ((num & 0x3ffffff) << 2)) >>> 0
@@ -1617,23 +1620,23 @@ export function encodeInstruction(
 
       const isUnsigned = spec.kind === 'imm-unsigned'
       if (isUnsigned) {
-        if (val < 0 || val > 65535) {
-          return { ok: false, error: `قيمة ${mnemonic} immediate يجب أن تكون بين 0 و 65535.` }
+        if (val < -32768 || val > 65535) {
+          return { ok: false, error: `قيمة ${mnemonic} immediate خارج نطاق 16-bit.` }
         }
-        displayImm = val
         rawImm16 = val & 0xffff
+        displayImm = rawImm16
         immRole = '16-bit zero-extended immediate'
         notes.push('التعليمات المنطقية (andi/ori/xori) تقوم بعمل Zero-Extension للـ 16-bit immediate.')
       } else {
-        if (val < -32768 || val > 32767) {
-          return { ok: false, error: `قيمة ${mnemonic} immediate يجب أن تكون بين -32768 و 32767.` }
+        if (val < -32768 || val > 65535) {
+          return { ok: false, error: `قيمة ${mnemonic} immediate يجب أن تكون بين -32768 و 32767 (أو 16-bit hex).` }
         }
-        displayImm = val
         rawImm16 = val & 0xffff
+        displayImm = rawImm16 & 0x8000 ? rawImm16 - 0x10000 : rawImm16
         immRole = '16-bit sign-extended immediate'
-        if (val < 0) {
+        if (displayImm < 0) {
           notes.push(
-            `القيمة السالبة (${val}) في 16-bit Two’s Complement = ${toBin(rawImm16, 16)} (0x${rawImm16.toString(16).toUpperCase().padStart(4, '0')})`,
+            `القيمة السالبة (${displayImm}) في 16-bit Two’s Complement = ${toBin(rawImm16, 16)} (0x${rawImm16.toString(16).toUpperCase().padStart(4, '0')})`,
           )
         }
       }
@@ -1697,9 +1700,7 @@ export function encodeInstruction(
         error: `هدف القفز "${targetToken}" غير صالح — أدخل عنواناً مثل 0x00400010 أو Label معرّف.`,
       }
     }
-    const isByteAddress =
-      val >= 0x00400000 ||
-      (targetToken.toLowerCase().startsWith('0x') && targetToken.length >= 6 && (val & 3) === 0)
+    const isByteAddress = val >= 0x00400000
 
     if (isByteAddress) {
       wordIndex26 = (val >>> 2) & 0x3ffffff
@@ -1711,7 +1712,7 @@ export function encodeInstruction(
         return { ok: false, error: 'عنوان 26-bit يتجاوز الحد الأقصى 0x03FFFFFF.' }
       }
       wordIndex26 = val & 0x3ffffff
-      notes.push('تم التعامل مع القيمة كـ 26-bit word index مباشرة (target = PC[31:28] : addr : 00).')
+      notes.push('تم التعامل مع القيمة كـ 26-bit word index مباشرة (target = (PC+4)[31:28] : addr : 00).')
     }
   }
 
@@ -1754,7 +1755,7 @@ export function encodeProgram(
   baseAddress = 0x00400000,
 ): EncodedProgramRow[] {
   const assembled = assemble(source, baseAddress)
-  if (!assembled.ok && assembled.instructions.length === 0) {
+  if (!assembled.ok) {
     return [
       {
         index: 0,
@@ -1906,7 +1907,7 @@ export function decodeMachineWord(input: string): DecodeResult {
       groupedBinary: groupBits(binary),
       hex,
       fields,
-      note: 'J-Format: العنوان الفعلي = PC[31:28] : address(26) : 00 (بافتراض PC[31:28]=0000).',
+      note: 'J-Format: العنوان الفعلي = (PC+4)[31:28] : address(26) : 00 (بافتراض (PC+4)[31:28]=0000).',
     }
   }
 

@@ -192,7 +192,7 @@ export const lessonC404: Lesson = {
       title: 'Data Hazards & Forwarding (Bypassing)',
       titleEn: 'Data Hazards & Forwarding (Bypassing)',
       intuition:
-        'لو خلصت تقطيع الخضار في المطبخ وزميلك محتاجه فوراً بتديله الطبق من إيدك لإيده بدل ما تحطه في التلاجة الأول. الاختصار المباشر ده في الهاردوير اسمه Forwarding أو Bypassing.',
+        'ليه نستنى دورتين عشان ناتج العملية يتكتب في الـ Register File ويرجع يتقرأ تاني، وهو جاهز بالفعل عند مخرج الـ ALU في نهاية `EX`؟ **Forwarding (Bypassing)** بياخد الناتج بسلك داخلي مباشر من مخرج المرحلة المنتجة لمدخل الـ ALU في الدورة اللي بعدها.',
       points: [
         'في `add $s0, $t0, $t1` ثم `sub $t2, $s0, $t3` بتكون قيمة السجل الناتج جاهزة فعلياً عند نهاية EX في الدورة `CC3` مباشرة.',
         'من غير Forwarding كان الأمر الثاني هيضطر يستنى لحد ما الأمر الأول يكتب `$s0` في WB عند `CC5` ويهدر دورتين.',
@@ -232,7 +232,7 @@ export const lessonC404: Lesson = {
       title: 'The Load-Use Data Hazard & 1-Cycle Stall',
       titleEn: 'The Load-Use Data Hazard & 1-Cycle Stall',
       intuition:
-        'حتى لو واقف جنب البوتاجاز مش هتقدر تقدم الشوربة قبل ما تغلي. لو أمر احتاج قيمة متحملة من `lw` فوراً فالبيانات لسه ما طلعتش من الذاكرة ومستحيل الـ Forwarding يرجع بالزمن لورا.',
+        'في تعليمة `lw`، القيمة مش بتتحسب في الـ ALU؛ دي بتتقرأ من الـ Data Memory ومبتخرجش غير في **نهاية مرحلة `MEM` (`CC4`)**. التعليمة اللي بعدها مباشرة محتاجاها في **بداية `EX` (`CC4`)** — وده مستحيل لأن الـ Forwarding ميرجعش بالزمن لورا!',
       points: [
         'في `lw $s0, 20($t1)` ثم `sub $t2, $s0, $t3` لا تصل البيانات من الذاكرة إلا عند نهاية مرحلة MEM في `CC4` نفسها.',
         'بدون تأخير كان أمر `sub` هيبدأ مرحلة EX في بداية `CC4` يعني قبل ما البيانات تكون موجودة أصلاً.',
@@ -287,7 +287,7 @@ export const lessonC404: Lesson = {
       title: 'Software Code Scheduling: Cutting 13 Cycles Down to 11',
       titleEn: 'Software Code Scheduling: Cutting 13 Cycles Down to 11',
       intuition:
-        'بدل ما تقف فاضي مستني الكاتل يغلي تقدر تجهز الكوبايات في نفس الوقت. الـ Compiler بيعمل نفس الفكرة وينقل أمر مستقل يحطه بعد `lw` فيحول وقت الانتظار لشغل مفيد.',
+        'بدل ما الهاردوير يضيع دورة كاملة في **Stall (Bubble)** فاضية مستني `lw` تطلع بياناتها، الـ **Compiler** بيفتّش في الكود على تعليمة مستقلة (مش محتاجة نتيجة الـ `lw`) ويحطها مباشرة بعد `lw` — فالدورة الضايعة تتحول لشغل مفيد.',
       points: [
         'نترجم الجملتين `a = b + e;` و `c = b + f;` لسبعة أوامر MIPS فيها حالتين Load-Use مباشرتين.',
         'قبل الترتيب يتوقف الـ Pipeline مرتين بعد `lw $t2, 4($t0)` وبعد `lw $t4, 8($t0)` فيستغرق `13 cycles` كاملة.',
@@ -409,7 +409,7 @@ export const lessonC404: Lesson = {
       title: 'Control Hazards: Handling Branches (§4.5)',
       titleEn: 'Control Hazards: Handling Branches (§4.5)',
       intuition:
-        'تخيل سايق عربية وقربت من مفرق طرق قبل ما تقرأ اليافطة. يا إما تهدي وتستنى لحد ما تقرأ الاتجاه يا إما تتوقع وتمشي طوالي وترجع بس لو توقعك طلع غلط.',
+        'الـ Pipeline بيجلب تعليمة جديدة في كل cycle (`PC + 4`)، لكن عند `beq` المعالج ميعرفش هيكمل تسلسلي ولا هيقفز للـ target إلا لما الشرط يتحسم — وعشان كده في §4.5 عندنا 4 طرق واضحة لإدارة الفجوة دي.',
       points: [
         '**Stall on Branch** يوقف جلب الأوامر لحد ما مرحلة ID تحسم الـ branch بتكلفة `1 cycle` فيرفع CPI إلى `1.17` عند نسبة `17%` للـ branches.',
         '**Predict-Not-Taken** يفترض إن الـ branch مش هيقفز ويجيب `PC + 4` بتكلفة `0 cycles` لو صح أو يمسح Flush دورة واحدة لو قفز.',
@@ -703,12 +703,12 @@ addi $t5, $t0, 5`,
       prompt:
         'A processor with a single unified memory faces a conflict in CC4 when lw is in MEM while a fourth instruction is in IF. What hazard class is this, and how does MIPS prevent it?',
       options: [
-        'Structural Hazard — prevented by separate Instruction and Data Memories',
         'Data Hazard — prevented by hardware Forwarding paths',
+        'Structural Hazard — prevented by separate Instruction and Data Memories',
         'Control Hazard — prevented by Predict-Not-Taken',
         'Load-Use Hazard — prevented by Software Code Scheduling',
       ],
-      answer: 0,
+      answer: 1,
       explanation:
         'التصادم هنا على نفس وحدة الهاردوير وهي الذاكرة في نفس الدورة فده Structural Hazard ويحله MIPS بفصل I-Mem عن D-Mem تماماً.',
     },
