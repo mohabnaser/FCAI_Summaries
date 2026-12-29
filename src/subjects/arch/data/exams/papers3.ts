@@ -15,7 +15,7 @@ export const exam2016: PastExam = {
   notes: [
     'Handwritten scan header reads "تنظيم الحاسبات — الثالثة والرابعة" (Computer Organization — 3rd & 4th Year).',
     'Printed total is 60 marks while visible question weights sum to 30 + 20 + 20 = 70 (as printed on the original sheet).',
-    '50 of 70 marks are 100% IN Midterm 2 scope: Q1 (30m: Chapter 4 Pipeline Structural, Data & Control Hazards + HW/SW Solutions) and Q3 (20m: Ch 1–2 Locality → MIPS → Machine Code). ONLY Q2 (20m: Chapter 5 Direct-Mapped Cache Size) is out of scope.',
+    '50 of 70 marks are 100% IN Final Exam scope: Q1 (30m: Chapter 4 Pipeline Structural, Data & Control Hazards + HW/SW Solutions §§4.5–4.8) and Q3 (20m: Ch 5 §5.1 Locality → MIPS → Machine Code). ONLY Q2 (20m: pending Ch 5 §5.3 Direct-Mapped Cache Size) is currently out of scope.',
   ],
   questions: [
     {
@@ -120,8 +120,8 @@ I6: Done: sw   $t2, 4($s0)       # Secondary RAW on $t2 (I3 -> I6 if Taken)`,
       label: 'Q2',
       marks: 20,
       scope: 'out',
-      scopeReason: 'Chapter 5 §5.3 (Direct-Mapped Cache Actual Size — 64-bit vs 32-bit) — out of current Ch 1/2/4 scope',
-      topic: 'ch1-foundations',
+      scopeReason: 'Pending next lecture: Chapter 5 §5.3 Direct-Mapped Cache sizing (Dr. Moussa’s Ch 5 lecture covered §§5.1, 5.2 & 5.14 so far)',
+      topic: 'ch5-hierarchy-locality',
       prompt:
         '(a) Your computer has 2 MB of cache memory. What is the actual cache size if you have a 64-bit system using a direct-mapped cache with 4-words block size? [10 marks]\n(b) What if the same cache was on a 32-bit addressing system? [10 marks]',
       questionType: 'rubric',
@@ -218,9 +218,9 @@ export const exam2017: PastExam = {
   totalMarks: 60,
   instructor: 'Dr. Ahmed Shawky Moussa',
   file: '2017.jpg',
-  highlight: '100% in-scope Ch 1, Ch 2 & Ch 4 §4.3 final: Shift Left 2 Datapath + Arrays vs Pointers + P1/P2/P3 Performance + Locality',
+  highlight: '100% in Final scope (Ch 1, Ch 2, Ch 4 §4.3 & Ch 5 §5.1): Shift Left 2 Datapath + Arrays vs Pointers + P1/P2/P3 Performance + Locality',
   notes: [
-    'All four questions (Q1–Q4) are 100% in Midterm 2 scope (Chapters 1, 2 & Chapter 4 §4.3 — Q1 directly bridges §2.10 branch addressing with §4.3 black datapath Figs. 4.9/4.11).',
+    'All four questions (Q1–Q4) are 100% in Final Exam scope (Chapters 1, 2, 4 §4.3 & Chapter 5 §5.1 Locality).',
     'Printed Total Marks: 60, while question weights sum to 16 + 24 + 24 + 8 = 72 (as printed on the original exam sheet).',
     'Question Q3 is identical to Exercise 1.5 in Patterson & Hennessy 5th Edition.',
     'Verified machine code for j Loop2 in Q2(b): Loop2 is at 0x00400034, so (0x00400034 >> 2) = 0x0010000D → j Loop2 = 0x0810000D.',
@@ -555,7 +555,7 @@ Done2:`,
       label: 'Q4',
       marks: 8,
       scope: 'in',
-      topic: 'ch1-foundations',
+      topic: 'ch5-hierarchy-locality',
       prompt:
         'Write 2 versions of a small C or C++ program to demonstrate how you may use concept(s) you learned in the course to enhance your programming. Explain the concept(s) and how it or they affect the program. [8 marks]',
       questionType: 'rubric',

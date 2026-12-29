@@ -656,4 +656,200 @@ export const DRILLS: Drill[] = [
     trap: 'متخلطش بين عدد الدورات قبل الترتيب `13 cycles` وبعد الترتيب `11 cycles`، ولا تنسى جمع 4 لملء الـ Pipeline.',
     source: 'P&H 5th Ed §4.5 p. 281 & §4.7',
   },
+  {
+    id: 'd-ch4-06',
+    level: 'exam',
+    topic: 'ch4-control',
+    title: '9-Bit Main Control Word Decimal Value for lw (Fig. 4.18 · Midterm 2 Q2 Style)',
+    prompt:
+      'Using P&H 5th Ed Fig. 4.18 (p. 266) bit order `[RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, ALUOp1, ALUOp0]`, what is the UNSIGNED DECIMAL value of the 9-bit control word for a `lw` instruction?',
+    given: [
+      'Bit order (MSB→LSB): RegDst(256), ALUSrc(128), MemtoReg(64), RegWrite(32), MemRead(16), MemWrite(8), Branch(4), ALUOp1(2), ALUOp0(1)',
+      'Reference (Midterm 2 Q2): R-type = 100100010₂ = 290₁₀',
+    ],
+    answer: 240,
+    tolerance: 0,
+    unit: '(decimal)',
+    expectFormat: 'decimal',
+    diagnoseWrong: [
+      {
+        value: 290,
+        tolerance: 0,
+        message: '`290` (`100100010₂`) دي كلمة التحكم لـ **R-type** (سؤال Midterm 2 Q2)! لـ `lw` عندنا `RegDst=0`, `ALUSrc=1`, `MemtoReg=1`, `RegWrite=1`, `MemRead=1` والباقي أصفار = `011110000₂ = 240`.',
+      },
+      {
+        value: 496,
+        tolerance: 0,
+        message: 'حطيت `RegDst = 1` بالغلط! تعليمة `lw` هي I-Format بتكتب في `rt` إذن `RegDst = 0`، فالناتج `128 + 64 + 32 + 16 = 240`.',
+      },
+    ],
+    steps: [
+      {
+        title: '1. Determine Each of the 9 Control Bits for lw',
+        detail: 'في `lw`: الكتابة في `rt` (`RegDst=0`)، المدخل التاني immediate (`ALUSrc=1`)، البيانات من الذاكرة (`MemtoReg=1`)، نكتب سجل (`RegWrite=1`)، نقرأ ذاكرة (`MemRead=1`)، والـ ALU يجمع (`ALUOp=00`).',
+      },
+      {
+        title: '2. Convert 011110000₂ to Decimal',
+        detail: 'نجمع أوزان البتات اللي قيمتها `1`:',
+        latex: '011110000_2 = 128 + 64 + 32 + 16 = 240_{10}',
+      },
+    ],
+    final: '240 (binary 011110000₂)',
+    verify: 'التحقق: 128 (ALUSrc) + 64 (MemtoReg) + 32 (RegWrite) + 16 (MemRead) = 240 ✓',
+    trap: 'لا تنسَ إن `lw` بتكتب في `rt` (`RegDst = 0`) وإن `ALUOp = 00` (جمع لحساب الـ Base + Offset).',
+    source: 'P&H 5th Ed Fig. 4.18 p. 266 / Dr. Moussa Midterm 2 Q2',
+  },
+  {
+    id: 'd-ch4-07',
+    level: 'exam',
+    topic: 'ch4-control-hazards',
+    title: 'P&H Ex 4.16: 2-Bit Branch Predictor Steady-State Accuracy',
+    prompt:
+      'A single branch repeats the 5-outcome pattern `T, NT, T, T, NT` infinitely (P&H 5th Ed Ex 4.16). What is the STEADY-STATE prediction accuracy (%) of a standard 2-bit saturating counter predictor (Fig. 4.63)?',
+    given: [
+      'Repeating pattern: T, NT, T, T, NT (length = 5)',
+      'States: 00 (Strongly NT), 01 (Weakly NT), 10 (Weakly T), 11 (Strongly T)',
+    ],
+    answer: 60,
+    tolerance: 0.5,
+    unit: '%',
+    expectFormat: 'percent',
+    diagnoseWrong: [
+      {
+        value: 20,
+        tolerance: 0.5,
+        message: '`20%` دي دقة الـ **1-bit predictor** على نفس النمط (1 صح من 5)! الـ 2-bit predictor بيبقى في حالات Taken (`10`/`11`) طول الوقت فيجيب `3/5 = 60%`.',
+      },
+      {
+        value: 80,
+        tolerance: 0.5,
+        message: 'النمط فيه `2 NT` كل دورة والـ 2-bit predictor بيستقر على توقع `T` دايماً فيغلط في المرتين الـ `NT` ← الدقة `3 / 5 = 60%`.',
+      },
+    ],
+    steps: [
+      {
+        title: '1. Find the Steady-State Cycle of the 2-Bit Counter',
+        detail: 'بعد التسخين يبدأ النمط من حالة `10 (Weakly T)`: عند `T→11 (✓)`, `NT→10 (✗)`, `T→11 (✓)`, `T→11 (✓)`, `NT→10 (✗)` — ورجعنا بالظبط لـ `10`!',
+      },
+      {
+        title: '2. Compute Steady-State Accuracy',
+        detail: '3 توقعات صحيحة من أصل 5 في كل دورة:',
+        latex: '\\text{Accuracy}_{2\\text{-bit}} = \\frac{3}{5} \\times 100\\% = 60\\% \\quad (\\text{vs. } 20\\%\\text{ for 1-bit!})',
+      },
+    ],
+    final: '60% (3 correct out of 5)',
+    trap: 'لا تحسب الـ Warm-up من حالة `00` ضمن الـ Steady-State؛ في الـ Steady-State العداد بيتأرجح فقط بين `10` و `11` وبيجيب `60%` دايماً.',
+    source: 'P&H 5th Ed Ex 4.16 (§4.8)',
+  },
+
+  /* ==================== CHAPTER 5 GRADED DRILLS (3 DRILLS) ==================== */
+  {
+    id: 'd-ch5-01',
+    level: 'basic',
+    topic: 'ch5-hierarchy-locality',
+    title: 'Average Memory Access Time (AMAT — §5.1)',
+    prompt:
+      'An L1 cache has a Hit Time of 1 ns, a Hit Rate of 96%, and a Miss Penalty of 50 ns to main memory (DRAM). Calculate the Average Memory Access Time (AMAT) in nanoseconds.',
+    given: ['Hit Time = 1 ns', 'Hit Rate = 96% → Miss Rate = 4% = 0.04', 'Miss Penalty = 50 ns'],
+    answer: 3,
+    tolerance: 0.05,
+    unit: 'ns',
+    expectFormat: 'decimal',
+    diagnoseWrong: [
+      {
+        value: 49,
+        tolerance: 0.5,
+        message: 'ضربت الـ Miss Penalty في **Hit Rate** (`0.96 × 50`) بدل **Miss Rate** (`0.04 × 50`)! الصح: `1 + 0.04 × 50 = 3.0 ns`.',
+      },
+      {
+        value: 2,
+        tolerance: 0.05,
+        message: '`2 ns` ده الـ `Miss Rate × Miss Penalty` فقط! لا تنسَ جمع `Hit Time = 1 ns` ← الإجمالي `3.0 ns`.',
+      },
+    ],
+    steps: [
+      {
+        title: '1. Convert Hit Rate to Miss Rate',
+        detail: '`Miss Rate = 1 − 0.96 = 0.04`.',
+      },
+      {
+        title: '2. Apply the AMAT Formula',
+        detail: 'نعوض مباشرة في معادلة AMAT:',
+        latex: '\\text{AMAT} = 1 + (0.04 \\times 50) = 1 + 2 = 3.0\\text{ ns}',
+      },
+    ],
+    final: '3.0 ns (16.7× faster than 50 ns DRAM alone!)',
+    trap: 'أشهر غلطة هي التعويض بـ Hit Rate بدل Miss Rate أو نسيان إضافة Hit Time.',
+    source: 'P&H 5th Ed §5.1',
+  },
+  {
+    id: 'd-ch5-02',
+    level: 'medium',
+    topic: 'ch5-memory-tech',
+    title: 'Magnetic Disk Average Rotational Latency (7200 RPM — §5.2)',
+    prompt:
+      'A desktop magnetic hard disk spins at 7,200 RPM. What is its average rotational latency in milliseconds (ms)? (Round to 2 decimal places.)',
+    given: ['Spin speed = 7,200 RPM (120 revolutions/second)', 'Average rotational delay = 0.5 revolution'],
+    answer: 4.17,
+    tolerance: 0.05,
+    unit: 'ms',
+    expectFormat: 'decimal',
+    diagnoseWrong: [
+      {
+        value: 8.33,
+        tolerance: 0.1,
+        message: '`8.33 ms` ده زمن **دورة كاملة (1 revolution)**! متوسط الـ Rotational Latency دايماً **نصف دورة** = `8.33 / 2 = 4.17 ms`.',
+      },
+    ],
+    steps: [
+      {
+        title: '1. Apply the Half-Revolution Rotational Latency Formula',
+        detail: 'نحسب زمن نصف دورة بالمللي ثانية:',
+        latex: 'T_{\\text{rot,avg}} = \\frac{0.5}{7200 / 60} \\times 1000 = \\frac{30{,}000}{7200} = 4.167\\text{ ms} \\approx 4.17\\text{ ms}',
+      },
+    ],
+    final: '4.17 ms',
+    shortcut: 'احفظ الاختصار الذهبي: `30,000 / RPM` يعطيك متوسط الدوران مباشرةً بالمللي ثانية (`30,000 / 7200 = 4.17 ms`).',
+    trap: 'لا تحسب زمن الدورة الكاملة (`60,000 / RPM`) — المطلوب دايماً **متوسط** الدوران وهو نصف دورة (`30,000 / RPM`).',
+    source: 'P&H 5th Ed §5.2 p. 381',
+  },
+  {
+    id: 'd-ch5-03',
+    level: 'medium',
+    topic: 'ch5-matrix-locality',
+    title: 'Cache Blocking L1 Working Set Size (B = 32 · §5.14)',
+    prompt:
+      'In P&H §5.14 Blocked DGEMM (`double` = 8 bytes per element), we choose `BLOCKSIZE = 32` so three `B × B` submatrices (`A_block`, `B_block`, `C_block`) stay resident inside the 32 KiB L1 data cache simultaneously. What is the TOTAL memory footprint of these three submatrices in KiB (1 KiB = 1024 bytes)?',
+    given: ['BLOCKSIZE B = 32', 'Element size = 8 bytes (double)', '3 submatrices: A_block, B_block, C_block'],
+    answer: 24,
+    tolerance: 0.1,
+    unit: 'KiB',
+    expectFormat: 'decimal',
+    diagnoseWrong: [
+      {
+        value: 8,
+        tolerance: 0.1,
+        message: '`8 KiB` ده حجم **مصفوفة فرعية واحدة** (`32 × 32 × 8 B`)! في ضرب المصفوفات نحتاج الـ **3 مربعات** (`A, B, C`) معًا = `3 × 8 = 24 KiB`.',
+      },
+      {
+        value: 12,
+        tolerance: 0.1,
+        message: '`12 KiB` لو كانت العناصر `4 bytes` (`float`/`int`)! في DGEMM العناصر `double` (`8 bytes`) ← `3 × 1024 × 8 / 1024 = 24 KiB`.',
+      },
+    ],
+    steps: [
+      {
+        title: '1. Size of One B × B Submatrix of Doubles',
+        detail: 'كل مربع `32 × 32` يحتوي `1,024` عنصر × `8 bytes` = `8,192 bytes = 8 KiB`.',
+      },
+      {
+        title: '2. Multiply by 3 Active Submatrices (A, B, C)',
+        detail: 'الثلاث مربعات معًا تستقر مرتاحة داخل الـ `32 KiB` L1 Cache:',
+        latex: '\\text{Working Set} = 3 \\times 32^2 \\times 8\\text{ B} = 24{,}576\\text{ B} = 24\\text{ KiB} \\le 32\\text{ KiB}\\;\\checkmark',
+      },
+    ],
+    final: '24 KiB (fits inside 32 KiB L1 data cache)',
+    trap: 'لا تنسَ الضرب في 3 (مصفوفات A و B و C معًا) والتأكد من حجم العنصر (`8 B` لـ `double`).',
+    source: 'P&H 5th Ed §5.14 p. 477',
+  },
 ]

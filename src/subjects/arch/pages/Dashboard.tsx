@@ -139,7 +139,7 @@ export default function Dashboard() {
               <Badge tone="blue">
                 <Cpu size={13} aria-hidden /> CS331 · Computer Architecture &amp; Organization · Dr. Ahmed Shawky Moussa
               </Badge>
-              <Badge tone="emerald">Patterson &amp; Hennessy 5th Ed · Ch 1, Ch 2 &amp; Ch 4</Badge>
+              <Badge tone="emerald">Patterson &amp; Hennessy 5th Ed · Ch 1, Ch 2, Ch 4 &amp; Ch 5</Badge>
             </div>
 
             <div className="stack-sm" style={{ gap: 8 }}>
@@ -219,7 +219,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* 2. Midterm 2 Confirmed Blueprint Banner Card */}
+      {/* 2. Final Exam Confirmed Blueprint Banner Card */}
       <section
         className="card card-pad stack"
         style={{
@@ -231,24 +231,24 @@ export default function Dashboard() {
           <div className="stack-sm" style={{ gap: 6, flex: '1 1 380px' }}>
             <div className="row wrap" style={{ gap: 8 }}>
               <Badge tone="violet">
-                <Flame size={13} aria-hidden /> Midterm 2 Confirmed · Saturday 2:30 PM
+                <Flame size={13} aria-hidden /> Final Exam Syllabus Blueprint · CS331
               </Badge>
               <Badge tone="blue">
-                Ch 1 + Ch 2 + Ch 4 up to §4.7 (§4.1, §4.3 Black, §4.5, §4.7)
+                Ch 1 + Ch 2 + Ch 4 (§4.1–§4.9) + Ch 5 (§5.1, §5.2 &amp; §5.14)
               </Badge>
             </div>
-            <h2>Midterm 2 Confirmed Blueprint — Datapath &amp; Pipelining</h2>
+            <h2>Final Exam Blueprint — Full Ch 4 (§4.1–§4.9) &amp; Ch 5 Memory Hierarchy</h2>
           </div>
 
           <div className="row wrap" style={{ gap: 8 }}>
             <Link to={archPath('/lesson/c4-07-exam-playbook')} className="btn btn-primary btn-sm">
-              <BookOpen size={15} aria-hidden /> Open Exam Playbook
+              <BookOpen size={15} aria-hidden /> Ch 4 Final Playbook
             </Link>
-            <Link to={archPath('/simulator?mode=midterm2')} className="btn btn-sm">
-              <Timer size={15} aria-hidden /> Midterm 2 Mock
+            <Link to={archPath('/chapter/5')} className="btn btn-sm">
+              <Cpu size={15} aria-hidden /> Ch 5 Memory &amp; Cache
             </Link>
-            <Link to={archPath('/simulator?mode=ch4')} className="btn btn-sm">
-              <Target size={15} aria-hidden /> Ch 4 Focus Drill
+            <Link to={archPath('/simulator?mode=final')} className="btn btn-sm">
+              <Timer size={15} aria-hidden /> Final Exam Mock
             </Link>
           </div>
         </div>
@@ -264,17 +264,17 @@ export default function Dashboard() {
           >
             <div className="stack-sm" style={{ gap: 6 }}>
               <div className="row wrap" style={{ gap: 6 }}>
-                <Badge tone="violet">6 Core Lessons + Exam Playbook</Badge>
+                <Badge tone="violet">11 Complete Lessons (§4.1–§4.9)</Badge>
                 {ch4PastMarks > 0 && (
                   <Badge tone="amber">{ch4PastMarks} Past-Final Marks</Badge>
                 )}
               </div>
               <strong style={{ fontSize: 15.5, color: 'var(--ink)' }}>
-                Chapter 4: Datapath &amp; Pipelining
+                Chapter 4: Full Processor, Control &amp; Hazards
               </strong>
               <p className="muted" style={{ fontSize: 13.5, lineHeight: 1.5 }}>
-                §4.1, §4.3 (Black Data Lines), §4.5 Pipelining &amp; Hazards, §4.7 Forwarding &amp;
-                Stalls (up to §4.7).
+                §4.4 Control Word (`290`), Jump &amp; Multicycle, §4.6 Pipelined Control &amp; Loop
+                Unrolling, §4.7 Forwarding, §4.8 2-Bit Branch Prediction &amp; §4.9 Exceptions.
               </p>
             </div>
             <span
@@ -286,36 +286,36 @@ export default function Dashboard() {
           </Link>
 
           <Link
-            to={archPath('/labs?tab=pipeline')}
+            to={archPath('/chapter/5')}
             className="card card-pad-sm card-interactive stack-sm"
             style={{
-              borderInlineStart: '4px solid var(--accent)',
+              borderInlineStart: '4px solid var(--amber)',
               justifyContent: 'space-between',
             }}
           >
             <div className="stack-sm" style={{ gap: 6 }}>
               <div className="row wrap" style={{ gap: 6 }}>
-                <Badge tone="blue">
-                  <Cpu size={12} aria-hidden /> 3 Interactive Labs
-                </Badge>
+                <Badge tone="amber">NEW · §5.1, §5.2 &amp; §5.14</Badge>
+                <Badge tone="emerald">Dr. Moussa Lecture</Badge>
               </div>
               <strong style={{ fontSize: 15.5, color: 'var(--ink)' }}>
-                Interactive Datapath &amp; Pipeline Lab
+                Chapter 5: Memory Hierarchy &amp; Cache Locality
               </strong>
               <p className="muted" style={{ fontSize: 13.5, lineHeight: 1.5 }}>
-                Black Datapath Tracer, Single-Cycle vs. Pipelined &amp; Forwarding/Stall Lab
+                Temporal/Spatial Locality, 1M-Radii Loop Fusion, SRAM/DRAM/DDR4/Flash/Disk,
+                Egg-Carton Stride, Loop Interchange (`i-k-j`) &amp; Cache Blocking (`B=32`).
               </p>
             </div>
             <span
               className="row"
-              style={{ gap: 6, fontSize: 13.5, fontWeight: 600, color: 'var(--accent)' }}
+              style={{ gap: 6, fontSize: 13.5, fontWeight: 600, color: 'var(--amber)' }}
             >
-              <Cpu size={14} aria-hidden /> Launch Pipeline Lab <ArrowRight size={14} aria-hidden />
+              <BookOpen size={14} aria-hidden /> Open Chapter 5 <ArrowRight size={14} aria-hidden />
             </span>
           </Link>
 
           <Link
-            to={archPath('/simulator?mode=midterm2')}
+            to={archPath('/labs?tab=memory')}
             className="card card-pad-sm card-interactive stack-sm"
             style={{
               borderInlineStart: '4px solid var(--emerald)',
@@ -325,21 +325,22 @@ export default function Dashboard() {
             <div className="stack-sm" style={{ gap: 6 }}>
               <div className="row wrap" style={{ gap: 6 }}>
                 <Badge tone="emerald">
-                  <Timer size={12} aria-hidden /> Timed 25-Min Crunch
+                  <Cpu size={12} aria-hidden /> Interactive Labs
                 </Badge>
               </div>
               <strong style={{ fontSize: 15.5, color: 'var(--ink)' }}>
-                Midterm 2 Mock Exam (Ch 1, 2 &amp; 4)
+                Control Word, Branch Predictor &amp; Cache Lab
               </strong>
               <p className="muted" style={{ fontSize: 13.5, lineHeight: 1.5 }}>
-                Timed 25-min Crunch Exam + Ch 4 Focus Drill
+                Decode Midterm 2 `290` live, step through 1-bit vs 2-bit FSM predictors, and run
+                the Egg-Carton &amp; Matrix Blocking Cache Simulator!
               </p>
             </div>
             <span
               className="row"
               style={{ gap: 6, fontSize: 13.5, fontWeight: 600, color: 'var(--emerald)' }}
             >
-              <Timer size={14} aria-hidden /> Start Mock Exam <ArrowRight size={14} aria-hidden />
+              <Cpu size={14} aria-hidden /> Launch Cache Lab <ArrowRight size={14} aria-hidden />
             </span>
           </Link>
         </div>
@@ -355,7 +356,7 @@ export default function Dashboard() {
           }}
         >
           <BiDiText
-            text="تنبيه نطاق Midterm 2: الفصل الرابع معانا لحد §4.7 بس — يعني §4.1 و §4.3 بالخطوط السوداء بس و §4.5 و §4.7. الخطوط الزرقاء للـ Control في §4.3، وأقسام §4.2 و §4.4 و §4.6 و §4.8 و §4.9+، وكمان §2.8 و §2.9 **محذوفة بالكامل**."
+            text="نطاق منهج الفاينل المحدّث: شابتر 1 كامل · شابتر 2 (بدون §§2.8 و 2.9) · شابتر 3 ملغي · شابتر 4 كامل حتى **§4.9** (شامل Control Unit و Jump و Multicycle و Pipelined Control و Branch Prediction و Exceptions) · شابتر 5: **§5.1 و §5.2 و §5.14** (وفقًا لآخر محاضرة لد. أحمد موسى — وما تبقى من §5.3+ يُضاف فور شرحه)."
             block
           />
         </div>
@@ -446,25 +447,33 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* 4. Dynamic Chapter Cards Grid */}
+      {/* 4. Dynamic Chapter Cards Grid (2x2 for 4 Syllabus Chapters) */}
       <section className="stack">
         <SectionHeading
           eyebrow="Complete Syllabus Track"
-          title="Course Chapters (Chapter 1, Chapter 2 & Chapter 4)"
-          subtitle="Structured in the exact sequence of Patterson & Hennessy 5th Ed with interactive mind maps and exam-calibrated quizzes."
+          title="Course Chapters (Chapter 1, Chapter 2, Chapter 4 & Chapter 5)"
+          subtitle="Structured in the exact sequence of Patterson & Hennessy 5th Ed with interactive mind maps, diagrams, labs, and exam-calibrated quizzes."
         />
 
-        <div className="grid-3">
+        <div className="grid-2">
           {CHAPTERS.map((chapter) => {
             const prog = getChapterProgress(chapter.number, state)
             const tone =
-              chapter.number === 1 ? 'blue' : chapter.number === 2 ? 'emerald' : 'violet'
+              chapter.number === 1
+                ? 'blue'
+                : chapter.number === 2
+                  ? 'emerald'
+                  : chapter.number === 4
+                    ? 'violet'
+                    : 'amber'
             const borderColor =
               chapter.number === 1
                 ? 'var(--accent)'
                 : chapter.number === 2
                   ? 'var(--emerald)'
-                  : 'var(--violet)'
+                  : chapter.number === 4
+                    ? 'var(--violet)'
+                    : 'var(--amber)'
 
             return (
               <article
@@ -482,7 +491,9 @@ export default function Dashboard() {
                       {chapter.number === 2 ? (
                         <Badge tone="amber">Excludes §§2.8 &amp; 2.9</Badge>
                       ) : chapter.number === 4 ? (
-                        <Badge tone="violet">§4.1, §4.3 Black, §4.5, §4.7 (Excl. §4.8+)</Badge>
+                        <Badge tone="violet">Complete (§4.1–§4.9)</Badge>
+                      ) : chapter.number === 5 ? (
+                        <Badge tone="amber">§5.1, §5.2 &amp; §5.14</Badge>
                       ) : (
                         <Badge tone="blue">Complete (§1.1–§1.11)</Badge>
                       )}
@@ -592,7 +603,13 @@ export default function Dashboard() {
                             borderColor: 'var(--violet)',
                             color: 'var(--btn-primary-ink)',
                           }
-                        : undefined
+                        : chapter.number === 5
+                          ? {
+                              background: 'var(--amber)',
+                              borderColor: 'var(--amber)',
+                              color: '#0b1120',
+                            }
+                          : undefined
                     }
                   >
                     <BookOpen size={15} aria-hidden /> Open Chapter {chapter.number}{' '}
@@ -648,7 +665,13 @@ export default function Dashboard() {
                     </strong>
                     <Badge
                       tone={
-                        topic.chapter === 1 ? 'blue' : topic.chapter === 2 ? 'emerald' : 'violet'
+                        topic.chapter === 1
+                          ? 'blue'
+                          : topic.chapter === 2
+                            ? 'emerald'
+                            : topic.chapter === 4
+                              ? 'violet'
+                              : 'amber'
                       }
                     >
                       Chapter {topic.chapter}
@@ -725,7 +748,8 @@ export default function Dashboard() {
                         </strong>
                       )}
                       {item.hasMidterm2026 && <Badge tone="rose">Nov 2026</Badge>}
-                      {item.chapter === 4 && <Badge tone="violet">Ch 4 · Mid 2</Badge>}
+                      {item.chapter === 4 && <Badge tone="violet">Ch 4 · Final</Badge>}
+                      {item.chapter === 5 && <Badge tone="amber">Ch 5 · Final</Badge>}
                     </span>
 
                     <span
@@ -733,7 +757,12 @@ export default function Dashboard() {
                         fontFamily: 'var(--font-mono)',
                         fontSize: 13,
                         fontWeight: 700,
-                        color: item.chapter === 4 ? 'var(--violet)' : 'var(--accent)',
+                        color:
+                          item.chapter === 4
+                            ? 'var(--violet)'
+                            : item.chapter === 5
+                              ? 'var(--amber)'
+                              : 'var(--accent)',
                         flexShrink: 0,
                       }}
                     >
@@ -750,7 +779,9 @@ export default function Dashboard() {
                           ? 'linear-gradient(90deg, var(--rose), var(--violet))'
                           : item.chapter === 4
                             ? 'linear-gradient(90deg, var(--violet), var(--accent))'
-                            : 'linear-gradient(90deg, var(--accent), #38bdf8)',
+                            : item.chapter === 5
+                              ? 'linear-gradient(90deg, var(--amber), var(--emerald))'
+                              : 'linear-gradient(90deg, var(--accent), #38bdf8)',
                       }}
                     />
                   </div>

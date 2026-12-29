@@ -70,6 +70,7 @@ const CHAPTER_SHORT_LABELS: Record<number, string> = {
   1: 'Perf & CPU',
   2: 'MIPS ISA',
   4: 'Pipeline',
+  5: 'Memory',
 }
 
 function stripBackticks(value: string): string {
@@ -184,6 +185,7 @@ function getBreadcrumb(pathname: string, search: string): BreadcrumbInfo {
     const params = new URLSearchParams(search)
     const tab = params.get('tab')
     if (tab === 'pipeline') return { current: 'Datapath & Pipeline Lab' }
+    if (tab === 'memory') return { current: 'Memory & Cache Locality Lab' }
     if (tab === 'perf') return { current: 'Performance & Amdahl Lab' }
     return { current: 'Interactive Labs' }
   }
@@ -313,17 +315,16 @@ function DataSourcesModal({ onClose }: { onClose: () => void }) {
             <div className="callout tip" style={{ padding: '12px 16px' }}>
               <div className="callout-title" style={{ marginBottom: 4, fontSize: 15 }}>
                 <AlertTriangle size={16} aria-hidden />
-                <span>Confirmed Midterm 2 Scope</span>
+                <span>Confirmed Final Exam Scope</span>
               </div>
               <p style={{ fontSize: 14.5 }}>
-                <strong>Confirmed Midterm 2 Scope:</strong> Ch 1 complete (§1.1–§1.11 &amp; §1.13);
+                <strong>Confirmed Final Exam Scope:</strong> Ch 1 complete (§1.1–§1.11 &amp; §1.13);
                 Ch 2 excl. <strong>§§2.8 (Procedures &amp; Stack)</strong> &amp;{' '}
-                <strong>2.9 (Characters &amp; Strings)</strong>; Ch 4 up to §4.7:{' '}
-                <strong>
-                  §4.1, §4.3 [black data lines ONLY — blue control bits/lines excluded], §4.5, §4.7
-                </strong>{' '}
-                (excluding §4.2, §4.4 Control Unit, §4.6 Pipelined Control, §4.8 Branch Prediction /
-                Control Hazards, and §4.9+).
+                <strong>2.9 (Characters &amp; Strings)</strong>; Ch 3 excluded; Ch 4 complete up to{' '}
+                <strong>§4.9</strong> (§4.1–§4.9 incl. Single-Cycle Control, Jump, Multicycle,
+                Pipelined Control, Forwarding, Branch Prediction &amp; Exceptions); and Ch 5{' '}
+                <strong>§5.1, §5.2 &amp; §5.14</strong> (Memory Hierarchy, Technologies, Loop
+                Interchange &amp; Cache Blocking — §5.3 Direct-Mapped Cache pending next lecture).
               </p>
             </div>
           </section>

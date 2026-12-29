@@ -73,10 +73,10 @@
   color: var(--sidebar-muted);
 }
 
-/* Compact Chapter Switcher Grid (FCAI OS Atlas Style) */
+/* Compact Chapter Switcher Grid (FCAI OS Atlas Style — 2x2 for 4 Syllabus Chapters) */
 .sb-chapter-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   padding: 10px 10px;
   border-bottom: 1px solid var(--sidebar-border);

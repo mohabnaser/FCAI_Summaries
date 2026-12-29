@@ -3,7 +3,7 @@ import type { Lesson } from '../../../types'
 export const lessonC404: Lesson = {
   id: 'c4-04-pipeline-hazards',
   chapter: 4,
-  order: 4,
+  order: 5,
   title: 'Pipeline Hazards: Structural, Data & Control (§4.5)',
   titleEn: 'Pipeline Hazards: Structural, Data & Control (§4.5)',
   summary:

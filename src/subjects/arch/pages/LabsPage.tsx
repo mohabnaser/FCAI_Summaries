@@ -5,21 +5,27 @@ import {
   Binary,
   Clock,
   Cpu,
+  Database,
   Gauge,
+  GitBranch,
   Layers,
+  Sliders,
   Sparkles,
 } from 'lucide-react'
 import { DRILLS } from '../data/drills'
 import {
+  BranchPredictorSim,
+  ControlWordLab,
   InteractiveDatapath,
   PipelineTimingLab,
   SingleVsPipelinedCompare,
 } from '../components/Ch4Visuals'
+import { CacheLocalityLab } from '../components/Ch5Visuals'
 import MipsLab from './MipsLab'
 import PerformanceLab from './PerformanceLab'
 
-type LabTab = 'mips' | 'pipeline' | 'perf'
-type PipelineSubTab = 'datapath' | 'timing' | 'compare'
+type LabTab = 'mips' | 'pipeline' | 'memory' | 'perf'
+type PipelineSubTab = 'datapath' | 'control' | 'timing' | 'compare' | 'predictor'
 
 interface LabsLocationState {
   tab?: LabTab
@@ -28,12 +34,20 @@ interface LabsLocationState {
 }
 
 function parseTabParam(raw: string | null): LabTab | null {
-  if (raw === 'mips' || raw === 'pipeline' || raw === 'perf') return raw
+  if (raw === 'mips' || raw === 'pipeline' || raw === 'memory' || raw === 'perf') return raw
   return null
 }
 
 function parsePipelineToolParam(raw: string | null): PipelineSubTab | null {
-  if (raw === 'datapath' || raw === 'timing' || raw === 'compare') return raw
+  if (
+    raw === 'datapath' ||
+    raw === 'control' ||
+    raw === 'timing' ||
+    raw === 'compare' ||
+    raw === 'predictor'
+  ) {
+    return raw
+  }
   return null
 }
 
@@ -61,7 +75,18 @@ function DatapathPipelineWorkbench({ initialTool }: { initialTool?: PipelineSubT
           onClick={() => setSubTab('datapath')}
         >
           <Cpu size={16} aria-hidden />
-          Black Datapath Tracer (§4.1 &amp; §4.3)
+          Datapath Tracer (§4.1 &amp; §4.3)
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === 'control'}
+          className={`tab-btn${subTab === 'control' ? ' active' : ''}`}
+          onClick={() => setSubTab('control')}
+        >
+          <Sliders size={16} aria-hidden />
+          Control Word Decoder (§4.4)
         </button>
 
         <button
@@ -72,7 +97,7 @@ function DatapathPipelineWorkbench({ initialTool }: { initialTool?: PipelineSubT
           onClick={() => setSubTab('timing')}
         >
           <Layers size={16} aria-hidden />
-          Pipeline, Forwarding &amp; Stalls (§4.7)
+          Forwarding &amp; Stalls (§4.7)
         </button>
 
         <button
@@ -83,14 +108,27 @@ function DatapathPipelineWorkbench({ initialTool }: { initialTool?: PipelineSubT
           onClick={() => setSubTab('compare')}
         >
           <Clock size={16} aria-hidden />
-          Single-Cycle vs. Pipelined (§4.5)
+          Single vs. Pipelined (§4.5)
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === 'predictor'}
+          className={`tab-btn${subTab === 'predictor' ? ' active' : ''}`}
+          onClick={() => setSubTab('predictor')}
+        >
+          <GitBranch size={16} aria-hidden />
+          1-Bit vs 2-Bit Predictor (§4.8)
         </button>
       </div>
 
       <div role="tabpanel">
         {subTab === 'datapath' && <InteractiveDatapath />}
+        {subTab === 'control' && <ControlWordLab />}
         {subTab === 'timing' && <PipelineTimingLab />}
         {subTab === 'compare' && <SingleVsPipelinedCompare />}
+        {subTab === 'predictor' && <BranchPredictorSim />}
       </div>
     </div>
   )
@@ -141,7 +179,8 @@ export default function LabsPage() {
   useEffect(() => {
     const titleMap: Record<LabTab, string> = {
       mips: 'MIPS Simulator & Codec · CS331 Labs',
-      pipeline: 'Datapath & Pipeline Lab · CS331 Labs',
+      pipeline: 'Datapath, Control & Pipeline Lab · CS331 Labs',
+      memory: 'Memory & Cache Locality Lab · CS331 Labs',
       perf: 'Performance & Amdahl Lab · CS331 Labs',
     }
     document.title = titleMap[activeTab]
@@ -163,15 +202,15 @@ export default function LabsPage() {
               CS331 Interactive Labs
             </span>
             <h1 style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.2rem)' }}>
-              MIPS Simulator, Ch 4 Datapath/Pipeline &amp; Performance Workbench
+              MIPS Simulator, Ch 4 Datapath/Control/Pipeline &amp; Ch 5 Cache Locality Workbench
             </h1>
             <p>
               Step through MIPS R2000 programs, test multicore{' '}
-              <strong>ll / sc</strong> contention, encode &amp; decode
-              32-bit R/I/J Machine Code, trace the{' '}
-              <strong>Chapter 4 Black Datapath, 5-Stage Pipeline</strong>,
-              forwarding, and load-use stalls (up to §4.7 — §4.8 excluded), and master CPU
-              performance equations, Amdahl&apos;s Law, and graded drills.
+              <strong>ll / sc</strong> contention, encode &amp; decode 32-bit R/I/J Machine Code,
+              trace the <strong>Chapter 4 Datapath, 9-Bit Control Word (`290`), 5-Stage Pipeline,
+              Forwarding &amp; 2-Bit Branch Prediction (§4.1–§4.9)</strong>, run the{' '}
+              <strong>Chapter 5 Egg-Carton Cache &amp; Matrix Blocking Simulator (§5.1–§5.14)</strong>,
+              and drill performance equations &amp; graded calculations.
             </p>
           </div>
 
@@ -184,12 +223,12 @@ export default function LabsPage() {
             }}
           >
             <div className="hero-stat-pill">
-              <span className="val">3</span>
-              <span className="lbl">Interactive Ch 4 Labs</span>
+              <span className="val">5</span>
+              <span className="lbl">Ch 4 Visualizers</span>
             </div>
             <div className="hero-stat-pill">
-              <span className="val">6+</span>
-              <span className="lbl">Live MIPS Programs</span>
+              <span className="val">3</span>
+              <span className="lbl">Ch 5 Cache Labs</span>
             </div>
             <div className="hero-stat-pill">
               <span className="val">32-bit</span>
@@ -203,9 +242,9 @@ export default function LabsPage() {
         </div>
       </section>
 
-      {/* Three Interactive Lab Workbench Switcher Cards */}
+      {/* Four Interactive Lab Workbench Switcher Cards (2x2 Grid) */}
       <div
-        className="grid-3"
+        className="grid-2"
         role="tablist"
         aria-label="Select interactive lab workbench"
         style={{ gap: 14 }}
@@ -293,16 +332,64 @@ export default function LabsPage() {
             <div className="stack-sm" style={{ gap: 4, minWidth: 0 }}>
               <div className="row wrap" style={{ gap: 7 }}>
                 <strong style={{ fontSize: 16.5, color: 'var(--ink)' }}>
-                  Datapath &amp; Pipeline Lab (Ch 4)
+                  Datapath, Control &amp; Pipeline Lab (Ch 4)
                 </strong>
                 <span className={`badge ${activeTab === 'pipeline' ? 'violet' : ''}`}>
                   <Activity size={12} aria-hidden />
-                  3 Interactive Visualizers
+                  5 Interactive Visualizers
                 </span>
               </div>
               <p className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>
-                Black datapath tracer (§4.1/§4.3), 5-stage pipeline forwarding &amp; stalls (§4.7),
-                and single-cycle vs. pipelined speedup (§4.5). (§4.8 excluded.)
+                Datapath tracer (§4.3), 9-bit Control Word decoder (§4.4), forwarding &amp; stalls
+                (§4.7), speedup (§4.5), and 1-bit vs 2-bit Branch Predictor (§4.8).
+              </p>
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'memory'}
+          onClick={() => handleSelectTab('memory')}
+          className="card card-pad-sm card-interactive"
+          style={{
+            textAlign: 'start',
+            cursor: 'pointer',
+            borderWidth: 2,
+            borderColor: activeTab === 'memory' ? 'var(--amber)' : 'var(--border)',
+            background: activeTab === 'memory' ? 'var(--amber-soft)' : 'var(--surface)',
+            boxShadow: activeTab === 'memory' ? 'var(--shadow)' : 'var(--shadow-sm)',
+          }}
+        >
+          <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
+            <div
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+                display: 'grid',
+                placeItems: 'center',
+                flexShrink: 0,
+                background: activeTab === 'memory' ? 'var(--amber)' : 'var(--surface-2)',
+                color: activeTab === 'memory' ? '#0b1120' : 'var(--amber)',
+                border: activeTab === 'memory' ? 'none' : '1px solid var(--border)',
+              }}
+            >
+              <Database size={21} aria-hidden />
+            </div>
+            <div className="stack-sm" style={{ gap: 4, minWidth: 0 }}>
+              <div className="row wrap" style={{ gap: 7 }}>
+                <strong style={{ fontSize: 16.5, color: 'var(--ink)' }}>
+                  Memory &amp; Cache Locality Lab (Ch 5)
+                </strong>
+                <span className={`badge ${activeTab === 'memory' ? 'amber' : ''}`}>
+                  Ch 5 · §5.1, §5.2 &amp; §5.14
+                </span>
+              </div>
+              <p className="muted" style={{ fontSize: 14, lineHeight: 1.55 }}>
+                Egg-Carton Row-Major vs. Column-Major cache simulator, Loop Interchange &amp; Cache
+                Blocking (`B=32`) L1 working-set tuner, and AMAT Effective Access Time calculator.
               </p>
             </div>
           </div>
@@ -361,6 +448,7 @@ export default function LabsPage() {
       <div role="tabpanel">
         {activeTab === 'mips' && <MipsLab initialCode={injectedCode} />}
         {activeTab === 'pipeline' && <DatapathPipelineWorkbench initialTool={initialTool} />}
+        {activeTab === 'memory' && <CacheLocalityLab />}
         {activeTab === 'perf' && <PerformanceLab />}
       </div>
     </div>

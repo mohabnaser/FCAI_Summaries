@@ -297,12 +297,12 @@ export const exam2014: PastExam = {
   totalMarks: 60,
   instructor: 'Dr. Ahmed Shawky Moussa',
   file: '2014.pdf',
-  highlight: 'Classic Locality C program (Q1 — 15m) + Ch 4 Single-Cycle vs Pipelined Execution unlocked (Q4 — 15/20m in scope!)',
+  highlight: 'Classic Ch 5 Locality C program (Q1 — 15m) + Full Ch 4 Single-Cycle / Multi-Cycle / Pipelined Comparison (Q4 — 20/20m in Final scope!)',
   notes: [
     'Printed paper total is 60 marks while Q1–Q5 sum to 65 marks (15 + 15 + 10 + 20 + 5 = 65; likely bonus or grading cap on the original sheet).',
-    'Question Q1 (15 marks) focuses on Temporal & Spatial Locality (introduced in Ch 1 §1.2 and deepened in Ch 5 §5.1) via a high-level C program.',
-    'Question Q4 (20 marks) is Partial Midterm 2 Scope: 15 of 20 marks (Parts a: Single-Cycle §4.3, c: Basic Pipelined §4.5, and d: Best-Performance Pipelined via §§4.5/4.7) are IN scope; Part (b) non-pipelined Multi-Cycle [5 marks] and §4.8 dynamic/early-branch specifics are excluded.',
-    'Out-of-scope questions: Q2 (15m, officially excluded §§2.8 & 2.9), Q3 (10m, depends on Q2), and Q5 (5m, Chapter 5 Direct-Mapped Cache).',
+    'Question Q1 (15 marks) directly tests Ch 5 §5.1 & §5.14 Temporal & Spatial Locality via a high-level C program.',
+    'Question Q4 (20 marks) is 100% IN Final Exam scope: Single-Cycle (§4.3), Multi-Cycle (Dr. Moussa’s lecture / c4-02b), Basic Pipelined (§4.5), and Best-Performance Pipelined with Forwarding + Branch Prediction (§§4.7–4.8).',
+    'Out-of-scope questions: Q2 (15m, excluded §§2.8 & 2.9), Q3 (10m, depends on Q2), and Q5 (5m, pending Ch 5 §5.3 Direct-Mapped Cache sizing).',
   ],
   questions: [
     {
@@ -312,7 +312,7 @@ export const exam2014: PastExam = {
       label: 'Q1',
       marks: 15,
       scope: 'in',
-      topic: 'ch1-foundations',
+      topic: 'ch5-hierarchy-locality',
       prompt:
         '(a) Write a program in a high-level language to demonstrate the effect of exploiting the concept of locality on performance. [10 marks]\n(b) Which programming language did you use? What type(s) of locality does it exploit and how? [5 marks]',
       questionType: 'rubric',
@@ -412,9 +412,8 @@ int main(void) {
       examTag: 'Final 2014',
       label: 'Q4',
       marks: 20,
-      scope: 'partial',
-      scopeReason: '15 of 20 marks IN Midterm 2 Scope: Parts (a) Single-Cycle (§4.3), (c) Basic Pipelined (§4.5), and (d) Best-Performance Pipelined via Forwarding, Predict-Not-Taken & Scheduling (§§4.5, 4.7) are IN scope. EXCLUDED: Part (b) non-pipelined 3rd-Ed Multi-Cycle [5 marks] and any §4.8 dynamic/early-branch specifics.',
-      topic: 'ch4-pipelining',
+      scope: 'in',
+      topic: 'ch4-control-hazards',
       prompt:
         'Show how the instructions of Question 3 would run on:\n(a) Single-cycle R2000 processor. [5 marks]\n(b) Multi-cycle processor (no pipelining). [5 marks — excluded from Midterm 2]\n(c) Pipelined multi-cycle processor (basic, no hazard optimizations). [5 marks]\n(d) Pipelined processor with best performance (forwarding, branch prediction, and scheduling). [5 marks]\n\n(Note: Because Q2/Q3 rely on excluded §§2.8–2.9, this model answer illustrates all four parts on a clean, in-scope 5-instruction Ch 2 sequence containing RAW data dependencies and two untaken branches.)',
       code: `# Clean 5-instruction Ch 2 sequence (both branches Not Taken):
@@ -514,8 +513,8 @@ I5: sw  $t1, 0($s0)       # store $t1 into memory`,
       label: 'Q5',
       marks: 5,
       scope: 'out',
-      scopeReason: 'Chapter 5 §5.3 (Direct-Mapped Cache Tag/Index/Offset Actual Size) — out of current Ch 1/2/4 scope',
-      topic: 'ch1-foundations',
+      scopeReason: 'Pending next lecture: Chapter 5 §5.3 Direct-Mapped Cache sizing (Dr. Moussa’s Ch 5 lecture covered §§5.1, 5.2 & 5.14 so far)',
+      topic: 'ch5-hierarchy-locality',
       prompt:
         'A 64-bit address system uses a direct-mapped cache capable of storing 1 MB of data. If the block size is 4 words, what is the real size of the cache? [5 marks]',
       questionType: 'rubric',

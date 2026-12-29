@@ -350,4 +350,96 @@ export const FORMULAS: FormulaItem[] = [
       'لو `lw` بتكتب في `$2` والتعليمة اللي بعدها مباشرة بتقرأ `$2`، وحدة الكشف بتوقف `PC` و `IF/ID` دورة واحدة وتصفّر إشارات `ID/EX`.',
     trap: 'الكشف بيشتغل في مرحلة **ID** وبيقارن بـ `ID/EX.RegisterRt` مش Rd لأن `lw` هي I-Format.',
   },
+  {
+    id: 'f-ctrl-word',
+    category: 'pipelining',
+    chapter: 4,
+    title: '9-Bit Main Control Word (P&H Fig. 4.18 · Midterm 2 Q2)',
+    titleEn: '9-Bit Main Control Word (P&H Fig. 4.18)',
+    latex: 'W_9 = [\\text{RegDst},\\; \\text{ALUSrc},\\; \\text{MemtoReg},\\; \\text{RegWrite},\\; \\text{MemRead},\\; \\text{MemWrite},\\; \\text{Branch},\\; \\text{ALUOp}_1,\\; \\text{ALUOp}_0]',
+    variables: [
+      { sym: '290_{10}', desc: 'R-type = 100100010₂ (RegDst=1, RegWrite=1, ALUOp=10) — سؤال Midterm 2 Q2.' },
+      { sym: '240_{10}', desc: 'lw = 011110000₂ (ALUSrc=1, MemtoReg=1, RegWrite=1, MemRead=1, ALUOp=00).' },
+      { sym: '136_{10} / 5_{10}', desc: 'sw = X1X001000₂ (with X=0 → 136₁₀); beq = X0X000101₂ (with X=0 → 5₁₀).' },
+    ],
+    whenToUse:
+      'لفك أي رقم عشري أو ثنائي يمثل إشارات التحكم الـ 9 لمعالج MIPS Single-Cycle (P&H §4.4 p. 266 Fig. 4.18 وسؤال Midterm 2 Q2).',
+    example:
+      'الرقم `290 = 256 + 32 + 2 = 100100010₂` ← يعني `RegDst=1`, `RegWrite=1`, `ALUOp=10` ← إذن التعليمة هي **R-type**.',
+    trap: 'احفظ ترتيب الـ 9 إشارات بالظبط من الشمال لليمين كما في Fig. 4.18 (البت رقم 8 هي `RegDst` وقيمتها `256` والبت 0 هي `ALUOp0` وقيمتها `1`).',
+  },
+  {
+    id: 'f-branch-cpi',
+    category: 'pipelining',
+    chapter: 4,
+    title: 'Branch Misprediction CPI Penalty (§4.8)',
+    titleEn: 'Branch Misprediction CPI Penalty (§4.8)',
+    latex: 'CPI_{\\text{eff}} = 1 + f_{\\text{branch}} \\times (1 - \\text{Accuracy}) \\times \\text{Penalty}_{\\text{flush}}',
+    variables: [
+      { sym: 'f_{\\text{branch}}', desc: 'Branch Frequency — نسبة تعليمات التفرع في البرنامج (عادةً ~15%–20%).' },
+      { sym: '1 - \\text{Accuracy}', desc: 'Misprediction Rate — نسبة الأخطاء في التوقع (10% لتوقع بدقة 90%).' },
+      { sym: '\\text{Penalty}_{\\text{flush}}', desc: 'Flush Penalty — 1 cycle عند حسم التفرع مبكرًا في ID، أو 3 cycles عند حسمه في MEM.' },
+    ],
+    whenToUse:
+      'لحساب أثر توقع التفرع (Static أو 1-Bit أو 2-Bit Predictor) على متوسط الـ CPI الفعلي للـ Pipeline في §4.8.',
+    example:
+      'لو 20% من التعليمات branches ودقة 2-bit predictor هي 90% مع حسم في ID (`Penalty = 1`): `CPI = 1 + 0.20 × 0.10 × 1 = 1.02`.',
+    trap: 'في حلقة من 10 لفات، الـ 1-bit predictor بيغلط مرتين (دقة 80%)، أما الـ 2-bit predictor فبيغلط مرة واحدة فقط عند الخروج (دقة 90%).',
+  },
+
+  /* ==================== MEMORY HIERARCHY & CACHE (CH 5: §§5.1, 5.2 & 5.14) ==================== */
+  {
+    id: 'f-amat',
+    category: 'memory',
+    chapter: 5,
+    title: 'Average Memory Access Time (AMAT — §5.1)',
+    titleEn: 'Average Memory Access Time (AMAT)',
+    latex: '\\text{AMAT} = T_{\\text{hit}} + (\\text{Miss Rate} \\times \\text{Miss Penalty}), \\qquad \\text{Miss Rate} = 1 - \\text{Hit Rate}',
+    variables: [
+      { sym: 'T_{\\text{hit}}', desc: 'Hit Time — زمن الوصول لمستوى الكاش وفحص ما إذا كانت البيانات موجودة فيه.' },
+      { sym: '\\text{Miss Rate}', desc: 'Fraction of accesses not found in the upper level (1 − Hit Rate).' },
+      { sym: '\\text{Miss Penalty}', desc: 'الزمن الإضافي لجلب الـ Block من المستوى الأبطأ وتسليمه للمعالج.' },
+    ],
+    whenToUse:
+      'لحساب متوسط زمن وصول الذاكرة الفعّال لهرمية ذاكرة من مستويين أو أكثر في §5.1 ومقارنة أثر تحسين Locality وتقليل Miss Rate.',
+    example:
+      'لو Hit Time = `1 ns` و Hit Rate = `96%` (يعني Miss Rate = `0.04`) و Miss Penalty = `50 ns` ← يبقى `AMAT = 1 + 0.04 × 50 = 3.0 ns`.',
+    trap: 'اضرب الـ `Miss Penalty` في **Miss Rate** مش في Hit Rate! لو Hit Rate = 96% فـ Miss Rate = 0.04 مش 0.96.',
+  },
+  {
+    id: 'f-disk-ddr',
+    category: 'memory',
+    chapter: 5,
+    title: 'Magnetic Disk Access Time & DDR4 Bandwidth (§5.2)',
+    titleEn: 'Magnetic Disk Access Time & DDR4 Bandwidth (§5.2)',
+    latex: 'T_{\\text{disk}} = T_{\\text{seek}} + \\frac{30{,}000}{\\text{RPM}}\\;\\text{ms} + T_{\\text{transfer}} + T_{\\text{ctrl}}, \\qquad \\text{BW}_{\\text{DDR}} = 2 \\times f_{\\text{clock}} \\times \\text{Width}_{\\text{bytes}}',
+    variables: [
+      { sym: '30{,}000 / \\text{RPM}', desc: 'Average Rotational Latency — زمن نصف دورة بالمللي ثانية (`0.5 / (RPM/60) × 1000`).' },
+      { sym: '2 \\times f_{\\text{clock}}', desc: 'Double Data Rate — نقل البيانات على الحافتين الصاعدة والهابطة للساعة (DDR4-3200 يعمل عند 1600 MHz!).' },
+      { sym: '\\text{Width}_{\\text{bytes}}', desc: 'عرض قناة الـ DIMM = 8 bytes (64-bit) ← `3200 MT/s × 8 B = 25,600 MB/s = PC25600`.' },
+    ],
+    whenToUse:
+      'لحساب زمن قراءة قطاع من Magnetic Disk (5400 / 7200 / 15000 RPM) وحساب عرض نطاق الذاكرة لـ DDR3/DDR4 في §5.2.',
+    example:
+      'قرص 7200 RPM: متوسط الدوران = `30,000 / 7200 = 4.17 ms`. وذاكرة DDR4-3200 (`f = 1600 MHz`): العرض = `3200 × 8 = 25,600 MB/s` (`PC25600`).',
+    trap: 'متوسط Rotational Latency هو **نصف دورة (`0.5`)** مش دورة كاملة! و DDR4-3200 تردده الحقيقي `1600 MHz` مش `3200 MHz`.',
+  },
+  {
+    id: 'f-cache-blocking',
+    category: 'memory',
+    chapter: 5,
+    title: 'Cache Blocking (Tiling) Working-Set Rule (§5.14)',
+    titleEn: 'Cache Blocking (Tiling) Working-Set Rule (§5.14)',
+    latex: '3 \\times B^2 \\times \\text{sizeof}(\\text{elem}) \\le \\text{L1 Data Cache Size}',
+    variables: [
+      { sym: 'B', desc: 'BLOCKSIZE — طول ضلع المربع الفرعي (Submatrix B × B) في ضرب المصفوفات Blocked DGEMM.' },
+      { sym: '3', desc: 'عدد المصفوفات الفرعية النشطة معًا داخل L1 Cache (`A_block`, `B_block`, `C_block`).' },
+      { sym: '\\text{sizeof}(\\text{elem})', desc: 'حجم العنصر بالبايت (`8 bytes` لـ `double` في DGEMM، أو `4 bytes` لـ `int`/`float`).' },
+    ],
+    whenToUse:
+      'لاختيار حجم الـ Tile المثالي `BLOCKSIZE` في ضرب المصفوفات (§5.14 pp. 475–478) بحيث تستوعب L1 Cache الثلاث مربعات بالكامل.',
+    example:
+      'في §5.14 (`double` = 8B، L1 = 32 KiB): اختيار `B = 32` يعطي `3 × 32² × 8 = 24,576 B = 24 KiB ≤ 32 KiB` ← أداء يقفز من `0.8` لـ `12.0 GFLOPS`!',
+    trap: 'الـ 32 KiB هي `32 × 1024 = 32,768 bytes`. لو اخترت `B = 40` هيبقى `3 × 1600 × 8 = 38.4 KiB > 32 KiB` ويحصل Cache Thrashing!',
+  },
 ]

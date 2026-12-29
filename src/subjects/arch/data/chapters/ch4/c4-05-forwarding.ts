@@ -3,7 +3,7 @@ import type { Lesson } from '../../../types'
 export const lessonC405: Lesson = {
   id: 'c4-05-forwarding',
   chapter: 4,
-  order: 5,
+  order: 7,
   title: 'Data Hazards & Forwarding Unit (§4.7)',
   titleEn: 'Data Hazards & Forwarding Unit (§4.7)',
   summary:

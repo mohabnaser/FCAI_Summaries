@@ -190,6 +190,36 @@ const ANCHOR_LABEL_EN: Record<string, string> = {
   'c406-ex-ph': 'Example 3: 4e Ex 4.12 & 5e Ex 4.9',
   'c406-mistakes': 'Common Mistakes',
 
+  'c402b-map': 'Lesson Map',
+  'c402b-alu-ctrl': 'Two-Level ALU Control',
+  'c402b-main-ctrl': '9-Signal Main Control (Fig. 4.18)',
+  'c402b-decoder-lab': 'Interactive Control Word Decoder',
+  'c402b-jump': 'Adding Jump (Fig. 4.24)',
+  'c402b-multicycle': 'Why Not Single-Cycle? & Multicycle',
+  'c402b-examples': 'Worked Exam Problems',
+
+  'c404b-map': 'Lesson Map',
+  'c404b-regs': 'The 4 Pipeline Registers',
+  'c404b-wreg-bug': 'The Famous Write-Reg Bug',
+  'c404b-ctrl': 'Staged Control (EX / M / WB)',
+  'c404b-sw': 'Smart SW: Scheduling & Unrolling',
+  'c404b-examples': 'Dr. Moussa Worked Exercises',
+
+  'c408-map': 'Lesson Map',
+  'c408-early-id': 'Early Branch in ID (3 → 1)',
+  'c408-branch-raw': 'Branch Data Hazards in ID',
+  'c408-dynamic': '1-Bit vs 2-Bit Predictors',
+  'c408-sim': 'Interactive Branch Predictor Lab',
+  'c408-delayed-adv': 'Delayed Branch, BTB & Advanced',
+  'c408-examples': 'Worked Examples (Ex 4.16)',
+
+  'c409-map': 'Lesson Map',
+  'c409-terminology': 'Exceptions vs. Interrupts',
+  'c409-mips-hw': 'EPC, Cause & Vectored Interrupts',
+  'c409-pipe-flush': 'Flushing in a Pipeline (Fig. 4.66)',
+  'c409-multi-precise': 'Simultaneous & Precise Exceptions',
+  'c409-example': 'Worked Overflow Trace (Fig. 4.67)',
+
   'c407-goals': 'Playbook Goals',
   'c407-map': '7-Pattern Map',
   'c407-p1': '1. Datapath Critique',
@@ -201,6 +231,29 @@ const ANCHOR_LABEL_EN: Record<string, string> = {
   'c407-p7': '7. Forwarding & Stall Logic',
   'c407-review': 'Last 10-Min Review',
   'c407-traps': 'Common Mistakes',
+
+  // Chapter 5
+  'c501-map': 'Lesson Map',
+  'c501-illusion': 'The Large & Fast Illusion',
+  'c501-locality': 'Temporal vs. Spatial Locality',
+  'c501-terms': 'Hierarchy Terms & AMAT',
+  'c501-radii-ex': 'Dr. Moussa: 1M-Radii Exercise',
+  'c501-exam-code': 'Past Finals: Locality C Programs',
+
+  'c502-map': 'Lesson Map',
+  'c502-overview': '4 Technologies: 1997 vs 2012',
+  'c502-sram-dram': 'SRAM vs. DRAM & DDR4 Tricks',
+  'c502-flash': 'Flash Memory & Wear Leveling',
+  'c502-disk': 'Magnetic Disk & Access Time',
+  'c502-examples': 'Worked Calculations',
+
+  'c503-map': 'Lesson Map',
+  'c503-layout': 'Row-Major vs. Column-Major',
+  'c503-eggs': 'Unit Stride & Egg-Carton Cache',
+  'c503-interchange': 'Loop Interchange (i-j-k vs i-k-j)',
+  'c503-blocking': 'Cache Blocking / Tiling (§5.14)',
+  'c503-lab': 'Interactive Cache Locality Lab',
+  'c503-examples': 'Worked Examples (P&H Ex 5.1)',
 }
 
 function stripBackticks(value: string): string {
@@ -314,7 +367,7 @@ export default function LessonPage() {
         <EmptyState
           icon={<BookOpen size={26} />}
           title="Lesson Not Found"
-          description="Check the URL or pick a lesson from Chapter 1, Chapter 2, or Chapter 4."
+          description="Check the URL or pick a lesson from Chapter 1, Chapter 2, Chapter 4, or Chapter 5."
           action={
             <div className="row wrap" style={{ justifyContent: 'center', gap: 10 }}>
               <Link to={archPath('/')} className="btn btn-primary">
@@ -328,6 +381,9 @@ export default function LessonPage() {
               </Link>
               <Link to={archPath('/chapter/4')} className="btn">
                 Chapter 4
+              </Link>
+              <Link to={archPath('/chapter/5')} className="btn">
+                Chapter 5
               </Link>
             </div>
           }

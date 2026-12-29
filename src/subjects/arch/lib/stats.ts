@@ -311,8 +311,15 @@ const TOPIC_LESSON_MAP: Record<TopicId, string> = {
   'ch2-pointers-systems': 'c2-08-arrays-pointers-systems',
   'ch4-intro': 'c4-01-intro-clocking',
   'ch4-datapath': 'c4-02-single-cycle-datapath',
+  'ch4-control': 'c4-02b-single-cycle-control',
   'ch4-pipelining': 'c4-03-pipelining-basics',
+  'ch4-pipelined-control': 'c4-04b-pipelined-datapath-control',
   'ch4-data-hazards': 'c4-05-forwarding',
+  'ch4-control-hazards': 'c4-08-control-hazards',
+  'ch4-exceptions': 'c4-09-exceptions',
+  'ch5-hierarchy-locality': 'c5-01-memory-hierarchy-locality',
+  'ch5-memory-tech': 'c5-02-memory-technologies',
+  'ch5-matrix-locality': 'c5-03-locality-matrix-multiply',
 }
 
 export function lessonForTopic(topic: TopicId): string | undefined {

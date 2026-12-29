@@ -13,8 +13,7 @@ export const exam2009: PastExam = {
   file: '2009.pdf',
   highlight: 'Amdahl Blue Gene (66.56%) + Ch 4 Pipeline Hazards & HW/SW Speedup (Q4, 15m) + reverse C & 5-instruction encoding (Q5)',
   notes: [
-    'In-scope questions (45 marks): Q1 (Amdahl’s Law, 10m), Q4 (Ch 4 Pipeline Stalls & HW/SW Speedup, 15m), Q5 (reverse MIPS → C & Encoding, 15m), and Q6 (CPU Execution Time, 5m).',
-    'Partial Midterm 2 scope (20 marks): Q2 (Single-Cycle weaknesses in §§4.1/4.3/4.5 in scope; 3rd-Ed Multi-Cycle FSM excluded, 10m) and Q3 (Black-datapath PC MUX merging in §§4.1/4.3 in scope; §4.4 blue control bits excluded, 10m).',
+    'All 65 marks are 100% IN Final Exam scope: Q1 (Amdahl’s Law, 10m), Q2 (Single-Cycle vs Multi-Cycle, 10m), Q3 (§4.4 Fig. 4.24 Next-PC MUX merging, 10m), Q4 (Ch 4 Pipeline Stalls & HW/SW Speedup, 15m), Q5 (reverse MIPS → C & Encoding, 15m), and Q6 (CPU Execution Time, 5m).',
     'Original paper errata: Q5 writes "Consider the code segment above in Question 5" while referring to the code in Q4; also offset=10 in lw $3, 10($4) is not word-aligned (a typo on the original exam sheet).',
   ],
   questions: [
@@ -89,9 +88,8 @@ export const exam2009: PastExam = {
       examTag: 'Final 2009',
       label: 'Q2',
       marks: 10,
-      scope: 'partial',
-      scopeReason: 'Partial Midterm 2 Scope: Single-cycle weaknesses (§4.1/§4.3/§4.5) are IN scope; 3rd-Ed Multi-Cycle FSM is excluded.',
-      topic: 'ch4-pipelining',
+      scope: 'in',
+      topic: 'ch4-control',
       prompt:
         'Give three reasons for why computer industry preferred multi-cycle processor implementation over single-cycle designs. [10 marks]',
       questionType: 'rubric',
@@ -147,9 +145,8 @@ export const exam2009: PastExam = {
       examTag: 'Final 2009',
       label: 'Q3',
       marks: 10,
-      scope: 'partial',
-      scopeReason: 'Partial Midterm 2 Scope: Black-datapath PC MUX structure & merging two 2-to-1 MUXes into a single 3-to-1 MUX (§§4.1, 4.3) are IN scope; §4.4 blue control lines are excluded.',
-      topic: 'ch4-datapath',
+      scope: 'in',
+      topic: 'ch4-control',
       prompt:
         'Check Figure 5.24 on page 314. There are two adjacent MUXs on the upper right corner. Are they both needed or can we get rid of one or both of them? Justify your answer. [10 marks]',
       questionType: 'rubric',
@@ -422,11 +419,10 @@ export const exam2011: PastExam = {
   totalMarks: 70,
   instructor: 'Dr. Ahmed Shawky Moussa',
   file: '2011.jpg (identical to 2012.pdf)',
-  highlight: '60/70 marks in scope: z[i]=z[i+1] loop chain — C→MIPS→Machine Code (Q1–Q3) + Single-Cycle (Q4) + Pipelined Execution & Hazards (Q6–Q7)',
+  highlight: '70/70 marks in Final scope: z[i]=z[i+1] loop chain — C→MIPS→Machine Code (Q1–Q3) + Single-Cycle (Q4), Multi-Cycle (Q5) & Pipelined Hazards (Q6–Q7)',
   notes: [
     'File 2012.pdf is identical to 2011.jpg (same exam paper: Fall 2011 — 10 January 2012).',
-    '60 of 70 marks are IN Midterm 2 scope: Q1–Q3 (30m: C → MIPS → Decimal → Binary) + Q4 (10m: Single-Cycle Timeline), Q6 (10m: Unoptimized 5-Stage Pipeline), and Q7 (10m: Pipeline Hazards & HW/SW Solutions).',
-    'ONLY Q5 (10 marks: non-pipelined 3rd-Ed Multi-Cycle FSM) is out of Midterm 2 scope.',
+    'All 70 of 70 marks are 100% IN Final Exam scope: Q1–Q3 (30m: C → MIPS → Decimal → Binary) + Q4 (10m: Single-Cycle), Q5 (10m: 5-Step Multi-Cycle covered in Dr. Moussa’s lecture & Lesson c4-02b), Q6 (10m: Unoptimized 5-Stage Pipeline), and Q7 (10m: Pipeline Hazards & HW/SW Solutions).',
   ],
   questions: [
     {
@@ -716,17 +712,45 @@ Exit:`,
       examTag: 'Final 2011',
       label: 'Q5',
       marks: 10,
-      scope: 'out',
-      scopeReason: 'Out of Midterm 2 Scope: Non-pipelined 3rd-Ed Multi-Cycle execution (lw=5, R/sw=4, beq/j=3).',
-      topic: 'ch4-datapath',
-      prompt: 'Repeat Question 4 for a Multi-Cycle implementation. [10 marks]',
+      scope: 'in',
+      topic: 'ch4-control',
+      groupId: '2011-chain',
+      dependsOnId: '2011-q1',
+      parentContext:
+        'Q1 MIPS loop (z[i] = z[i+1]):\n0: add $s0,$0,$0 | 1: Loop: slt $t0,$s0,$s1 | 2: beq $t0,$0,Exit | 3: sll $t1,$s0,2 | 4: add $t1,$t1,$s2 | 5: lw $t2,4($t1) | 6: sw $t2,0($t1) | 7: addi $s0,$s0,1 | 8: j Loop | 9: Exit:',
+      prompt: 'Repeat Question 4 for a Multi-Cycle implementation (lw = 5, R-type/sw/addi = 4, beq/j = 3 cycles). [10 marks]',
       questionType: 'rubric',
+      rubric: [
+        {
+          id: '2011-q5-r1',
+          label: 'State exact cycle count per instruction class in Dr. Moussa’s 5-step Multicycle model: lw = 5, R-type / sw / addi = 4, beq / j = 3 cycles',
+          marks: 3,
+        },
+        {
+          id: '2011-q5-r2',
+          label: 'Count cycles per loop iteration: slt(4) + beq(3) + sll(4) + add(4) + lw(5) + sw(4) + addi(4) + j(3) = 31 shorter cycles/iter',
+          marks: 4,
+        },
+        {
+          id: '2011-q5-r3',
+          label: 'Include prologue add (4 cycles) and final exit slt+beq (4+3 = 7 cycles) → Total = 31n + 11 shorter cycles (42 cycles for n=1)',
+          marks: 3,
+        },
+      ],
       modelAnswer:
-        'Out of Midterm 2 scope (non-pipelined 3rd-Ed Multi-Cycle FSM). Enrichment: with lw=5, R-type/sw/addi=4, beq/j=3 cycles, Q1 takes 4 (init) + n(4+3+4+4+5+4+4+3) + (4+3 exit) = 31n + 11 shorter cycles.',
+        'In a non-pipelined 5-step Multi-Cycle processor (covered in Dr. Moussa’s lecture & Lesson c4-02b), each instruction takes only the steps it needs with a shorter clock cycle (~1/5 of single-cycle):\n• `lw` = **5 cycles** (IF, ID, EX, MEM, WB)\n• `R-type`, `sw`, `addi` = **4 cycles**\n• `beq`, `j` = **3 cycles**\n\nBreakdown for Q1 (`z[i] = z[i+1]`):\n1. Prologue (`add $s0,$0,$0`): **4 cycles**.\n2. Each of `n` loop iterations (`slt(4) + beq(3) + sll(4) + add(4) + lw(5) + sw(4) + addi(4) + j(3)`): **31 cycles/iter**.\n3. Final loop exit (`slt(4) + beq(3)`): **7 cycles**.\n• **Total = `31n + 11` shorter clock cycles** (e.g., for `n = 1`: `42` shorter cycles vs. `11` long single-cycle periods; average CPI = `31/8 = 3.875`).',
       answerAr:
-        'السؤال ده Out of Midterm 2 Scope لأن الـ Multi-Cycle غير Pipelined من الطبعة التالتة مش مقرر في 5th Ed. للمعرفة فقط الإجمالي بيطلع `31n + 11` cycles أقصر.',
-      steps: [{ title: 'Syllabus Scope Classification', detail: 'الـ Non-Pipelined Multi-Cycle Implementation من الطبعة التالتة خارج نطاق Midterm 2 والمقرر هو Single-Cycle §4.3 و 5-Stage Pipelined §§4.5 و 4.7.' }],
-      sourceNote: 'Fall 2011 Final — Q5 [10 marks] · Out of Midterm 2 scope (3rd-Ed Multi-Cycle).',
+        'في تصميم **Multi-Cycle** (المشروح في محاضرة د. أحمد موسى ودرس `c4-02b`): كل تعليمة بتاخد عدد دورات قصيرة على قد خطواتها فقط: `lw = 5`، و `R-type / sw / addi = 4`، و `beq / j = 3`.\n• التهيئة (`add`): **4 cycles**.\n• كل لفة (8 تعليمات): `4 + 3 + 4 + 4 + 5 + 4 + 4 + 3 = 31 cycles`.\n• الخروج النهائي (`slt + beq`): `4 + 3 = 7 cycles`.\n• الإجمالي = **`31n + 11` shorter cycles** (ولـ `n = 1` تساوي `42` دورة قصيرة بمتوسط `CPI = 3.875`).',
+      steps: [
+        {
+          title: 'Multi-Cycle Count Per Instruction in Q1',
+          detail: 'مجموع دورات كل تعليمة في اللفة الواحدة يساوي 31 دورة قصيرة، ومع التهيئة والخروج يصبح المجموع `31n + 11`:',
+          latex: '\\text{Cycles}_{\\text{multi}} = 4 + n(4+3+4+4+5+4+4+3) + (4+3) = 31n + 11',
+        },
+      ],
+      pitfalls:
+        'متنساش إن `beq` و `j` بياخدوا `3 cycles` فقط في Multi-Cycle، وإن `sw` بتاخد `4 cycles` (مفيش WB)، وإن `lw` هي الوحيدة اللي بتاخد `5 cycles`.',
+      sourceNote: 'Fall 2011 Final (CS322) — Q5 [10 marks] · Dr. Moussa Multicycle Lecture & Lesson c4-02b.',
     },
     {
       id: '2011-q6',

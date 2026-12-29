@@ -3,7 +3,7 @@ import type { Lesson } from '../../../types'
 export const lessonC403: Lesson = {
   id: 'c4-03-pipelining-basics',
   chapter: 4,
-  order: 3,
+  order: 4,
   title: 'Pipelining Basics, 5 MIPS Stages & Timing (§4.5)',
   titleEn: 'Pipelining Basics, 5 MIPS Stages & Timing (§4.5)',
   summary:

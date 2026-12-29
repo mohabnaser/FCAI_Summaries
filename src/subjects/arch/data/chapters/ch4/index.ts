@@ -1,67 +1,59 @@
 import type { Chapter } from '../../../types'
 import { lessonC401 } from './c4-01-intro-clocking'
 import { lessonC402 } from './c4-02-single-cycle-datapath'
+import { lessonC402b } from './c4-02b-single-cycle-control'
 import { lessonC403 } from './c4-03-pipelining-basics'
 import { lessonC404 } from './c4-04-pipeline-hazards'
+import { lessonC404b } from './c4-04b-pipelined-datapath-control'
 import { lessonC405 } from './c4-05-forwarding'
 import { lessonC406 } from './c4-06-stalls-hazard-detection'
+import { lessonC408 } from './c4-08-control-hazards'
+import { lessonC409 } from './c4-09-exceptions'
 import { lessonC407 } from './c4-07-exam-playbook'
 
 export const chapter4: Chapter = {
   number: 4,
-  title: 'The Processor: Datapath & Pipelining',
-  titleEn: 'The Processor: Datapath & Pipelining',
-  subtitle: 'Single-Cycle Black Datapath, 5-Stage Pipelining, Forwarding, Load-Use Stalls & Midterm 2 Playbook',
+  title: 'The Processor: Datapath, Control & Pipelining (§4.1–§4.9)',
+  titleEn: 'The Processor: Datapath, Control & Pipelining',
+  subtitle: 'Single-Cycle Datapath & Control, Multicycle, 5-Stage Pipelining, Forwarding, Branch Prediction & Exceptions',
   description:
-    'بنبني معالج MIPS خطوة بخطوة من خطوط البيانات السوداء في Single-Cycle لحد 5-Stage Pipelining وحل Data Hazards بالـ Forwarding و Load-Use Stalls. الفصل متقسم لـ 6 دروس أساسية ومعاهم Exam Playbook يجمع كل أنماط Midterm 2 ومسائل Final 2009 Q2 و Final 2014 Q4.',
+    'التغطية الكاملة للفاينل للفصل الرابع من §4.1 حتى §4.9: بناء Single-Cycle Datapath وخطوط التحكم الزرقاء (`290` في Midterm 2 Q2) و Jump و Multicycle، ثم 5-Stage Pipelining بسجلاته وتحكمه وحلول البرمجة الذكية (Loop Unrolling)، ثم Data Hazards (Forwarding & Load-Use Stalls)، ثم Control Hazards (Early Branch & 2-Bit Predictor)، وأخيرًا Exceptions & Interrupts.',
   scopeNote:
-    'Midterm 2 scope (updated): §4.1, §4.3 (black data lines + 4 data muxes from Fig. 4.11/4.15), §4.5, §4.7. Excluded: §4.2, §4.4 blue control unit, §4.6, §4.8 and beyond.',
+    'Full Final Exam Scope (§4.1–§4.9): Single-Cycle Datapath & Control (§4.1–§4.4 + Multicycle), Pipelining & Staged Control (§4.5–§4.6 + SW Scheduling/Unrolling), Data Hazards (§4.7), Control Hazards & Branch Prediction (§4.8), Exceptions (§4.9).',
   mindMap: {
     id: 'ch4-root',
-    label: 'Chapter 4: The Processor',
-    sublabel: '§4.1 · §4.3 (Black Lines) · §4.5 · §4.7',
+    label: 'Chapter 4: The Processor (§4.1–§4.9)',
+    sublabel: 'Single-Cycle · Control · Pipeline · Hazards · Exceptions',
     tone: 'blue',
     children: [
       {
-        id: 'ch4-mm-01',
-        label: '1. Processor Big Picture (§4.1)',
-        sublabel: 'Ch 1→4 Tie-In · Core Subset · 3 Muxes',
-        tone: 'emerald',
-      },
-      {
-        id: 'ch4-mm-02',
-        label: '2. Single-Cycle Black Datapath (§4.3)',
-        sublabel: 'PC · IM/DM · ALU · 4 Data Muxes · 5e Ex 4.4',
+        id: 'ch4-mm-sc',
+        label: '1. Single-Cycle & Control (§4.1–§4.4)',
+        sublabel: 'Datapath · 9-Bit Control (290) · Jump · Multicycle',
         tone: 'blue',
       },
       {
-        id: 'ch4-mm-03',
-        label: '3. Pipelining Basics (§4.5)',
-        sublabel: '5 Stages · Timing · 4.0× vs 5×',
+        id: 'ch4-mm-pipe',
+        label: '2. Pipelining & Staged Control (§4.5–§4.6)',
+        sublabel: '5 Stages · 4 Regs · WriteReg Fix · Loop Unrolling',
         tone: 'amber',
       },
       {
-        id: 'ch4-mm-04',
-        label: '4. Pipeline Hazards Overview (§4.5)',
-        sublabel: 'Structural · Data · Control · Scheduling',
-        tone: 'violet',
-      },
-      {
-        id: 'ch4-mm-05',
-        label: '5. Forwarding & Double Hazard (§4.7)',
-        sublabel: 'EX (10) · MEM (01) · p. 311 Fix',
+        id: 'ch4-mm-data',
+        label: '3. Data Hazards (§4.7)',
+        sublabel: 'Forwarding (10/01) · p. 311 Fix · Load-Use Stalls',
         tone: 'rose',
       },
       {
-        id: 'ch4-mm-06',
-        label: '6. Stalls & Hazard Unit (§4.7)',
-        sublabel: 'Load-Use Bubble · 5e Ex 4.9 / 4e Ex 4.12',
-        tone: 'amber',
+        id: 'ch4-mm-ctrl-exc',
+        label: '4. Control Hazards & Exceptions (§4.8–§4.9)',
+        sublabel: 'Early ID · 2-Bit FSM (Ex 4.16) · EPC/Cause/0x80000180',
+        tone: 'violet',
       },
       {
-        id: 'ch4-mm-07',
-        label: '7. Chapter 4 Exam Playbook',
-        sublabel: '7 Recipes · Final 2009 Q2 & 2014 Q4',
+        id: 'ch4-mm-play',
+        label: '5. Final Exam Playbook',
+        sublabel: 'All Ch 4 Exam Recipes & Past Finals (2009–2026)',
         tone: 'emerald',
       },
     ],
@@ -69,10 +61,14 @@ export const chapter4: Chapter = {
   lessons: [
     lessonC401,
     lessonC402,
+    lessonC402b,
     lessonC403,
     lessonC404,
+    lessonC404b,
     lessonC405,
     lessonC406,
+    lessonC408,
+    lessonC409,
     lessonC407,
   ],
 }

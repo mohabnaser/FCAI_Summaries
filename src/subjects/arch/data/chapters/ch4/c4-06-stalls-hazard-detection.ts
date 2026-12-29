@@ -3,7 +3,7 @@ import type { Lesson } from '../../../types'
 export const lessonC406: Lesson = {
   id: 'c4-06-stalls-hazard-detection',
   chapter: 4,
-  order: 6,
+  order: 8,
   title: 'Load-Use Stalls, Hazard Detection & Cycle Counting (§4.7)',
   titleEn: 'Load-Use Stalls, Hazard Detection & Cycle Counting (§4.7)',
   summary:

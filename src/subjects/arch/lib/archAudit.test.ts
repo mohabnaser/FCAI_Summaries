@@ -5,8 +5,10 @@ import { gradeMachineCodeFields, gradeNumeric } from './grade'
 import { assemble, encodeInstruction, encodeProgram } from './mips'
 
 describe('ARCH content & pedagogy integrity', () => {
-  it('contains all 21 lessons with unique IDs and zero broken anchors', () => {
-    expect(ALL_LESSONS.length).toBe(21)
+  it('contains all 28 lessons across Chapters 1, 2, 4, and 5 with unique IDs and zero broken anchors', () => {
+    expect(ALL_LESSONS.length).toBe(28)
+    const chaptersPresent = new Set(ALL_LESSONS.map((l) => l.chapter))
+    expect([...chaptersPresent].sort((a, b) => a - b)).toEqual([1, 2, 4, 5])
     const lessonIds = new Set<string>()
     const quizIds = new Set<string>()
 

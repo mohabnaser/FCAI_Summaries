@@ -51,7 +51,7 @@ import { Badge, EmptyState, SectionHeading, type BadgeTone } from '../components
 import { WorkedSolution } from '../components/WorkedSolution'
 
 type HubTab = 'papers' | 'textbook' | 'bank'
-type ChapterFilter = 'all' | 1 | 2 | 4
+type ChapterFilter = 'all' | 1 | 2 | 4 | 5
 
 const TYPE_META: Record<QuestionType, { label: string; tone: BadgeTone }> = {
   mcq: { label: 'MCQ', tone: 'blue' },
@@ -145,7 +145,17 @@ function TextbookExerciseCard({
               <Badge>
                 <span dir="ltr">{exercise.section}</span>
               </Badge>
-              <Badge tone={exercise.chapter === 1 ? 'amber' : exercise.chapter === 2 ? 'violet' : 'emerald'}>
+              <Badge
+                tone={
+                  exercise.chapter === 1
+                    ? 'blue'
+                    : exercise.chapter === 2
+                      ? 'emerald'
+                      : exercise.chapter === 4
+                        ? 'violet'
+                        : 'amber'
+                }
+              >
                 Chapter {exercise.chapter}
               </Badge>
               <Badge tone={diffInfo.tone}>{diffInfo.label}</Badge>
@@ -384,7 +394,7 @@ export default function ExamsHubPage() {
   function launchTextbookSimulator() {
     if (filteredExercises.length === 0) return
     const chapterSuffix =
-      tbChapter === 'all' ? 'Ch 1, 2 & 4' : `Chapter ${tbChapter}`
+      tbChapter === 'all' ? 'Ch 1, 2, 4 & 5' : `Chapter ${tbChapter}`
     navigate(archPath('/simulator'), {
       state: {
         mode: 'custom',
@@ -507,10 +517,11 @@ export default function ExamsHubPage() {
               }}
             >
               <Target size={16} aria-hidden />
-              <strong>Confirmed Midterm 2 Scope:</strong>
+              <strong>Confirmed Final Exam Scope:</strong>
               <span>
-                Ch 1 (complete) · Ch 2 (excl. §2.8 Procedures &amp; §2.9 Characters) · Ch 4 up to
-                §4.7 (§4.1, §4.3 black data lines ONLY, §4.5, §4.7; excl. §4.4, §4.6, §4.8+).
+                Ch 1 (complete) · Ch 2 (excl. §2.8 Procedures &amp; §2.9 Characters) · Ch 4
+                complete (§4.1–§4.9 incl. Control, Branch Prediction &amp; Exceptions) · Ch 5
+                (§5.1, §5.2 &amp; §5.14; §5.3 Direct-Mapped Cache pending).
               </span>
             </div>
           </div>
@@ -708,7 +719,7 @@ export default function ExamsHubPage() {
             <SectionHeading
               eyebrow="Official Past Finals Archive"
               title="Past Final Exams (2009 — 2017)"
-              subtitle={`${inScopePapersTotal} total in-scope questions from Ch 1, Ch 2 & Ch 4 up to §4.7 (Midterm 2 scope), with Ch 4 blue control lines, §4.8+, Ch 5, and §§2.8–2.9 questions clearly isolated.`}
+              subtitle={`${inScopePapersTotal} total in-scope questions across Ch 1, Ch 2, Ch 4 (§4.1–§4.9) & Ch 5 (§5.1–§5.2, §5.14), with only excluded §§2.8–2.9 and pending §5.3 cache sizing isolated.`}
             />
 
             <div className="grid-2">
@@ -751,7 +762,7 @@ export default function ExamsHubPage() {
                         )}
                         {stats.outScope > 0 && (
                           <Badge tone="rose">
-                            {stats.outScope} out-of-scope (Ch 5, Ch 4 control/§4.8+, or §§2.8–2.9)
+                            {stats.outScope} out-of-scope (§5.3 pending or §§2.8–2.9)
                           </Badge>
                         )}
                       </div>
@@ -810,11 +821,11 @@ export default function ExamsHubPage() {
                   Patterson &amp; Hennessy Selected Exercises (5th Ed)
                 </h2>
                 <p className="muted" style={{ fontSize: 15, marginTop: 4 }}>
-                  {TEXTBOOK_EXERCISES.length} hand-picked exercises covering every Midterm 2
-                  concept across Ch 1, Ch 2 &amp; Ch 4 up to §4.7 (Wafer Yield, Power Wall, SPEC,
-                  ll/sc Spin Lock, Single-Cycle Black Datapath, Pipelining Speedup, and Data Hazard
-                  Forwarding &amp; Stalls — with §§2.8–2.9, Ch 4 blue control lines, and §4.8+
-                  excluded).
+                  {TEXTBOOK_EXERCISES.length} hand-picked exercises covering the Final Exam syllabus
+                  across Ch 1, Ch 2, Ch 4 (§4.1–§4.9) &amp; Ch 5 (§5.1, §5.2 &amp; §5.14): Wafer
+                  Yield, Power Wall, SPEC, ll/sc Spin Lock, Control Unit &amp; Faults, Pipelining,
+                  Forwarding, 2-Bit Branch Prediction (Ex 4.16), Locality (Ex 5.1) &amp; Memory
+                  Technologies (Ex 5.2).
                 </p>
               </div>
 
@@ -839,7 +850,7 @@ export default function ExamsHubPage() {
                 aria-label="Filter textbook exercises by chapter"
                 style={{ width: 'fit-content', maxWidth: '100%' }}
               >
-                {(['all', 1, 2, 4] as const).map((ch) => (
+                {(['all', 1, 2, 4, 5] as const).map((ch) => (
                   <button
                     key={String(ch)}
                     type="button"
@@ -1007,9 +1018,9 @@ export default function ExamsHubPage() {
               <div>
                 <h2 style={{ fontSize: 'var(--text-xl)' }}>Full Interactive Question Bank</h2>
                 <p className="muted" style={{ fontSize: 15, marginTop: 4 }}>
-                  Combines all {ALL_LESSONS.length} lesson quizzes, Midterm 2 in-scope past exam
-                  questions, and {TEXTBOOK_EXERCISES.length} P&amp;H textbook exercises in one
-                  searchable bank with instant smart grading.
+                  Combines all {ALL_LESSONS.length} lesson quizzes, Final Exam in-scope past exam
+                  questions, and {TEXTBOOK_EXERCISES.length} P&amp;H textbook exercises across Ch 1,
+                  2, 4 &amp; 5 in one searchable bank with instant smart grading.
                 </p>
               </div>
 
@@ -1033,7 +1044,7 @@ export default function ExamsHubPage() {
                 aria-label="Filter question bank by chapter"
                 style={{ width: 'fit-content', maxWidth: '100%' }}
               >
-                {(['all', 1, 2, 4] as const).map((ch) => (
+                {(['all', 1, 2, 4, 5] as const).map((ch) => (
                   <button
                     key={String(ch)}
                     type="button"

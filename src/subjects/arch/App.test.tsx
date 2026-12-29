@@ -27,6 +27,32 @@ describe('computer architecture routes', () => {
     expect(screen.getAllByText(/Chapter 1/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Chapter 2/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Chapter 4/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Chapter 5/i).length).toBeGreaterThan(0)
+  }, 20000)
+
+  it('opens Chapter 5 and navigates into Cache-Friendly Matrix Multiplication and Ch 4 §4.4 Control', async () => {
+    window.history.pushState({}, '', archPath('/chapter/5'))
+    const { unmount } = render(<App />)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Large and Fast: Exploiting Memory Hierarchy/i }, { timeout: 8000 }),
+    ).toBeInTheDocument()
+
+    const [matrixLink] = screen.getAllByRole('link', { name: /Cache-Friendly Code/i })
+    fireEvent.click(matrixLink)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Cache-Friendly Code/i }, { timeout: 8000 }),
+    ).toBeInTheDocument()
+    expect(window.location.pathname).toBe(archPath('/lesson/c5-03-locality-matrix-multiply'))
+    unmount()
+
+    window.history.pushState({}, '', archPath('/lesson/c4-02b-single-cycle-control'))
+    render(<App />)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Single-Cycle Control Unit/i }, { timeout: 8000 }),
+    ).toBeInTheDocument()
   }, 20000)
 
   it('opens a chapter page and navigates into a lesson', async () => {

@@ -100,6 +100,9 @@ export default function ChapterPage() {
               <Link to={archPath('/chapter/4')} className="btn">
                 Chapter 4: Datapath &amp; Pipelining
               </Link>
+              <Link to={archPath('/chapter/5')} className="btn">
+                Chapter 5: Memory Hierarchy &amp; Cache Locality
+              </Link>
             </div>
           }
         />
@@ -108,7 +111,13 @@ export default function ChapterPage() {
   }
 
   const chapterTone: Exclude<BadgeTone, 'default'> =
-    chapter.number === 1 ? 'blue' : chapter.number === 2 ? 'emerald' : 'violet'
+    chapter.number === 1
+      ? 'blue'
+      : chapter.number === 2
+        ? 'emerald'
+        : chapter.number === 4
+          ? 'violet'
+          : 'amber'
 
   return (
     <div className="stack-lg">
@@ -145,7 +154,11 @@ export default function ChapterPage() {
                 </Badge>
               ) : chapter.number === 4 ? (
                 <Badge tone="violet">
-                  Midterm 2 Scope: §4.1, §4.3 (Black Lines Only), §4.5 &amp; §4.7 (Excl. §4.8+)
+                  Final Scope: Complete (§4.1–§4.9 incl. Control, Branch Prediction &amp; Exceptions)
+                </Badge>
+              ) : chapter.number === 5 ? (
+                <Badge tone="amber">
+                  Final Scope: §5.1 Memory Hierarchy, §5.2 Technologies &amp; §5.14 Matrix Blocking
                 </Badge>
               ) : (
                 <Badge tone="emerald">Scope: Complete (§1.1–§1.11 &amp; §1.13)</Badge>
@@ -179,6 +192,17 @@ export default function ChapterPage() {
                   <Link to={archPath('/labs?tab=pipeline')} className="btn">
                     <Cpu size={16} aria-hidden />
                     Open Datapath &amp; Pipeline Lab
+                  </Link>
+                </>
+              ) : chapter.number === 5 ? (
+                <>
+                  <Link to={archPath('/simulator?mode=ch5')} className="btn">
+                    <Target size={16} aria-hidden />
+                    Chapter 5 Drill
+                  </Link>
+                  <Link to={archPath('/labs?tab=memory')} className="btn">
+                    <Cpu size={16} aria-hidden />
+                    Open Cache Locality Lab
                   </Link>
                 </>
               ) : (
@@ -283,8 +307,10 @@ export default function ChapterPage() {
               {chapter.number === 2
                 ? 'Scope: Excludes §2.8 (Procedures/Stack) & §2.9 (Characters/Strings)'
                 : chapter.number === 4
-                  ? 'Confirmed Midterm 2 Scope — §4.1, §4.3 (Black Lines Only), §4.5 & §4.7 (Excl. §4.8+)'
-                  : `Chapter ${chapter.number} Syllabus Scope`}
+                  ? 'Confirmed Final Scope — Complete Chapter 4 (§4.1–§4.9)'
+                  : chapter.number === 5
+                    ? 'Confirmed Ch 5 Scope — §5.1, §5.2 & §5.14 (Per Dr. Moussa’s Lecture)'
+                    : `Chapter ${chapter.number} Syllabus Scope`}
             </span>
           </div>
           <div style={{ color: 'var(--ink)' }}>

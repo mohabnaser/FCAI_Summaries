@@ -50,6 +50,7 @@ const CATEGORY_META: Record<FormulaItem['category'], { label: string; tone: Badg
   numbers: { label: 'Binary & Signed', tone: 'emerald' },
   addressing: { label: 'Addressing & Branches', tone: 'emerald' },
   pipelining: { label: 'Pipelining & Hazards', tone: 'violet' },
+  memory: { label: 'Memory & Cache (Ch 5)', tone: 'amber' },
 }
 
 const FORMULA_CATEGORIES: { id: FormulaFilter; label: string; tone?: BadgeTone }[] = [
@@ -60,6 +61,7 @@ const FORMULA_CATEGORIES: { id: FormulaFilter; label: string; tone?: BadgeTone }
   { id: 'numbers', ...CATEGORY_META.numbers },
   { id: 'addressing', ...CATEGORY_META.addressing },
   { id: 'pipelining', ...CATEGORY_META.pipelining },
+  { id: 'memory', ...CATEGORY_META.memory },
 ]
 
 const GREEN_CARD_INSTRUCTIONS: GreenCardInstruction[] = [
@@ -730,7 +732,9 @@ export default function ReferenceHubPage() {
                               ? 'blue'
                               : formula.chapter === 2
                                 ? 'emerald'
-                                : 'violet'
+                                : formula.chapter === 4
+                                  ? 'violet'
+                                  : 'amber'
                           }
                         >
                           Chapter {formula.chapter}

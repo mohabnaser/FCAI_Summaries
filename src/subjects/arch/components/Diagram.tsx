@@ -19,10 +19,16 @@ const DEFAULT_TITLES: Record<DiagramVariant, string> = {
   'translation-pipeline': 'Program Translation Pipeline (C to Memory)',
   'datapath-overview': 'Abstract MIPS Datapath & Edge-Triggered Clocking (§4.1)',
   'datapath-single-cycle': 'MIPS Single-Cycle Datapath — Black Data Paths Only (§4.3)',
+  'datapath-control': 'Single-Cycle Control Unit, 2-Level ALU Control & Jump MUX (§4.4)',
   'pipeline-stages': 'Laundry Analogy & 5-Stage MIPS Pipeline Comparison (§4.5)',
+  'pipelined-control': 'Pipelined Datapath, Pipeline Registers, Write-Reg Fix & EX/M/WB Control (§4.6)',
   'forwarding-paths': 'Pipeline Forwarding Unit & 3-to-1 ALU Muxes (§4.7)',
   'load-use-stall': 'Load-Use Data Hazard: Backward Fail vs. 1-Cycle Bubble (§4.7)',
   'branch-2bit-fsm': 'Early Branch Resolution (ID) & 2-Bit Saturating Counter FSM (§4.8)',
+  'exception-pipeline': 'Pipelined Exception Handling: IF/ID/EX Flush, Cause, EPC & 0x80000180 (§4.9)',
+  'memory-hierarchy': 'Memory Hierarchy Pyramid & Two-Level Block Transfer (§5.1)',
+  'memory-tech-pyramid': 'Memory Technologies: Latency/Cost Gap & DRAM Bank Architecture (§5.2)',
+  'matrix-stride-layout': 'Row-Major vs. Column-Major Layout, Loop Interchange & Cache Blocking (§5.14)',
 }
 
 function ArrowDefs({ uid }: { uid: string }) {
@@ -1942,12 +1948,13 @@ function Branch2BitFsmDiagram({ uid }: { uid: string }) {
         </g>
       ))}
 
-      {/* Down arrow */}
-      <line x1={217} y1={198} x2={217} y2={236} stroke="var(--diag-emerald)" strokeWidth={2.4} markerEnd={`url(#${uid}-emerald)`} />
-      <rect x={54} y={205} width={326} height={24} rx={12} fill="var(--diag-emerald-fill)" stroke="var(--diag-emerald)" strokeWidth={1.2} />
-      <text x={217} y={221} textAnchor="middle" fill="var(--diag-emerald)" fontSize={12} fontFamily={MONO} fontWeight={700}>
+      {/* Down arrow split cleanly around pill */}
+      <line x1={217} y1={198} x2={217} y2={204} stroke="var(--diag-emerald)" strokeWidth={2.2} />
+      <rect x={36} y={204} width={362} height={24} rx={12} fill="var(--diag-emerald-fill)" stroke="var(--diag-emerald)" strokeWidth={1.3} />
+      <text x={217} y={220} textAnchor="middle" fill="var(--diag-emerald)" fontSize={11} fontFamily={MONO} fontWeight={700}>
         Add XOR/OR Equality Comparator + Adder in ID
       </text>
+      <line x1={217} y1={228} x2={217} y2={239} stroke="var(--diag-emerald)" strokeWidth={2.2} markerEnd={`url(#${uid}-emerald)`} />
 
       {/* After: ID Resolution = 1 Flush Only */}
       <rect x={32} y={242} width={370} height={146} rx={10} fill="var(--surface-2)" stroke="var(--diag-emerald)" strokeWidth={1.5} />
@@ -1982,12 +1989,12 @@ function Branch2BitFsmDiagram({ uid }: { uid: string }) {
       <text x={460} y={243} fill="var(--diag-rose)" fontSize={12} fontFamily={MONO} fontWeight={700}>▼ Predict NT</text>
 
       {/* Self-loop 11 (T) */}
-      <path d="M 520 116 C 496 80, 566 78, 558 114" fill="none" stroke="var(--diag-emerald)" strokeWidth={2.2} markerEnd={`url(#${uid}-emerald)`} />
-      <text x={534} y={92} textAnchor="middle" fill="var(--diag-emerald)" fontSize={12} fontFamily={MONO} fontWeight={700}>T</text>
+      <path d="M 520 116 C 496 84, 566 82, 558 114" fill="none" stroke="var(--diag-emerald)" strokeWidth={2.2} markerEnd={`url(#${uid}-emerald)`} />
+      <text x={534} y={81} textAnchor="middle" fill="var(--diag-emerald)" fontSize={12} fontFamily={MONO} fontWeight={700}>T</text>
 
       {/* Self-loop 00 (NT) */}
-      <path d="M 520 336 C 496 372, 566 374, 558 338" fill="none" stroke="var(--diag-rose)" strokeWidth={2.2} markerEnd={`url(#${uid}-rose)`} />
-      <text x={534} y={376} textAnchor="middle" fill="var(--diag-rose)" fontSize={12} fontFamily={MONO} fontWeight={700}>NT</text>
+      <path d="M 520 336 C 496 368, 566 370, 558 338" fill="none" stroke="var(--diag-rose)" strokeWidth={2.2} markerEnd={`url(#${uid}-rose)`} />
+      <text x={534} y={381} textAnchor="middle" fill="var(--diag-rose)" fontSize={12} fontFamily={MONO} fontWeight={700}>NT</text>
 
       {/* 11 <-> 10 */}
       <path d="M 610 132 Q 664 108 712 132" fill="none" stroke="var(--diag-rose)" strokeWidth={2.2} markerEnd={`url(#${uid}-rose)`} />
@@ -2015,6 +2022,456 @@ function Branch2BitFsmDiagram({ uid }: { uid: string }) {
 
       <text x={659} y={394} textAnchor="middle" fill="var(--diag-muted)" fontSize={12} fontFamily={MONO}>
         From Strong (11/00), requires 2 consecutive misses to flip!
+      </text>
+    </svg>
+  )
+}
+
+/* 18. §4.4 Single-Cycle Control Unit + 2-Level ALU Control + Jump MUX (Fig. 4.17 & 4.24) */
+function DatapathControlDiagram({ uid }: { uid: string }) {
+  const sigs = [
+    { name: 'RegDst', dest: 'Write-Reg Mux (rt vs rd)' },
+    { name: 'Jump', dest: 'Jump Mux (Br/Seq vs Jump)' },
+    { name: 'Branch', dest: 'AND(Branch, Zero) → PC Mux' },
+    { name: 'MemRead', dest: 'Data Memory Read Enable' },
+    { name: 'MemtoReg', dest: 'WB Mux (ALU vs D-Mem)' },
+    { name: 'ALUOp[1:0]', dest: '2-bit → ALU Control Unit' },
+    { name: 'MemWrite', dest: 'Data Memory Write Enable' },
+    { name: 'ALUSrc', dest: 'ALU 2nd Input (RD2 vs Imm)' },
+    { name: 'RegWrite', dest: 'Register File Write Enable' },
+  ]
+  return (
+    <svg viewBox="0 0 900 462" role="img" aria-label="MIPS Single-Cycle Main Control Unit, Two-Level ALU Control, and Jump Datapath">
+      <ArrowDefs uid={uid} />
+      <text x={450} y={22} textAnchor="middle" fill="var(--diag-blue)" fontSize={13.5} fontFamily={MONO} fontWeight={700}>
+        §4.4 Two-Level Control Architecture: Main Control (Op[31:26]) + ALU Control + Jump MUX (Fig. 4.24)
+      </text>
+
+      {/* Left: Instruction [31:0] splitter */}
+      <SvgBox x={20} y={56} w={132} h={76} title="Instruction" sub="32-bit Word" fill="var(--diag-box)" stroke="var(--diag-blue)" />
+      {/* Op[31:26] -> Main Control */}
+      <path d="M 152 80 L 210 80" fill="none" stroke="var(--diag-blue)" strokeWidth={2.4} markerEnd={`url(#${uid}-blue)`} />
+      <text x={180} y={72} textAnchor="middle" fill="var(--diag-blue)" fontSize={11.5} fontFamily={MONO} fontWeight={700}>[31:26]</text>
+
+      {/* Main Control Unit Oval/Box */}
+      <rect x={214} y={44} width={174} height={110} rx={22} fill="var(--diag-blue-fill)" stroke="var(--diag-blue)" strokeWidth={2.2} />
+      <text x={301} y={82} textAnchor="middle" fill="var(--diag-ink)" fontSize={15} fontFamily={EN} fontWeight={800}>Main Control</text>
+      <text x={301} y={102} textAnchor="middle" fill="var(--diag-blue)" fontSize={12} fontFamily={MONO} fontWeight={700}>6-bit Opcode</text>
+      <text x={301} y={122} textAnchor="middle" fill="var(--diag-muted)" fontSize={11.5} fontFamily={MONO}>→ 9 Signals (+Jump)</text>
+      <text x={301} y={140} textAnchor="middle" fill="var(--diag-emerald)" fontSize={11.5} fontFamily={MONO} fontWeight={700}>Mid2 Q2: 290 → R-type</text>
+
+      {/* Right panel: 9 Control Signals Table */}
+      <rect x={434} y={42} width={446} height={248} rx={13} fill="var(--diag-box)" stroke="var(--diag-blue)" strokeWidth={1.6} />
+      <text x={657} y={64} textAnchor="middle" fill="var(--diag-blue)" fontSize={13} fontFamily={MONO} fontWeight={700}>
+        Blue Control Lines Generated from Opcode[31:26]
+      </text>
+      {sigs.map((s, i) => {
+        const y = 84 + i * 22
+        return (
+          <g key={s.name}>
+            <circle cx={452} cy={y - 4} r={3.5} fill={s.name === 'Jump' ? 'var(--diag-violet)' : s.name.startsWith('ALUOp') ? 'var(--diag-amber)' : 'var(--diag-blue)'} />
+            <text x={464} y={y} fill="var(--diag-ink)" fontSize={12} fontFamily={MONO} fontWeight={700}>{s.name}</text>
+            <text x={564} y={y} fill="var(--diag-muted)" fontSize={12} fontFamily={EN}>{s.dest}</text>
+          </g>
+        )
+      })}
+      <line x1={388} y1={100} x2={430} y2={100} stroke="var(--diag-blue)" strokeWidth={2.4} markerEnd={`url(#${uid}-blue)`} />
+
+      {/* Bottom Left: 2-Level ALU Control */}
+      <rect x={16} y={198} width={402} height={132} rx={13} fill="var(--surface-2)" stroke="var(--diag-amber)" strokeWidth={1.8} />
+      <text x={217} y={220} textAnchor="middle" fill="var(--diag-amber)" fontSize={13} fontFamily={EN} fontWeight={800}>
+        Level 2: Dedicated ALU Control (Smaller &amp; Faster!)
+      </text>
+      <SvgBox x={28} y={236} w={116} h={76} title="ALU Control" sub="2+6 → 4 bits" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" titleSize={13} />
+
+      {/* Clean non-colliding ALUOp[1:0] wire (enters top-right of ALU Control at x=116) */}
+      <path d="M 301 154 L 301 182 L 116 182 L 116 232" fill="none" stroke="var(--diag-amber)" strokeWidth={2} markerEnd={`url(#${uid}-amber)`} />
+      <text x={264} y={175} textAnchor="middle" fill="var(--diag-amber)" fontSize={11} fontFamily={MONO} fontWeight={700}>
+        ALUOp[1:0] (00=add, 01=sub, 10=funct)
+      </text>
+
+      {/* Clean non-colliding funct[5:0] wire (enters top-left of ALU Control at x=56) */}
+      <path d="M 56 132 L 56 232" fill="none" stroke="var(--diag-muted)" strokeWidth={1.8} markerEnd={`url(#${uid}-muted)`} />
+      <text x={48} y={175} textAnchor="end" fill="var(--diag-muted)" fontSize={11} fontFamily={MONO} fontWeight={700}>[5:0]</text>
+
+      {/* 4-bit ALU Control -> Main ALU (spacious 214x78 box holding all 6 ops cleanly inside!) */}
+      <line x1={144} y1={274} x2={186} y2={274} stroke="var(--diag-emerald)" strokeWidth={2.4} markerEnd={`url(#${uid}-emerald)`} />
+      <text x={165} y={265} textAnchor="middle" fill="var(--diag-emerald)" fontSize={11} fontFamily={MONO} fontWeight={700}>4-bit</text>
+      <rect x={190} y={234} width={216} height={82} rx={11} fill="var(--diag-emerald-fill)" stroke="var(--diag-emerald)" strokeWidth={1.8} />
+      <text x={298} y={256} textAnchor="middle" fill="var(--diag-ink)" fontSize={14} fontFamily={EN} fontWeight={800}>Main ALU</text>
+      <text x={298} y={278} textAnchor="middle" fill="var(--diag-ink)" fontSize={10.5} fontFamily={MONO} fontWeight={600}>0000 AND · 0001 OR · 0010 add</text>
+      <text x={298} y={298} textAnchor="middle" fill="var(--diag-muted)" fontSize={10.5} fontFamily={MONO} fontWeight={600}>0110 sub · 0111 slt · 1100 NOR</text>
+
+      {/* Bottom Strip: Fig. 4.24 Jump Datapath Extension (Final 2009 Q3!) */}
+      <rect x={16} y={346} width={864} height={102} rx={13} fill="var(--diag-violet-fill)" stroke="var(--diag-violet)" strokeWidth={1.8} />
+      <text x={448} y={368} textAnchor="middle" fill="var(--diag-violet)" fontSize={13.5} fontFamily={EN} fontWeight={800}>
+        Adding Jump (j) to Next-PC Path (Fig. 4.24 — Final 2009 Q3): Two 2:1 Muxes (Mergeable to One 3:1 Mux!)
+      </text>
+      <SvgBox x={34} y={380} w={172} h={52} title="(PC+4)[31:28]" sub="Top 4 bits" fill="var(--diag-box)" stroke="var(--diag-blue)" titleSize={12.5} monoTitle />
+      <text x={220} y={411} textAnchor="middle" fill="var(--diag-violet)" fontSize={16} fontFamily={MONO} fontWeight={800}>||</text>
+      <SvgBox x={234} y={380} w={176} h={52} title="Instr[25:0] << 2" sub="28-bit Target Offset" fill="var(--diag-box)" stroke="var(--diag-violet)" titleSize={12.5} monoTitle />
+      <line x1={410} y1={406} x2={452} y2={406} stroke="var(--diag-violet)" strokeWidth={2.2} markerEnd={`url(#${uid}-violet)`} />
+      <SvgBox x={456} y={380} w={146} h={52} title="Mux 1: PCSrc" sub="PC+4 vs Branch" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" titleSize={12.5} />
+      <line x1={602} y1={406} x2={640} y2={406} stroke="var(--diag-amber)" strokeWidth={2.2} markerEnd={`url(#${uid}-amber)`} />
+      <SvgBox x={644} y={380} w={132} h={52} title="Mux 2: Jump" sub="0:Mux1 · 1:J-Tgt" fill="var(--diag-violet-fill)" stroke="var(--diag-violet)" titleSize={12.5} />
+      <line x1={776} y1={406} x2={808} y2={406} stroke="var(--diag-emerald)" strokeWidth={2.4} markerEnd={`url(#${uid}-emerald)`} />
+      <SvgBox x={812} y={380} w={50} h={52} title="PC" fill="var(--diag-emerald-fill)" stroke="var(--diag-emerald)" titleSize={13.5} monoTitle />
+    </svg>
+  )
+}
+
+/* 19. §4.6 Pipelined Datapath, Pipeline Registers, Write-Reg Fix & EX/M/WB Staged Control */
+function PipelinedControlDiagram({ uid }: { uid: string }) {
+  return (
+    <svg viewBox="0 0 900 444" role="img" aria-label="Pipelined Datapath with 4 Pipeline Registers, Write-Register Return Path, and EX M WB Control Propagation">
+      <ArrowDefs uid={uid} />
+      <text x={450} y={22} textAnchor="middle" fill="var(--diag-muted)" fontSize={13} fontFamily={MONO} fontWeight={600}>
+        §4.6 Pipelined Datapath &amp; Control: 4 Stage Registers + Staged Control (EX / M / WB) + Write-Reg Return Fix
+      </text>
+
+      {/* Top Staged Control Propagation Bus */}
+      <SvgBox x={182} y={42} w={106} h={52} title="Control (ID)" sub="Generates 9b" fill="var(--diag-blue-fill)" stroke="var(--diag-blue)" titleSize={13} />
+      <line x1={288} y1={68} x2={330} y2={68} stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
+
+      {/* Control Pipeline Register Slices (EX, M, WB) */}
+      <rect x={334} y={42} width={54} height={60} rx={8} fill="var(--diag-blue-fill)" stroke="var(--diag-blue)" strokeWidth={1.8} />
+      <text x={361} y={58} textAnchor="middle" fill="var(--diag-emerald)" fontSize={11.5} fontFamily={MONO} fontWeight={800}>WB(2)</text>
+      <text x={361} y={75} textAnchor="middle" fill="var(--diag-amber)" fontSize={11.5} fontFamily={MONO} fontWeight={800}>M(3)</text>
+      <text x={361} y={92} textAnchor="middle" fill="var(--diag-blue)" fontSize={11.5} fontFamily={MONO} fontWeight={800}>EX(4)</text>
+
+      <line x1={388} y1={64} x2={530} y2={64} stroke="var(--diag-amber)" strokeWidth={2} markerEnd={`url(#${uid}-amber)`} />
+      <line x1={388} y1={88} x2={428} y2={88} stroke="var(--diag-blue)" strokeWidth={2} />
+      <path d="M 428 88 L 428 148" fill="none" stroke="var(--diag-blue)" strokeWidth={1.8} strokeDasharray="4 3" markerEnd={`url(#${uid}-blue)`} />
+
+      <rect x={534} y={42} width={54} height={44} rx={8} fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" strokeWidth={1.8} />
+      <text x={561} y={59} textAnchor="middle" fill="var(--diag-emerald)" fontSize={11.5} fontFamily={MONO} fontWeight={800}>WB(2)</text>
+      <text x={561} y={76} textAnchor="middle" fill="var(--diag-amber)" fontSize={11.5} fontFamily={MONO} fontWeight={800}>M(3)</text>
+
+      <line x1={588} y1={56} x2={724} y2={56} stroke="var(--diag-emerald)" strokeWidth={2} markerEnd={`url(#${uid}-emerald)`} />
+      <path d="M 588 74 L 642 74 L 642 148" fill="none" stroke="var(--diag-amber)" strokeWidth={1.8} strokeDasharray="4 3" markerEnd={`url(#${uid}-amber)`} />
+
+      <rect x={728} y={42} width={54} height={28} rx={8} fill="var(--diag-emerald-fill)" stroke="var(--diag-emerald)" strokeWidth={1.8} />
+      <text x={755} y={60} textAnchor="middle" fill="var(--diag-emerald)" fontSize={11.5} fontFamily={MONO} fontWeight={800}>WB(2)</text>
+      <path d="M 782 56 L 832 56 L 832 148" fill="none" stroke="var(--diag-emerald)" strokeWidth={1.8} strokeDasharray="4 3" markerEnd={`url(#${uid}-emerald)`} />
+
+      {/* 5 Stage Boxes + 4 Pipeline Register Tall Columns */}
+      <SvgBox x={20} y={152} w={98} h={148} title="1. IF" sub="PC + I-Mem" fill="var(--diag-box)" stroke="var(--diag-blue)" />
+      <rect x={132} y={114} width={44} height={224} rx={8} fill="var(--diag-violet-fill)" stroke="var(--diag-violet)" strokeWidth={2} />
+      <text x={154} y={222} textAnchor="middle" fill="var(--diag-ink)" fontSize={12.5} fontFamily={MONO} fontWeight={800}>IF/ID</text>
+      <text x={154} y={242} textAnchor="middle" fill="var(--diag-muted)" fontSize={11} fontFamily={MONO}>64b</text>
+
+      <SvgBox x={190} y={152} w={128} h={148} title="2. ID" sub="RegFile + SExt" fill="var(--diag-box)" stroke="var(--diag-violet)" />
+      <rect x={334} y={114} width={54} height={224} rx={8} fill="var(--diag-blue-fill)" stroke="var(--diag-blue)" strokeWidth={2} />
+      <text x={361} y={222} textAnchor="middle" fill="var(--diag-ink)" fontSize={12.5} fontFamily={MONO} fontWeight={800}>ID/EX</text>
+      <text x={361} y={242} textAnchor="middle" fill="var(--diag-muted)" fontSize={11} fontFamily={MONO}>~128b</text>
+
+      <SvgBox x={402} y={152} w={118} h={148} title="3. EX" sub="ALU + BrAdd" fill="var(--diag-box)" stroke="var(--diag-amber)" />
+      <rect x={534} y={114} width={54} height={224} rx={8} fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" strokeWidth={2} />
+      <text x={561} y={222} textAnchor="middle" fill="var(--diag-ink)" fontSize={12.5} fontFamily={MONO} fontWeight={800}>EX/MEM</text>
+      <text x={561} y={242} textAnchor="middle" fill="var(--diag-muted)" fontSize={11} fontFamily={MONO}>~97b</text>
+
+      <SvgBox x={602} y={152} w={112} h={148} title="4. MEM" sub="Data Memory" fill="var(--diag-box)" stroke="var(--diag-emerald)" />
+      <rect x={728} y={114} width={54} height={224} rx={8} fill="var(--diag-emerald-fill)" stroke="var(--diag-emerald)" strokeWidth={2} />
+      <text x={755} y={222} textAnchor="middle" fill="var(--diag-ink)" fontSize={12.5} fontFamily={MONO} fontWeight={800}>MEM/WB</text>
+      <text x={755} y={242} textAnchor="middle" fill="var(--diag-muted)" fontSize={11} fontFamily={MONO}>~71b</text>
+
+      <SvgBox x={796} y={152} w={84} h={148} title="5. WB" sub="WB Mux" fill="var(--diag-emerald-fill)" stroke="var(--diag-emerald)" />
+
+      {/* Stage-to-stage arrows */}
+      {[118, 176, 318, 388, 520, 588, 714, 782].map((ax, idx) => (
+        <line key={ax} x1={ax} y1={226} x2={ax + (idx % 2 === 0 ? 11 : 11)} y2={226} stroke="var(--diag-ink)" strokeWidth={2} markerEnd={`url(#${uid}-muted)`} />
+      ))}
+
+      {/* CRITICAL §4.6 FIX: Write-Register Number (5-bit rd/rt) carried to MEM/WB and returned to ID RegFile! */}
+      <path
+        d="M 361 338 L 361 364 L 755 364 L 755 338"
+        fill="none"
+        stroke="var(--diag-rose)"
+        strokeWidth={2.4}
+      />
+      <path
+        d="M 755 364 L 755 382 L 254 382 L 254 303"
+        fill="none"
+        stroke="var(--diag-rose)"
+        strokeWidth={2.6}
+        markerEnd={`url(#${uid}-rose)`}
+      />
+      <rect x={198} y={396} width={544} height={32} rx={10} fill="var(--diag-rose-fill)" stroke="var(--diag-rose)" strokeWidth={1.6} />
+      <text x={470} y={417} textAnchor="middle" fill="var(--diag-rose)" fontSize={11.5} fontFamily={MONO} fontWeight={800}>
+        Fig. 4.41 Fix: Carry WriteReg# (rt/rd) → MEM/WB → Back to RegFile!
+      </text>
+    </svg>
+  )
+}
+
+/* 20. §4.9 Pipelined Exception Handling (IF.Flush, ID.Flush, EX.Flush, Cause, EPC, 0x80000180) */
+function ExceptionPipelineDiagram({ uid }: { uid: string }) {
+  return (
+    <svg viewBox="0 0 880 426" role="img" aria-label="Pipelined Exception Handling with IF ID EX Flush, EPC, Cause, and 0x80000180 Handler">
+      <ArrowDefs uid={uid} />
+      <text x={440} y={22} textAnchor="middle" fill="var(--diag-rose)" fontSize={13.5} fontFamily={MONO} fontWeight={700}>
+        §4.9 Overflow Exception in EX (Clock 6 → Clock 7): Flush IF/ID/EX, Complete MEM/WB, Jump to 0x80000180
+      </text>
+
+      {/* Pipeline snapshot in Clock 6 when add $1,$2,$1 overflows in EX */}
+      {[
+        { x: 24, stage: 'IF (Flushed)', instr: 'lw $16, 50($7)', pc: '0x54', action: 'IF.Flush → NOP', fill: 'var(--diag-rose-fill)', stroke: 'var(--diag-rose)' },
+        { x: 192, stage: 'ID (Flushed)', instr: 'slt $15, $6, $7', pc: '0x50', action: 'ID.Flush → NOP', fill: 'var(--diag-rose-fill)', stroke: 'var(--diag-rose)' },
+        { x: 360, stage: 'EX (OFFENDING)', instr: 'add $1, $2, $1', pc: '0x4C', action: 'EX.Flush (No WB!)', fill: 'var(--diag-amber-fill)', stroke: 'var(--diag-rose)' },
+        { x: 528, stage: 'MEM (Completes)', instr: 'or $13, $2, $6', pc: '0x48', action: '✓ Finishes Safely', fill: 'var(--diag-emerald-fill)', stroke: 'var(--diag-emerald)' },
+        { x: 696, stage: 'WB (Completes)', instr: 'and $12, $2, $5', pc: '0x44', action: '✓ Writes $12', fill: 'var(--diag-emerald-fill)', stroke: 'var(--diag-emerald)' },
+      ].map((b) => (
+        <g key={b.stage}>
+          <rect x={b.x} y={44} width={156} height={116} rx={12} fill={b.fill} stroke={b.stroke} strokeWidth={2} />
+          <text x={b.x + 78} y={66} textAnchor="middle" fill={b.stroke} fontSize={12.5} fontFamily={MONO} fontWeight={800}>{b.stage}</text>
+          <text x={b.x + 78} y={92} textAnchor="middle" fill="var(--diag-ink)" fontSize={12.5} fontFamily={MONO} fontWeight={700}>{b.instr}</text>
+          <text x={b.x + 78} y={114} textAnchor="middle" fill="var(--diag-muted)" fontSize={11.5} fontFamily={MONO}>PC = {b.pc}</text>
+          <text x={b.x + 78} y={142} textAnchor="middle" fill={b.stroke} fontSize={11.5} fontFamily={MONO} fontWeight={700}>{b.action}</text>
+        </g>
+      ))}
+
+      {/* Arrows down from EX Overflow detection to 3 hardware actions */}
+      <path d="M 438 160 L 438 206" fill="none" stroke="var(--diag-rose)" strokeWidth={2.6} markerEnd={`url(#${uid}-rose)`} />
+      <path d="M 438 184 L 160 184 L 160 206" fill="none" stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
+      <path d="M 438 184 L 716 184 L 716 206" fill="none" stroke="var(--diag-violet)" strokeWidth={2.2} markerEnd={`url(#${uid}-violet)`} />
+
+      {/* 3 Hardware Exception Actions */}
+      <SvgBox x={34} y={210} w={252} h={84} title="1. Save EPC Register" sub="EPC = 0x4C + 4 = 0x50 (OS subs 4)" fill="var(--diag-blue-fill)" stroke="var(--diag-blue)" titleSize={13.5} />
+      <SvgBox x={314} y={210} w={252} h={84} title="2. Set Cause Register" sub="12 = Overflow · 10 = Undefined Op" fill="var(--diag-rose-fill)" stroke="var(--diag-rose)" titleSize={13.5} />
+      <SvgBox x={594} y={210} w={252} h={84} title="3. Force PC ← 0x80000180" sub="Fetch OS Handler (Clock 7)" fill="var(--diag-violet-fill)" stroke="var(--diag-violet)" titleSize={13.5} />
+
+      {/* Bottom Precise Exception Contract Strip (2 crisp lines inside box!) */}
+      <rect x={34} y={316} width={812} height={92} rx={12} fill="var(--surface-2)" stroke="var(--diag-stroke)" strokeWidth={1.5} />
+      <text x={440} y={341} textAnchor="middle" fill="var(--diag-ink)" fontSize={13} fontFamily={EN} fontWeight={800}>
+        Precise Exception Contract (MIPS Hardware + OS)
+      </text>
+      <text x={440} y={366} textAnchor="middle" fill="var(--diag-ink)" fontSize={11.5} fontFamily={MONO} fontWeight={600}>
+        Prior instructions (and, or) complete  ·  Offending (add) prevented from writing $1
+      </text>
+      <text x={440} y={389} textAnchor="middle" fill="var(--diag-muted)" fontSize={11.5} fontFamily={MONO}>
+        Later instructions (slt, lw) flushed  ·  Simultaneous exceptions → earliest instruction wins!
+      </text>
+    </svg>
+  )
+}
+
+/* 21. §5.1 Memory Hierarchy Pyramid & Two-Level Block Transfer (Fig. 5.1 & 5.2) */
+function MemoryHierarchyDiagram({ uid }: { uid: string }) {
+  const levels = [
+    { w: 150, y: 56, title: 'CPU Registers', sub: '< 0.5 ns · ~1 KB', fill: 'var(--diag-rose-fill)', stroke: 'var(--diag-rose)' },
+    { w: 230, y: 120, title: 'L1 / L2 / L3 Cache (SRAM)', sub: '0.5–10 ns · KB–MB', fill: 'var(--diag-amber-fill)', stroke: 'var(--diag-amber)' },
+    { w: 310, y: 184, title: 'Main Memory (DRAM)', sub: '50–70 ns · GBs', fill: 'var(--diag-blue-fill)', stroke: 'var(--diag-blue)' },
+    { w: 390, y: 248, title: 'Flash SSD / Magnetic Disk', sub: '5 µs – 20 ms · TBs', fill: 'var(--diag-emerald-fill)', stroke: 'var(--diag-emerald)' },
+  ]
+  return (
+    <svg viewBox="0 0 880 390" role="img" aria-label="Memory Hierarchy Pyramid and Two-Level Block Transfer Model">
+      <ArrowDefs uid={uid} />
+      <text x={440} y={22} textAnchor="middle" fill="var(--diag-muted)" fontSize={13} fontFamily={MONO} fontWeight={600}>
+        §5.1 Exploiting Locality: Illusion of Fast (SRAM Speed) + Large (Disk Capacity) at Low Cost/Byte
+      </text>
+
+      {/* Left: Pyramid */}
+      {levels.map((lv) => (
+        <SvgBox
+          key={lv.title}
+          x={225 - lv.w / 2}
+          y={lv.y}
+          w={lv.w}
+          h={52}
+          title={lv.title}
+          sub={lv.sub}
+          fill={lv.fill}
+          stroke={lv.stroke}
+          titleSize={13}
+        />
+      ))}
+      {/* Left/Right vertical gradient labels */}
+      <line x1={22} y1={296} x2={22} y2={62} stroke="var(--diag-rose)" strokeWidth={2.2} markerEnd={`url(#${uid}-rose)`} />
+      <text x={14} y={180} textAnchor="middle" fill="var(--diag-rose)" fontSize={11.5} fontFamily={MONO} fontWeight={700} transform="rotate(-90 14 180)">
+        Faster · $/Bit ↑
+      </text>
+      <line x1={432} y1={62} x2={432} y2={296} stroke="var(--diag-emerald)" strokeWidth={2.2} markerEnd={`url(#${uid}-emerald)`} />
+      <text x={442} y={180} textAnchor="middle" fill="var(--diag-emerald)" fontSize={11.5} fontFamily={MONO} fontWeight={700} transform="rotate(90 442 180)">
+        Bigger · Cheaper
+      </text>
+
+      {/* Right Panel: Fig. 5.2 Two-Level Transfer & Inclusion Property */}
+      <rect x={476} y={48} width={384} height={260} rx={14} fill="var(--diag-box)" stroke="var(--diag-blue)" strokeWidth={1.6} />
+      <text x={668} y={74} textAnchor="middle" fill="var(--diag-blue)" fontSize={14} fontFamily={EN} fontWeight={800}>
+        Two-Level Transfer Unit: Block (Line)
+      </text>
+      <SvgBox x={582} y={88} w={172} h={42} title="Processor" fill="var(--diag-violet-fill)" stroke="var(--diag-violet)" titleSize={13} />
+      <line x1={668} y1={130} x2={668} y2={156} stroke="var(--diag-blue)" strokeWidth={2.2} markerEnd={`url(#${uid}-blue)`} />
+      <text x={744} y={148} fill="var(--diag-emerald)" fontSize={11.5} fontFamily={MONO} fontWeight={700}>Hit: Hit Time</text>
+
+      <SvgBox x={526} y={160} w={284} h={52} title="Upper Level (Cache)" sub="Subset of Lower Level (Inclusion)" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" titleSize={13} />
+      <line x1={668} y1={212} x2={668} y2={242} stroke="var(--diag-rose)" strokeWidth={2.2} markerEnd={`url(#${uid}-rose)`} />
+      <text x={758} y={232} fill="var(--diag-rose)" fontSize={11.5} fontFamily={MONO} fontWeight={700}>Miss: Fetch Block</text>
+
+      <SvgBox x={502} y={246} w={332} h={48} title="Lower Level (Main Memory)" sub="Miss Penalty = Access + Transfer + Fill" fill="var(--diag-blue-fill)" stroke="var(--diag-blue)" titleSize={13} />
+
+      {/* Bottom Summary Strip */}
+      <rect x={22} y={324} width={838} height={50} rx={11} fill="var(--surface-2)" stroke="var(--diag-stroke)" strokeWidth={1.4} />
+      <text x={441} y={346} textAnchor="middle" fill="var(--diag-ink)" fontSize={12.5} fontFamily={MONO} fontWeight={700}>
+        Temporal Locality (Reuse Soon → Keep in Upper Level)   |   Spatial Locality (Nearby Addrs → Fetch Whole Block)
+      </text>
+      <text x={441} y={365} textAnchor="middle" fill="var(--diag-muted)" fontSize={11.5} fontFamily={MONO}>
+        Miss Rate = 1 − Hit Rate   ·   AMAT = Hit Time + (Miss Rate × Miss Penalty)
+      </text>
+    </svg>
+  )
+}
+
+/* 22. §5.2 Memory Technologies: Log-Scale Latency/Cost + DRAM Bank Architecture */
+function MemoryTechPyramidDiagram({ uid }: { uid: string }) {
+  const rows = [
+    { name: 'SRAM (Cache)', time: '0.5–2.5 ns', cost: '$500–$1000 / GiB', bar: 44, fill: 'var(--diag-rose-fill)', stroke: 'var(--diag-rose)', note: '6–8T · No refresh' },
+    { name: 'DRAM (RAM)', time: '50–70 ns (~50×)', cost: '$10–$20 / GiB', bar: 108, fill: 'var(--diag-blue-fill)', stroke: 'var(--diag-blue)', note: '1T+1C · Refresh' },
+    { name: 'Flash (SSD)', time: '5k–50k ns (~1000×)', cost: '$0.75–$1.00 / GiB', bar: 176, fill: 'var(--diag-amber-fill)', stroke: 'var(--diag-amber)', note: 'Wear leveling' },
+    { name: 'Magnetic Disk', time: '5M–20M ns (~10⁵×)', cost: '$0.05–$0.10 / GiB', bar: 232, fill: 'var(--diag-emerald-fill)', stroke: 'var(--diag-emerald)', note: 'Seek + Rotate' },
+  ]
+  return (
+    <svg viewBox="0 0 900 398" role="img" aria-label="Memory Technologies Access Time and Cost Comparison plus DRAM Bank Organization">
+      <ArrowDefs uid={uid} />
+      <text x={450} y={22} textAnchor="middle" fill="var(--diag-muted)" fontSize={13} fontFamily={MONO} fontWeight={600}>
+        §5.2 Memory Technologies (P&amp;H 2012 Baseline): 7 Orders of Magnitude in Latency &amp; 10,000× in Cost/GiB
+      </text>
+
+      {/* Top Panel: Log-scale bars */}
+      <rect x={18} y={38} width={864} height={206} rx={13} fill="var(--diag-box)" stroke="var(--diag-stroke)" strokeWidth={1.5} />
+      <text x={36} y={62} fill="var(--diag-ink)" fontSize={12.5} fontFamily={MONO} fontWeight={700}>Technology</text>
+      <text x={172} y={62} fill="var(--diag-blue)" fontSize={12.5} fontFamily={MONO} fontWeight={700}>Typical Access Time (Log Scale)</text>
+      <text x={582} y={62} fill="var(--diag-emerald)" fontSize={12.5} fontFamily={MONO} fontWeight={700}>Cost / GiB (2012)</text>
+      <text x={744} y={62} fill="var(--diag-muted)" fontSize={12.5} fontFamily={MONO} fontWeight={700}>Key Trait</text>
+
+      {rows.map((r, i) => {
+        const y = 78 + i * 39
+        return (
+          <g key={r.name}>
+            <text x={36} y={y + 20} fill="var(--diag-ink)" fontSize={13} fontFamily={EN} fontWeight={700}>{r.name}</text>
+            <rect x={172} y={y + 3} width={r.bar} height={24} rx={6} fill={r.fill} stroke={r.stroke} strokeWidth={1.6} />
+            <text x={172 + r.bar + 8} y={y + 20} fill={r.stroke} fontSize={11.5} fontFamily={MONO} fontWeight={700}>{r.time}</text>
+            <text x={582} y={y + 20} fill="var(--diag-ink)" fontSize={11.5} fontFamily={MONO} fontWeight={600}>{r.cost}</text>
+            <text x={744} y={y + 20} fill="var(--diag-muted)" fontSize={11.5} fontFamily={MONO}>{r.note}</text>
+          </g>
+        )
+      })}
+
+      {/* Bottom Panel: DRAM Row Buffer + DDR4 Interleaving + Disk Access Time */}
+      <rect x={18} y={258} width={426} height={124} rx={13} fill="var(--surface-2)" stroke="var(--diag-blue)" strokeWidth={1.6} />
+      <text x={231} y={280} textAnchor="middle" fill="var(--diag-blue)" fontSize={13} fontFamily={EN} fontWeight={800}>
+        DRAM Speed Tricks (Fig. 5.4)
+      </text>
+      <SvgBox x={34} y={292} w={116} h={48} title="Activate Row" sub="35 ns (New Row)" fill="var(--diag-blue-fill)" stroke="var(--diag-blue)" titleSize={12} />
+      <line x1={150} y1={316} x2={176} y2={316} stroke="var(--diag-blue)" strokeWidth={2} markerEnd={`url(#${uid}-blue)`} />
+      <SvgBox x={180} y={292} w={114} h={48} title="Row Buffer" sub="0.8 ns Burst!" fill="var(--diag-emerald-fill)" stroke="var(--diag-emerald)" titleSize={12} />
+      <line x1={294} y1={316} x2={320} y2={316} stroke="var(--diag-emerald)" strokeWidth={2} markerEnd={`url(#${uid}-emerald)`} />
+      <SvgBox x={324} y={292} w={104} h={48} title="DDR4 ×2" sub="↑ & ↓ Edges" fill="var(--diag-violet-fill)" stroke="var(--diag-violet)" titleSize={12} />
+      <text x={231} y={366} textAnchor="middle" fill="var(--diag-muted)" fontSize={11.5} fontFamily={MONO}>
+        DDR4-3200 (1600 MHz) × 8 B DIMM = PC25600 (25.6 GB/s)
+      </text>
+
+      <rect x={458} y={258} width={424} height={124} rx={13} fill="var(--surface-2)" stroke="var(--diag-emerald)" strokeWidth={1.6} />
+      <text x={670} y={280} textAnchor="middle" fill="var(--diag-emerald)" fontSize={13} fontFamily={EN} fontWeight={800}>
+        Magnetic Disk Access Time Formula (§5.2)
+      </text>
+      <SvgBox x={474} y={292} w={118} h={48} title="1. Seek Time" sub="3–13 ms (Track)" fill="var(--diag-amber-fill)" stroke="var(--diag-amber)" titleSize={12} />
+      <text x={604} y={321} textAnchor="middle" fill="var(--diag-ink)" fontSize={15} fontFamily={MONO} fontWeight={800}>+</text>
+      <SvgBox x={616} y={292} w={128} h={48} title="2. Rotation" sub="0.5 / (RPM/60)" fill="var(--diag-rose-fill)" stroke="var(--diag-rose)" titleSize={12} />
+      <text x={756} y={321} textAnchor="middle" fill="var(--diag-ink)" fontSize={15} fontFamily={MONO} fontWeight={800}>+</text>
+      <SvgBox x={768} y={292} w={98} h={48} title="3. Transfer" sub="Size / Rate" fill="var(--diag-emerald-fill)" stroke="var(--diag-emerald)" titleSize={12} />
+      <text x={670} y={366} textAnchor="middle" fill="var(--diag-muted)" fontSize={11.5} fontFamily={MONO}>
+        5400 RPM avg rotation = 0.5 / (5400/60) = 5.56 ms
+      </text>
+    </svg>
+  )
+}
+
+/* 23. §5.14 C Row-Major Layout, Loop Interchange (i-j-k vs i-k-j) & Cache Blocking */
+function MatrixStrideLayoutDiagram({ uid }: { uid: string }) {
+  return (
+    <svg viewBox="0 0 900 416" role="img" aria-label="Row-Major Memory Layout, Loop Interchange Stride Comparison, and Cache Blocking">
+      <ArrowDefs uid={uid} />
+      <text x={450} y={22} textAnchor="middle" fill="var(--diag-muted)" fontSize={13} fontFamily={MONO} fontWeight={600}>
+        §5.14 Cache-Friendly Matrix Code: C Row-Major Layout, Unit-Stride Loop Interchange &amp; B×B Blocking
+      </text>
+
+      {/* Top Panel: 2D Matrix flattened into 1D Row-Major Cache Lines */}
+      <rect x={18} y={38} width={864} height={116} rx={13} fill="var(--diag-box)" stroke="var(--diag-blue)" strokeWidth={1.6} />
+      <text x={36} y={62} fill="var(--diag-blue)" fontSize={13} fontFamily={EN} fontWeight={800}>
+        1. C/C++ Row-Major Memory Layout (Adjacent Columns Share the Same Cache Line / &quot;Egg Carton&quot;!)
+      </text>
+      {[
+        { label: 'Row 0 (Line 0)', cells: ['[0][0]', '[0][1]', '[0][2]', '[0][3]'], x: 36, fill: 'var(--diag-emerald-fill)', stroke: 'var(--diag-emerald)' },
+        { label: 'Row 1 (Line 1)', cells: ['[1][0]', '[1][1]', '[1][2]', '[1][3]'], x: 320, fill: 'var(--diag-blue-fill)', stroke: 'var(--diag-blue)' },
+        { label: 'Row 2 (Line 2)', cells: ['[2][0]', '[2][1]', '[2][2]', '[2][3]'], x: 604, fill: 'var(--diag-violet-fill)', stroke: 'var(--diag-violet)' },
+      ].map((blk) => (
+        <g key={blk.label}>
+          <text x={blk.x + 128} y={84} textAnchor="middle" fill={blk.stroke} fontSize={11.5} fontFamily={MONO} fontWeight={700}>{blk.label}</text>
+          {blk.cells.map((c, ci) => (
+            <g key={c}>
+              <rect x={blk.x + ci * 64} y={92} width={60} height={34} rx={6} fill={blk.fill} stroke={blk.stroke} strokeWidth={1.5} />
+              <text x={blk.x + ci * 64 + 30} y={113} textAnchor="middle" fill="var(--diag-ink)" fontSize={12} fontFamily={MONO} fontWeight={700}>{c}</text>
+            </g>
+          ))}
+        </g>
+      ))}
+      <text x={450} y={145} textAnchor="middle" fill="var(--diag-muted)" fontSize={11.5} fontFamily={MONO}>
+        Row walk (j++): Stride 1 (1 Miss → 3 Hits per 4-elem line!)   ·   Column walk (i++): Stride N (Miss on EVERY step!)
+      </text>
+
+      {/* Bottom Left: i-j-k vs i-k-j Loop Interchange */}
+      <rect x={18} y={168} width={446} height={232} rx={13} fill="var(--diag-box)" stroke="var(--diag-amber)" strokeWidth={1.6} />
+      <text x={241} y={192} textAnchor="middle" fill="var(--diag-amber)" fontSize={13.5} fontFamily={EN} fontWeight={800}>
+        2. Loop Interchange: C[i][j] += A[i][k] * B[k][j]
+      </text>
+
+      {/* Bad i-j-k */}
+      <rect x={34} y={206} width={414} height={82} rx={10} fill="var(--diag-rose-fill)" stroke="var(--diag-rose)" strokeWidth={1.5} />
+      <text x={48} y={228} fill="var(--diag-rose)" fontSize={12.5} fontFamily={MONO} fontWeight={800}>✘ Naive i → j → k (Inner loop = k)</text>
+      <text x={48} y={250} fill="var(--diag-ink)" fontSize={12} fontFamily={MONO}>A[i][k]: Stride 1 ✓  |  C[i][j]: Stride 0 (Reg) ✓</text>
+      <text x={48} y={272} fill="var(--diag-rose)" fontSize={12} fontFamily={MONO} fontWeight={700}>B[k][j]: Stride N ✘ (Jumps rows → Cache Thrash!)</text>
+
+      {/* Good i-k-j */}
+      <rect x={34} y={302} width={414} height={84} rx={10} fill="var(--diag-emerald-fill)" stroke="var(--diag-emerald)" strokeWidth={1.6} />
+      <text x={48} y={324} fill="var(--diag-emerald)" fontSize={12.5} fontFamily={MONO} fontWeight={800}>✓ Interchanged i → k → j (Inner loop = j)</text>
+      <text x={48} y={346} fill="var(--diag-ink)" fontSize={12} fontFamily={MONO}>A[i][k]: Stride 0 (Held in Register!) ✓</text>
+      <text x={48} y={368} fill="var(--diag-emerald)" fontSize={12} fontFamily={MONO} fontWeight={700}>B[k][j] &amp; C[i][j]: BOTH Unit Stride (+1) ✓ (&gt;10×!)</text>
+
+      {/* Bottom Right: Cache Blocking / Tiling (§5.14 Fig. 5.47–5.48) */}
+      <rect x={478} y={168} width={404} height={232} rx={13} fill="var(--diag-box)" stroke="var(--diag-violet)" strokeWidth={1.6} />
+      <text x={680} y={192} textAnchor="middle" fill="var(--diag-violet)" fontSize={13.5} fontFamily={EN} fontWeight={800}>
+        3. Cache Blocking / Tiling (§5.14, B = 32)
+      </text>
+      {/* 3 mini tiled matrices C += A x B */}
+      {[
+        { title: 'C (N×N)', x: 500, hlX: 540, hlY: 244, col: 'var(--diag-emerald)' },
+        { title: 'A (N×N)', x: 632, hlX: 672, hlY: 244, col: 'var(--diag-blue)' },
+        { title: 'B (N×N)', x: 764, hlX: 804, hlY: 266, col: 'var(--diag-amber)' },
+      ].map((m) => (
+        <g key={m.title}>
+          <text x={m.x + 48} y={214} textAnchor="middle" fill="var(--diag-ink)" fontSize={12} fontFamily={MONO} fontWeight={700}>{m.title}</text>
+          <rect x={m.x} y={222} width={96} height={96} rx={6} fill="var(--surface-2)" stroke="var(--diag-stroke)" strokeWidth={1.5} />
+          {/* Grid lines */}
+          {[32, 64].map((o) => (
+            <g key={o}>
+              <line x1={m.x + o} y1={222} x2={m.x + o} y2={318} stroke="var(--diag-stroke)" strokeWidth={0.9} strokeDasharray="3 2" />
+              <line x1={m.x} y1={222 + o} x2={m.x + 96} y2={222 + o} stroke="var(--diag-stroke)" strokeWidth={0.9} strokeDasharray="3 2" />
+            </g>
+          ))}
+          <rect x={m.hlX - 8} y={m.hlY} width={32} height={32} rx={4} fill={m.col} opacity={0.35} stroke={m.col} strokeWidth={2} />
+          <text x={m.hlX + 8} y={m.hlY + 20} textAnchor="middle" fill="var(--diag-ink)" fontSize={11} fontFamily={MONO} fontWeight={800}>B×B</text>
+        </g>
+      ))}
+      <text x={614} y={276} textAnchor="middle" fill="var(--diag-ink)" fontSize={14} fontFamily={MONO} fontWeight={800}>+=</text>
+      <text x={746} y={276} textAnchor="middle" fill="var(--diag-ink)" fontSize={14} fontFamily={MONO} fontWeight={800}>×</text>
+
+      <rect x={490} y={332} width={380} height={54} rx={9} fill="var(--surface-2)" stroke="var(--diag-violet)" strokeWidth={1.3} />
+      <text x={680} y={354} textAnchor="middle" fill="var(--diag-ink)" fontSize={11.5} fontFamily={MONO} fontWeight={700}>
+        3 Active Tiles (32×32 doubles) = 24 KB ≤ 32 KB L1!
+      </text>
+      <text x={680} y={374} textAnchor="middle" fill="var(--diag-emerald)" fontSize={10.8} fontFamily={MONO} fontWeight={700}>
+        P&amp;H Fig. 5.49: Unblocked 0.8 → Blocked 12.0 GFLOPS (15×!)
       </text>
     </svg>
   )
@@ -2056,10 +2513,16 @@ export function Diagram({
         {variant === 'translation-pipeline' && <TranslationPipelineDiagram uid={uid} />}
         {variant === 'datapath-overview' && <DatapathOverviewDiagram uid={uid} />}
         {variant === 'datapath-single-cycle' && <DatapathSingleCycleDiagram uid={uid} />}
+        {variant === 'datapath-control' && <DatapathControlDiagram uid={uid} />}
         {variant === 'pipeline-stages' && <PipelineStagesDiagram />}
+        {variant === 'pipelined-control' && <PipelinedControlDiagram uid={uid} />}
         {variant === 'forwarding-paths' && <ForwardingPathsDiagram uid={uid} />}
         {variant === 'load-use-stall' && <LoadUseStallDiagram uid={uid} />}
         {variant === 'branch-2bit-fsm' && <Branch2BitFsmDiagram uid={uid} />}
+        {variant === 'exception-pipeline' && <ExceptionPipelineDiagram uid={uid} />}
+        {variant === 'memory-hierarchy' && <MemoryHierarchyDiagram uid={uid} />}
+        {variant === 'memory-tech-pyramid' && <MemoryTechPyramidDiagram uid={uid} />}
+        {variant === 'matrix-stride-layout' && <MatrixStrideLayoutDiagram uid={uid} />}
       </div>
 
       {caption && (

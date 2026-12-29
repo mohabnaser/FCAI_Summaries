@@ -180,6 +180,77 @@ function buildMidterm2CrunchQuestions(pool: Question[], count = 12): Question[] 
   return shuffleArray(picked)
 }
 
+function buildFinalExamCrunchQuestions(pool: Question[], count = 16): Question[] {
+  const ch5 = shuffleArray(pool.filter((q) => TOPIC_MAP[q.topic]?.chapter === 5))
+  const ch4 = shuffleArray(pool.filter((q) => TOPIC_MAP[q.topic]?.chapter === 4))
+  const ch2 = shuffleArray(pool.filter((q) => TOPIC_MAP[q.topic]?.chapter === 2))
+  const ch1 = shuffleArray(pool.filter((q) => TOPIC_MAP[q.topic]?.chapter === 1))
+
+  const perChapter = Math.floor(count / 4)
+  const picked: Question[] = []
+  const used = new Set<string>()
+
+  const takeFrom = (items: Question[], limit: number) => {
+    let taken = 0
+    for (const q of items) {
+      if (used.has(q.id)) continue
+      picked.push(q)
+      used.add(q.id)
+      taken += 1
+      if (taken >= limit || picked.length >= count) break
+    }
+  }
+
+  takeFrom(ch5, perChapter)
+  takeFrom(ch4, perChapter + 1)
+  takeFrom(ch2, perChapter)
+  takeFrom(ch1, count - picked.length)
+
+  if (picked.length < count) {
+    takeFrom(
+      shuffleArray(pool.filter((q) => Boolean(TOPIC_MAP[q.topic]))),
+      count - picked.length,
+    )
+  }
+  return shuffleArray(picked)
+}
+
+function buildCh5FocusQuestions(pool: Question[], count = 10): Question[] {
+  const ch5TopicIds = TOPICS.filter((t) => t.chapter === 5).map((t) => t.id)
+  const validCh5Set = new Set<TopicId>(ch5TopicIds)
+  const ch5Pool = pool.filter((q) => validCh5Set.has(q.topic))
+  if (ch5Pool.length === 0) return []
+
+  const picked: Question[] = []
+  const used = new Set<string>()
+
+  const perTopic = Math.max(1, Math.floor(count / Math.max(1, ch5TopicIds.length)))
+  for (const tid of shuffleArray(ch5TopicIds)) {
+    const bucket = shuffleArray(ch5Pool.filter((q) => q.topic === tid))
+    let taken = 0
+    for (const q of bucket) {
+      if (used.has(q.id)) continue
+      picked.push(q)
+      used.add(q.id)
+      taken += 1
+      if (taken >= perTopic || picked.length >= count) break
+    }
+    if (picked.length >= count) break
+  }
+
+  if (picked.length < count) {
+    for (const q of shuffleArray(ch5Pool)) {
+      if (!used.has(q.id)) {
+        picked.push(q)
+        used.add(q.id)
+        if (picked.length >= count) break
+      }
+    }
+  }
+
+  return shuffleArray(picked)
+}
+
 function buildCh4FocusQuestions(pool: Question[], count = 10): Question[] {
   const ch4TopicIds = TOPICS.filter((t) => t.chapter === 4).map((t) => t.id)
   const validCh4Set = new Set<TopicId>(ch4TopicIds)
@@ -399,10 +470,16 @@ export default function ExamSimulator() {
   )
   const [finalMinutes, setFinalMinutes] = useState<number>(90)
 
-  const [customChapters, setCustomChapters] = useState<{ 1: boolean; 2: boolean; 4: boolean }>({
+  const [customChapters, setCustomChapters] = useState<{
+    1: boolean
+    2: boolean
+    4: boolean
+    5: boolean
+  }>({
     1: true,
     2: true,
     4: true,
+    5: true,
   })
   const [customTopics, setCustomTopics] = useState<TopicId[]>([])
   const [customCount, setCustomCount] = useState<number>(10)
@@ -540,6 +617,17 @@ export default function ExamSimulator() {
       return
     }
 
+    if (modeParam === 'final') {
+      const finalQs = buildFinalExamCrunchQuestions(allPracticePool, 16)
+      startSession({
+        mode: 'exam',
+        title: 'Full Final Exam Mock — 35 min · 16 Mixed Questions (Ch 1, Ch 2, Ch 4 & Ch 5)',
+        questions: finalQs,
+        durationSec: 35 * 60,
+      })
+      return
+    }
+
     if (modeParam === 'midterm2') {
       const m2Qs = buildMidterm2CrunchQuestions(allPracticePool, 12)
       startSession({
@@ -555,8 +643,19 @@ export default function ExamSimulator() {
       const ch4Qs = buildCh4FocusQuestions(allPracticePool, 10)
       startSession({
         mode: 'exam',
-        title: 'Chapter 4 Focus Drill — 15 min · 10 Ch 4 Questions',
+        title: 'Chapter 4 Full Focus Drill (§4.1–§4.9) — 15 min · 10 Questions',
         questions: ch4Qs,
+        durationSec: 15 * 60,
+      })
+      return
+    }
+
+    if (modeParam === 'ch5') {
+      const ch5Qs = buildCh5FocusQuestions(allPracticePool, 10)
+      startSession({
+        mode: 'exam',
+        title: 'Chapter 5 Memory & Locality Drill (§5.1, §5.2 & §5.14) — 15 min · 10 Questions',
+        questions: ch5Qs,
         durationSec: 15 * 60,
       })
       return
@@ -790,7 +889,8 @@ export default function ExamSimulator() {
         (t) =>
           (t.chapter === 1 && customChapters[1]) ||
           (t.chapter === 2 && customChapters[2]) ||
-          (t.chapter === 4 && customChapters[4]),
+          (t.chapter === 4 && customChapters[4]) ||
+          (t.chapter === 5 && customChapters[5]),
       ),
     [customChapters],
   )
@@ -800,6 +900,7 @@ export default function ExamSimulator() {
     if (customChapters[1]) activeChapters.add(1)
     if (customChapters[2]) activeChapters.add(2)
     if (customChapters[4]) activeChapters.add(4)
+    if (customChapters[5]) activeChapters.add(5)
     if (activeChapters.size === 0) return []
 
     const selectedTopicSet = new Set(customTopics)
@@ -842,13 +943,13 @@ export default function ExamSimulator() {
     })
   }
 
-  function launchMidterm2Crunch() {
-    const qs = buildMidterm2CrunchQuestions(allPracticePool, 12)
+  function launchFinalExamCrunch() {
+    const qs = buildFinalExamCrunchQuestions(allPracticePool, 16)
     startSession({
       mode: 'exam',
-      title: 'Midterm 2 Crunch Mock — 25 min · 12 Mixed Questions (Ch 1, Ch 2 & Ch 4)',
+      title: 'Full Final Exam Mock — 35 min · 16 Mixed Questions (Ch 1, Ch 2, Ch 4 & Ch 5)',
       questions: qs,
-      durationSec: 25 * 60,
+      durationSec: 35 * 60,
     })
   }
 
@@ -856,7 +957,17 @@ export default function ExamSimulator() {
     const qs = buildCh4FocusQuestions(allPracticePool, 10)
     startSession({
       mode: 'exam',
-      title: 'Chapter 4 Focus Drill — 15 min · 10 Ch 4 Questions',
+      title: 'Chapter 4 Full Focus Drill (§4.1–§4.9) — 15 min · 10 Questions',
+      questions: qs,
+      durationSec: 15 * 60,
+    })
+  }
+
+  function launchCh5Focus() {
+    const qs = buildCh5FocusQuestions(allPracticePool, 10)
+    startSession({
+      mode: 'exam',
+      title: 'Chapter 5 Memory & Locality Drill (§5.1, §5.2 & §5.14) — 15 min · 10 Questions',
       questions: qs,
       durationSec: 15 * 60,
     })
@@ -984,7 +1095,7 @@ export default function ExamSimulator() {
             </button>
           </article>
 
-          {/* 2. Midterm 2 Crunch Mock (25 min · 12 Mixed Qs from Ch 1, 2 & 4) */}
+          {/* 2. Full Final Exam Mock (35 min · 16 Mixed Qs from Ch 1, 2, 4 & 5) */}
           <article
             className="card card-pad stack-sm"
             style={{
@@ -997,30 +1108,30 @@ export default function ExamSimulator() {
             <div className="stack-sm">
               <div className="row between wrap" style={{ gap: 6 }}>
                 <Badge tone="emerald">
-                  <Layers size={13} aria-hidden /> Midterm 2 Crunch
+                  <Layers size={13} aria-hidden /> Final Exam Mock
                 </Badge>
-                <Badge tone="amber">25 min · 12 Qs</Badge>
+                <Badge tone="amber">35 min · 16 Qs</Badge>
               </div>
               <h3 style={{ fontSize: 'var(--text-lg)' }}>
-                Midterm 2 Crunch Mock — 25 min · 12 Mixed Questions
+                Full Final Exam Mock — 35 min · 16 Mixed Questions
               </h3>
               <p className="muted" style={{ fontSize: 14.5 }}>
-                Balanced full-scope Midterm 2 mock pulling ~4 Ch 4 + ~4 Ch 2 + ~4 Ch 1 questions
-                (Datapath, Pipelining, Forwarding &amp; Stalls, MIPS/ll-sc, and CPU Performance;
-                §4.8 excluded).
+                Balanced Final Exam mock pulling questions across Ch 1, Ch 2, Ch 4 (§4.1–§4.9
+                Control, Pipelining, Branch Prediction &amp; Exceptions), and Ch 5 (§5.1, §5.2 &amp;
+                §5.14 Locality &amp; Blocking).
               </p>
             </div>
             <button
               type="button"
               className="btn btn-emerald"
               style={{ width: '100%', marginTop: 8 }}
-              onClick={launchMidterm2Crunch}
+              onClick={launchFinalExamCrunch}
             >
-              <Zap size={16} aria-hidden /> Start Midterm 2 Crunch (25 min)
+              <Zap size={16} aria-hidden /> Start Final Exam Mock (35 min)
             </button>
           </article>
 
-          {/* 3. Chapter 4 Focus Drill (15 min · 10 Ch 4 Qs) */}
+          {/* 3. Chapter 4 & Chapter 5 Focus Drills */}
           <article
             className="card card-pad stack-sm"
             style={{
@@ -1033,27 +1144,42 @@ export default function ExamSimulator() {
             <div className="stack-sm">
               <div className="row between wrap" style={{ gap: 6 }}>
                 <Badge tone="blue">
-                  <Cpu size={13} aria-hidden /> Ch 4 Focus
+                  <Cpu size={13} aria-hidden /> Ch 4 &amp; Ch 5 Sprints
                 </Badge>
                 <Badge tone="amber">15 min · 10 Qs</Badge>
               </div>
               <h3 style={{ fontSize: 'var(--text-lg)' }}>
-                Chapter 4 Focus Drill — 15 min · 10 Ch 4 Questions
+                Chapter 4 (§4.1–§4.9) &amp; Chapter 5 Focus Drills
               </h3>
               <p className="muted" style={{ fontSize: 14.5 }}>
-                Strict <code className="code-inline">ch4-*</code> sprint spanning §4.1 Clocking,
-                §4.3 Black Datapath Lines, §4.5 Pipelining &amp; Hazards, and §4.7 Forwarding &amp;
-                Stalls (§4.8 excluded).
+                Targeted 10-question sprints: drill full Chapter 4 (Control Word, Hazards, 2-Bit
+                Predictors, Exceptions) or Chapter 5 (Memory Hierarchy, SRAM/DRAM/Disk, Loop
+                Interchange &amp; Blocking).
               </p>
             </div>
-            <button
-              type="button"
-              className="btn btn-primary"
-              style={{ width: '100%', marginTop: 8 }}
-              onClick={launchCh4Focus}
-            >
-              <Cpu size={16} aria-hidden /> Start Ch 4 Focus Drill (15 min)
-            </button>
+            <div className="row wrap" style={{ gap: 8, marginTop: 8 }}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                style={{ flex: 1 }}
+                onClick={launchCh4Focus}
+              >
+                <Cpu size={15} aria-hidden /> Ch 4 Drill
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                style={{
+                  flex: 1,
+                  background: 'var(--amber)',
+                  borderColor: 'var(--amber)',
+                  color: '#0b1120',
+                }}
+                onClick={launchCh5Focus}
+              >
+                <Layers size={15} aria-hidden /> Ch 5 Drill
+              </button>
+            </div>
           </article>
         </section>
 
@@ -1139,7 +1265,7 @@ export default function ExamSimulator() {
             <SectionHeading
               eyebrow="Past Finals Archive (2009 — 2017)"
               title="Select Any Past Final"
-              subtitle="Automatically keeps Midterm 2 in-scope questions (Ch 1, Ch 2 & Ch 4 up to §4.7: §§4.1/4.3/4.5/4.7) and excludes Ch 5, Ch 4 control lines, §4.8+, and §§2.8–2.9."
+              subtitle="Automatically keeps Final Exam in-scope questions across Ch 1, Ch 2, Ch 4 (§4.1–§4.9) & Ch 5 (§5.1–§5.2, §5.14) and isolates excluded §§2.8–2.9 and pending §5.3 cache sizing."
               as="h3"
             />
 
@@ -1246,7 +1372,7 @@ export default function ExamSimulator() {
                 1. Chapters
               </span>
               <div className="row wrap" style={{ gap: 10 }}>
-                {([1, 2, 4] as const).map((ch) => {
+                {([1, 2, 4, 5] as const).map((ch) => {
                   const checked = customChapters[ch]
                   return (
                     <label
@@ -1254,7 +1380,7 @@ export default function ExamSimulator() {
                       className="rubric-item"
                       style={{
                         flex: 1,
-                        minWidth: 112,
+                        minWidth: 100,
                         borderColor: checked ? 'var(--accent)' : undefined,
                         background: checked ? 'var(--accent-soft)' : undefined,
                       }}
@@ -1271,7 +1397,8 @@ export default function ExamSimulator() {
                               return (
                                 (tc === 1 && next[1]) ||
                                 (tc === 2 && next[2]) ||
-                                (tc === 4 && next[4])
+                                (tc === 4 && next[4]) ||
+                                (tc === 5 && next[5])
                               )
                             }),
                           )

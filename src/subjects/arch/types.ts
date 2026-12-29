@@ -17,8 +17,15 @@ export type TopicId =
   | 'ch2-pointers-systems'
   | 'ch4-intro'
   | 'ch4-datapath'
+  | 'ch4-control'
   | 'ch4-pipelining'
+  | 'ch4-pipelined-control'
   | 'ch4-data-hazards'
+  | 'ch4-control-hazards'
+  | 'ch4-exceptions'
+  | 'ch5-hierarchy-locality'
+  | 'ch5-memory-tech'
+  | 'ch5-matrix-locality'
 
 export interface Topic {
   id: TopicId
@@ -44,8 +51,15 @@ export const TOPICS: Topic[] = [
   { id: 'ch2-pointers-systems', labelAr: 'Arrays vs Pointers، الترجمة، وباقي الـ ISAs', labelEn: 'Arrays vs Pointers, Linker & ISAs', chapter: 2 },
   { id: 'ch4-intro', labelAr: 'مقدمة الـ Datapath والـ Clocking (§4.1)', labelEn: 'Datapath Intro & Clocking (§4.1)', chapter: 4 },
   { id: 'ch4-datapath', labelAr: 'بناء Single-Cycle Datapath (الخطوط السوداء §4.3)', labelEn: 'Single-Cycle Datapath — Black Lines (§4.3)', chapter: 4 },
+  { id: 'ch4-control', labelAr: 'وحدة التحكم الزرقاء و Jump و Multicycle (§4.4)', labelEn: 'Single-Cycle Control, Jump & Multicycle (§4.4)', chapter: 4 },
   { id: 'ch4-pipelining', labelAr: 'أساسيات Pipelining والـ 5 Stages والـ Hazards (§4.5)', labelEn: 'Pipelining & Hazards Overview (§4.5)', chapter: 4 },
+  { id: 'ch4-pipelined-control', labelAr: 'سجلات وتحكم الـ Pipeline و Loop Unrolling (§4.6)', labelEn: 'Pipelined Datapath, Control & Scheduling (§4.6)', chapter: 4 },
   { id: 'ch4-data-hazards', labelAr: 'Data Hazards: Forwarding و Load-Use Stalls (§4.7)', labelEn: 'Data Hazards: Forwarding & Stalls (§4.7)', chapter: 4 },
+  { id: 'ch4-control-hazards', labelAr: 'Control Hazards وتوقع التفرع 1-Bit / 2-Bit (§4.8)', labelEn: 'Control Hazards & Branch Prediction (§4.8)', chapter: 4 },
+  { id: 'ch4-exceptions', labelAr: 'الاستثناءات والمقاطعات في الـ Pipeline (§4.9)', labelEn: 'Exceptions & Interrupts in Pipelining (§4.9)', chapter: 4 },
+  { id: 'ch5-hierarchy-locality', labelAr: 'الهرمية الذاكرية ومبدأ القرب الزمني والمكاني (§5.1)', labelEn: 'Memory Hierarchy & Principle of Locality (§5.1)', chapter: 5 },
+  { id: 'ch5-memory-tech', labelAr: 'تقنيات الذاكرة: SRAM و DRAM و Flash و Disk (§5.2)', labelEn: 'Memory Technologies: SRAM, DRAM, Flash & Disk (§5.2)', chapter: 5 },
+  { id: 'ch5-matrix-locality', labelAr: 'الكود الصديق للكاش: Unit Stride و Loop Interchange و Blocking (§5.14)', labelEn: 'Cache-Friendly Code, Loop Interchange & Blocking (§5.14)', chapter: 5 },
 ]
 
 export const TOPIC_MAP: Record<TopicId, Topic> = Object.fromEntries(
@@ -104,16 +118,24 @@ export type DiagramVariant =
   | 'translation-pipeline'
   | 'datapath-overview'
   | 'datapath-single-cycle'
+  | 'datapath-control'
   | 'pipeline-stages'
+  | 'pipelined-control'
   | 'forwarding-paths'
   | 'load-use-stall'
   | 'branch-2bit-fsm'
+  | 'exception-pipeline'
+  | 'memory-hierarchy'
+  | 'memory-tech-pyramid'
+  | 'matrix-stride-layout'
 
 export type InteractiveVisualVariant =
   | 'interactive-datapath'
+  | 'control-word-lab'
   | 'pipeline-timing-lab'
   | 'single-vs-pipelined'
   | 'branch-predictor-sim'
+  | 'cache-locality-lab'
 
 export interface BridgeRow {
   c: string
@@ -448,7 +470,7 @@ export interface TextbookExercise {
 
 export interface FormulaItem {
   id: string
-  category: 'performance' | 'amdahl' | 'power-yield' | 'numbers' | 'addressing' | 'pipelining'
+  category: 'performance' | 'amdahl' | 'power-yield' | 'numbers' | 'addressing' | 'pipelining' | 'memory'
   chapter: number
   title: string
   titleEn: string

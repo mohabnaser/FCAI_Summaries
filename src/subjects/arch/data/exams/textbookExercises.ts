@@ -1424,4 +1424,170 @@ add $4, $0, $5`,
     ],
     trap: 'متتلخبطش بين معادلة EX و MEM: في الكتاب ص 311 طبعة أولى فيه خطأ مطبعي كتب `!=` جوه النفي بدل التساوي. والصح إننا بننفي التساوي `==` عشان EX Hazard يكسب دايماً.',
   },
+  {
+    id: 'tb-4-02',
+    ref: 'Ex 4.2 / §4.4',
+    chapter: 4,
+    section: '§4.4',
+    topic: 'ch4-control',
+    difficulty: 'medium',
+    title: 'Single-Cycle Control Faults (Stuck-at-0) & Fig. 4.18 Control Word',
+    whyImportant:
+      'أهم تمرين في §4.4 لفهم وظيفة كل خط تحكم أزرق (Blue Control Signal): لو خط معين علّق عند `0` (Stuck-at-0)، أي تعليمات تتعطل بالضبط وأي تعليمات تكمل سليمة؟',
+    prompt:
+      'In the single-cycle MIPS processor (P&H 5th Ed §4.4 Fig. 4.17–4.18, Ex 4.2), suppose the `RegDst` control signal is permanently STUCK AT 0 due to a hardware fault. Which instruction class(es) from `{R-type, lw, sw, beq}` will FAIL to execute correctly?',
+    questionType: 'mcq',
+    options: [
+      'Only `lw` fails because it loads data into a register.',
+      'Only R-type instructions fail (they write their result into `rt` instead of `rd`); `lw`, `sw`, and `beq` still work correctly.',
+      'Both R-type and `lw` fail because both write to the Register File.',
+      'All four instruction classes fail because the ALU receives the wrong operand.',
+    ],
+    answer: 1,
+    modelAnswer:
+      'Only **R-type** instructions fail!\n• `RegDst` controls the 5-bit MUX selecting the Write Register number (`0 → rt [20:16]`, `1 → rd [15:11]`).\n• R-type requires `RegDst = 1` (writes to `rd`), so stuck-at-0 redirects its output into `rt`, corrupting the wrong register.\n• `lw` ALREADY requires `RegDst = 0` (writes to `rt`), so it is completely unaffected!\n• `sw` and `beq` have `RegWrite = 0` (`RegDst = X` don’t care), so they are completely unaffected!',
+    steps: [
+      {
+        title: 'Inspect Fig. 4.18 Row by Row for RegDst',
+        detail: 'جدول إشارات التحكم في Fig. 4.18 يثبت إن التعليمة الوحيدة اللي بتحتاج `RegDst = 1` هي R-type:',
+        table: {
+          headers: ['Instruction', 'Required RegDst', 'Required RegWrite', 'Affected by RegDst Stuck-at-0?'],
+          rows: [
+            ['R-type', '1 (rd)', '1', 'FAILS (writes into rt instead of rd)'],
+            ['lw', '0 (rt)', '1', 'Works fine (needs 0 anyway)'],
+            ['sw', 'X (don’t care)', '0', 'Works fine (does not write RF)'],
+            ['beq', 'X (don’t care)', '0', 'Works fine (does not write RF)'],
+          ],
+        },
+      },
+    ],
+    trap: 'متتلخبطش بين `RegDst` و `RegWrite`! لو `RegWrite` علّق عند 0 فـ R-type و `lw` الاتنين يفشلوا، لكن `RegDst = 0` يبوظ R-type بس!',
+  },
+  {
+    id: 'tb-4-16',
+    ref: 'Ex 4.16',
+    chapter: 4,
+    section: '§4.8',
+    topic: 'ch4-control-hazards',
+    difficulty: 'exam',
+    title: '1-Bit vs. 2-Bit Branch Predictor Accuracy on Repeating Pattern (P&H Ex 4.16)',
+    whyImportant:
+      'تمرين الكتاب الكلاسيكي في §4.8 اللي بيقارن بالخطوات بين 1-Bit Predictor و 2-Bit Saturating Counter (Fig. 4.63) على نمط متكرر `T, NT, T, T, NT`.',
+    prompt:
+      'Consider a single branch whose actual outcomes repeat the 5-step pattern `T, NT, T, T, NT` indefinitely (P&H 5th Ed Ex 4.16). What is the STEADY-STATE prediction accuracy (%) of a 2-bit saturating counter predictor? (Compare with 1-bit = 20% and Always-Taken = 60% in the full solution.)',
+    questionType: 'numeric',
+    answer: 60,
+    tolerance: 0.5,
+    unit: '%',
+    expectFormat: 'percent',
+    diagnoseWrong: [
+      {
+        value: 20,
+        tolerance: 0.5,
+        message: '`20%` دي دقة الـ 1-bit predictor على نفس النمط! المطلوب هنا دقة الـ 2-bit predictor في الـ Steady-State وهي `60%`.',
+      },
+    ],
+    modelAnswer:
+      '• Always-Taken (Static): 3 Taken out of 5 → **60%**.\n• 1-Bit Predictor (steady state starting from NT): predicts `NT(✗)→T`, `T(✗)→NT`, `NT(✗)→T`, `T(✓)→T`, `T(✗)→NT` → only **1 / 5 = 20%**!\n• 2-Bit Saturating Counter (steady state starting from `10 = Weakly T`):\n  1. State `10` predicts T | Actual T → **✓** → `11`\n  2. State `11` predicts T | Actual NT → **✗** → `10`\n  3. State `10` predicts T | Actual T → **✓** → `11`\n  4. State `11` predicts T | Actual T → **✓** → `11`\n  5. State `11` predicts T | Actual NT → **✗** → `10` (repeats!)\n  Accuracy = **3 / 5 = 60%** (3× better than 1-bit!).',
+    steps: [
+      {
+        title: 'Compare 1-Bit vs. 2-Bit State Transitions in Steady State',
+        detail: 'في الـ 1-bit كل `NT` بيقلب التوقع فورًا فتغلط في `T` اللي بعده، بينما الـ 2-bit يصمد عند `10` ويكسب 3 من 5:',
+        table: {
+          headers: ['Step', 'Actual', '1-Bit Pred → Next', '1-Bit?', '2-Bit State → Next', '2-Bit?'],
+          rows: [
+            ['1', 'T', 'NT → T', '✗', '10 (T) → 11', '✓'],
+            ['2', 'NT', 'T → NT', '✗', '11 (T) → 10', '✗'],
+            ['3', 'T', 'NT → T', '✗', '10 (T) → 11', '✓'],
+            ['4', 'T', 'T → T', '✓', '11 (T) → 11', '✓'],
+            ['5', 'NT', 'T → NT', '✗', '11 (T) → 10', '✗'],
+          ],
+        },
+        latex: '\\text{1-Bit} = \\frac{1}{5} = 20\\%, \\qquad \\text{2-Bit} = \\frac{3}{5} = 60\\%',
+      },
+    ],
+    trap: 'خلي بالك لو بدأت من `00 (Strongly NT)` أول دورتين بيكونوا Warm-up فقط؛ المطلوب في Steady-State هو بعد استقرار العداد بين `10` و `11`.',
+  },
+  {
+    id: 'tb-5-01',
+    ref: 'Ex 5.1',
+    chapter: 5,
+    section: '§5.1 & §5.14',
+    topic: 'ch5-matrix-locality',
+    difficulty: 'easy',
+    title: 'Temporal vs. Spatial Locality in C 2D Array Loops (P&H Ex 5.1)',
+    whyImportant:
+      'أول تمرين في Chapter 5 في كتاب P&H 5e ويربط مباشرة بمحاضرة د. أحمد موسى على Row-Major vs Column-Major وتكرار أسئلة الفاينل (2014 Q1, 2016 Q3, 2017 Q4).',
+    prompt:
+      'Consider a C program (row-major storage) executing:\n  for (I = 0; I < 8; I++)\n      for (J = 0; J < 8000; J++)\n          A[I][J] = B[I][0] + A[J][I];\n\nWhich statement correctly classifies the locality of `B[I][0]`, `A[I][J]`, and `A[J][I]` inside the inner `J` loop (P&H 5th Ed Ex 5.1)?',
+    code: `for (int I = 0; I < 8; I++)
+    for (int J = 0; J < 8000; J++)
+        A[I][J] = B[I][0] + A[J][I];`,
+    language: 'c',
+    questionType: 'mcq',
+    options: [
+      'B[I][0]: spatial locality | A[I][J]: temporal locality | A[J][I]: unit-stride spatial locality',
+      'B[I][0]: strong temporal locality (same address reused 8000 times) | A[I][J]: strong spatial locality (stride 1, row-major) | A[J][I]: poor spatial locality (column-major stride)',
+      'All three references exhibit strong spatial locality because C stores all arrays contiguously.',
+      'B[I][0] has poor locality because its column index is fixed at 0; A[J][I] has unit-stride locality.',
+    ],
+    answer: 1,
+    modelAnswer:
+      '• **`B[I][0]` → Strong Temporal Locality:** `I` does not change inside the inner `J` loop, so the exact same element `B[I][0]` is read 8,000 times in a row (kept hot in a register or L1 cache).\n• **`A[I][J]` → Strong Spatial Locality:** `J` is the rightmost (row-major) index, so consecutive iterations write adjacent memory words (`Stride = 1`), exploiting every word loaded in a cache block.\n• **`A[J][I]` → Poor Spatial Locality:** `J` varies in the row index while `I` is fixed, jumping across an entire row every iteration (Column-Major traversal in a Row-Major language!).',
+    steps: [
+      {
+        title: 'Classify Each Array Access Inside the Inner J Loop',
+        detail: 'نبص على مكان متغير الـ Inner Loop (`J`) جوه أقواس كل مصفوفة:',
+        table: {
+          headers: ['Reference', 'Role of Inner Index J', 'Memory Pattern', 'Locality Classification'],
+          rows: [
+            ['B[I][0]', 'Absent (constant during J)', 'Same address × 8000', 'Strong Temporal Locality'],
+            ['A[I][J]', 'Rightmost index (Row-Major)', 'Stride = 1 (adjacent)', 'Strong Spatial Locality'],
+            ['A[J][I]', 'Leftmost index (Col-Major)', 'Large row stride', 'Poor Spatial Locality (misses!)'],
+          ],
+        },
+      },
+    ],
+    trap: 'متلخبطش بين C (Row-Major) و Fortran (Column-Major)! في C الـ Spatial Locality بتتحقق لما الفهرس الأيمن (`[...][J]`) هو اللي بيتغير في اللوب الداخلي.',
+  },
+  {
+    id: 'tb-5-02',
+    ref: '§5.2 Disk & DDR4',
+    chapter: 5,
+    section: '§5.2',
+    topic: 'ch5-memory-tech',
+    difficulty: 'medium',
+    title: 'Magnetic Disk Total Access Time & DDR4-3200 Bandwidth (§5.2)',
+    whyImportant:
+      'يدربك على تطبيق معادلة زمن وصول القرص الصلب الكاملة (`Seek + 30000/RPM + Transfer + Controller`) من §5.2 صـ 381 ومقارنتها مع DRAM/DDR4.',
+    prompt:
+      'A 7,200 RPM magnetic disk has an average seek time of 4.0 ms, a controller overhead of 0.2 ms, and transfers a 64 KiB sector in 0.3 ms. What is the TOTAL average disk access time in milliseconds (ms)? (Round to 2 decimal places.)',
+    questionType: 'numeric',
+    answer: 8.67,
+    tolerance: 0.06,
+    unit: 'ms',
+    expectFormat: 'decimal',
+    diagnoseWrong: [
+      {
+        value: 12.83,
+        tolerance: 0.1,
+        message: 'حسبت زمن دورة كاملة (`8.33 ms`) بدل نصف دورة (`4.17 ms`)! الصح: `4.0 + 4.17 + 0.3 + 0.2 = 8.67 ms`.',
+      },
+      {
+        value: 4.17,
+        tolerance: 0.05,
+        message: '`4.17 ms` ده متوسط الـ Rotational Latency فقط! اجمع عليه Seek (`4.0`) و Transfer (`0.3`) و Controller (`0.2`) يطلع `8.67 ms`.',
+      },
+    ],
+    modelAnswer:
+      '1. Average Rotational Latency = `30,000 / 7,200 = 4.167 ms` (0.5 revolution).\n2. Total Average Disk Access Time:\n   `T_disk = Seek (4.0) + Rot_avg (4.167) + Transfer (0.3) + Controller (0.2) = 8.667 ms ≈ 8.67 ms`.\nNotice that mechanical seek + rotation (`8.17 ms`) accounts for >94% of total disk latency — ~150,000× slower than a 55 ns DRAM access!',
+    steps: [
+      {
+        title: 'Compute Rotational Latency and Sum All Four Components',
+        detail: 'مجموع الأربع مكونات في معادلة §5.2 صـ 381:',
+        latex: 'T_{\\text{disk}} = 4.0 + \\frac{30{,}000}{7200} + 0.3 + 0.2 = 4.0 + 4.167 + 0.3 + 0.2 = 8.67\\text{ ms}',
+      },
+    ],
+    trap: 'متنساش إن متوسط الـ Rotational Latency يساوي **نصف دورة (`30,000 / RPM ms`)** وليس دورة كاملة!',
+  },
 ]

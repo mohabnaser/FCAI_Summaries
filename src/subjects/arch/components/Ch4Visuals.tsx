@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import type { InteractiveVisualVariant } from '../types'
 import { BiDiText } from './BiDiText'
+import { CacheLocalityLab } from './Ch5Visuals'
 
 const MONO = 'var(--font-mono)'
 const EN = 'var(--font-en)'
@@ -2984,6 +2985,245 @@ export function BranchPredictorSim({
 }
 
 /* ==========================================================================
+   5. INTERACTIVE 9-BIT CONTROL WORD DECODER (§4.4 — MIDTERM 2 Q2: 290 → R-TYPE!)
+   ========================================================================== */
+
+interface ControlRowDef {
+  id: 'r-type' | 'lw' | 'sw' | 'beq'
+  label: string
+  opcode: string
+  bits: string // 9 chars: RegDst ALUSrc MemtoReg RegWrite MemRead MemWrite Branch ALUOp1 ALUOp0
+  decimals: number[]
+  aluAction: string
+  noteAr: string
+}
+
+const CONTROL_SIGNAL_NAMES = [
+  { name: 'RegDst', weight: 256, zero: 'rt [20:16]', one: 'rd [15:11]' },
+  { name: 'ALUSrc', weight: 128, zero: 'Read Data 2', one: 'SignExt(imm)' },
+  { name: 'MemtoReg', weight: 64, zero: 'ALU Result', one: 'D-Mem Read' },
+  { name: 'RegWrite', weight: 32, zero: 'Disabled', one: 'Write RegFile' },
+  { name: 'MemRead', weight: 16, zero: 'Disabled', one: 'Read D-Mem' },
+  { name: 'MemWrite', weight: 8, zero: 'Disabled', one: 'Write D-Mem' },
+  { name: 'Branch', weight: 4, zero: 'No Branch', one: 'AND w/ Zero' },
+  { name: 'ALUOp1', weight: 2, zero: '0', one: '1' },
+  { name: 'ALUOp0', weight: 1, zero: '0', one: '1' },
+] as const
+
+const CONTROL_ROWS: ControlRowDef[] = [
+  {
+    id: 'r-type',
+    label: 'R-Format (add/sub/and/or/slt)',
+    opcode: '000000 (0)',
+    bits: '100100010',
+    decimals: [290],
+    aluAction: 'ALUOp = 10 → ALU Control decodes funct[5:0] (add=0010, sub=0110, AND=0000, OR=0001, slt=0111)',
+    noteAr:
+      'سؤال **Midterm 2 Q2 (د. أحمد موسى)** بالنص: الرقم العشري **`290`** بالثنائي 9-bit = `100100010` (`256 + 32 + 2`). بمطابقته على جدول **Fig. 4.18 (p. 266)**: `RegDst=1`, `RegWrite=1`, `ALUOp=10` ← إذن التعليمة **R-format**!',
+  },
+  {
+    id: 'lw',
+    label: 'Load Word (lw)',
+    opcode: '100011 (35)',
+    bits: '011110000',
+    decimals: [240],
+    aluAction: 'ALUOp = 00 → ALU always performs ADD (0010) to compute Base + SignExt(offset)',
+    noteAr:
+      'تعليمة `lw` قيمتها العشرية **`240`** (`128 + 64 + 32 + 16` = `011110000`): بتفعل 4 إشارات فقط في المنتصف (`ALUSrc`, `MemtoReg`, `RegWrite`, `MemRead`) وتكتب في `rt` (`RegDst=0`).',
+  },
+  {
+    id: 'sw',
+    label: 'Store Word (sw)',
+    opcode: '101011 (43)',
+    bits: 'X1X001000',
+    decimals: [136, 200, 392, 456],
+    aluAction: 'ALUOp = 00 → ALU always performs ADD (0010) to compute store address',
+    noteAr:
+      'تعليمة `sw` لا تكتب في Register File (`RegWrite=0`)، لذا **`RegDst` و `MemtoReg` = Don\'t Care (`X`)**! حسب قيم الـ `X` بتطلع `136`, `200`, `392`, أو `456` عشريًا — وتمييزها الفوري إن `MemWrite=1` و `ALUSrc=1`.',
+  },
+  {
+    id: 'beq',
+    label: 'Branch Equal (beq)',
+    opcode: '000100 (4)',
+    bits: 'X0X000101',
+    decimals: [5, 69, 261, 325],
+    aluAction: 'ALUOp = 01 → ALU always performs SUBTRACT (0110) and checks Zero flag',
+    noteAr:
+      'تعليمة `beq` لا تكتب في السجلات ولا الذاكرة (`RegWrite=0`, `MemWrite=0`), وتفعل فقط `Branch=1` و `ALUOp=01` (طرح للمقارنة) ← قيمها العشرية الممكنة هي `5`, `69`, `261`, أو `325`.',
+  },
+]
+
+export function ControlWordLab({
+  title = 'Interactive 9-Bit Main Control Word Decoder (§4.4 Fig. 4.18 & Midterm 2 Q2)',
+  subtitle = 'Click any MIPS instruction class OR enter any decimal number (try 290, 240, 136, or 5) to decode all 9 blue control signals',
+}: {
+  title?: string
+  subtitle?: string
+}) {
+  const [decimalInput, setDecimalInput] = useState('290')
+
+  const parsedNum = Number.parseInt(decimalInput.trim(), 10)
+  const validNum = Number.isFinite(parsedNum) && parsedNum >= 0 && parsedNum <= 511
+  const bitStr = validNum ? parsedNum.toString(2).padStart(9, '0') : '000000000'
+
+  const matchedRow = validNum
+    ? CONTROL_ROWS.find((row) =>
+        row.bits.split('').every((ch, i) => ch === 'X' || ch === bitStr[i]),
+      )
+    : undefined
+
+  return (
+    <VisualShell
+      badge="CONTROL WORD DECODER"
+      badgeTone="violet"
+      title={title}
+      subtitle={subtitle}
+      scopeBadge="P&H §4.4 Fig. 4.18 (p. 266) · Real Midterm 2 Q2 Pattern"
+    >
+      {/* Quick Instruction Presets + Decimal Input */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {CONTROL_ROWS.map((r) => {
+            const active = matchedRow?.id === r.id
+            return (
+              <PillButton
+                key={r.id}
+                active={active}
+                tone={r.id === 'r-type' ? 'emerald' : r.id === 'lw' ? 'blue' : r.id === 'sw' ? 'amber' : 'violet'}
+                onClick={() => setDecimalInput(String(r.decimals[0]))}
+              >
+                {r.label} ({r.decimals[0]})
+              </PillButton>
+            )
+          })}
+        </div>
+
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: MONO, fontSize: 13 }}>
+          <span style={{ color: 'var(--muted)', fontWeight: 700 }}>Decimal (0–511):</span>
+          <input
+            type="number"
+            min={0}
+            max={511}
+            value={decimalInput}
+            onChange={(e) => setDecimalInput(e.target.value)}
+            aria-label="9-bit Control Word in decimal"
+            style={{
+              width: 92,
+              padding: '6px 10px',
+              borderRadius: 9,
+              border: '1.5px solid var(--border-strong)',
+              background: 'var(--surface-2)',
+              color: 'var(--ink)',
+              fontFamily: MONO,
+              fontWeight: 700,
+              fontSize: 14,
+            }}
+          />
+        </label>
+      </div>
+
+      {/* 9-Bit Interactive Signal Strip */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(92px, 1fr))', gap: 8 }}>
+        {CONTROL_SIGNAL_NAMES.map((sig, idx) => {
+          const bit = bitStr[idx]
+          const isX = matchedRow?.bits[idx] === 'X'
+          const isOn = bit === '1'
+          return (
+            <button
+              key={sig.name}
+              type="button"
+              onClick={() => {
+                if (!validNum) return
+                const flipped = parsedNum ^ sig.weight
+                setDecimalInput(String(flipped))
+              }}
+              title="Click to toggle this control bit"
+              style={{
+                padding: '10px 8px',
+                borderRadius: 11,
+                border: `1.6px solid ${
+                  isX ? 'var(--amber-border)' : isOn ? 'var(--emerald)' : 'var(--border)'
+                }`,
+                background: isX
+                  ? 'var(--amber-soft)'
+                  : isOn
+                    ? 'var(--emerald-soft)'
+                    : 'var(--surface-2)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 4,
+                cursor: 'pointer',
+              }}
+            >
+              <span style={{ fontFamily: MONO, fontSize: 11, color: 'var(--muted)' }}>
+                2^{8 - idx} ({sig.weight})
+              </span>
+              <strong style={{ fontFamily: MONO, fontSize: 12.5, color: 'var(--ink)' }}>{sig.name}</strong>
+              <span
+                style={{
+                  fontFamily: MONO,
+                  fontSize: 20,
+                  fontWeight: 800,
+                  color: isX ? 'var(--amber)' : isOn ? 'var(--emerald)' : 'var(--muted)',
+                }}
+              >
+                {bit}
+                {isX ? ' (X)' : ''}
+              </span>
+              <span style={{ fontSize: 11, color: 'var(--ink-2)', textAlign: 'center', lineHeight: 1.3 }}>
+                {isX ? "Don't Care" : isOn ? sig.one : sig.zero}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Verdict Strip */}
+      <div
+        style={{
+          padding: '12px 15px',
+          borderRadius: 12,
+          border: `1.5px solid ${matchedRow ? 'var(--emerald)' : 'var(--rose)'}`,
+          background: matchedRow ? 'var(--emerald-soft)' : 'var(--rose-soft)',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+        }}
+      >
+        <div style={{ fontFamily: MONO, fontSize: 13.5, color: 'var(--ink)' }}>
+          <strong>
+            {validNum ? `${parsedNum}₁₀ = ${bitStr}₂` : 'Enter an integer 0–511'}
+          </strong>
+          {' → '}
+          <span style={{ color: matchedRow ? 'var(--emerald)' : 'var(--rose)', fontWeight: 800 }}>
+            {matchedRow ? `${matchedRow.label} [Op = ${matchedRow.opcode}]` : 'Invalid / Non-Standard MIPS Control Word'}
+          </span>
+        </div>
+        {matchedRow && (
+          <span style={{ fontFamily: MONO, fontSize: 12, color: 'var(--ink-2)' }}>
+            {matchedRow.aluAction}
+          </span>
+        )}
+      </div>
+
+      <div className="arabic-note" style={{ '--card-accent': matchedRow ? 'var(--emerald)' : 'var(--rose)' } as CSSProperties}>
+        <BiDiText
+          text={
+            matchedRow
+              ? matchedRow.noteAr
+              : 'الكلمة دي لا تطابق أي تعليمة من الأربعة الأساسيين في جدول **Fig. 4.18 (p. 266)** (مثلاً مفيش تعليمة تفعل `MemRead=1` و `MemWrite=1` مع بعض). اضغط على أي بت فوق لتعديله أو جرب **`290`** (R-type) أو **`240`** (`lw`)!'
+          }
+          block
+        />
+      </div>
+    </VisualShell>
+  )
+}
+
+/* ==========================================================================
    MAIN DISPATCHER FOR BLOCKS.TSX
    ========================================================================== */
 
@@ -3001,12 +3241,16 @@ export function Ch4InteractiveVisual({
   switch (variant) {
     case 'interactive-datapath':
       return <InteractiveDatapath title={title} subtitle={subtitle} />
+    case 'control-word-lab':
+      return <ControlWordLab title={title} subtitle={subtitle} />
     case 'pipeline-timing-lab':
       return <PipelineTimingLab title={title} subtitle={subtitle} defaultPreset={defaultPreset} />
     case 'single-vs-pipelined':
       return <SingleVsPipelinedCompare title={title} subtitle={subtitle} />
     case 'branch-predictor-sim':
       return <BranchPredictorSim title={title} subtitle={subtitle} />
+    case 'cache-locality-lab':
+      return <CacheLocalityLab title={title} subtitle={subtitle} />
     default: {
       const _exhaustive: never = variant
       return (
