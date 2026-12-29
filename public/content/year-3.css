@@ -177,6 +177,17 @@
         background: rgba(139, 156, 255, 0.08);
         border-color: rgba(139, 156, 255, 0.18);
       }
+      .ARCH {
+        color: var(--green);
+      }
+      .accent-emerald {
+        --accent: var(--green);
+      }
+      .accent-emerald .icon {
+        color: var(--green);
+        background: rgba(52, 211, 153, 0.08);
+        border-color: rgba(52, 211, 153, 0.18);
+      }
       .card-soon {
         border-style: dashed;
         background: rgba(12, 20, 36, 0.5);

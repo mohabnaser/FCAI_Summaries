@@ -47,7 +47,7 @@ export const contentPages = {
     "hasSidebar": false,
     "hasQuiz": false,
     "hasFlashcards": false,
-    "bytes": 2359
+    "bytes": 2736
   },
   "software/hub": {
     "id": "software/hub",

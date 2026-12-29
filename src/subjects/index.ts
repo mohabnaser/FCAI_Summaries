@@ -1,4 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
+import { ARCH_BASE } from "./arch/paths";
 import { OS_BASE } from "./os/paths";
 import { SE_BASE } from "./se/paths";
 
@@ -30,5 +31,11 @@ export const subjectApps: SubjectApp[] = [
     title: "Advanced Software Engineering",
     basePath: SE_BASE,
     component: lazy(() => import("./se/App")),
+  },
+  {
+    id: "arch",
+    title: "Computer Architecture",
+    basePath: ARCH_BASE,
+    component: lazy(() => import("./arch/App")),
   },
 ];
