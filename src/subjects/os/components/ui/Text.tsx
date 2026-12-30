@@ -106,13 +106,14 @@ function renderRtlBidi(segment: string, keyPrefix: string): ReactNode {
   if (!ARABIC_CHAR_PATTERN.test(segment)) {
     const { start, end } = trimLtrSlice(segment)
     if (start < end && LTR_CORE_PATTERN.test(segment.slice(start, end))) {
+      const singleWord = !/\s/.test(segment.slice(start, end)) && end - start <= 22
       return (
         <>
           {start > 0 ? segment.slice(0, start) : null}
           <bdi
             dir="ltr"
             lang="en"
-            className="bidi-ltr"
+            className={singleWord ? 'bidi-ltr code-pill-nowrap' : 'bidi-ltr'}
             style={{ direction: 'ltr', unicodeBidi: 'isolate-override' }}
           >
             {segment.slice(start, end)}
@@ -150,12 +151,13 @@ function renderRtlBidi(segment: string, keyPrefix: string): ReactNode {
             <Fragment key={`${keyPrefix}-p-${partIndex++}`}>{raw.slice(0, start)}</Fragment>,
           )
         }
+        const singleWord = !/\s/.test(core) && core.length <= 22
         out.push(
           <bdi
             key={`${keyPrefix}-b-${partIndex++}`}
             dir="ltr"
             lang="en"
-            className="bidi-ltr"
+            className={singleWord ? 'bidi-ltr code-pill-nowrap' : 'bidi-ltr'}
             style={{ direction: 'ltr', unicodeBidi: 'isolate-override' }}
           >
             {core}
@@ -303,6 +305,7 @@ function renderSingleToken(token: RichToken, key: string | number, rtl: boolean)
           key={key}
           dir="ltr"
           lang="en"
+          className={token.content.length <= 24 ? 'code-pill-nowrap' : undefined}
           style={{ direction: 'ltr', unicodeBidi: 'isolate-override' }}
         >
           {token.content}

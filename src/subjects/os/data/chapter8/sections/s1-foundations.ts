@@ -10,17 +10,29 @@ export const section1Foundations: Section = {
   shortTitle: 'Foundations & Binding',
   estimatedMinutes: 15,
   quizId: 'quiz-c8-foundations',
-  summary: t('Before dividing RAM into partitions, segments, or pages, the CPU and MMU must isolate user processes with base/limit hardware checks and map logical addresses to physical addresses at the right stage.', 'قبل ما نقسّم الـ RAM لـ partitions أو segments أو pages، لازم الـ CPU والـ MMU يعزلوا الـ user processes بمقارنات الـ base/limit، ويحوّلوا الـ logical addresses لـ physical في الوقت الصح.'),
-  tldr: t('**Base & limit** registers enforce `base ≤ addr < base + limit` (if `addr < base`, hardware traps immediately without checking the limit). **Logical** (CPU) and **physical** (MMU/RAM) addresses differ **only in execution-time binding**. **Dynamic loading** never loads unused routines; **dynamic linking** defers library linking to execution time via a **stub** (`shared libraries`).', 'الـ **Base & limit** registers بيفرضوا `base ≤ addr < base + limit` (لو `addr < base` يحصل trap على طول من غير ما نبص على الـ limit). الـ **logical** (من الـ CPU) والـ **physical** (اللي بيوصل للـ RAM) **بيختلفوا في الـ execution-time binding بس**. الـ **dynamic loading** مبيحمّلش routines محدش ناداها، والـ **dynamic linking** بيأجّل ربط الـ libraries لوقت الـ execution عن طريق **stub** (`shared libraries`).'),
+  summary: t(
+    'Four core ideas that launch memory management: protecting processes with base & limit registers, knowing when addresses get bound, translating logical addresses via the MMU, and saving RAM with dynamic loading vs. dynamic linking.',
+    '4 أفكار أساسية بنبدأ بيهم الـ Memory Management بأبسط صورة: حماية الـ processes بالـ base والـ limit، إمتى العناوين بتتثبّت (binding)، إزاي الـ MMU بتحوّل الـ logical لـ physical، والفرق بين dynamic loading و dynamic linking.',
+  ),
+  tldr: t(
+    '**Base & limit** protect RAM with `base ≤ addr < base + limit` (`addr < base` traps immediately without checking limit). **Logical** (CPU) and **physical** (RAM) addresses differ **only in execution-time binding** (`physical = relocation + logical`). **Dynamic loading** loads routines only when called (no special OS support); **dynamic linking** shares one library copy at execution time via a **stub** (requires OS support).',
+    '**Base & limit** بيحموا الـ RAM بشرط `base ≤ addr < base + limit` (لو `addr < base` يحصل trap فورًا من غير ما نبص على الـ limit). الـ **logical** (من الـ CPU) والـ **physical** (في الـ RAM) **بيختلفوا في الـ execution-time binding بس** (`physical = relocation + logical`). الـ **dynamic loading** بيحمّل الـ routine لما تتنادى بس (من غير دعم خاص من الـ OS)، والـ **dynamic linking** بيشارك نسخة واحدة من الـ library وقت التشغيل بـ **stub** (ومحتاج دعم الـ OS).',
+  ),
   blocks: [
     {
       kind: 'lead',
-      text: t('A program must be brought from disk into **main memory** and placed within a process to execute. Register access takes one CPU clock (or less), while main memory takes many cycles (causing a **stall**), so fast **cache** sits between them — and hardware **memory protection** keeps processes from touching each other or the OS.', 'البرنامج لازم ييجي من الـ disk للـ **main memory** ويبقى جوه process عشان يشتغل. الـ register بياخد CPU clock واحدة أو أقل، والـ main memory بتاخد cycles كتير (وده بيعمل **stall**)، فبنحط **cache** سريعة في النص. والـ hardware بيعمل **memory protection** عشان الـ processes متلمسش بعض ولا الـ OS.'),
+      text: t(
+        'A program must sit in **main memory (RAM)** to execute. Registers take 1 CPU clock, while RAM takes many cycles (causing a **stall**), so a fast **cache** sits in between — and hardware protection ensures no process ever corrupts another process or the OS.',
+        'أي برنامج لازم يدخل الـ **RAM** عشان يشتغل. الـ registers سريعة جدًا (دورة واحدة)، أما الـ RAM أبطأ وبتعمل **stall** فبنحط **cache** سريعة في النص — والـ hardware بيحمي الـ memory عشان مفيش process تلمس غيرها أو تلمس الـ OS.',
+      ),
     },
 
     part(
-      t('Hardware protection: Base & Limit registers', 'حماية الـ hardware: الـ Base والـ Limit registers'),
-      t('Many processes sit in RAM at the same time, and RAM does not know which byte belongs to whom. A process with a bug could overwrite another process or the OS. So the hardware checks every address in user mode. A **register** is a tiny, very fast storage inside the CPU, and a **trap** means the hardware stops the instruction and hands control to the OS.', 'في الـ RAM فيه كذا process في نفس الوقت، والـ RAM متعرفش كل byte بتاع مين. يعني process فيها bug ممكن تكتب فوق process تانية أو فوق الـ OS. عشان كده الـ hardware بيراجع كل عنوان في الـ user mode. الـ **register** مكان تخزين صغير وسريع جدًا جوه الـ CPU، والـ **trap** يعني الـ hardware يوقف الـ instruction ويسلّم الـ OS.'),
+      t('1 · Base & Limit Registers (Hardware Protection)', '1 · حماية الـ RAM: الـ Base والـ Limit Registers'),
+      t(
+        'Imagine several processes sharing RAM at the same time. A buggy process must never read or overwrite its neighbor or the OS — so the CPU guards every user-mode memory access with two hardware registers.',
+        'تخيّل إن عندك كذا process قاعدين في الـ RAM مع بعض، وكل واحدة ليها مساحة خاصة بيها. مينفعش process فيها bug تدخل على مساحة غيرها أو تعدّل في الـ OS — عشان كده الـ hardware بيحط حارسين على كل access:',
+      ),
     ),
     {
       kind: 'cards',
@@ -30,22 +42,53 @@ export const section1Foundations: Section = {
           icon: 'shield',
           tone: 'cyan',
           title: 'Base & Limit Registers',
-          body: t('The **base register** holds the smallest legal physical address; the **limit register** specifies the range (size) of legal addresses. Together they protect user processes from each other and from modifying OS code/data.', 'الـ **base register** فيه أصغر physical address مسموح، والـ **limit register** فيه حجم المساحة المسموحة. الاتنين مع بعض بيحموا الـ processes من بعضها ومن إنها تغيّر code أو data بتاعة الـ OS.'),
-          chips: ['base = 300040', 'limit = 120900', 'range [300040, 420940)'],
+          body: t(
+            '• **Base register:** smallest legal physical address (where the process starts).\n• **Limit register:** size/length of the legal range (NOT the end address!).\nTogether they isolate user processes from each other and from OS code/data.',
+            '• **Base register:** بداية المساحة المسموحة للـ process.\n• **Limit register:** حجم (طول) المساحة المسموحة — مش عنوان النهاية!\nمع بعض بيحموا الـ processes من بعضها ومن إنها تعدّل في الـ OS.',
+          ),
+          chips: ['base = 300040', 'limit = 120900', 'allowed: [300040, 420940)'],
         },
         {
           icon: 'alert',
           tone: 'rose',
-          title: 'Two-Gate Hardware Check Order',
-          body: t('Gate 1 tests **`address ≥ base`**. If false, hardware **traps immediately** to the OS monitor (addressing error) — it never checks the limit register. Gate 2 tests **`address < base + limit`** (strictly less than).', 'المقارنة الأولى **`address ≥ base`**. لو لأ، الـ hardware بيعمل **trap على طول** للـ OS (addressing error) ومبيبصش على الـ limit أصلًا. المقارنة التانية **`address < base + limit`** (أصغر من، مش أصغر من أو يساوي).'),
-          chips: ['≥ base', '< base + limit', 'fail → trap'],
+          title: 'Exact 2-Step Hardware Check',
+          body: t(
+            '1. Check **`address ≥ base`** — if false, **trap immediately** (hardware NEVER checks the limit!).\n2. Check **`address < base + limit`** (strictly `<`, not `≤`) — if false, **trap** to the OS.',
+            '1. هل **`address ≥ base`**؟ لو لأ يحصل **trap فورًا** (الـ hardware مبيبصش على الـ limit أصلًا!).\n2. هل **`address < base + limit`** (أصغر من، مش `≤`)؟ لو لأ يحصل **trap** للـ OS.',
+          ),
+          chips: ['Step 1: ≥ base', 'Step 2: < base + limit', 'fail → trap'],
+        },
+      ],
+    },
+    {
+      kind: 'trace',
+      title: t('Worked check: base = 300040, limit = 120900 → end = 420940', 'مثال عملي سريع: base = 300040 و limit = 120900 ← النهاية 420940'),
+      headers: [
+        t('Requested address', 'العنوان المطلوب'),
+        t('Check 1: ≥ 300040?', 'فحص 1: هل أكبر أو يساوي 300040؟'),
+        t('Check 2: < 420940?', 'فحص 2: هل أقل من 420940؟'),
+        t('Result', 'النتيجة'),
+      ],
+      rows: [
+        {
+          cells: [t('`300040` / `350000` / `420939`', '`300040` أو `350000` أو `420939`'), t('Yes ✓', 'أيوه ✓'), t('Yes ✓', 'أيوه ✓'), t('**Allowed** (from `300040` to `420939`)', '**مسموح** (من `300040` لحد `420939`)')],
+          highlight: true,
+        },
+        {
+          cells: [t('`300039`', '`300039`'), t('**No ✗**', '**لأ ✗**'), t('Not checked!', 'لا يُفحص أصلًا!'), t('**Immediate Trap** (below base)', '**Trap فورًا** (أقل من الـ base)')],
+        },
+        {
+          cells: [t('`420940`', '`420940`'), t('Yes ✓', 'أيوه ✓'), t('**No ✗** (equal!)', '**لأ ✗** (بيساوي النهاية!)'), t('**Trap** (must be strictly `<`)', '**Trap** (الشرط `<` مش `≤`)')],
         },
       ],
     },
 
     part(
-      t('Address binding: Compile time, Load time & Execution time', 'الـ address binding: وقت الـ compile والـ load والـ execution'),
-      t('Your code uses names such as `total`. The compiler turns the name into a distance, like “14 bytes from the start of the program” (a **relocatable** address). To run, that must become a real place in RAM: if the program starts at `74000`, it is `74014` (an **absolute** address). **Binding** is this conversion, and the question is **when** it happens. Programs waiting on disk to be loaded form the **input queue**.', 'في الـ code بتكتب اسم زي `total`. الـ compiler بيحوّله لمسافة، زي "14 byte من أول البرنامج" (ده **relocatable** address). عشان البرنامج يشتغل لازم تبقى مكان حقيقي في الـ RAM: لو البرنامج بدأ عند `74000` يبقى `74014` (ده **absolute** address). التحويل ده هو الـ **binding**، والسؤال هو بيحصل **إمتى**. والبرامج اللي مستنية على الـ disk عشان تتحمّل اسمها **input queue**.'),
+      t('2 · Address Binding (When Does a Relative Address Become Real RAM?)', '2 · الـ Address Binding: إمتى العنوان النسبي بيتحول لعنوان حقيقي؟'),
+      t(
+        'Programs waiting on disk sit in an **input queue**. Inside your code, a variable is just a distance from the start (e.g., byte `14`). **Binding** converts it into a real RAM address — and the key question is **when** that conversion happens.',
+        'البرامج اللي مستنية على الـ disk في الـ **input queue** فيها عناوين نسبية (زي: المتغير على بُعد `14` byte من أول البرنامج). الـ **Binding** هو تحويل العنوان النسبي ده لعنوان حقيقي في الـ RAM — والسؤال المهم: التحويل بيحصل **إمتى**؟',
+      ),
     ),
     {
       kind: 'flow',
@@ -54,98 +97,123 @@ export const section1Foundations: Section = {
           icon: 'code',
           tone: 'violet',
           label: '1. Compile time',
-          detail: t('Location known in advance → generates **absolute code**. Must recompile if starting address changes.', 'المكان معروف من الأول ← بيطلع **absolute code**. لو البداية اتغيرت لازم recompile.'),
+          detail: t('Start address known up front → generates **absolute code**. If the start address changes, you must **recompile**.', 'المكان معروف من الأول ← يطلع **absolute code**. لو المكان اتغير لازم **recompile**.'),
         },
         {
           icon: 'package',
           tone: 'amber',
           label: '2. Load time',
-          detail: t('Location unknown at compile time → generates **relocatable code**; bound when loaded into memory.', 'المكان مش معروف وقت الـ compile ← بيطلع **relocatable code**، والعناوين بتتثبت وقت التحميل في الـ memory.'),
+          detail: t('Start unknown at compile time → generates **relocatable code**; addresses are fixed when loaded into RAM.', 'المكان مش معروف وقت الـ compile ← يطلع **relocatable code**، والعناوين بتتثبّت وقت التحميل.'),
         },
         {
           icon: 'cpu',
           tone: 'teal',
           label: '3. Execution time',
-          detail: t('Binding delayed until run time via **MMU hardware** so a process can move during execution.', 'الـ binding بيتأجل لوقت التشغيل عن طريق الـ **MMU hardware**، فالـ process تقدر تتنقل وهي شغالة.'),
+          detail: t('Delayed until run time via **MMU hardware** → the **ONLY** binding that lets a process **move in RAM while running**.', 'بيتأجل لوقت التشغيل عبر **MMU** ← **النوع الوحيد** اللي بيسمح للـ process **تتحرك في الـ RAM وهي شغالة**.'),
         },
       ],
     },
 
     part(
-      t('Logical vs. Physical Address Space & the MMU', 'الـ logical والـ physical address space والـ MMU'),
-      t('With execution-time binding, the program keeps using its own addresses starting from 0, wherever it really is in RAM. So there are two addresses for the same byte: the one the CPU sends and the one RAM receives. The **MMU** is the hardware between them. It first checks that the CPU’s address is smaller than the limit, then adds the start of the program, which is kept in the **relocation register**.', 'في الـ execution-time binding، البرنامج بيفضل يستخدم عناوينه هو من أول 0، مهما كان مكانه الحقيقي في الـ RAM. فبقى فيه عنوانين لنفس الـ byte: اللي الـ CPU بيبعته، واللي الـ RAM بتستلمه. الـ **MMU** هي الـ hardware اللي بينهم: بتتأكد الأول إن عنوان الـ CPU أصغر من الـ limit، وبعدين تجمع عليه بداية البرنامج، وهي متسجلة في الـ **relocation register**.'),
+      t('3 · Logical vs. Physical Address & the MMU', '3 · العنوان المنطقي والفيزيائي ووحدة الـ MMU'),
+      t(
+        'In Part 1, addresses were already physical so hardware checked `base ≤ addr < base + limit`. With execution-time binding, the CPU starts every process at logical `0` (**logical address space** = all logical addresses a process generates; **physical address space** = all mapped RAM addresses). The **MMU (Memory-Management Unit)** checks `logical < limit` and adds the **relocation register** (= base) to adjust addresses at runtime and protect process spaces.',
+        'في الجزء 1 كانت العناوين physical جاهزة فبنفحص `base ≤ addr < base + limit`. مع الـ execution-time binding الـ CPU بيبدأ كل process من `0` (**logical address space** = كل العناوين اللي الـ CPU بيولّدها، و **physical address space** = كل العناوين الحقيقية في الـ RAM)، ووحدة الـ **MMU** تفحص `logical < limit` وتجمع الـ **relocation register** (= base) لتعديل العنوان وقت التشغيل وحماية المساحات.',
+      ),
     ),
     {
+      kind: 'formula',
+      title: t('MMU Dynamic Relocation (Check first, then add!)', 'قاعدة الـ MMU (قارن الأول وبعدين اجمع!)'),
+      formulas: [
+        {
+          expr: '1) logical < limit   →   2) physical = relocation + logical',
+          label: t('Example: `logical = 346`, `limit = 1000`, `relocation = 14000`', 'مثال: الـ CPU طلب `logical = 346`، ومعانا `limit = 1000` و `relocation = 14000`'),
+          note: t('`346 < 1000` ✓ → `14000 + 346 = 14346`. CPU sent `346`, RAM accesses `14346`!', 'أولًا `346 < 1000` ✓ ← نجمع `14000 + 346 = 14346`. الـ CPU طلب `346` لكن الـ RAM فتحت `14346`!'),
+        },
+      ],
+    },
+    {
       kind: 'versus',
-      left: { title: 'Logical (Virtual) Address', icon: 'cpu', tone: 'cyan', tagline: t('Generated by the CPU', 'الـ CPU هو اللي بيولّده') },
-      right: { title: 'Physical Address', icon: 'memory', tone: 'teal', tagline: t('Seen by the memory unit', 'الـ memory unit هي اللي بتشوفه') },
+      left: { title: 'Logical (Virtual) Address', icon: 'cpu', tone: 'cyan', tagline: t('Generated by the CPU', 'الـ CPU بيولّده') },
+      right: { title: 'Physical Address', icon: 'memory', tone: 'teal', tagline: t('Seen by RAM (computed by MMU)', 'الـ RAM بتشوفه (تحسبه الـ MMU)') },
       rows: [
         {
-          aspect: t('Who uses it?', 'مين بيستخدمه؟'),
-          left: t('The **user program** deals exclusively with logical addresses (relative to 0) and never sees real physical addresses.', 'الـ **user program** بيتعامل مع الـ logical addresses بس (بتبدأ من 0) وعمره ما بيشوف الـ physical الحقيقي.'),
-          right: t('The **memory hardware** uses physical addresses computed by the **MMU** to fetch and store data.', 'الـ **memory hardware** بيستخدم الـ physical addresses اللي الـ **MMU** حسبتها عشان يقرا ويكتب.'),
+          aspect: t('Who uses it?', 'مين بيتعامل معاه؟'),
+          left: t('**User programs** deal ONLY with logical addresses (relative to `0`) and never see real physical addresses.', '**برنامج المستخدم** بيتعامل مع الـ logical بس وعمره ما بيشوف الـ physical الحقيقي.'),
+          right: t('**Memory hardware (RAM)** uses physical addresses to actually fetch and store data.', '**الـ RAM** بتستخدم الـ physical address عشان تقرا وتكتب فعليًا.'),
         },
         {
-          aspect: t('Compile / Load binding', 'مع الـ compile / load binding'),
+          aspect: t('Compile / Load binding', 'Compile / Load binding'),
           left: t('**Identical** to the physical address.', '**نفس** الـ physical address.'),
           right: t('**Identical** to the logical address.', '**نفس** الـ logical address.'),
         },
         {
-          aspect: t('Execution-time binding', 'مع الـ execution-time binding'),
-          left: t('**Differs** from physical address; translated dynamically on every reference.', '**مختلف** عن الـ physical، وبيتترجم مع كل reference.'),
-          right: t('Computed by MMU: `physical = relocation register + logical` (e.g., `14000 + 346 = 14346`).', 'الـ MMU بتحسبه: `physical = relocation register + logical` (مثال: `14000 + 346 = 14346`).'),
+          aspect: t('Execution-time binding', 'Execution-time binding'),
+          left: t('**Differs** from physical address; translated dynamically on every reference.', '**مختلف** عن الـ physical وبيتترجم عند كل access.'),
+          right: t('Computed by MMU: `relocation + logical` (protects process spaces alongside `limit`).', 'تحسبه الـ MMU بالجمع `relocation + logical` (ومع الـ `limit` بيحموا المساحة).'),
         },
       ],
-      trap: t('The **MMU** maps **logical → physical** at run time — never physical → logical. And user programs **never** deal directly with physical addresses.', 'الـ **MMU** بتحوّل من **logical لـ physical** وقت التشغيل، مش العكس. والـ user programs **عمرها** ما بتتعامل مع physical addresses.'),
+      trap: t(
+        'The **MMU** always maps **logical → physical** (never physical → logical), and user programs **never** handle physical addresses directly.',
+        'الـ **MMU** دايمًا بتحوّل من **logical إلى physical** (مش العكس أبدًا)، وبرنامج المستخدم عمره ما يتعامل مع physical addresses.',
+      ),
     },
     {
       kind: 'visual',
       id: 'address-binding-mmu',
-      title: t('Interactive MMU relocation gate & binding stages', 'جرّب الـ MMU والـ binding stages'),
+      title: t('Interactive MMU relocation gate & binding stages', 'جرّب بوابة الـ MMU ومراحل الـ Binding بنفسك'),
     },
 
     part(
-      t('Dynamic Loading vs. Dynamic Linking', 'الـ dynamic loading والـ dynamic linking'),
-      t('A **routine** is a function in the program, and **linking** means connecting your program to the library code it calls. Normally all routines are loaded and every program carries its own copy of the library (**static linking**). That wastes RAM in two ways: code that never runs, and repeated copies of the same library. Dynamic loading solves the first, dynamic linking solves the second.', 'الـ **routine** هي function في البرنامج، والـ **linking** هو إنك توصّل برنامجك بالـ library code اللي بيناديه. في العادي كل الـ routines بتتحمّل، وكل برنامج شايل نسخته من الـ library (**static linking**). وده بيضيّع RAM بطريقتين: code عمره ما بيشتغل، ونسخ متكررة من نفس الـ library. الـ dynamic loading بيحل الأولى، والـ dynamic linking بيحل التانية.'),
+      t('4 · Dynamic Loading vs. Dynamic Linking', '4 · الفرق بين Dynamic Loading و Dynamic Linking'),
+      t(
+        'Both save RAM, but they solve two totally different problems: **Dynamic Loading** avoids loading functions you never call (e.g., 10 functions in a program, only 3 used), while **Dynamic Linking** lets 5 programs share **one single copy** of the same library (**shared libraries**).',
+        'الاتنين بيوفروا RAM لكن كل واحد بيحل مشكلة مختلفة: تخيّل برنامج فيه 10 functions استخدمنا منهم 3 بس ← ده **Dynamic Loading** (متحمّلش اللي محدش ناداه). وتخيّل 5 برامج كلهم بيستخدموا نفس الـ library ← ده **Dynamic Linking** (كلهم يشاركوا نسخة واحدة اسمها **Shared Libraries**).',
+      ),
     ),
     {
       kind: 'versus',
       left: { title: 'Dynamic Loading', icon: 'folder', tone: 'cyan', tagline: t('Load routines only when called', 'حمّل الـ routine لما تتنادى بس') },
-      right: { title: 'Dynamic Linking (Shared Libraries)', icon: 'link', tone: 'violet', tagline: t('Link system libraries at execution time', 'اربط الـ system libraries وقت الـ execution') },
+      right: { title: 'Dynamic Linking (Shared Libraries)', icon: 'link', tone: 'violet', tagline: t('Link libraries at execution time', 'اربط الـ libraries وقت التشغيل') },
       rows: [
         {
-          aspect: t('Main advantage', 'الميزة الأساسية'),
-          left: t('**Better memory utilization:** an **unused routine is never loaded**, so a program runs without being completely loaded in memory.', '**استغلال أحسن للـ memory:** الـ routine اللي محدش ناداها **مبتتحملش خالص**، فالبرنامج بيشتغل من غير ما يكون كله في الـ memory.'),
-          right: t('Multiple processes share **one copy** of system libraries (**shared libraries**), and bug-fix library updates take effect automatically.', 'كذا process بيستخدموا **نسخة واحدة** من الـ system libraries (**shared libraries**)، ولما الـ library تتحدّث الكل بياخد النسخة الجديدة لوحده.'),
+          aspect: t('Main benefit', 'الميزة الأساسية'),
+          left: t('An **unused routine is never loaded**, so a program executes without being completely loaded in RAM.', 'أي routine محدش ناداها **مبتتحمّلش خالص**، فالبرنامج يشتغل من غير ما يتحمّل كله في الـ RAM.'),
+          right: t('Multiple processes share **one in-memory copy** (**shared libraries**), and library updates apply automatically.', 'كذا process يشاركوا **نسخة واحدة** (**shared libraries**)، وأي تحديث للـ library بيسمّع عند الكل.'),
         },
         {
-          aspect: t('Mechanism', 'بيشتغل إزاي'),
-          left: t('All routines stay on disk in relocatable load format; caller checks if loaded before calling.', 'كل الـ routines على الـ disk بصيغة relocatable، واللي بينادي بيشوف الأول هي متحمّلة ولا لأ.'),
-          right: t('A small code snippet called a **stub** locates the memory-resident library routine, replaces itself with its address, and executes it.', 'حتة code صغيرة اسمها **stub** بتلاقي مكان الـ library routine في الـ memory، وبتستبدل نفسها بعنوانها، وبتنفّذها.'),
+          aspect: t('How it works', 'بتشتغل إزاي؟'),
+          left: t('Routines stay on disk in relocatable format; caller checks if loaded before calling.', 'الـ routines على الـ disk بصيغة relocatable، وعند الاستدعاء نتأكد هل متحمّلة ولا نحمّلها.'),
+          right: t('Linking is deferred until **execution time** via a small code snippet called a **stub** that locates the library and replaces itself with its address.', 'الربط بيتأجل لوقت الـ **execution** عبر حتة code صغيرة اسمها **stub** بتلاقي الـ library وتستبدل نفسها بعنوانها.'),
         },
         {
           aspect: t('OS support', 'دعم الـ OS'),
-          left: t('**No special OS support required** (implemented via program design; OS may offer helper libraries).', '**مش محتاج دعم خاص من الـ OS** (المبرمج هو اللي بيعمله، والـ OS ممكن يوفّر libraries تساعد).'),
-          right: t('Requires **OS support** to check if the routine is in the process’s address space and map shared pages safely.', 'محتاج **دعم من الـ OS** عشان يشوف الـ routine موجودة في memory بتاعة process تانية ولا لأ، ويسمح بالمشاركة بأمان.'),
+          left: t('**No special OS support required** (handled by program design).', '**مش محتاج دعم خاص من الـ OS** (بيتعمل في تصميم البرنامج).'),
+          right: t('**Requires OS support** to safely map one shared library into multiple process address spaces.', '**محتاج دعم من الـ OS** عشان يربط نسخة واحدة بين كذا process بأمان.'),
         },
       ],
+      trap: t(
+        'Do not confuse **Dynamic Loading** with **Virtual Memory (Ch. 9)**: Dynamic loading lets a program run without loading unused routines; allowing a program **larger than physical memory** is the signature advantage of **Virtual Memory**!',
+        'متلخبطش بين **Dynamic Loading** و **Virtual Memory (Ch. 9)**: الـ Dynamic Loading بيخلّي البرنامج يشتغل من غير ما يحمّل الـ routines اللي مش مستخدمة؛ لكن تشغيل برنامج **أكبر من حجم الـ RAM** هو ميزة الـ **Virtual Memory**!',
+      ),
     },
     {
       kind: 'recap',
       items: [
-        t('**Base + Limit** hardware checks `address ≥ base` first (trap immediately if false), then `address < base + limit`.', 'الـ **Base + Limit** بيقارنوا `address ≥ base` الأول (ولو لأ يبقى trap على طول)، وبعدين `address < base + limit`.'),
-        t('**Logical** = generated by CPU; **Physical** = computed by MMU / seen by RAM. They differ only under **execution-time binding**.', 'الـ **logical** الـ CPU بيولّده، والـ **physical** الـ MMU بتحسبه والـ RAM بتشوفه. بيختلفوا مع الـ **execution-time binding** بس.'),
-        t('**Dynamic loading** never loads unused routines (no special OS support); **dynamic linking** defers library linking to **execution time** using a **stub** (**shared libraries**).', 'الـ **dynamic loading** مبيحمّلش اللي محدش ناداه (ومش محتاج دعم خاص من الـ OS). الـ **dynamic linking** بيأجّل ربط الـ libraries لوقت الـ **execution** باستخدام **stub** (**shared libraries**).'),
+        t('**Base + Limit:** check `addr ≥ base` first (trap immediately if false), then `addr < base + limit`.', '**Base + Limit:** افحص `addr ≥ base` الأول (لو لأ ← trap فورًا)، وبعدين `addr < base + limit`.'),
+        t('**Binding:** Compile (`absolute`), Load (`relocatable`), Execution (`MMU` — lets process move while running, logical ≠ physical).', '**Binding:** في الـ Compile (`absolute`)، الـ Load (`relocatable`)، الـ Execution (`MMU` — الوحيد اللي ينقل الـ process وهي شغالة).'),
+        t('**MMU** maps **logical (CPU) → physical (RAM)** via `relocation + logical`.', 'الـ **MMU** تحوّل من **logical (CPU) إلى physical (RAM)** بجمع `relocation + logical`.'),
+        t('**Dynamic loading** = never load unused routines (no special OS support); **Dynamic linking** = share libraries at **execution time** via a **stub** (needs OS support).', '**Dynamic loading** = تحميل الـ routine عند الحاجة (بلا دعم خاص من الـ OS)؛ **Dynamic linking** = مشاركة الـ libraries وقت الـ **execution** بـ **stub** (محتاج الـ OS).'),
       ],
     },
   ],
   keyTerms: [
-    { term: 'Base & Limit registers', definition: t('Hardware register pair defining a process’s legal memory range (`base ≤ addr < base + limit`) for memory protection.', '2 registers بيحددوا المساحة المسموحة للـ process: `base ≤ addr < base + limit`.') },
-    { term: 'Logical address', definition: t('Address generated by the CPU (also called virtual address); user programs deal only with logical addresses.', 'العنوان اللي الـ CPU بيولّده (اسمه كمان virtual address)، والبرنامج بيتعامل معاه هو بس.') },
-    { term: 'Physical address', definition: t('Actual address seen by the memory unit to fetch and store data.', 'العنوان الفعلي اللي بيوصل للـ memory unit.') },
-    { term: 'MMU', definition: t('Memory-Management Unit: hardware device that maps logical addresses to physical addresses at run time.', 'Memory-Management Unit: الـ hardware اللي بيحوّل الـ logical لـ physical وقت التشغيل.') },
-    { term: 'Relocation register', definition: t('MMU register whose value is added to every logical address generated by a user process to produce the physical address.', 'register في الـ MMU بيتجمع على كل logical address فيطلع الـ physical.') },
-    { term: 'Dynamic loading', definition: t('Loading a routine into memory only when it is called so unused routines are never loaded.', 'تحميل الـ routine لما تتنادى بس، فاللي محدش ناداها مبتتحملش.') },
-    { term: 'Dynamic linking', definition: t('Postponing linking of system libraries until execution time using a stub; enables shared libraries.', 'تأجيل الـ linking بتاع الـ libraries لحد الـ execution time باستخدام stub، وده أساس الـ shared libraries.') },
+    { term: 'Base & Limit registers', definition: t('Hardware register pair defining a process’s legal memory range (`base ≤ addr < base + limit`) for memory protection.', 'سجلّان في الـ hardware بيحددوا المساحة المسموحة للـ process (`base ≤ addr < base + limit`) لحماية الـ memory.') },
+    { term: 'Logical address', definition: t('Address generated by the CPU (also called virtual address); user programs deal only with logical addresses.', 'العنوان اللي الـ CPU بيولّده (اسمه كمان virtual address)، وبرنامج المستخدم بيتعامل معاه هو بس.') },
+    { term: 'Physical address', definition: t('Actual address seen by the memory unit to fetch and store data.', 'العنوان الحقيقي اللي الـ RAM بتتعامل معاه عشان تقرا وتكتب.') },
+    { term: 'MMU', definition: t('Memory-Management Unit: hardware device that maps logical addresses to physical addresses at run time.', 'وحدة الـ hardware اللي بتحوّل العنوان من logical إلى physical وقت التشغيل.') },
+    { term: 'Relocation register', definition: t('MMU register whose value is added to every logical address generated by a user process to produce the physical address.', 'register في الـ MMU بيتجمع على كل logical address عشان يطلع الـ physical address.') },
+    { term: 'Dynamic loading', definition: t('Loading a routine into memory only when it is called so unused routines are never loaded.', 'تحميل الـ routine في الـ RAM لما تتنادى بس، فاللي محدش ناداها مبتتحمّلش.') },
+    { term: 'Dynamic linking', definition: t('Postponing linking of system libraries until execution time using a stub; enables shared libraries.', 'تأجيل ربط الـ libraries لوقت التنفيذ باستخدام stub، وده أساس الـ shared libraries.') },
   ],
 }

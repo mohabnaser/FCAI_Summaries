@@ -58,19 +58,15 @@ export const chapter8CheatSheetGroups: CheatSheetGroup[] = [
         note: t('Best-fit yields smallest leftover hole; First-fit & Best-fit beat Worst-fit; ALL 3 suffer external fragmentation.', 'الـ Best-fit بيسيب أصغر باقي، والـ First-fit والـ Best-fit أحسن من الـ Worst-fit، والتلاتة عندهم external fragmentation.'),
       },
       {
-        expr: '50-Percent Rule: N allocated → 0.5N lost ⇒ 1/3 of RAM unusable',
-        label: t('**External Fragmentation Loss (First-fit)**', '**الـ 50-percent rule**'),
-        note: t('1/3 of total memory is unusable — NOT 50% of memory!', 'تلت الـ memory هو اللي بيضيع، مش نصها.'),
+        expr: '50-Percent Rule: 10 allocated + 5 holes = 15 total  ⇒  5/10 = 50% (name), 5/15 = 1/3 RAM lost',
+        label: t('**External Fragmentation Loss (First-fit)**', '**قاعدة الـ 50% (مع First-fit)**'),
+        note: t('1/3 of total RAM is unusable — NOT 50% of memory!', 'تلت الـ RAM (`1/3`) هو اللي بيضيع، مش نصها!'),
       },
     ],
     points: [
       t(
-        '**External fragmentation:** enough total free memory exists, but it is **not contiguous** (many small holes) → reduced by **compaction** (execution-time binding only) or **paging**.',
-        '**External fragmentation:** مجموع المساحة الفاضية يكفي بس **مش متصلة** ← بنحلها بالـ **compaction** (مع execution-time binding بس) أو بالـ **paging**.',
-      ),
-      t(
-        '**Internal fragmentation:** allocated partition/frame is **larger than requested**; unused space inside is wasted (compaction NEVER fixes internal fragmentation).',
-        '**Internal fragmentation:** المساحة اللي اتاخدت **أكبر من المطلوب** والباقي جواها ضايع (الـ compaction مبيحلهاش).',
+        '**Golden Rule (Free Hole vs. Inside Block):** Can another process use the leftover space? **Yes → External fragmentation** (First/Best/Worst-fit free holes; cured by **compaction** with execution-time binding, or **paging**). **No → Internal fragmentation** (wasted inside an allocated partition/frame; compaction NEVER fixes it!).',
+        '**القاعدة الذهبية:** هل المساحة المتبقية متاحة لـ process تانية؟ **أيوه ← External** (holes حرة؛ تُحل بالـ **compaction** مع execution-time binding أو بالـ **paging**). **لأ ← Internal** (محبوسة جوا البلوك؛ الـ compaction مبيحلهاش!).',
       ),
     ],
   },

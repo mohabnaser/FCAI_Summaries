@@ -11,133 +11,197 @@ export const section1DemandPaging: Section = {
   estimatedMinutes: 18,
   quizId: 'quiz-c9-demand-paging',
   crossRefQuestionIds: ['c8-paging-protect-share-vm-essay'],
-  summary: t('Virtual memory separates logical memory from physical RAM so programs can exceed physical size and load pages only when referenced — dramatically boosting throughput, cutting I/O, and accelerating process creation through Copy-on-Write.', 'الـ virtual memory بتفصل الـ logical memory عن الـ physical، فينفع نشغّل برامج أكبر من الـ RAM، والـ pages بتتحمّل لما نحتاجها بس. وده بيزوّد الـ throughput ويقلل الـ I/O ويسرّع إنشاء الـ processes بالـ **Copy-on-Write**.'),
-  tldr: t('**Virtual memory** separates user logical memory from physical memory → programs exceed RAM, higher CPU utilization & throughput, less I/O. **Demand paging** uses a **lazy swapper (pager)** and a **valid–invalid bit** (`v` = resident, `i` = not in RAM → **page fault** via **software interrupt trap** + **context switch** during disk read). Evaluate speed with `EAT = (1 − p)·ma + p·pageFaultTime`. **Copy-on-Write (COW)** shares pages between parent and child until a write copies only the modified page, allocating from a pool of **zero-fill-on-demand** frames zeroed **before** allocation.', 'الـ **virtual memory** بتسمح ببرامج أكبر من الـ RAM و **throughput** أعلى. الـ **demand paging** بيستخدم **lazy swapper (pager)** و **valid–invalid bit** (`v` في الـ memory، و `i` مش في الـ memory ← **page fault** بـ **software interrupt**، ومعاه **context switch** وإحنا مستنيين الـ disk). والأداء بنقيسه بالـ `EAT`. والـ **Copy-on-Write** بيشارك الـ pages لحد ما حد يكتب، وبياخد **zero-fill-on-demand** frames متصفّرة **قبل (before)** ما نديها.'),
+  summary: t(
+    'Virtual memory lets a 40 GB program run smoothly on 16 GB of RAM by loading pages only when needed (demand paging) — raising throughput, cutting I/O, and speeding up fork() with Copy-on-Write.',
+    'الـ Virtual Memory بتخلي برنامج حجمه `40 GB` يشتغل عادي على RAM `16 GB` بإننا نجيب الـ pages وقت ما نحتاجها بس (**Demand Paging**) — وده يزوّد الـ throughput، يقلّل الـ I/O، ويسرّع الـ `fork()` بالـ **Copy-on-Write**.',
+  ),
+  tldr: t(
+    '**Virtual memory** separates logical memory from physical RAM → programs **larger than RAM**, higher CPU utilization & **throughput**, less I/O. **Demand paging** uses a **lazy swapper (pager)** and a **valid–invalid bit** (`v` = in RAM, `i` = on disk → **page fault** via **software interrupt** + **context switch** during disk read, OR illegal → **abort**). Performance: **`EAT = (1 − p)·ma + p·faultTime`** (keep `p` tiny!). **Copy-on-Write (COW)** shares pages after `fork()` until a write copies only the modified page from a **zero-fill-on-demand** pool (zeroed **BEFORE** allocation!).',
+    'الـ **Virtual Memory** بتفصل الـ logical عن الـ physical ← **برامج أكبر من الـ RAM** و **throughput** أعلى و I/O أقل. الـ **Demand Paging** بيستخدم **lazy swapper (pager)** و **valid–invalid bit** (`v` في الـ RAM، `i` على الـ disk ← **page fault** بـ **software interrupt** ومعاه **context switch** وقت الـ disk، أو غير مسموح ← **abort**). الأداء: **`EAT = (1 − p)·ma + p·faultTime`**. والـ **Copy-on-Write** يشارك الـ pages بعد `fork()` لحد ما حد يكتب، وياخد frames من الـ **zero-fill-on-demand** المتصفّرة **قبل (BEFORE)** التخصيص!',
+  ),
   blocks: [
     {
       kind: 'lead',
-      text: t('An entire program rarely runs all at once: error handlers, rare features, and oversized arrays sit unused most of the time. Running a **partially loaded** program unlocks **virtual memory** — the separation of user logical memory from physical memory — usually implemented by **demand paging** (or demand segmentation).', 'البرنامج نادرًا ما بيحتاج كل الـ code مرة واحدة: error handling و arrays كبيرة مبيتستخدموش طول الوقت. إننا نشغّل برنامج **جزء منه بس في الـ memory** دي فكرة الـ **virtual memory**: فصل الـ logical memory عن الـ physical. وغالبًا بتتعمل بالـ **demand paging** (أو demand segmentation).'),
+      text: t(
+        'Imagine a **40 GB video game** running smoothly on a laptop with only **16 GB of RAM**. How is that possible? You are playing **one level** right now — the other levels sit quietly on disk until you walk into them. **Virtual memory** does the exact same thing automatically for every program: keep only the needed pages in RAM (**demand paging**) and leave the rest on disk.',
+        'تخيّل عندك **لعبة حجمها 40 GB** وشغالة زي الفل على جهاز فيه **16 GB RAM** بس! إزاي؟ لأنك دلوقتي في **level واحد** بس، وباقي الـ levels قاعدة على الـ disk ومحدش طلبها. الـ **Virtual Memory** بيعمل كده بالظبط لكل برنامج: بيحط في الـ RAM الـ pages اللي شغال بيها دلوقتي بس (**Demand Paging**) ويسيب الباقي على الـ disk.',
+      ),
     },
 
     part(
-      t('Why Virtual Memory & Demand Paging?', 'ليه virtual memory و demand paging؟'),
-      t('In Chapter 8 the whole process had to be in RAM before it could run. But think of a phone app: you open one screen, not all of them. So keep in RAM only the pages being used and leave the rest on the disk. The process still believes that all of its memory is there, which is why it is called **virtual**. This gives more space, more processes at once, and less disk I/O.', 'في Chapter 8 كان لازم الـ process كلها تبقى في الـ RAM عشان تشتغل. بس فكّر في app على الموبايل: إنت بتفتح شاشة واحدة مش كله. فبنخلّي في الـ RAM الـ pages اللي بتتستخدم بس، والباقي على الـ disk. والـ process لسه فاكرة إن الـ memory كلها موجودة، عشان كده اسمها **virtual**. وده بيدّينا مساحة أكبر، و processes أكتر مع بعض، و disk I/O أقل.'),
-    ),
-    {
-      kind: 'cards',
-      columns: 3,
-      items: [
-        {
-          icon: 'layers',
-          tone: 'cyan',
-          title: 'Programs Larger Than RAM',
-          body: t('Logical address space can be **much larger** than physical memory — removing contiguous-allocation size limits and freeing programmers from manual overlays.', 'الـ logical address space ممكن يبقى **أكبر بكتير** من الـ physical memory، ودي أهم ميزة عن الـ contiguous allocation.'),
-          chips: ['Logical > Physical', 'Virtual address space'],
-        },
-        {
-          icon: 'zap',
-          tone: 'teal',
-          title: 'Higher Throughput & Less I/O',
-          body: t('Each process occupies less RAM → **more processes run concurrently** → **increased CPU utilization and system throughput** with **less I/O** to load or swap programs.', 'كل process بتاخد RAM أقل ← **processes أكتر مع بعض** ← **CPU utilization و throughput أعلى** و I/O أقل.'),
-          chips: ['↑ CPU utilization', '↑ Throughput', '↓ Load/swap I/O'],
-        },
-        {
-          icon: 'disk',
-          tone: 'violet',
-          title: 'Lazy Swapper (Pager) & Swap Space',
-          body: t('A **lazy swapper** (called a **pager** for pages) **never swaps a page into memory unless that page will be needed**. Pages not currently in RAM live in **swap space** on secondary storage.', 'الـ **lazy swapper** (اسمه **pager**) **مبيجيبش page للـ memory إلا لو محتاجينها**. والـ pages اللي مش في الـ RAM بتبقى في الـ **swap space** على الـ disk.'),
-          chips: ['Bring only when needed', 'Swap space = non-resident pages'],
-        },
-      ],
-    },
-
-    part(
-      t('Valid–Invalid Bit & Handling a Page Fault', 'الـ valid–invalid bit وخطوات الـ page fault'),
-      t('We need to know which pages are in RAM, so every page-table entry has a **valid–invalid bit**, which starts as `i`. Here `v` means **in memory** and `i` means **not in memory now**. In Chapter 8, `i` meant “this page is not yours”; both cases go to the OS, and the OS checks which one it is. If the page is legal but still on the disk, that is a **page fault**: not an error, just “please bring this page”.', 'محتاجين نعرف أنهي pages في الـ RAM، فكل entry في الـ page table فيها **valid–invalid bit** بتبدأ بـ `i`. هنا `v` يعني **في الـ memory**، و `i` يعني **مش في الـ memory دلوقتي**. في Chapter 8 كانت `i` معناها "الـ page دي مش بتاعتك". الحالتين بيروحوا للـ OS، وهو اللي بيشوف دي أنهي فيهم. لو الـ page مسموحة بس لسه على الـ disk، ده **page fault**: مش غلطة، ده بس "هات الـ page دي".'),
-    ),
-    {
-      kind: 'flow',
-      steps: [
-        {
-          icon: 'alert',
-          tone: 'rose',
-          label: '1–2. Reference `i` → Trap to OS',
-          detail: t('MMU sees `i` in the page table and raises a **software interrupt (trap)** to the OS. The OS saves user registers/state and checks its internal table: **invalid address → abort**; valid but non-resident → continue.', 'الـ MMU لقت `i` في الـ page table فعملت **software interrupt (trap)** للـ OS. الـ OS بيحفظ الـ registers ويشوف الـ reference مسموح ولا لأ (`invalid → abort`).'),
-        },
-        {
-          icon: 'disk',
-          tone: 'amber',
-          label: '3–4. Locate on Backing Store & Context Switch',
-          detail: t('OS locates the page in **swap space**, finds a **free frame**, and schedules a disk read. While waiting on slow disk I/O, the OS **performs a context switch** to run another process on the CPU.', 'الـ OS بيلاقي الـ page في الـ **swap space**، ويجيب free frame، ويطلب disk read. وهو مستني بيعمل **context switch** ويشغّل process تانية.'),
-        },
-        {
-          icon: 'check',
-          tone: 'teal',
-          label: '5–6. Update Table (`v`) & Restart Instruction',
-          detail: t('On disk-completion interrupt, the OS updates the page table with the frame number and sets the bit to **`v`**, waits to be rescheduled, restores state, and **restarts the exact interrupted instruction**.', 'لما الـ disk يخلص، الـ OS بيحدّث الـ page table ويخلّي الـ bit **`v`**، ويرجّع الـ registers، و**ينفّذ نفس الـ instruction تاني**.'),
-        },
-      ],
-    },
-    {
-      kind: 'visual',
-      id: 'demand-paging-fault',
-      title: t('Interactive 6-step page-fault walkthrough & Copy-on-Write visualizer', 'جرّب الـ 6 خطوات بتوع الـ page fault والـ Copy-on-Write'),
-    },
-
-    part(
-      t('Pure Demand Paging, Instruction Restart & Swap Optimizations', 'الـ pure demand paging وإعادة الـ instruction والـ swap'),
-      t('If we load nothing at the start, even the first instruction causes a page fault; this is **pure demand paging**. It sounds terrible, but programs use the same few pages again and again (**locality of reference**), so after a short time the faults become rare. One condition is needed: after the page arrives, the CPU must be able to run the **same instruction again** from its beginning.', 'لو محملناش أي حاجة في الأول، حتى أول instruction هتعمل page fault، وده اسمه **pure demand paging**. شكله وحش، بس البرامج بتستخدم نفس الـ pages القليلة كتير (**locality of reference**)، فبعد شوية الـ faults بتقل. وفيه شرط: بعد ما الـ page توصل، الـ CPU لازم يقدر ينفّذ **نفس الـ instruction تاني** من أولها.'),
+      t('1 · Virtual Memory & the Lazy Swapper (Pager)', '1 · يعني إيه Virtual Memory و Lazy Swapper؟'),
+      t(
+        'In Chapter 8, the whole process had to sit in RAM before running. Yet most code (error handlers, rarely used menus, huge arrays) sits untouched. Separating **user logical memory** from **physical RAM** unlocks three immediate wins:',
+        'في Chapter 8 كان لازم الـ process كلها تدخل الـ RAM عشان تشتغل — مع إن أغلب الكود (زي الـ error handling والقوائم النادرة) مبيتلمسش! لما نفصل الـ **logical memory** عن الـ **physical RAM** بنكسب 3 حاجات فورًا:',
+      ),
     ),
     {
       kind: 'cards',
       columns: 2,
       items: [
         {
-          icon: 'cpu',
-          tone: 'amber',
-          title: 'Hardware Requirements & Instruction Restart',
-          body: t('Demand paging requires (1) a page table with **valid–invalid bit**, (2) **swap space** on disk, and (3) hardware support to **restart any instruction** cleanly — tricky for `auto-increment` or **overlapping block moves** where partial writes corrupt the source.', 'الـ demand paging محتاج: (1) page table فيها `valid–invalid` bit، (2) **swap space** على الـ disk، (3) الـ hardware يقدر **يعيد أي instruction** من غير ما يبوّظ data (زي `block move` المتداخل).'),
-          chips: ['Valid–invalid bit', 'Swap space', 'Restartable instructions'],
+          icon: 'layers',
+          tone: 'cyan',
+          title: 'Bigger Programs + Higher Throughput',
+          body: t(
+            '• Programs can be **much larger than physical RAM** (no manual overlays needed).\n• Each process uses fewer frames → **more processes fit in RAM** → **higher CPU utilization & system throughput** with **less load/swap I/O**.',
+            '• ينفع نشغّل **برامج أكبر من حجم الـ RAM** نفسها.\n• كل process بتاخد frames أقل ← **processes أكتر تشتغل مع بعض** ← **CPU utilization و throughput أعلى** و I/O أقل.',
+          ),
+          chips: ['Logical > Physical', '↑ Throughput', '↓ Load/swap I/O'],
         },
         {
           icon: 'disk',
-          tone: 'cyan',
-          title: 'Swap Space vs. File System & Anonymous Memory',
-          body: t('**Swap space I/O** is faster than regular file-system I/O (larger blocks, less metadata). Modern systems demand-page immutable program binaries directly from the file system (discarding clean frames on eviction) and use swap space for **anonymous memory** (stack, heap, modified data).', 'الـ **swap space I/O** أسرع من الـ file system (blocks أكبر وإدارة أبسط). والأنظمة الحديثة بتقرا الـ code من الـ file نفسه، وبتستخدم الـ swap space للـ heap والـ stack (**anonymous memory**).'),
-          chips: ['Faster than FS I/O', 'Anonymous memory (heap/stack)'],
+          tone: 'violet',
+          title: 'Lazy Swapper (Pager) & Swap Space',
+          body: t(
+            '• A **lazy swapper (pager)** **never brings a page into RAM unless that page is actually needed**.\n• Non-resident pages sit in **swap space** on disk (**faster than file-system I/O**; stores **anonymous memory** like heap & stack).',
+            '• الـ **lazy swapper (pager)** **مبيجيبش أي page للـ RAM إلا لما تتطلب فعلًا**.\n• الـ pages اللي مش في الـ RAM بتقعد في الـ **swap space** على الـ disk (**أسرع من الـ file system** وبيشيل الـ **anonymous memory** زي الـ heap والـ stack).',
+          ),
+          chips: ['Load only when needed', 'Swap space > FS I/O'],
         },
       ],
     },
 
     part(
-      t('Performance of Demand Paging: Effective Access Time (EAT)', 'الأداء: Effective Access Time (EAT)'),
-      t('A normal memory access takes about `200 ns`, but a page fault goes to the disk and takes about `8 ms`, which is **40,000 times** longer. **EAT** is the average of the two, weighted by how often each happens: `p` is the probability of a page fault. Before calculating, change everything to the same unit: `8 ms = 8,000,000 ns`.', 'الـ memory access العادي بياخد حوالي `200 ns`، إنما الـ page fault بيروح الـ disk وبياخد حوالي `8 ms`، يعني أطول **40,000 مرة**. الـ **EAT** هو متوسط الاتنين حسب كل واحد بيحصل قد إيه، والـ `p` هو احتمال الـ page fault. وقبل ما تحسب حوّل كله لنفس الوحدة: `8 ms = 8,000,000 ns`.'),
+      t('2 · One Bit (v / i), Three Outcomes & Handling a Page Fault', '2 · بت واحدة (v / i) بتعمل 3 حالات + خطوات الـ Page Fault بالأرقام'),
+      t(
+        'Watch out for a subtle change from Chapter 8! Earlier, `i` simply meant "illegal address." Now `i` means **NOT in RAM** — which could be either a **legal page waiting on disk** OR an **illegal address**. The MMU cannot tell them apart, so both trap to the OS and the OS decides:',
+        'خد بالك من تغيير مهم جدًا عن Chapter 8! هناك كانت `i` معناها «عنوان مش بتاعك» بس. هنا `i` معناها **مش موجودة في الـ RAM دلوقتي** — وممكن تكون **قانونية بس لسه على الـ disk** أو **غير قانونية أصلًا**. الـ hardware مبيفرقش بينهم، ففي الحالتين بيبعت Trap للـ OS وهو اللي يقرر:',
+      ),
+    ),
+    {
+      kind: 'trace',
+      title: t('Valid–Invalid Bit: One Bit, Three Outcomes', 'جدول الحالات التلاتة للـ Valid–Invalid Bit'),
+      headers: [
+        t('Page status', 'حالة الـ Page'),
+        t('Bit', 'البت'),
+        t('Who decides?', 'مين يقرر؟'),
+        t('Result', 'النتيجة'),
+      ],
+      rows: [
+        {
+          cells: [
+            t('Legal page, **already memory-resident in RAM**', 'قانونية و**موجودة فعليًا (`memory-resident`) في الـ RAM**'),
+            t('`v`', '`v`'),
+            t('MMU directly', 'الـ MMU مباشرة'),
+            t('**Normal memory access** (no fault!)', '**قراءة عادية** (مفيش page fault!)'),
+          ],
+          highlight: true,
+        },
+        {
+          cells: [
+            t('Legal page, **still on disk**', 'قانونية بس **لسه على الـ disk**'),
+            t('`i`', '`i`'),
+            t('Trap → OS checks internal table', 'Trap ← الـ OS يفحص جدوله'),
+            t('**Page fault serviced** (load page into RAM)', '**Page Fault** (جيب الـ page من الـ disk)'),
+          ],
+          highlight: true,
+        },
+        {
+          cells: [
+            t('Outside the process’s space', 'برا حدود الـ process أصلًا'),
+            t('`i`', '`i`'),
+            t('Trap → OS checks internal table', 'Trap ← الـ OS يفحص جدوله'),
+            t('**Invalid reference → Abort!**', '**عنوان غير قانوني ← Abort (إيقاف)!**'),
+          ],
+        },
+      ],
+    },
+    {
+      kind: 'flow',
+      title: t('Worked Page Fault Example: load 12388 (page size = 4096 → p = 3, d = 100; free frame = 9)', 'مثال عملي بالأرقام: load 12388 (حجم الصفحة 4096 ← p = 3 و d = 100 والـ free frame = 9)'),
+      steps: [
+        {
+          icon: 'alert',
+          tone: 'rose',
+          label: '1. Trap (Software Interrupt)',
+          detail: t('MMU looks up `p = 3`, sees **`i`**, and fires a **software interrupt (trap)** to the OS. OS saves registers and checks its table: `p = 3` is legal and on disk!', 'الـ MMU يلاقي `p = 3` عندها **`i`** ← يعمل **software interrupt (trap)** للـ OS. الـ OS يحفظ الـ registers ويتأكد إنها قانونية على الـ disk.'),
+        },
+        {
+          icon: 'disk',
+          tone: 'amber',
+          label: '2. Disk Read + Context Switch',
+          detail: t('OS grabs **free frame `9`**, starts reading page `3` from **swap space**, and **performs a context switch** so another process uses the CPU during the slow `8 ms` disk read!', 'الـ OS ياخد **free frame `9`**، يطلب قراءة page `3` من الـ **swap space**، ويعمل **context switch** يشغّل process تانية طول وقت الـ disk البطيء (`8 ms`)!'),
+        },
+        {
+          icon: 'check',
+          tone: 'teal',
+          label: '3. Update Page Table → `v`',
+          detail: t('Disk finishes and interrupts the CPU. OS writes **`frame 9 | v`** into page-table entry `3` and puts the process back in the ready queue.', 'الـ disk يخلص ويبعت interrupt ← الـ OS يكتب **`frame 9 | v`** في الصف `3` ويرجّع الـ process للـ ready queue.'),
+        },
+        {
+          icon: 'play',
+          tone: 'cyan',
+          label: '4. Restart Exact Instruction!',
+          detail: t('CPU restores state and **restarts `load 12388`** (NOT the next instruction!). Now `p = 3` is `v` → **`9 × 4096 + 100 = 36964`** succeeds!', 'الـ CPU يرجّع الـ state و**يعيد نفس الـ `load 12388` من أولها** (مش اللي بعدها!). المرة دي `v` ← العنوان **`36964`** يشتغل فورًا!'),
+        },
+      ],
+    },
+    {
+      kind: 'visual',
+      id: 'demand-paging-fault',
+      title: t('Interactive 6-step page-fault walkthrough & Copy-on-Write visualizer', 'جرّب الـ 6 خطوات للـ Page Fault والـ Copy-on-Write بالرسم'),
+    },
+
+    part(
+      t('3 · Demand-Paging Performance: Effective Access Time (EAT)', '3 · سرعة الـ Demand Paging: معادلة الـ EAT خطوة بخطوة'),
+      t(
+        '**Effective Access Time (EAT)** is the **average time to access memory considering page faults** — the standard measure used to **evaluate a demand-paging implementation**. A normal RAM access takes **`200 ns`**, while a disk page fault takes **`8 ms = 8,000,000 ns`** (**40,000× slower!**). Let `p` (`0 ≤ p ≤ 1`) be the page-fault probability (`p = 0` → zero faults; `p = 1` → every access faults):',
+        'الـ **Effective Access Time (EAT)** هو **متوسط وقت الوصول للـ memory مع حساب تكلفة الـ page faults** — وهو المقياس الأساسي لتقييم كفاءة الـ demand paging. قراءة عادية من الـ RAM تاخد **`200 ns`**، لكن page fault واحد من الـ disk ياخد **`8 ms = 8,000,000 ns`** (**أبطأ 40,000 مرة!**). لو `p` هو احتمال الـ page fault (`0 ≤ p ≤ 1`)، شوف بالأرقام ليه لازم `p` تبقى صغيرة جدًا:',
+      ),
     ),
     {
       kind: 'formula',
-      title: t('Demand-paging Effective Access Time', 'معادلة الـ EAT في الـ demand paging'),
+      title: t('Demand-Paging Effective Access Time (EAT)', 'معادلة الـ EAT في الـ Demand Paging'),
       formulas: [
         {
-          expr: 'EAT = (1 − p) × ma + p × (page fault overhead + swap out + swap in)',
-          label: t('Effective Access Time with fault rate 0 ≤ p ≤ 1', 'الـ EAT لما احتمال الـ page fault هو 0 ≤ p ≤ 1'),
-          note: t('p = 0 means zero page faults (EAT = ma); p = 1 means every memory access faults.', 'لو p = 0 مفيش page faults، ولو p = 1 كل access بيعمل page fault.'),
+          expr: 'EAT = (1 − p) × ma + p × (page fault time)',
+          label: t('`ma` = RAM access time · `p` = fault probability · `fault time` = overhead + swap out + swap in', '`ma` = وقت الـ RAM · `p` = احتمال الـ fault · `fault time` = وقت الخدمة + النقل من/إلى الـ disk'),
+          note: t(
+            'Always convert to the SAME unit first (`8 ms = 8,000,000 ns`)! Contrast with Chapter 8 TLB EAT: TLB miss adds 1 RAM access (`ns`), while page fault adds disk I/O (`ms`).',
+            'دايمًا وحّد الوحدات الأول (`8 ms = 8,000,000 ns`)! وفرّقها عن EAT الـ TLB في Chapter 8: هناك الغرامة قراءة RAM زيادة (بالـ `ns`)، هنا الغرامة قراءة Disk (بالـ `ms`)!',
+          ),
+        },
+      ],
+    },
+    {
+      kind: 'trace',
+      title: t('Worked EAT Math: ma = 200 ns, page fault = 8 ms (8,000,000 ns)', 'حساب الـ EAT بالأرقام: ma = 200 ns و page fault = 8 ms'),
+      headers: [
+        t('Question', 'المطلوب'),
+        t('Step-by-step substitution', 'التعويض خطوة بخطوة'),
+        t('Result', 'النتيجة'),
+      ],
+      rows: [
+        {
+          cells: [
+            t('`p = 0.001` (1 fault per 1,000 accesses)', '`p = 0.001` (خطأ واحد كل 1,000 قراءة)'),
+            t('`(0.999 × 200) + (0.001 × 8,000,000) = 199.8 + 8000`', '`(0.999 × 200) + (0.001 × 8,000,000) = 199.8 + 8000`'),
+            t('**`8,199.8 ns ≈ 8.2 µs`** (**40× slower!**)', '**`8.2 µs`** (**أبطأ 40 مرة!**)'),
+          ],
+          highlight: true,
         },
         {
-          expr: 'ma = 200 ns, fault = 8 ms  ⇒  p = 0.001 → EAT = 8.2 µs (40× slower!)',
-          label: t('Why p must be kept tiny', 'ليه الـ p لازم يبقى صغير جدًا'),
-          note: t('To keep slowdown under 10% (EAT < 220 ns), we need p < 0.0000025 (< 1 fault per 400,000 accesses).', 'عشان البطء يبقى أقل من 10% (`EAT < 220 ns`) لازم أقل من page fault واحد كل `400,000` access.'),
+          cells: [
+            t('Keep slowdown **`< 10%`** (`EAT < 220 ns`)', 'عايزين البطء **أقل من `10%`** (`EAT < 220 ns`)'),
+            t('`200 + 7,999,800 p < 220` ⇒ `p < 20 / 7,999,800`', '`200 + 7,999,800 p < 220` ← `p < 20 / 7,999,800`'),
+            t('**`p < 1 / 400,000`** (`< 0.0000025`)', '**أقل من fault واحد كل `400,000` قراءة!**'),
+          ],
         },
       ],
     },
     {
       kind: 'visual',
       id: 'demand-eat-lab',
-      title: t('Interactive Demand Paging EAT sensitivity lab', 'جرّب الـ EAT وغيّر الـ p'),
+      title: t('Interactive Demand Paging EAT sensitivity lab', 'جرّب تغيّر الـ p وشوف تأثيره على الـ EAT'),
     },
 
     part(
-      t('Copy-on-Write (COW) & Zero-Fill-on-Demand', 'الـ Copy-on-Write (COW) والـ zero-fill-on-demand'),
-      t('From Chapter 3: `fork()` makes a child that is a copy of the parent, and very often the child calls `exec()` at once and throws the copy away. So copying all the pages is wasted work. **Copy-on-Write** lets both use the same pages and copies a page **only when one of them writes to it**, like sharing one document until somebody edits it.', 'من Chapter 3: الـ `fork()` بتعمل child نسخة من الـ parent، وغالبًا الـ child بينادي `exec()` على طول ويرمي النسخة. يبقى نسخ كل الـ pages شغل ضايع. الـ **Copy-on-Write** بيخلّي الاتنين يستخدموا نفس الـ pages، وبننسخ الـ page **بس لما واحد فيهم يكتب فيها**، زي ملف مشترك لحد ما حد يعدّل فيه.'),
+      t('4 · Copy-on-Write (COW) & Zero-Fill-on-Demand', '4 · الـ Copy-on-Write (COW) والـ Zero-Fill-on-Demand'),
+      t(
+        'Remember `fork()` from Chapter 3? Normally copying a **100-page** parent uses **200 frames** — and then the child immediately calls `exec()` and throws the whole copy away! **Copy-on-Write** delivers **efficient memory usage and faster process creation**: parent and child share the exact same `100` frames until one of them **writes** to a page, copying **only that modified page**.',
+        'فاكر `fork()` من Chapter 3؟ لو الـ parent عنده **100 page** ونسخناهم كلهم للـ child هنحجز **200 frame** — وبعد ثانية الـ child ينادي `exec()` ويرمي النسخة كلها! الـ **Copy-on-Write** بيحقق **استغلال أكفأ للـ memory وإنشاء أسرع للـ processes**: الـ parent والـ child يشاركوا نفس الـ `100` frame، ومننسخش أي page **إلا لما واحد فيهم يكتب فيها**!',
+      ),
     ),
     {
       kind: 'cards',
@@ -146,37 +210,43 @@ export const section1DemandPaging: Section = {
         {
           icon: 'fork',
           tone: 'teal',
-          title: 'Fast Process Creation (`fork` / `vfork`)',
-          body: t('COW delivers **efficient memory usage and faster process creation** because only modified pages are ever duplicated (unmodified read-only pages stay shared). `vfork()` suspends the parent and shares address space directly without COW when `exec()` follows immediately.', 'الـ COW بيوفّر **memory ويسرّع إنشاء الـ processes**، لأن الـ pages اللي اتعدّلت بس هي اللي بتتنسخ. أما `vfork()` فبيوقف الـ parent والـ child بيستخدم نفس الـ address space من غير COW، ومعمول للحالة اللي الـ child فيها هينادي `exec()` على طول.'),
-          chips: ['Share until write', 'Efficient fork()', 'vfork() variant'],
+          title: 'Worked COW Frame Count (`fork()`)',
+          body: t(
+            '• Parent has `100` pages → right after `fork()`, total = **`100` frames** (child reads all 100 → **`0` copies**!).\n• Child writes pages `4`, `9`, then writes page `4` again → only **2 copies** (**`102` frames total**; 2nd write to page `4` needs no copy!).',
+            '• الـ parent عنده `100` page ← بعد `fork()` المجموع لسه **`100` frame** (لو الـ child قرأ بس ← **`0` نسخ**!).\n• لو الـ child كتب في page `4` و `9` وكتب في `4` تاني ← **نسختين بس** (**`102` frame**؛ الكتابة التانية في `4` مبتنسخش تاني!).',
+          ),
+          chips: ['Share until write', '100 → 102 frames', 'Faster fork()'],
         },
         {
           icon: 'shield',
           tone: 'rose',
-          title: 'Zero-Fill-on-Demand Pool (Critical Timing!)',
-          body: t('Free frames for COW copies come from a pre-allocated **pool of zero-fill-on-demand** pages. For security, these frames are **zeroed out BEFORE being allocated** — erasing prior contents cleanly (never *while* being allocated).', 'الـ free frames بتاعة نسخ الـ COW بتيجي من **zero-fill-on-demand** pages. وعشان الأمان بتتصفّر **قبل (before)** ما نديها لحد (مش *وإحنا بنديها*)، عشان اللي كان فيها يتمسح.'),
-          chips: ['Zeroed BEFORE allocation', 'Erases previous contents'],
+          title: 'Zero-Fill-on-Demand (Critical Timing!)',
+          body: t(
+            '• Fresh frames for COW copies come from a pre-allocated **zero-fill-on-demand** pool.\n• For security (erasing old data), these frames are **zeroed out BEFORE being allocated** — NEVER *while* being allocated!',
+            '• الـ frames الجديدة لنسخ الـ COW بتيجي من مخزون **zero-fill-on-demand**.\n• عشان الأمان ومسح البيانات القديمة، الـ frames دي بتتصفّر **قبل (BEFORE)** ما تتخصّص للـ process — مش *أثناء* التخصيص أبدًا!',
+          ),
+          chips: ['Zeroed BEFORE allocation', 'Erases old data'],
         },
       ],
     },
     {
       kind: 'recap',
       items: [
-        t('**Virtual memory** separates logical from physical memory, letting programs exceed RAM and increasing **system throughput**.', 'الـ **virtual memory** بتفصل الـ logical عن الـ physical: برامج أكبر من الـ RAM و **throughput** أعلى.'),
-        t('A **page fault** fires ONLY when the valid–invalid bit is **`i`** (not memory-resident), invokes the OS via a **software interrupt**, and **performs a context switch** while waiting on disk I/O.', 'الـ **page fault** بيحصل بس لما الـ bit تبقى **`i`** (مش في الـ RAM)، بـ **software interrupt**، ومعاه **context switch** وإحنا مستنيين الـ disk.'),
-        t('**EAT** evaluates demand paging by weighting normal RAM speed against page-fault service time (`(1−p)·ma + p·faultTime`).', 'الـ **EAT** هو متوسط سرعة الـ RAM وتكلفة الـ page fault، كل واحد بنسبته.'),
-        t('**Copy-on-Write** shares pages between parent and child **until a write occurs**; **zero-fill-on-demand** pages are zeroed **before** allocation.', 'الـ **Copy-on-Write** بيشارك الـ pages **لحد ما حد يكتب**، والـ **zero-fill-on-demand** pages بتتصفّر **قبل** ما نديها.'),
+        t('**Virtual memory** lets programs exceed physical RAM, raising **CPU utilization & throughput** while cutting I/O.', 'الـ **Virtual Memory** تشغّل برامج أكبر من الـ RAM وترفع الـ **throughput** وتقلّل الـ I/O.'),
+        t('**Valid–invalid bit:** `v` = resident (no fault); `i` = traps via **software interrupt** → OS aborts if illegal, or services **page fault** with a **context switch** during disk I/O, sets `v`, and **restarts the same instruction**.', 'بت **`v / i`**: `v` يعني في الـ RAM؛ `i` يعمل **software interrupt** ← إما abort أو **page fault** مع **context switch** وقت الـ disk ثم `v` و**إعادة نفس الـ instruction**.'),
+        t('**`EAT = (1 − p)·ma + p·faultTime`** — unify units (`ms → ns`) first; keeping slowdown `< 10%` needs `p < 1/400,000`.', '**`EAT = (1 − p)·ma + p·faultTime`** — وحّد الوحدات الأول (`ms` إلى `ns`)؛ عشان البطء يبقى أقل من `10%` لازم `p < 1/400,000`.'),
+        t('**Copy-on-Write** shares pages until a write copies only the modified page; **zero-fill-on-demand** frames are zeroed **BEFORE** allocation.', 'الـ **Copy-on-Write** يشارك الـ pages لحد ما حد يكتب؛ والـ **zero-fill-on-demand** بيتصفّر **قبل** التخصيص.'),
       ],
     },
   ],
   keyTerms: [
-    { term: 'Virtual memory', definition: t('Separation of user logical memory from physical memory so only part of a program needs to reside in RAM.', 'نفصل الـ logical memory عن الـ physical memory، فكفاية جزء من البرنامج بس يبقى في الـ RAM.') },
-    { term: 'Demand paging', definition: t('Bringing a page into physical memory only when it is actually referenced by a process.', 'الـ page بتيجي الـ RAM بس لما الـ process تحتاجها.') },
-    { term: 'Lazy swapper (Pager)', definition: t('A pager that never brings a page into main memory unless that page will be needed.', 'مبيجيبش page للـ memory إلا لو محتاجينها.') },
-    { term: 'Page fault', definition: t('Software interrupt (trap) raised by the MMU when a process references a page whose valid–invalid bit is `i` (not in memory).', 'trap بيحصل لما نطلب page الـ bit بتاعها `i` (مش في الـ RAM).') },
-    { term: 'Swap space', definition: t('Dedicated disk region holding pages not currently in main memory (faster than regular file-system I/O).', 'مكان على الـ disk للـ pages اللي مش في الـ RAM.') },
-    { term: 'Effective Access Time (EAT)', definition: t('Average memory access time factoring in page-fault probability and fault service overhead: `(1 − p)·ma + p·faultTime`.', 'متوسط وقت الـ memory access ومعاه تكلفة الـ page faults.') },
-    { term: 'Copy-on-Write (COW)', definition: t('Optimization where parent and child share the same physical pages until either modifies a page, triggering a private copy.', 'الـ parent والـ child بيشتركوا في نفس الـ pages، والنسخ بيحصل للـ page اللي اتكتب فيها بس.') },
-    { term: 'Zero-fill-on-demand', definition: t('Free frames zeroed out BEFORE being allocated to erase previous process contents securely.', 'free frames بتتصفّر قبل ما نديها لحد، عشان البيانات القديمة تتمسح.') },
+    { term: 'Virtual memory', definition: t('Separation of user logical memory from physical memory so only part of a program needs to reside in RAM.', 'فصل الـ logical memory عن الـ physical memory، فكفاية جزء من البرنامج بس يبقى في الـ RAM.') },
+    { term: 'Demand paging', definition: t('Bringing a page into physical memory only when it is actually referenced by a process.', 'تحميل الـ page في الـ RAM وقت ما الـ process تطلبها بس.') },
+    { term: 'Lazy swapper (Pager)', definition: t('A pager that never brings a page into main memory unless that page will be needed.', 'مبيجيبش page للـ RAM إلا لو محتاجينها فعلًا.') },
+    { term: 'Page fault', definition: t('Software interrupt (trap) raised by the MMU when a process references a page whose valid–invalid bit is `i` (not in memory).', 'trap (software interrupt) بيحصل لما نطلب page الـ bit بتاعتها `i` (مش في الـ RAM).') },
+    { term: 'Swap space', definition: t('Dedicated disk region holding pages not currently in main memory (faster than regular file-system I/O).', 'مكان مخصّص على الـ disk للـ pages اللي مش في الـ RAM (أسرع من الـ file system).') },
+    { term: 'Effective Access Time (EAT)', definition: t('Average memory access time factoring in page-fault probability and fault service overhead: `(1 − p)·ma + p·faultTime`.', 'متوسط وقت الوصول للـ memory بعد حساب احتمال وتكلفة الـ page faults.') },
+    { term: 'Copy-on-Write (COW)', definition: t('Optimization where parent and child share the same physical pages until either modifies a page, triggering a private copy.', 'الـ parent والـ child يشاركوا نفس الـ pages، والنسخ بيحصل للـ page اللي اتكتب فيها بس.') },
+    { term: 'Zero-fill-on-demand', definition: t('Free frames zeroed out BEFORE being allocated to erase previous process contents securely.', 'free frames بتتصفّر قبل التخصيص عشان تمسح أي بيانات قديمة بأمان.') },
   ],
 }

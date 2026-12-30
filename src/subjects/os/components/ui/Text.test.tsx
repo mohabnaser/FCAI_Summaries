@@ -114,6 +114,17 @@ describe('RTL BiDi isolation', () => {
       'MS-DOS drivers',
     ])
   })
+
+  it('keeps short code pills and hyphenated English terms nowrap to prevent mid-token line splits', () => {
+    const { container } = render(
+      <ArabicNote text="الـ Second-Chance مع `m = 40` و `EAT = (1 − p) × ma + p × faultTime`." />,
+    )
+    const codes = [...container.querySelectorAll('code')]
+    expect(codes[0]?.className).toContain('code-pill-nowrap')
+    expect(codes[1]?.className).not.toContain('code-pill-nowrap')
+    const sc = [...container.querySelectorAll('bdi')].find((el) => el.textContent === 'Second-Chance')
+    expect(sc?.className).toContain('code-pill-nowrap')
+  })
 })
 
 describe('BilingualCell & ModelAnswerView', () => {

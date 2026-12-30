@@ -65,6 +65,7 @@ export function FrameAllocationLabVisual({ title, hint }: { title: LText; hint?:
             {[
               { label: 'm = 64 · s1 = 10, s2 = 127 → (5, 59)', m: 64, s1: 10, s2: 127 },
               { label: 'm = 128 · s1 = 30, s2 = 215 → (16, 112)', m: 128, s1: 30, s2: 215 },
+              { label: 'Rounding check: m = 36 · s1 = 10, s2 = 70 → (5, 31)', m: 36, s1: 10, s2: 70 },
               { label: 'Equal sizes: m = 100 · s1 = 50, s2 = 50 → (50, 50)', m: 100, s1: 50, s2: 50 },
             ].map((pr) => (
               <button
@@ -104,9 +105,14 @@ export function FrameAllocationLabVisual({ title, hint }: { title: LText; hint?:
 
           {/* Visual proportional bar */}
           <div className="rounded-xl border border-line-soft bg-ink-950/50 p-3">
-            <p className="font-mono text-[0.74rem] text-mist-300">
-              S = {s1} + {s2} = {totalS} &nbsp;·&nbsp; a1 = ({s1}/{totalS}) × {m} ≈ <strong className="text-teal-neon">{a1}</strong> &nbsp;·&nbsp; a2 = ({s2}/{totalS}) × {m} ≈ <strong className="text-violet-neon">{a2}</strong>
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.74rem]">
+              <p className="text-mist-300">
+                S = {s1} + {s2} = {totalS} &nbsp;·&nbsp; a1 = ({s1}/{totalS}) × {m} ≈ <strong className="text-teal-neon">{a1}</strong> &nbsp;·&nbsp; a2 = ({s2}/{totalS}) × {m} ≈ <strong className="text-violet-neon">{a2}</strong>
+              </p>
+              <span className="rounded bg-teal-neon/15 px-2 py-0.5 text-[0.72rem] font-bold text-teal-neon">
+                Sum check: {a1} + {a2} = {a1 + a2} = m ✓
+              </span>
+            </div>
             <div className="mt-2 flex h-10 overflow-hidden rounded-lg border border-line font-mono text-[0.78rem] font-bold">
               <div
                 className="flex items-center justify-center bg-teal-neon/25 text-teal-neon transition-all"

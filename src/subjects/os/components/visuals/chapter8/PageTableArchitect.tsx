@@ -151,26 +151,61 @@ export function PageTableArchitectVisual({ title, hint }: { title: LText; hint?:
         </div>
       ) : (
         <div className="mt-4 space-y-3" dir="ltr">
-          <div className="rounded-xl border border-line-soft bg-ink-950/50 p-3.5">
+          <div className="rounded-xl border border-line-soft bg-ink-950/50 p-3.5 space-y-3">
             <div className="flex flex-wrap items-center gap-2 font-mono text-[0.78rem]">
               <span className="rounded-lg border border-cyan-neon/50 bg-cyan-neon/15 px-2.5 py-1.5 font-bold text-cyan-neon">
-                CPU: &lt;pid, p, d&gt;
+                CPU: &lt;pid = 2, p = 7, d&gt;
               </span>
               <span className="text-mist-500">→</span>
               <span className="rounded-lg border border-amber-neon/50 bg-amber-neon/15 px-2.5 py-1.5 text-amber-neon">
-                Search 1 global table (1 slot per physical frame) → match at index <strong>i</strong>
+                Search 1 global table → match at row <strong>Frame 2</strong>
               </span>
               <span className="text-mist-500">→</span>
               <span className="rounded-lg border border-teal-neon/50 bg-teal-neon/15 px-2.5 py-1.5 font-bold text-teal-neon">
-                Physical (i, d)
+                Physical (2, d)
               </span>
             </div>
-            <div className="mt-2.5 grid gap-2 sm:grid-cols-3 font-mono text-[0.73rem]">
+
+            <div className="overflow-x-auto rounded-lg border border-line bg-ink-900/75">
+              <table className="w-full border-collapse text-left font-mono text-[0.76rem]">
+                <thead>
+                  <tr className="border-b border-line bg-ink-850/90 text-[0.68rem] uppercase text-mist-400">
+                    <th className="px-3 py-1.5">Physical Frame (Index i)</th>
+                    <th className="px-3 py-1.5">PID</th>
+                    <th className="px-3 py-1.5">Virtual Page (p)</th>
+                    <th className="px-3 py-1.5">Match?</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { frame: 0, pid: 1, page: 3, match: false },
+                    { frame: 1, pid: 2, page: 5, match: false },
+                    { frame: 2, pid: 2, page: 7, match: true },
+                    { frame: 3, pid: 3, page: 1, match: false },
+                  ].map((row) => (
+                    <tr
+                      key={row.frame}
+                      className={cn(
+                        'border-b border-line-soft/60 last:border-b-0',
+                        row.match ? 'bg-teal-neon/12 font-bold text-teal-neon' : 'text-mist-300',
+                      )}
+                    >
+                      <td className="px-3 py-1.5">Frame {row.frame}</td>
+                      <td className="px-3 py-1.5">P{row.pid}</td>
+                      <td className="px-3 py-1.5">Page {row.page}</td>
+                      <td className="px-3 py-1.5">{row.match ? '✓ Match → use Frame 2' : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-3 font-mono text-[0.73rem]">
               <div className="rounded-lg border border-teal-neon/40 bg-teal-neon/[0.06] px-2.5 py-1.5 text-teal-neon">
                 ✓ Decreases page-table memory
               </div>
               <div className="rounded-lg border border-rose-neon/40 bg-rose-neon/[0.06] px-2.5 py-1.5 text-rose-neon">
-                ✗ Increases search time (mitigated by hash + TLB)
+                ✗ Increases search time (hash + TLB help)
               </div>
               <div className="rounded-lg border border-amber-neon/40 bg-amber-neon/[0.06] px-2.5 py-1.5 text-amber-neon">
                 ⚠ Harder to implement shared memory
@@ -181,7 +216,7 @@ export function PageTableArchitectVisual({ title, hint }: { title: LText; hint?:
             <BilingualProse
               text={{
                 en: '**Inverted page table:** Keeps **one global entry per physical frame** storing `<pid, p>` instead of one table per process. It **decreases memory** needed to store page tables, but **increases search time** on a reference (and makes memory sharing hard since each frame holds only one virtual mapping).',
-                ar: 'الـ **inverted page table** فيه صف واحد لكل **physical frame** جواه `<pid, p>`، بدل جدول لكل process. **بيقلل الـ memory** بتاعة الجداول، بس **بيزوّد وقت التدوير**، والـ sharing أصعب لأن كل frame ليه صف واحد.',
+                ar: 'الـ **inverted page table** فيه جدول واحد للنظام كله، وصف واحد لكل **physical frame** جواه `<pid, p>` بدل جدول لكل process. **بيوفّر RAM**، بس **التدوير أبطأ** والـ sharing أصعب لأن كل frame مربوط بعنوان واحد.',
               }}
               className="text-[0.88rem]"
             />

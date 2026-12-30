@@ -49,10 +49,26 @@ export function ClockSecondChanceVisual({ title, hint }: { title: LText; hint?: 
     ar: 'العقرب على **P1 (`ref = 1`)**. دوس **Step clock hand** وشوفه بيخلّي `1 → 0` ويتحرك لحد ما يلاقي أول `0`.',
   })
   const [evictedIdx, setEvictedIdx] = useState<number | null>(null)
+  const [nextPageNum, setNextPageNum] = useState(7)
 
   const [enhanced, setEnhanced] = useState<EnhancedSlot[]>(INITIAL_ENHANCED)
 
   const stepClock = () => {
+    if (evictedIdx !== null) {
+      const incoming = `P${nextPageNum}`
+      const oldPage = slots[evictedIdx]!.page
+      const nextSlots = slots.map((s, idx) => (idx === evictedIdx ? { page: incoming, ref: 1 as const } : s))
+      const nextPtr = (evictedIdx + 1) % slots.length
+      setSlots(nextSlots)
+      setPtr(nextPtr)
+      setEvictedIdx(null)
+      setNextPageNum((n) => n + 1)
+      setLog({
+        en: `**Loaded ${incoming} (\`r = 1\`)** into ${oldPage}’s slot and advanced the clock hand to **${nextSlots[nextPtr]!.page}** (\`r = ${nextSlots[nextPtr]!.ref}\`). Keep stepping!`,
+        ar: `**حمّلنا ${incoming} (\`r = 1\`)** مكان ${oldPage} وحرّكنا العقرب لـ **${nextSlots[nextPtr]!.page}** (\`r = ${nextSlots[nextPtr]!.ref}\`). كمّل خطوة كمان!`,
+      })
+      return
+    }
     const cur = slots[ptr]!
     if (cur.ref === 1) {
       const nextSlots = slots.map((s, idx) => (idx === ptr ? { ...s, ref: 0 as const } : s))
@@ -67,8 +83,8 @@ export function ClockSecondChanceVisual({ title, hint }: { title: LText; hint?: 
     } else {
       setEvictedIdx(ptr)
       setLog({
-        en: `**Victim selected — ${cur.page} (\`ref = 0\`):** Replaced immediately with the incoming page (which enters with \`ref = 1\`).`,
-        ar: `**الـ victim هي ${cur.page} (\`ref = 0\`):** بنطردها وتدخل الجديدة مكانها (بـ \`ref = 1\`).`,
+        en: `**Victim selected — ${cur.page} (\`ref = 0\`):** Click again to load **P${nextPageNum}** (\`r = 1\`) here and advance the clock hand!`,
+        ar: `**الـ victim هي ${cur.page} (\`ref = 0\`):** دوس تاني عشان نحمّل **P${nextPageNum}** (\`r = 1\`) مكانها ونحرّك العقرب!`,
       })
     }
   }
@@ -77,6 +93,7 @@ export function ClockSecondChanceVisual({ title, hint }: { title: LText; hint?: 
     setSlots(INITIAL_SLOTS)
     setPtr(0)
     setEvictedIdx(null)
+    setNextPageNum(7)
     setLog({
       en: 'Reset: Clock hand points to **P1 (`ref = 1`)**. Step forward to trace Second-Chance.',
       ar: 'من الأول: العقرب على **P1 (`ref = 1`)**. امشي خطوة بخطوة.',
@@ -200,8 +217,8 @@ export function ClockSecondChanceVisual({ title, hint }: { title: LText; hint?: 
 
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn btn-primary btn-sm" onClick={stepClock} disabled={evictedIdx !== null}>
-                  Step clock hand
+                <button type="button" className="btn btn-primary btn-sm" onClick={stepClock}>
+                  {evictedIdx !== null ? `Load P${nextPageNum} & advance` : 'Step clock hand'}
                 </button>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={resetClock}>
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />

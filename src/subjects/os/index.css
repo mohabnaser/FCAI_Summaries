@@ -1495,11 +1495,17 @@ summary {
     border: 1px solid color-mix(in srgb, var(--color-cyan-neon) 13%, transparent);
     border-radius: 0.3rem;
     padding: 0.08em 0.32em;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .code-pill-nowrap {
+    white-space: nowrap;
   }
 
   .rich-inline {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .arabic-note {
@@ -1666,7 +1672,7 @@ summary {
     line-height: 1.45;
     color: var(--color-mist-50);
     letter-spacing: -0.01em;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   /* Collapsible lecture reference drawer */
@@ -1831,7 +1837,7 @@ summary {
     line-height: 1.7;
     font-weight: 450;
     color: var(--color-mist-100);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .blank-marker {

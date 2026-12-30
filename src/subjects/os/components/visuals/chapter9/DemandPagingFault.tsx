@@ -11,11 +11,11 @@ type Tab = 'fault' | 'cow'
 const FAULT_STEPS: Array<{ num: number; title: string; ar: string; detail: LText }> = [
   {
     num: 1,
-    title: '1. Reference page (valid–invalid bit = i)',
-    ar: '1. طلبنا page الـ bit بتاعها `i`',
+    title: '1. Reference page 3 (load 12388 → p = 3, d = 100; bit = i)',
+    ar: '1. طلبنا page 3 (load 12388 ← p = 3, d = 100؛ الـ bit = i)',
     detail: {
-      en: 'Instruction `load M` accesses a page whose page-table entry has valid–invalid bit **`i`** (not memory-resident).',
-      ar: 'الـ instruction `load M` عايزة page والـ bit بتاعها في الـ page table **`i`** (مش في الـ memory).',
+      en: 'Instruction `load 12388` (with `4096 B` pages) accesses **`p = 3, d = 100`**, whose page-table entry has valid–invalid bit **`i`** (not in RAM).',
+      ar: 'الـ instruction `load 12388` (حجم الصفحة `4096 B`) بتطلب **`p = 3, d = 100`**، والـ bit بتاعتها في الـ page table **`i`** (مش في الـ RAM).',
     },
   },
   {
@@ -23,44 +23,44 @@ const FAULT_STEPS: Array<{ num: number; title: string; ar: string; detail: LText
     title: '2. Hardware traps to OS (software interrupt)',
     ar: '2. trap للـ OS (software interrupt)',
     detail: {
-      en: 'The MMU triggers a **page fault trap** (a **software interrupt**). The OS checks an internal table: **invalid reference → abort**; valid but on disk → continue.',
-      ar: 'الـ MMU بتعمل **page fault (trap)**، وهو **software interrupt**. الـ OS بيراجع: لو الـ reference مش مسموح ← abort، ولو مسموح بس على الـ disk ← نكمّل.',
+      en: 'The MMU triggers a **page fault trap** (a **software interrupt**). The OS saves registers and checks its internal table: **invalid reference → abort**; valid page `3` on disk → continue.',
+      ar: 'الـ MMU بتعمل **page fault (trap)**، وهو **software interrupt**. الـ OS يحفظ الـ registers ويفحص جدوله: عنوان غير قانوني ← abort؛ page `3` قانونية على الـ disk ← نكمّل.',
     },
   },
   {
     num: 3,
-    title: '3. Locate page on backing store & find free frame',
-    ar: '3. نلاقي الـ page على الـ disk و free frame',
+    title: '3. Locate page 3 on backing store & pick free frame 9',
+    ar: '3. نلاقي page 3 على الـ disk ونحجز free frame 9',
     detail: {
-      en: 'The OS locates the missing page in **swap space** (backing store) and picks a **free frame** (often from a zero-fill-on-demand pool).',
-      ar: 'الـ OS بيلاقي الـ page على الـ **backing store** ويجيب **free frame** في الـ RAM.',
+      en: 'The OS locates page `3` in **swap space** (backing store) and allocates **free frame `9`** (from the zero-fill-on-demand pool).',
+      ar: 'الـ OS يلاقي page `3` في الـ **swap space** ويحجز **free frame `9`** في الـ RAM.',
     },
   },
   {
     num: 4,
-    title: '4. Read page from disk (context switch while waiting)',
-    ar: '4. نقرا الـ page من الـ disk (ومعاه context switch)',
+    title: '4. Read page 3 from disk (context switch during ~8 ms)',
+    ar: '4. نقرا page 3 من الـ disk (ومعاه context switch)',
     detail: {
-      en: 'Disk I/O is slow, so the OS **performs a context switch** to run another ready process while the disk copies the page into the free frame.',
-      ar: 'الـ disk بطيء، فالـ OS بيعمل **context switch** ويشغّل process تانية لحد ما الـ page توصل للـ frame.',
+      en: 'Disk I/O is slow (`~8 ms`), so the OS **performs a context switch** to run another ready process on the CPU while the disk copies page `3` into **frame `9`**.',
+      ar: 'الـ disk بطيء (`~8 ms`)، فالـ OS يعمل **context switch** ويشغّل process تانية على الـ CPU لحد ما page `3` توصل لـ **frame `9`**.',
     },
   },
   {
     num: 5,
-    title: '5. Update page table (set bit = v)',
-    ar: '5. نحدّث الـ page table والـ bit تبقى v',
+    title: '5. Update page table entry 3 → (frame 9 | v)',
+    ar: '5. نحدّث صف 3 في الـ page table ← (frame 9 | v)',
     detail: {
-      en: 'Once disk I/O completes, the OS writes the frame number into the page table and flips the valid–invalid bit from **`i` → `v`** (memory-resident).',
-      ar: 'بعد ما القراية تخلص، الـ OS بيكتب رقم الـ frame في الـ page table ويخلّي الـ bit **`v`** بدل **`i`** (بقت في الـ memory).',
+      en: 'On disk-completion interrupt, the OS writes **`frame 9`** into page-table entry `3` and flips the valid–invalid bit from **`i` → `v`** (now resident!).',
+      ar: 'بعد ما الـ disk يخلص، الـ OS يكتب **`frame 9`** في الصف `3` ويقلب الـ bit من **`i`** إلى **`v`** (بقت في الـ RAM!).',
     },
   },
   {
     num: 6,
-    title: '6. Restart the faulted instruction',
-    ar: '6. نعيد الـ instruction اللي عملت الـ page fault',
+    title: '6. Restart load 12388 → physical 9×4096 + 100 = 36964 ✓',
+    ar: '6. نعيد نفس load 12388 ← العنوان الفعلي 36964 ✓',
     detail: {
-      en: 'The process is rescheduled and **restarts the exact interrupted instruction** — this time the MMU sees `v` and reads the page directly from RAM.',
-      ar: 'الـ process بترجع تشتغل وتنفّذ **نفس الـ instruction تاني**. المرة دي الـ MMU هتلاقي `v` وتقرا من الـ RAM على طول.',
+      en: 'The process is rescheduled and **restarts the exact interrupted instruction `load 12388`** — now entry `3` is `v`, translating cleanly to **`9 × 4096 + 100 = 36964`**!',
+      ar: 'الـ process ترجع وتنفّذ **نفس الـ `load 12388` من أولها** — المرة دي `v` فالعنوان **`9 × 4096 + 100 = 36964`** يشتغل فورًا!',
     },
   },
 ]
@@ -125,11 +125,11 @@ export function DemandPagingFaultVisual({ title, hint }: { title: LText; hint?: 
               {/* Nodes */}
               {(
                 [
-                  { x: 16, y: 18, w: 120, h: 46, label: 'Instruction', sub: 'load M (step 1 & 6)', active: step === 0 || step === 5, color: 'var(--color-cyan-neon)' },
-                  { x: 174, y: 18, w: 128, h: 46, label: 'Page Table', sub: step >= 4 ? 'frame f | v ✓' : 'entry | i (fault)', active: step === 0 || step === 4, color: step >= 4 ? 'var(--color-teal-neon)' : 'var(--color-rose-neon)' },
+                  { x: 16, y: 18, w: 120, h: 46, label: 'Instruction', sub: 'load 12388 (p=3)', active: step === 0 || step === 5, color: 'var(--color-cyan-neon)' },
+                  { x: 174, y: 18, w: 128, h: 46, label: 'Page Table [3]', sub: step >= 4 ? 'frame 9 | v ✓' : 'entry 3 | i (fault)', active: step === 0 || step === 4, color: step >= 4 ? 'var(--color-teal-neon)' : 'var(--color-rose-neon)' },
                   { x: 344, y: 18, w: 112, h: 46, label: 'OS Handler', sub: 'trap (step 2)', active: step === 1, color: 'var(--color-amber-neon)' },
-                  { x: 478, y: 18, w: 108, h: 46, label: 'Backing Store', sub: 'swap space (3)', active: step === 2 || step === 3, color: 'var(--color-violet-neon)' },
-                  { x: 240, y: 110, w: 158, h: 48, label: 'Physical RAM', sub: step >= 3 ? 'Free Frame ← Page M' : 'Free Frame ready', active: step === 3 || step === 4, color: 'var(--color-teal-neon)' },
+                  { x: 478, y: 18, w: 108, h: 46, label: 'Backing Store', sub: 'page 3 on disk', active: step === 2 || step === 3, color: 'var(--color-violet-neon)' },
+                  { x: 240, y: 110, w: 158, h: 48, label: 'Physical RAM', sub: step >= 3 ? 'Frame 9 ← Page 3' : 'Free Frame 9 ready', active: step === 3 || step === 4, color: 'var(--color-teal-neon)' },
                 ] as const
               ).map((box) => (
                 <g key={box.label}>

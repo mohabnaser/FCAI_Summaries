@@ -19,9 +19,9 @@ export const chapter9CheatSheetGroups: CheatSheetGroup[] = [
         note: t('At ma = 200 ns, fault = 8 ms: p = 0.001 → 8.2 µs (40× slowdown); <10% loss requires p < 1/400,000.', 'لو ma = 200 ns والـ fault = 8 ms: مع p = 0.001 ← 8.2 µs (أبطأ 40 مرة). وعشان أقل من 10% لازم p < 1/400,000.'),
       },
       {
-        expr: 'Valid–Invalid Bit: v = memory-resident (no fault)  |  i = not in RAM ⇒ Page Fault (trap)',
-        label: t('**Page-Table Valid–Invalid vs. Dirty Bit**', '**الـ valid–invalid bit والـ dirty bit**'),
-        note: t('Dirty (modify) bit = 1 means modified → only dirty victims are written back to disk (cuts transfer overhead).', 'الـ dirty (modify) bit = 1 يعني اتعدّلت، والـ dirty victims بس بتتكتب على الـ disk (نقل أقل).'),
+        expr: 'Valid–Invalid Bit: v = in RAM (hit)  |  i + legal on disk ⇒ Page Fault  |  i + illegal ⇒ Abort',
+        label: t('**One Bit (`v / i`), Three Outcomes + Dirty Bit**', '**بت واحدة (`v / i`) بـ 3 حالات + الـ Dirty Bit**'),
+        note: t('Dirty (modify) bit = 1 means modified → only dirty victims are written back to disk (8 ms clean vs. 16 ms dirty).', 'الـ dirty bit = 1 يعني اتعدّلت ← الـ dirty victims بس بتتكتب على الـ disk (8 ms clean قصاد 16 ms dirty).'),
       },
     ],
     points: [
@@ -38,8 +38,8 @@ export const chapter9CheatSheetGroups: CheatSheetGroup[] = [
         '**الـ page fault:** **software interrupt (trap)** لما الـ bit تبقى `i`. الـ OS بيعمل **context switch** وهو مستني الـ disk، وبعدين يخليها `v` و**يعيد نفس الـ instruction**.',
       ),
       t(
-        '**Copy-on-Write (COW):** parent and child **share pages until a write occurs** → efficient memory usage during process creation (`fork`/`vfork`). **Zero-fill-on-demand** frames are zeroed **BEFORE** allocation (never *while* allocating).',
-        '**الـ Copy-on-Write:** الـ parent والـ child بيشتركوا **لحد ما حد يكتب** ← إنشاء أسرع. والـ **zero-fill-on-demand** frames بتتصفّر **قبل (before)** ما نديها.',
+        '**Copy-on-Write (COW):** parent and child **share pages until a write occurs** (100 pages + 2 writes → 102 frames!) → faster `fork()`. **Zero-fill-on-demand** frames are zeroed **BEFORE** allocation (never while allocating!).',
+        '**الـ Copy-on-Write:** الـ parent والـ child بيشتركوا **لحد ما حد يكتب** (100 page + كتابتين ← 102 frame بس!). والـ **zero-fill-on-demand** frames بتتصفّر **قبل (BEFORE)** التخصيص مش أثنائه!',
       ),
     ],
   },
@@ -71,10 +71,10 @@ export const chapter9CheatSheetGroups: CheatSheetGroup[] = [
         t('Belady’s Anomaly', 'Belady’s Anomaly'),
       ],
       rows: [
-        [t('**1**', '**1**'), t('**Optimal (OPT)**', '**Optimal (OPT)**'), t('Farthest next future use (benchmark)', 'اللي هنحتاجها بعد أطول وقت (للمقارنة)'), t('**No**', '**لأ**')],
-        [t('**2**', '**2**'), t('**LRU**', '**LRU**'), t('Oldest last use (Counter search / Stack 6 ptrs)', 'متستخدمتش من أطول وقت (Counter / Stack)'), t('**No**', '**لأ**')],
-        [t('**3**', '**3**'), t('**Second-Chance (Clock)**', '**Second-Chance (Clock)**'), t('Circular FIFO + ref bit (`1→0 & keep`, `0→evict`)', 'circular FIFO + ref bit (`1→0` وتفضل، `0` تتطرد)'), t('**Yes**', '**أيوه**')],
-        [t('**4**', '**4**'), t('**FIFO**', '**FIFO**'), t('Oldest loaded page (`1,2,3,4,1,2,5,1,2,3,4,5`: 3f=9 → 4f=10)', 'أقدم page دخلت (`3f=9 → 4f=10`)'), t('**Yes**', '**أيوه**')],
+        [t('**1**', '**1**'), t('**Optimal (OPT)**', '**Optimal (OPT)**'), t('Look **RIGHT**: farthest future use (guaranteed lowest)', 'بص **يمين**: الأبعد مستقبلًا (الأقل مضمون)'), t('**No**', '**لأ**')],
+        [t('**2**', '**2**'), t('**LRU**', '**LRU**'), t('Look **LEFT**: oldest last use (**hits refresh!**)', 'بص **شمال**: الأقدم استخدامًا (**الـ hit يجدّد!**)'), t('**No**', '**لأ**')],
+        [t('**3**', '**3**'), t('**Second-Chance (Clock)**', '**Second-Chance (Clock)**'), t('Circular FIFO + ref bit (`1→0 & keep`, `0→evict`)', 'FIFO دائري + ref bit (`1` ← صفّر وسيب؛ `0` ← طرد)'), t('**Yes**', '**أيوه**')],
+        [t('**4**', '**4**'), t('**FIFO**', '**FIFO**'), t('Oldest arrival (**hits ignored**; `3f=9 → 4f=10`)', 'أقدم دخول (**الـ hit مبيغيّرش**؛ `3f=9 ← 4f=10`)'), t('**Yes**', '**أيوه**')],
       ],
     },
     points: [
@@ -114,8 +114,8 @@ export const chapter9CheatSheetGroups: CheatSheetGroup[] = [
         '**الـ thrashing والـ swapping:** الـ **thrashing** هو page faults كتير جدًا لأن الـ frames قليلة (**الـ CPU utilization بيقع**). والـ **swapping** نقل process كاملة عشان نتحكم في الـ multiprogramming.',
       ),
       t(
-        '**Detect & Cure Thrashing:** Detect via low CPU util + high paging I/O, `D > m`, or high PFF; cure by **reducing degree of multiprogramming** (suspend/swap out a process) and limiting spread with local/priority replacement.',
-        '**نكتشف ونحل الـ thrashing:** CPU utilization قليل و disk شغّال كتير، أو `D > m`، أو الـ PFF. والحل **نقلل الـ degree of multiprogramming** (نوقف أو swap out لـ process) مع local replacement.',
+        '**Detect & Cure Thrashing:** Detect via **low CPU util + high paging-disk I/O** (e.g., CPU 15% + Disk 97%), **`D = Σ WSS_i > m`**, or high PFF; cure by **reducing degree of multiprogramming** (suspend/swap out a process) and isolating with local replacement.',
+        '**نكتشف ونحل الـ thrashing:** **CPU قليل مع Disk مضغوط** (مثلًا CPU 15% و Disk 97%)، أو **`D > m`**، أو تخطي حد الـ PFF. والحل **نقلّل الـ degree of multiprogramming** (نوقف أو swap out لـ process) مع local replacement للعزل.',
       ),
     ],
   },
@@ -127,8 +127,8 @@ export const chapter9HighYieldTraps: LText[] = [
     '**Page Faults ≠ Page Replacements:** لو بدأنا بـ `k` frames فاضية: `Replacements = Faults − k`، لأن ملء الفاضي مش replacement.',
   ),
   t(
-    '**Zero-fill-on-demand timing:** Pages are zeroed out **BEFORE** being allocated (erasing prior contents) — NOT *while* being allocated.',
-    '**الـ zero-fill-on-demand:** الـ pages بتتصفّر **قبل (before)** ما نديها، مش *وإحنا بنديها*.',
+    '**Zero-fill-on-demand timing:** Pages are zeroed out **BEFORE** being allocated (erasing prior contents) — NOT while being allocated.',
+    '**الـ zero-fill-on-demand:** الـ pages بتتصفّر **قبل (BEFORE)** ما نديها، مش أثناء التخصيص.',
   ),
   t(
     '**Page fault ≠ memory resident:** A page fault runs ONLY when the valid–invalid bit is **`i`** (NOT resident), triggers a **software interrupt**, and **DOES perform a context switch** during disk I/O.',

@@ -156,10 +156,11 @@ export function CardsBlock({ block }: { block: BlockOf<'cards'> }) {
 }
 
 export function FlowBlock({ block }: { block: BlockOf<'flow'> }) {
+  const wideRow = block.steps.length >= 4
   return (
     <section className="vb-panel">
       <BlockHeading title={block.title} label="Step by step" labelAr="خطوة بخطوة" />
-      <ol className="flex flex-col gap-2 lg:flex-row lg:items-stretch">
+      <ol className={cn('flex flex-col gap-2', wideRow ? 'xl:flex-row xl:items-stretch' : 'lg:flex-row lg:items-stretch')}>
         {block.steps.map((step, index) => {
           const tone = toneClasses[toneAt(step.tone, index)]
           return (
@@ -192,8 +193,8 @@ export function FlowBlock({ block }: { block: BlockOf<'flow'> }) {
               </li>
               {index < block.steps.length - 1 ? (
                 <li aria-hidden="true" className="flex flex-none items-center justify-center text-mist-500">
-                  <ChevronDown className="h-5 w-5 lg:hidden" />
-                  <ChevronRight className="hidden h-5 w-5 lg:block" />
+                  <ChevronDown className={cn('h-5 w-5', wideRow ? 'xl:hidden' : 'lg:hidden')} />
+                  <ChevronRight className={cn('hidden h-5 w-5', wideRow ? 'xl:block' : 'lg:block')} />
                 </li>
               ) : null}
             </Fragment>
