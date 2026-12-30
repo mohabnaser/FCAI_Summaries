@@ -19,17 +19,17 @@ interface Call {
 const categoryStyle: Record<Category, { label: string; labelAr: string; chip: string }> = {
   device: {
     label: 'device / console I/O',
-    labelAr: 'devices',
+    labelAr: 'أجهزة و I/O',
     chip: 'border-violet-neon/40 bg-violet-neon/[0.08] text-violet-neon',
   },
   file: {
     label: 'file management',
-    labelAr: 'files',
+    labelAr: 'إدارة الملفات',
     chip: 'border-teal-neon/40 bg-teal-neon/[0.08] text-teal-neon',
   },
   process: {
     label: 'process control',
-    labelAr: 'process',
+    labelAr: 'تحكم في الـ process',
     chip: 'border-amber-neon/40 bg-amber-neon/[0.08] text-amber-neon',
   },
 }

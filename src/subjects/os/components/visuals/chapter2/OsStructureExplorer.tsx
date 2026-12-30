@@ -237,7 +237,7 @@ function LayeredTab() {
                 : layer.fill
             const fillOpacity = isFrom || isTo ? 0.18 : 0.06
             const strokeWidth = isFrom || isTo ? 2.8 : 1.3
-            const labelY = layer.idx === 0 ? 133 : 130 - layer.r + 16
+            const labelY = layer.idx === 0 ? 127 : layer.idx === 3 ? 130 - layer.r + 20 : 130 - layer.r + 16
             return (
               <g key={layer.idx}>
                 <circle
@@ -254,12 +254,19 @@ function LayeredTab() {
                   x={130}
                   y={labelY}
                   textAnchor="middle"
-                  fontSize={layer.idx === 0 ? '9.5' : '10'}
+                  fontSize={layer.idx === 0 ? '8.8' : layer.idx === 3 ? '9.2' : '10'}
                   fontFamily="var(--font-mono)"
                   fontWeight={isFrom || isTo ? 700 : 500}
                   style={{ fill: isFrom || isTo ? 'var(--color-mist-50)' : 'var(--color-mist-300)' }}
                 >
-                  {layer.short}
+                  {layer.idx === 0 ? (
+                    <>
+                      <tspan x={130}>L0</tspan>
+                      <tspan x={130} dy="11">hardware</tspan>
+                    </>
+                  ) : (
+                    layer.short
+                  )}
                 </text>
               </g>
             )
@@ -388,15 +395,15 @@ const microSteps: Array<{ active: string[]; text: LText }> = [
   {
     active: ['dd', 'ipc', 'hw'],
     text: {
-      en: 'The driver accesses **hardware** through the microkernel, and the replies travel back as two more messages.',
-      ar: 'الـ driver بيوصل للـ hardware عن طريق الـ microkernel، وبعدين الرد بيرجع في رسالتين كمان.',
+      en: 'Message 3: the driver reaches **hardware** through the microkernel and sends its reply back to the File System.',
+      ar: 'الرسالة 3: الـ driver بيوصل للـ hardware عبر الـ microkernel ويرجّع الرد للـ File System.',
     },
   },
   {
     active: ['app', 'ipc', 'fs', 'dd'],
     text: {
-      en: 'Four messages and eight user↔kernel crossings for one read: this **performance overhead** is the main detriment — traded for extensibility, portability, reliability, and security.',
-      ar: '4 رسايل و 8 مرات عبور بين الـ user mode والـ kernel mode عشان read واحدة. الـ performance overhead ده هو العيب الأساسي، والمقابل إنه سهل تزوّد عليه و portable و reliable و secure.',
+      en: 'Message 4 delivers the data back to the app — **4 messages and 8 user↔kernel crossings** for one read. This communication overhead is traded for extensibility, portability, reliability, and security.',
+      ar: 'الرسالة 4 ترجّع البيانات للتطبيق — يعني **4 رسايل و 8 مرات عبور** بين الـ user والـ kernel عشان قراءة واحدة. الـ overhead ده هو الثمن مقابل الأمان والاعتمادية وسهولة التوسيع.',
     },
   },
 ]
@@ -415,7 +422,7 @@ function MicrokernelTab() {
     </div>
   )
   // Every message enters the microkernel and is delivered out of it: two crossings each.
-  const crossings = [0, 1, 2, 4, 4, 8][step]!
+  const crossings = [0, 1, 2, 4, 6, 8][step]!
   const messages = Math.ceil(crossings / 2)
   return (
     <div className="space-y-3" dir="ltr">
@@ -652,7 +659,7 @@ function MacTab() {
           application environments and services
         </p>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-          {['Java', 'Cocoa', 'Quicktime', 'BSD'].map((item) => (
+          {['Java', 'Cocoa', 'QuickTime', 'BSD'].map((item) => (
             <span
               key={item}
               className={cn(

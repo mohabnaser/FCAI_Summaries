@@ -205,7 +205,7 @@ export const chapter2ExamAudits: ExamAudit[] = [
       { ids: 'Q8', count: 1, reason: 'Page replacement calculation (Chapter 9).' },
     ],
     notes: [
-      'All five Chapter 2 items (including cross-referenced Q1.2) share implementations and official typed professor keys with Final 2019 Spring.',
+      'All five Chapter 2 items (including cross-referenced Q1.2) share implementations with the matching Final 2019 Spring items, which carry official typed professor keys.',
     ],
   },
 ]

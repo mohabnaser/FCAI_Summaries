@@ -11,9 +11,9 @@ type Method = 'registers' | 'table' | 'stack'
 const REGISTERS = 6
 
 const methods: Array<{ id: Method; label: string; labelAr: string; icon: typeof Cpu }> = [
-  { id: 'registers', label: '1 · Registers', labelAr: 'registers', icon: Cpu },
+  { id: 'registers', label: '1 · Registers', labelAr: 'الـ registers (الأبسط)', icon: Cpu },
   { id: 'table', label: '2 · Block / table', labelAr: 'block في الـ memory', icon: Database },
-  { id: 'stack', label: '3 · Stack', labelAr: 'stack', icon: Layers },
+  { id: 'stack', label: '3 · Stack', labelAr: 'الـ stack (push/pop)', icon: Layers },
 ]
 
 function Param({ n, bad }: { n: number; bad?: boolean }) {
@@ -170,7 +170,8 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
               </div>
             </div>
 
-            <div className="flex flex-row items-center justify-center gap-2 md:flex-col">
+            <div className="flex flex-col items-center justify-center gap-1.5">
+              <ArrowDown className="h-3.5 w-3.5 text-amber-neon md:hidden" aria-hidden="true" />
               <div className="flex flex-col items-center gap-1">
                 <div className="flex items-center gap-1.5">
                   <ArrowRight className="hidden h-3.5 w-3.5 text-amber-neon md:inline" aria-hidden="true" />
@@ -184,6 +185,7 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
               <span className="rounded-full border border-violet-neon/40 bg-violet-neon/10 px-2 py-0.5 font-mono text-[0.62rem] text-violet-200">
                 trap #13 →
               </span>
+              <ArrowDown className="h-3.5 w-3.5 text-violet-neon md:hidden" aria-hidden="true" />
             </div>
 
             <div className="rounded-xl border border-violet-neon/35 bg-violet-neon/[0.06] p-3">
@@ -199,12 +201,12 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
         ) : null}
 
         {method === 'stack' ? (
-          <div className="grid items-end gap-4 sm:grid-cols-[1fr_auto_1fr]">
-            <div className="flex items-center justify-end gap-2 text-[0.8rem] text-teal-neon">
-              <ArrowDown className="h-4 w-4" aria-hidden="true" /> program pushes
+          <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
+            <div className="flex items-center justify-center gap-1.5 pt-1 text-[0.78rem] text-teal-neon sm:justify-end sm:pt-2 sm:text-[0.8rem]">
+              <ArrowDown className="h-4 w-4 flex-none" aria-hidden="true" /> program pushes (top)
             </div>
-            <div className="mx-auto w-28 rounded-xl border border-line bg-ink-900/60 p-2">
-              <p className="mb-1 text-center font-mono text-[0.6rem] uppercase text-mist-500">stack</p>
+            <div className="order-3 col-span-2 mx-auto w-28 rounded-xl border border-line bg-ink-900/60 p-2 sm:order-2 sm:col-span-1">
+              <p className="mb-1 text-center font-mono text-[0.6rem] uppercase text-mist-500">stack (top)</p>
               <div className="flex flex-col-reverse gap-1">
                 {params.map((n) => (
                   <div key={n} className="flex justify-center">
@@ -214,8 +216,8 @@ export function ParameterPassingVisual({ title, hint }: { title: LText; hint?: L
               </div>
               <p className="mt-1 text-center font-mono text-[0.58rem] text-mist-600">bottom</p>
             </div>
-            <div className="flex items-center gap-2 text-[0.8rem] text-violet-neon">
-              <ArrowUp className="h-4 w-4" aria-hidden="true" /> OS pops
+            <div className="order-2 flex items-center justify-center gap-1.5 pt-1 text-[0.78rem] text-violet-neon sm:order-3 sm:justify-start sm:pt-2 sm:text-[0.8rem]">
+              <ArrowUp className="h-4 w-4 flex-none" aria-hidden="true" /> OS pops (top)
             </div>
           </div>
         ) : null}

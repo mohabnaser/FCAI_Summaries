@@ -216,7 +216,7 @@ describe('historical coverage', () => {
       }
       for (const id of quiz.questionIds) quizIds.add(id)
     }
-    expect(quizIds.size).toBe(chapter1Questions.length)
+    expect(quizIds.size).toBe(chapter1Questions.length + 1)
     expect(historicalIds.size).toBe(52)
     expect(sectionQuizzes).toHaveLength(sections.length)
     expect(sections).toHaveLength(9)
@@ -233,7 +233,7 @@ describe('historical coverage', () => {
       ['system-architecture', 3],
       ['multiprogramming', 8],
       ['dual-mode', 6],
-      ['resource-management', 4],
+      ['resource-management', 5],
       ['protection-environments', 4],
     ])
   })

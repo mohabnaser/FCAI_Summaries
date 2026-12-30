@@ -263,7 +263,7 @@ export const section9Questions: Question[] = [
     },
     takeaway: {
       en: 'Common interface ≠ common driver; each controller gets its own driver.',
-      ar: 'الـ interface موحّد ≠ الـ driver موحّد.',
+      ar: 'واجهة موحّدة ≠ driver موحّد (كل controller ليه driver خاص بيه).',
     },
   },
   {

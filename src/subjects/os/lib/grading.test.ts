@@ -128,6 +128,60 @@ describe('gradeQuestion', () => {
         purposely: 'No, user programs cannot purposely trigger traps for system calls.',
       }).correct,
     ).toBe(false)
+
+    // Regression: valid "Yes" answer mentioning "no direct access" / "cannot execute" MUST pass!
+    expect(
+      gradeQuestion(trapsPurpose, {
+        purpose: 'Notify CPU of I/O completion without polling.',
+        diff: 'Interrupt is hardware-generated; trap is software-generated.',
+        purposely:
+          'Yes, because a user program has no direct access to hardware and cannot execute privileged instructions, so it triggers a trap via a system call.',
+      }).correct,
+    ).toBe(true)
+
+    // Regression: swapped interrupt/trap definitions MUST fail!
+    expect(
+      gradeQuestion(trapsPurpose, {
+        purpose: 'Notify CPU of I/O completion without polling.',
+        diff: 'An interrupt is software-generated, whereas a trap is hardware-generated.',
+        purposely: 'Yes, via system calls to request OS services.',
+      }).correct,
+    ).toBe(false)
+
+    const vsTraps = getQuestion('c1-interrupts-vs-traps-essay')
+    expect(
+      gradeQuestion(vsTraps, {
+        interrupt: 'An interrupt is software-generated calling an ISR.',
+        trap: 'A trap is hardware-generated on an error.',
+      }).correct,
+    ).toBe(false)
+
+    const dualProt = getQuestion('c1-dual-mode-protection-essay')
+    expect(gradeQuestion(dualProt, 'Kernel mode and user mode protect hardware.').correct).toBe(false)
+    expect(
+      gradeQuestion(
+        dualProt,
+        'Privileged instructions run in kernel and user modes, which protects the OS.',
+      ).correct,
+    ).toBe(false)
+
+    const mcEssay = getQuestion('c1-multiprocessor-multicore-essay')
+    expect(
+      gradeQuestion(mcEssay, {
+        advantages: 'Increased throughput, saves money, increased reliability.',
+        types: 'AMP and SMP.',
+        diff: 'Multicore puts multiple cores on one chip.',
+        efficient: 'Multicore because all cores are on one chip and use less energy.',
+      }).correct,
+    ).toBe(true)
+    expect(
+      gradeQuestion(mcEssay, {
+        advantages: 'Increased throughput, economy of scale, increased reliability.',
+        types: 'AMP and SMP.',
+        diff: 'Multicore puts multiple cores on one chip.',
+        efficient: 'Multiprocessor systems are more efficient than multicore because between-chip communication is faster.',
+      }).correct,
+    ).toBe(false)
   })
 
   it('guarantees every Chapter 1, 2, 3, 5, and 6 short-answer modelAnswer passes its own rubric and avoids numbered part labels', () => {
@@ -381,11 +435,35 @@ describe('gradeQuestion', () => {
         params: '1) Registers, 2) Block/table in memory with address in a register, 3) Stack (push/pop).',
       }).correct,
     ).toBe(true)
+    // Valid paraphrase with pointer + utilities must pass
+    expect(
+      gradeQuestion(syscallsEssay, {
+        syscalls: 'Allow user programs to ask the OS for privileged operations.',
+        sysprograms: 'Ready-made utilities and tools like compilers and editors.',
+        params: 'Registers (limited), block in memory with a pointer in a register, or stack (program pushes, OS pops).',
+      }).correct,
+    ).toBe(true)
     expect(
       gradeQuestion(syscallsEssay, {
         syscalls: 'Interface to OS services.',
         sysprograms: 'Convenient environment.',
         params: 'Registers and stack only.',
+      }).correct,
+    ).toBe(false)
+    // Reversed stack push/pop must fail
+    expect(
+      gradeQuestion(syscallsEssay, {
+        syscalls: 'Programming interface to request OS services.',
+        sysprograms: 'Convenient environment for development and execution.',
+        params: 'Registers, memory block with address in register, and stack where OS pushes and program pops.',
+      }).correct,
+    ).toBe(false)
+
+    const vsSysprog = getQuestion('c2-syscalls-vs-sysprograms-essay')
+    expect(
+      gradeQuestion(vsSysprog, {
+        syscalls: 'kernel',
+        sysprograms: 'environment',
       }).correct,
     ).toBe(false)
 
@@ -396,12 +474,35 @@ describe('gradeQuestion', () => {
         'Policy decides what will be done; mechanism determines how to do it. Timer is the mechanism, duration is the policy; separation gives maximum flexibility.',
       ).correct,
     ).toBe(true)
-    // Swapping Policy and Mechanism must be rejected by forbid rules!
+    // Concise two-sentence answer must pass
+    expect(
+      gradeQuestion(policyEssay, 'Policy is what will be done. Mechanism is how to do it.').correct,
+    ).toBe(true)
+    // Valid textbook phrase "policy decides how long to set the timer" must NOT trip forbid!
+    expect(
+      gradeQuestion(policyEssay, {
+        policy: 'Policy decides what will be done — for example, policy decides how long to set the timer.',
+        mechanism: 'Mechanism determines how to do it, such as the timer hardware construct.',
+      }).correct,
+    ).toBe(true)
+    // Swapping Policy and Mechanism must be rejected in both single-string and multi-part forms!
     expect(
       gradeQuestion(
         policyEssay,
         'Policy determines how to do something; mechanism decides what will be done. Timer example; allows maximum flexibility.',
       ).correct,
+    ).toBe(false)
+    expect(
+      gradeQuestion(
+        policyEssay,
+        'Policy specifies how to do something; mechanism specifies what will be done. Flexibility.',
+      ).correct,
+    ).toBe(false)
+    expect(
+      gradeQuestion(policyEssay, {
+        policy: 'Determines how to do something.',
+        mechanism: 'Decides what will be done.',
+      }).correct,
     ).toBe(false)
 
     const structuresEssay = getQuestion('c2-os-structures-essay')
@@ -418,11 +519,25 @@ describe('gradeQuestion', () => {
         'Simple structure (MS-DOS). Layered approach (Layer 0 hardware to Layer N UI). Microkernel (user space and message passing). Modules (loadable kernel modules).',
       ).correct,
     ).toBe(false)
-    // Missing Simple structure must fail even when Microkernel mentions "small"!
+    // Missing Simple structure must fail even when Hybrid mentions monolithic!
     expect(
       gradeQuestion(
         structuresEssay,
-        'Layered approach (Layer 0 hardware to Layer N UI). Microkernel (small kernel with message passing). Modules (loadable kernel modules). Hybrid systems (combines structures for performance).',
+        'Layered approach (Layer 0 hardware to Layer N UI). Microkernel (small kernel with message passing). Modules (loadable kernel modules). Hybrid systems (Linux is monolithic plus modules for performance).',
+      ).correct,
+    ).toBe(false)
+    // Reversed Layer 0 / Layer N must fail!
+    expect(
+      gradeQuestion(
+        structuresEssay,
+        'Simple (MS-DOS). Layered (Layer 0 is user interface, Layer N is hardware). Microkernel (user space, message passing). Modules (loadable kernel modules). Hybrid (Linux, Windows).',
+      ).correct,
+    ).toBe(false)
+    // 9-word buzzword dump must fail!
+    expect(
+      gradeQuestion(
+        structuresEssay,
+        'Simple layered microkernel modules hybrid linux interface hardware small',
       ).correct,
     ).toBe(false)
 
@@ -430,6 +545,20 @@ describe('gradeQuestion', () => {
     expect(
       gradeQuestion(sysgen, 'SYSGEN means System Generation: configuring and building a kernel for a specific hardware site.').correct,
     ).toBe(true)
+    // Valid paraphrase must pass!
+    expect(
+      gradeQuestion(
+        sysgen,
+        'Operating system generation: customizing the OS for a particular computer’s CPU, memory, and I/O devices.',
+      ).correct,
+    ).toBe(true)
+    // Conflating SYSGEN with System Boot must fail!
+    expect(
+      gradeQuestion(
+        sysgen,
+        'SYSGEN generates a boot sequence to load the kernel into memory at power-on.',
+      ).correct,
+    ).toBe(false)
     expect(gradeQuestion(sysgen, 'Loading the OS at power-on.').correct).toBe(false)
   })
 

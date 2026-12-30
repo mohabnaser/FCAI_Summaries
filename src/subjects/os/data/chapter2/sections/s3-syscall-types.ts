@@ -1,7 +1,7 @@
 import type { Section } from '../../../types'
 import { part, t } from '../../sections/helpers'
 
-/** Chapter 2, Lesson 3: six categories of system calls, Windows vs UNIX examples, IPC models, C library example. */
+/** Chapter 2, Lesson 3: six categories of system calls, UNIX vs Windows essentials, IPC models, C library printf -> write. */
 export const syscallTypes: Section = {
   id: 'c2-syscall-types',
   chapterId: 'chapter-2',
@@ -9,18 +9,27 @@ export const syscallTypes: Section = {
   kicker: 'Lesson 03',
   title: 'Types of System Calls',
   shortTitle: 'Types of System Calls',
-  tldr: t('Every system call falls into **6 functional families** (`P-F-D-I-C-P`). Master the Windows vs UNIX equivalents — especially UNIX ==fork()== (create) / ==exit()== (terminate) / `wait()`, the two IPC models (**shared memory** & **message passing** with ==send()== & ==receive()==), and the C-library call chain `printf()` → `write()`.', 'كل الـ system calls **6 أنواع** (`P-F-D-I-C-P`). اعرف المقابل في Windows و UNIX، خصوصًا ==fork()== للإنشاء و==exit()== للإنهاء و `wait()`. والـ IPC نوعين: **shared memory** و **message passing** (بـ ==send()== و==receive()==). وآخر حاجة مسار الـ C library: `printf()` → `write()`.'),
-  summary: t('Six functional families of system calls, their matching Windows and UNIX names, the two interprocess communication models, and how a standard C library call triggers a kernel system call.', 'الـ 6 أنواع للـ system calls، وأساميها في Windows و UNIX، ونوعين الـ IPC، وإزاي C library function بتبقى system call.'),
-  estimatedMinutes: 15,
+  tldr: t(
+    'Every system call belongs to **6 functional families** (`P-F-D-I-C-P`). Lock in UNIX process control (==fork()== creates, ==exit()== terminates, `wait()` waits), the **two IPC models** (**shared memory** & **message passing** with ==send()== & ==receive()==), and `printf()` (C library) → `write()` (system call).',
+    'كل الـ system calls متقسّمة **6 عائلات** (`P-F-D-I-C-P`). ثبّت كويس أوامر UNIX للـ processes (==fork()== تنشئ، ==exit()== تنهي، و`wait()` تستنى)، ونموذجَي الـ **IPC** (**shared memory** و**message passing** بعمليتَي ==send()== و==receive()==)، ومسار `printf()` (مكتبة C) ← `write()` (system call).',
+  ),
+  summary: t(
+    'The six functional families of system calls, the core UNIX vs Windows names (especially fork/exit), the two IPC models and their exact operations, and how C library functions call the kernel.',
+    'العائلات الست للـ system calls، أهم أسامي UNIX مقابل Windows (خصوصًا fork و exit)، ونموذجا الـ IPC وعملياتهم بالظبط، وإزاي دوال مكتبة C بتنادي الـ kernel.',
+  ),
+  estimatedMinutes: 11,
   quizId: 'quiz-c2-syscall-types',
   blocks: [
     part(
-      t('Six families of system calls', '6 أنواع من الـ system calls'),
-      t('There are hundreds of system calls, but each one acts on a certain kind of thing: a process, a file, a device, system information, communication, or permissions. So operating-system calls divide into **six functional categories**. To classify a call, ask what it acts on.', 'فيه مئات الـ system calls، بس كل واحدة بتشتغل على نوع معيّن: process، أو file، أو device، أو معلومات عن النظام، أو communication، أو permissions. عشان كده بنقسمهم **6 أنواع**. وعشان تصنّف أي call اسأل: هي بتشتغل على إيه؟'),
+      t('Six families of system calls (P-F-D-I-C-P)', 'العائلات الست للـ System Calls'),
+      t(
+        'Look back at Mona’s `cp notes.txt copy.txt`: `open()`, `read()`, `write()`, and `close()` act on **files**; prompting the keyboard/screen uses **devices**; ending the program is **process control**. Across any OS, every system call falls into **six clean families** — just ask *what object* the call acts on!',
+        'ارجع لأمر Mona `cp notes.txt copy.txt`: أوامر `open()` و `read()` و `write()` و `close()` بتشتغل على **ملفات**؛ الشاشة والكيبورد **أجهزة**؛ وإنهاء البرنامج **تحكم في الـ process**. وفي أي OS كل الـ system calls بتتوزّع على **6 عائلات بس** — اسأل بس الأمر بيشتغل على إيه!',
+      ),
     ),
     {
       kind: 'hook',
-      title: t('Remember the six categories in order', 'احفظ الـ 6 أنواع بالترتيب'),
+      title: t('Six categories in order', 'احفظ الست عائلات بالترتيب'),
       phrase: 'Please Find Devices In Cozy Places.',
       letters: [
         { letter: 'P', word: 'Process control' },
@@ -39,7 +48,10 @@ export const syscallTypes: Section = {
           icon: 'play',
           tag: 'P · Process',
           title: 'Process control',
-          body: t('**Lifecycle:** `end`, `abort`; `load`, `execute`; `create / terminate process`. **Attributes & sync:** `get / set attributes`; `wait for time`; `wait / signal event`; **locks** for shared data. **Memory & debug:** `allocate / free memory`; **dump memory if error**; **debugger** (single-step execution).', '**حياة الـ process:** `end` و `abort`، `load` و `execute`، إنشاء وإنهاء process. **الـ attributes والـ sync:** قراءة وتعديل الـ attributes، انتظار وقت أو event، و **locks** للـ data المشتركة. **الـ memory والـ debug:** حجز وتحرير memory، و **dump memory لو حصل خطأ**، و **debugger** يمشي خطوة بخطوة.'),
+          body: t(
+            'Create, terminate (`end`/`abort`), `load`/`execute`, `wait` for time or events, allocate/free memory, locks for shared data, and debug/dump on error.',
+            'إنشاء وإنهاء (`end`/`abort`)، تحميل وتشغيل، انتظار وقت أو حدث، حجز وتحرير memory، وأقفال (locks) للبيانات المشتركة وdebugging.',
+          ),
           chips: ['fork()', 'exit()', 'wait()'],
           tone: 'cyan',
         },
@@ -47,7 +59,10 @@ export const syscallTypes: Section = {
           icon: 'file',
           tag: 'F · File',
           title: 'File management',
-          body: t('**Lifecycle:** `create / delete file`; `open / close file`. **Data & metadata:** `read`, `write`, `reposition`; `get / set file attributes`.', '**الـ file نفسه:** إنشاء ومسح وفتح وقفل. **الـ data والـ attributes:** قراءة وكتابة و `reposition`، وقراءة وتعديل الـ file attributes.'),
+          body: t(
+            'Create, delete, `open`, `close`, `read`, `write`, `reposition`, and get/set file attributes.',
+            'إنشاء ومسح وفتح وقفل وقراءة وكتابة وتحريك المؤشر (`reposition`) وخصائص الملف.',
+          ),
           chips: ['open()', 'read()', 'write()', 'close()'],
           tone: 'teal',
         },
@@ -55,7 +70,10 @@ export const syscallTypes: Section = {
           icon: 'printer',
           tag: 'D · Device',
           title: 'Device management',
-          body: t('**Allocation:** `request / release device`; **logically attach or detach** devices. **Data & metadata:** `read`, `write`, `reposition`; `get / set device attributes`.', '**الحجز والتوصيل:** `request / release` للـ device، و `attach / detach` منطقيًا. **الـ data والـ attributes:** قراءة وكتابة و reposition والـ device attributes.'),
+          body: t(
+            'Request/release devices, logically attach/detach, `read`, `write`, `reposition`, and get/set device attributes.',
+            'حجز وتحرير الأجهزة، توصيل وفصل منطقي، قراءة وكتابة وخصائص الجهاز.',
+          ),
           chips: ['ioctl()', 'read()', 'write()'],
           tone: 'violet',
         },
@@ -63,15 +81,21 @@ export const syscallTypes: Section = {
           icon: 'clock',
           tag: 'I · Info',
           title: 'Information maintenance',
-          body: t('**Clock & system:** `get / set time or date`; `get / set system data`. **Attributes:** `get / set process, file, or device attributes`.', '**الوقت والنظام:** قراءة وتعديل الوقت والتاريخ و system data. **الـ attributes:** بتاعة process أو file أو device.'),
+          body: t(
+            'Get/set time, date, system data, and process/file/device attributes.',
+            'قراءة وتعديل الوقت والتاريخ وبيانات النظام وخصائص الـ processes والملفات.',
+          ),
           chips: ['getpid()', 'alarm()', 'sleep()'],
           tone: 'amber',
         },
         {
           icon: 'send',
           tag: 'C · Comms',
-          title: 'Communications',
-          body: t('**Connections:** `create / delete connection`; transfer status info; attach/detach remote devices. **Two models:** **message passing** (==send / receive== to host or process name, client to server) and **shared memory** (`create` & gain access to memory regions).', '**الـ connections:** إنشاء ومسح connection، ونقل status information، وتوصيل remote devices. **نوعين:** **message passing** (==send و receive== لـ host name أو process name، من client لـ server) و **shared memory** (إنشاء مناطق memory مشتركة والوصول ليها).'),
+          title: 'Communications (IPC)',
+          body: t(
+            'Create/delete connections, transfer status, and exchange data via **message passing** (==send / receive==) or **shared memory**.',
+            'إنشاء ومسح اتصالات، وتبادل البيانات بـ **message passing** (==send / receive==) أو **shared memory**.',
+          ),
           chips: ['pipe()', 'shmget()', 'mmap()'],
           tone: 'rose',
         },
@@ -79,7 +103,10 @@ export const syscallTypes: Section = {
           icon: 'lock',
           tag: 'P · Protection',
           title: 'Protection',
-          body: t('**Control access to resources**; `get / set permissions`; `allow / deny user access`.', '**التحكم في الوصول للموارد**، قراءة وتعديل الـ permissions، والسماح أو المنع للـ users.'),
+          body: t(
+            'Control resource access: get/set permissions and allow/deny user access.',
+            'التحكم في صلاحيات الوصول للموارد: تعديل الـ permissions والسماح أو المنع للمستخدمين.',
+          ),
           chips: ['chmod()', 'umask()', 'chown()'],
           tone: 'lime',
         },
@@ -87,176 +114,135 @@ export const syscallTypes: Section = {
     },
 
     part(
-      t('Windows and UNIX, side by side', 'Windows و UNIX جنب بعض'),
-      t('Windows and UNIX offer the same six kinds of service under different names. Windows names are long and describe the action (`CreateProcess()`), while UNIX names are short (`fork()`). In UNIX, a process that creates another is the **parent** and the new one is the **child**.', 'Windows و UNIX بيقدّموا نفس الستة أنواع بس بأسامي مختلفة. أسامي Windows طويلة وبتوصف اللي بيحصل (`CreateProcess()`)، وأسامي UNIX قصيرة (`fork()`). وفي UNIX، الـ process اللي بتعمل process تانية اسمها **parent**، والجديدة اسمها **child**.'),
+      t('UNIX process control: fork() & exit()', 'التحكم في الـ Processes في UNIX: fork() و exit()'),
+      t(
+        'Picture a **fork in the road**: one lane splits cleanly into two! That is why UNIX named its process-creation call **`fork()`** — one **parent** process splits to create a brand-new **child** process. When a process finishes, it calls **`exit()`** to terminate, while the parent can call **`wait()`** to pause until the child finishes.',
+        'تخيّل **شوكة في الطريق (fork)**: طريق واحد بيتفرّع لاتنين! عشان كده في UNIX سمّوا أمر إنشاء process جديدة **`fork()`** — عملية **parent** واحدة تتفرّع وتعمل **child** جديدة. ولما العملية تخلص بتنادي **`exit()`** عشان تنتهي، والـ parent يقدر ينادي **`wait()`** عشان يستنى الـ child.',
+      ),
     ),
     {
       kind: 'table',
-      caption: t('Examples of Windows and UNIX system calls', 'أمثلة system calls في Windows و UNIX'),
+      caption: t('Core UNIX vs Windows calls to know cold (full 36-call reference is tucked below).', 'أهم أوامر UNIX مقابل Windows (والجدول الكامل موجود في الدرج المرجعي تحت).'),
       headers: [
-        t('Category', 'النوع'),
-        t('Windows', 'Windows'),
-        t('UNIX', 'UNIX'),
+        t('Task', 'المهمة'),
+        t('UNIX System Call', 'في UNIX'),
+        t('Windows Equivalent', 'المقابل في Windows'),
       ],
       rows: [
-        [
-          t('Process control', 'Process control'),
-          t('`CreateProcess()` · `ExitProcess()` · `WaitForSingleObject()`'),
-          t('`fork()` · `exit()` · `wait()`'),
-        ],
-        [
-          t('File manipulation', 'File manipulation'),
-          t('`CreateFile()` · `ReadFile()` · `WriteFile()` · `CloseHandle()`'),
-          t('`open()` · `read()` · `write()` · `close()`'),
-        ],
-        [
-          t('Device manipulation', 'Device manipulation'),
-          t('`SetConsoleMode()` · `ReadConsole()` · `WriteConsole()`'),
-          t('`ioctl()` · `read()` · `write()`'),
-        ],
-        [
-          t('Information maintenance', 'Information maintenance'),
-          t('`GetCurrentProcessID()` · `SetTimer()` · `Sleep()`'),
-          t('`getpid()` · `alarm()` · `sleep()`'),
-        ],
-        [
-          t('Communication', 'Communication'),
-          t('`CreatePipe()` · `CreateFileMapping()` · `MapViewOfFile()`'),
-          t('`pipe()` · `shmget()` · `mmap()`'),
-        ],
-        [
-          t('Protection', 'Protection'),
-          t('`SetFileSecurity()` · `InitializeSecurityDescriptor()` · `SetSecurityDescriptorGroup()`'),
-          t('`chmod()` · `umask()` · `chown()`'),
-        ],
+        [t('**Create a new process**', '**إنشاء process جديدة**'), t('==`fork()`=='), t('`CreateProcess()`')],
+        [t('**Terminate a process**', '**إنهاء process**'), t('==`exit()`=='), t('`ExitProcess()`')],
+        [t('**Wait for child process**', '**انتظار الـ child**'), t('`wait()`'), t('`WaitForSingleObject()`')],
+        [t('**Open / read / write / close file**', '**فتح وقراءة وكتابة وقفل ملف**'), t('`open()`, `read()`, `write()`, `close()`'), t('`CreateFile()`, `ReadFile()`, `WriteFile()`, `CloseHandle()`')],
       ],
-      trap: t('UNIX process-control rule: ==fork()== **creates** a new process, ==exit()== **terminates** it, and `wait()` waits for a child. Do not confuse them with `exec()`, which loads a new program into an existing process (neither creating nor terminating one).', 'في UNIX: ==fork()== **بتنشئ** process جديدة، و==exit()== **بتنهيها**، و `wait()` بتستنى الـ child. ومتلخبطش بينهم وبين `exec()`، دي بتغيّر البرنامج جوه process موجودة أصلًا بس.'),
+      trap: t(
+        'In UNIX: ==`fork()`== creates a process (NOT `new`, `create`, or `spawn`) and ==`exit()`== terminates it! Never confuse them with **`exec()`** — `exec()` only loads a new program into an *existing* process.',
+        'في UNIX: ==`fork()`== هي اللي بتنشئ process (مش `new` ولا `create` ولا `spawn`)، و==`exit()`== هي اللي بتنهيها! وأوعى تخلط مع **`exec()`** — دي بس بتبدّل البرنامج جوه process موجودة أصلًا.',
+      ),
     },
     {
       kind: 'visual',
       id: 'syscall-classifier',
-      title: t('Sort the system call: which family is it?', 'صنّف الـ system call: من أنهي نوع؟'),
-      caption: t('Pick a call and match its category; each answer reveals its exact counterpart on the other OS.', 'اختار call وحدد نوعها، وهيطلعلك المقابل ليها في النظام التاني.'),
+      title: t('Interactive classifier: match each system call to its family', 'جرّب تصنّف الـ system calls بنفسك'),
+      caption: t(
+        'Pick the category for each call and instantly see its exact counterpart on the other OS.',
+        'اختار عائلة كل call وشوف فورًا المقابل ليها في النظام التاني.',
+      ),
+    },
+    {
+      kind: 'details',
+      badge: 'Full reference table',
+      title: t('Complete Windows vs UNIX system-call reference (all 6 families)', 'الجدول المرجعي الكامل: أسماء كل الـ system calls في Windows و UNIX'),
+      blocks: [
+        {
+          kind: 'table',
+          headers: [t('Category', 'العائلة'), t('Windows', 'Windows'), t('UNIX', 'UNIX')],
+          rows: [
+            [t('Process control', 'Process control'), t('`CreateProcess()` · `ExitProcess()` · `WaitForSingleObject()`'), t('`fork()` · `exit()` · `wait()`')],
+            [t('File manipulation', 'File manipulation'), t('`CreateFile()` · `ReadFile()` · `WriteFile()` · `CloseHandle()`'), t('`open()` · `read()` · `write()` · `close()`')],
+            [t('Device manipulation', 'Device manipulation'), t('`SetConsoleMode()` · `ReadConsole()` · `WriteConsole()`'), t('`ioctl()` · `read()` · `write()`')],
+            [t('Information maintenance', 'Information maintenance'), t('`GetCurrentProcessID()` · `SetTimer()` · `Sleep()`'), t('`getpid()` · `alarm()` · `sleep()`')],
+            [t('Communication', 'Communication'), t('`CreatePipe()` · `CreateFileMapping()` · `MapViewOfFile()`'), t('`pipe()` · `shmget()` · `mmap()`')],
+            [t('Protection', 'Protection'), t('`SetFileSecurity()` · `InitializeSecurityDescriptor()` · `SetSecurityDescriptorGroup()`'), t('`chmod()` · `umask()` · `chown()`')],
+          ],
+        },
+      ],
     },
 
     part(
-      t('Two models of interprocess communication (IPC)', 'نوعين الـ interprocess communication'),
-      t('Processes cannot see each other’s memory, so two processes that work together need help from the OS. This is **interprocess communication (IPC)**, and it has two fundamental models. ==Message passing== is like sending letters through the post office: the OS carries each one. ==Shared memory== is like a shared whiteboard: the OS sets it up once, then both sides read and write directly.', 'الـ processes مبتشوفش memory بعضها، فلو اتنين عايزين يشتغلوا مع بعض محتاجين مساعدة الـ OS. ده اسمه **interprocess communication (IPC)** وليه طريقتين أساسيتين. الـ ==message passing== زي الجوابات في البوسطة: الـ OS بينقل كل واحد. والـ ==shared memory== زي سبورة مشتركة: الـ OS بيجهّزها مرة، وبعدها الطرفين بيقروا ويكتبوا عليها مباشرة.'),
+      t('Two models of Interprocess Communication (IPC)', 'نموذجا التواصل بين العمليات (IPC)'),
+      t(
+        'Suppose you want to pass notes to a classmate. You have **two choices**: **(1)** hand sealed letters to a courier (**message passing** — the OS carries every message), OR **(2)** write on a **shared whiteboard** you can both see (**shared memory** — the OS sets up the shared RAM region once, then both processes read and write directly).',
+        'تخيّل عايز توصل معلومة لزميلك. قدامك **طريقتين بس**: **(1)** تدي الجواب لموظف البوسطة يوصّله (**message passing** — الـ OS هو اللي بينقل كل رسالة)، أو **(2)** تكتب على **سبورة مشتركة** إنتوا الاتنين شايفينها (**shared memory** — الـ OS يجهّز منطقة RAM مشتركة مرة واحدة، وبعدين العمليتين يقروا ويكتبوا فيها مباشرة).',
+      ),
     ),
     {
       kind: 'versus',
-      left: { title: 'Message passing', icon: 'send', tone: 'rose', tagline: t('The OS carries the messages', 'الـ OS بينقل الرسايل') },
-      right: { title: 'Shared memory', icon: 'memory', tone: 'violet', tagline: t('Processes share a memory region', 'الـ processes بتشترك في حتة memory') },
+      left: { title: 'Message passing', icon: 'send', tone: 'rose', tagline: t('The OS carries messages between processes', 'الـ OS ينقل الرسايل بين الـ processes') },
+      right: { title: 'Shared memory', icon: 'memory', tone: 'violet', tagline: t('Processes share one memory region', 'الـ processes تشترك في منطقة memory واحدة') },
       rows: [
         {
-          aspect: t('Operations', 'الـ operations'),
-          left: t('==send()== and ==receive()== messages to a host name or process name', '==send()== و==receive()== لـ host name أو process name'),
-          right: t('**Create** and **gain access to** shared memory regions', '**إنشاء** مناطق memory مشتركة و**الوصول** ليها'),
+          aspect: t('Core operations', 'العمليات الأساسية'),
+          left: t('==`send()`== and ==`receive()`== messages (to a host name or process name)', '==`send()`== و ==`receive()`== رسايل لاسم جهاز أو process'),
+          right: t('**Create** and **gain access to** shared memory regions', '**إنشاء** منطقة memory مشتركة و**الوصول** ليها'),
         },
         {
-          aspect: t('Who moves data', 'مين بينقل الـ data'),
-          left: t('Packets are moved **by the OS**', 'الـ packets **الـ OS** هو اللي بينقلها'),
-          right: t('Processes read and write the shared region directly', 'الـ processes بتقرا وتكتب في المنطقة المشتركة بنفسها'),
+          aspect: t('Who moves data?', 'مين بينقل البيانات؟'),
+          left: t('Packets are moved **by the OS kernel**', 'الـ **OS kernel** هو اللي بينقل الـ packets'),
+          right: t('Processes read and write directly at RAM speed (needs sync later in Ch 5)', 'الـ processes بتقرا وتكتب مباشرة بسرعة الـ RAM (بتحتاج synchronization في شابتر 5)'),
         },
         {
-          aspect: t('Typical use', 'بنستخدمه فين'),
-          left: t('**Client to server**; same computer or across a network', 'من **client لـ server**، على نفس الجهاز أو على network'),
-          right: t('Cooperating processes on the **same computer**', 'processes بتتعاون على **نفس الجهاز**'),
+          aspect: t('Best fit', 'الأفضل فين'),
+          left: t('**Client–server** on one machine OR across a **network** (no shared RAM)', '**Client–server** على نفس الجهاز أو عبر **شبكة** (مفيش RAM مشتركة)'),
+          right: t('High-volume cooperating processes on the **same computer**', 'عمليات متعاونة بتبعت بيانات كتير على **نفس الجهاز**'),
         },
         {
-          aspect: t('UNIX calls', 'UNIX calls'),
+          aspect: t('UNIX examples', 'أمثلة UNIX'),
           left: t('`pipe()`', 'مثال: `pipe()`'),
-          right: t('`shmget()`, `mmap()`', 'زي `shmget()` و `mmap()`'),
+          right: t('`shmget()`, `mmap()`', 'أمثلة: `shmget()` و `mmap()`'),
         },
       ],
-      verdict: t('Chapter 3 builds on these two models with direct/indirect naming, mailboxes, and buffering.', 'في Chapter 3 هنكمّل على النوعين دول: direct و indirect communication والـ mailboxes والـ buffering.'),
-      trap: t('Message-passing IPC provides the two operations ==send()== and ==receive()== — never `read`/`write` (file/device operations) and never `delete`.', 'الـ operations بتاعة الـ message passing هي ==send()== و==receive()==، مش `read`/`write` (دول للـ files والـ devices) ولا `delete`.'),
+      trap: t(
+        'Two exact rules: (1) The two IPC models are ==Shared Memory== and ==Message Passing== (not semaphores/mutexes or signals/sockets). (2) Message-passing operations are strictly ==`send()` and `receive()`== — **never** `read`/`write` (those are file/device calls) and **never** `delete`!',
+        'قاعدتين ثابتتين: (1) نموذجا الـ IPC هما ==Shared Memory== و==Message Passing== بس. (2) عمليات الـ message passing هما ==`send()` و `receive()`== فقط — **أبدًا مش** `read`/`write` ولا `delete`!',
+      ),
     },
 
     part(
-      t('Standard C library example: printf() → write()', 'مثال من الـ C library: `printf() → write()`'),
-      t('A **library function** is ordinary code that comes ready with the language and runs in user mode, like `printf()`. A **system call** runs in the kernel. `printf()` can prepare the text by itself, but it cannot reach the screen, so at the end it uses the system call `write()`.', 'الـ **library function** هي code عادي جاي جاهز مع اللغة وبيشتغل في الـ user mode، زي `printf()`. والـ **system call** بتشتغل في الـ kernel. الـ `printf()` تقدر تجهّز النص لوحدها، بس متقدرش توصل للشاشة، فبتستخدم في الآخر الـ system call اللي اسمها `write()`.'),
+      t('Standard C library example: printf() → write()', 'مثال مكتبة C القياسية: printf() ← write()'),
+      t(
+        'A **library function** (like `printf()` or `strlen()`) is normal code running in **user mode**. `strlen()` never needs the OS because it only counts bytes in your own memory — zero system calls! `printf()` formats your string in user mode, then calls the **`write()` system call** underneath because only the kernel may write to the screen.',
+        'الـ **library function** (زي `printf()` أو `strlen()`) كود عادي شغّال في **user mode**. دالة `strlen()` مش محتاجة الـ OS أصلًا لأنها بتعد حروف في الـ memory بتاعتك — 0 system calls! أما `printf()` فتنسّق النص في user mode، وبعدين تنادي **`write()` system call** من تحت لأن الـ kernel بس هو اللي يطبع على الشاشة.',
+      ),
     ),
     {
-      kind: 'code',
-      title: 'Standard C library call invoking a kernel system call',
-      language: 'c',
-      code: `#include <stdio.h>
-
-int main() {
-    ...
-    printf("Greetings");   // user-mode C library call → invokes write() syscall
-    ...
-    return 0;
-}`,
-      caption: t('The C program calls `printf()` in user mode; the standard C library formats the string and traps into the kernel via the `write()` system call.', 'برنامج C بينادي `printf()` في الـ user mode، والـ C library بتجهّز النص وتدخل الـ kernel بالـ system call اللي اسمها `write()`.'),
-    },
-    {
       kind: 'flow',
-      title: t('How printf("Greetings") reaches the kernel', 'إزاي printf("Greetings") بتوصل للـ kernel'),
+      title: t('How printf("Greetings") reaches the screen', 'إزاي printf("Greetings") بتوصل للشاشة'),
       steps: [
-        {
-          icon: 'code',
-          label: 'printf("Greetings")',
-          detail: t('C program calls a **library function** in user mode.', 'برنامج C بينادي **library function** في الـ user mode.'),
-          tone: 'cyan',
-        },
-        {
-          icon: 'book',
-          label: 'Standard C library',
-          detail: t('Formats the output string, then invokes the kernel system call.', 'بتجهّز النص وبعدين تنادي الـ system call المناسبة.'),
-          tone: 'violet',
-        },
-        {
-          icon: 'shield',
-          label: 'write() system call',
-          detail: t('Crosses into **kernel mode** so the OS performs the actual output.', 'بندخل الـ **kernel mode** والـ OS هو اللي بيطبع فعلًا.'),
-          tone: 'amber',
-        },
-        {
-          icon: 'refresh',
-          label: 'Return',
-          detail: t('Control and status return back up through the library to `main()`.', 'التحكم والـ status بيرجعوا عن طريق الـ library لـ `main()`.'),
-          tone: 'teal',
-        },
+        { icon: 'code', label: '1 · printf()', detail: t('User code calls a **C library function** in user mode.', 'كودك ينادي **C library function** في user mode.'), tone: 'cyan' },
+        { icon: 'book', label: '2 · C library', detail: t('Formats the string, then invokes `write()`.', 'تنسّق النص وبعدين تنادي `write()`.'), tone: 'violet' },
+        { icon: 'shield', label: '3 · write() syscall', detail: t('Traps into **kernel mode** (`1 → 0`) to write output.', 'تدخل **kernel mode** (`1 → 0`) عشان الـ OS يطبع.'), tone: 'amber' },
+        { icon: 'refresh', label: '4 · Return', detail: t('Returns status back to `main()` (`0 → 1`).', 'ترجّع الحالة لـ `main()` (`0 → 1`).'), tone: 'teal' },
       ],
-      trap: t('==printf()== is a **standard C library function**, NOT a system call — the library invokes the ==write()== system call underneath.', '==printf()== دي **C library function** مش system call. الـ library هي اللي بتنادي الـ system call ==write()==.'),
+      trap: t(
+        '==`printf()`== is a **standard C library function**, **NOT** a system call — it invokes the ==`write()`== system call underneath!',
+        'دالة ==`printf()`== هي **C library function** ومش system call — هي بس بتنادي الـ system call ==`write()`== من تحت!',
+      ),
     },
     {
       kind: 'recap',
       items: [
-        t('Six families: **P**rocess, **F**ile, **D**evice, **I**nformation, **C**ommunications, **P**rotection.', 'الـ 6 أنواع: **P**rocess و **F**ile و **D**evice و **I**nformation و **C**ommunications و **P**rotection.'),
-        t('UNIX process control: `fork()` (create), `exit()` (terminate), `wait()`; Windows: `CreateProcess()`, `ExitProcess()`, `WaitForSingleObject()`.', 'الـ process control في UNIX: `fork()` و `exit()` و `wait()`. وفي Windows: `CreateProcess()` و `ExitProcess()` و `WaitForSingleObject()`.'),
-        t('UNIX protection calls: `chmod()`, `umask()`, `chown()`; UNIX device control: `ioctl()`.', 'الـ protection في UNIX: `chmod()` و `umask()` و `chown()`. والـ device control: `ioctl()`.'),
-        t('Two IPC models: **shared memory** and **message passing** (with operations `send()` and `receive()`).', 'نوعين IPC: **shared memory** و **message passing** (بـ `send()` و `receive()`).'),
-        t('Call chain: `printf() → Standard C library → write() system call → kernel`.', 'الطريق: `printf() → Standard C library → write() system call → kernel`.'),
+        t('Six families (`P-F-D-I-C-P`): **P**rocess, **F**ile, **D**evice, **I**nformation, **C**ommunications, **P**rotection.', 'الست عائلات (`P-F-D-I-C-P`): Process، File، Device، Information، Communications، Protection.'),
+        t('UNIX process control: ==`fork()`== (create), ==`exit()`== (terminate), `wait()` (wait for child) — never confuse with `exec()`.', 'في UNIX: ==`fork()`== تنشئ، ==`exit()`== تنهي، و`wait()` تستنى (مختلفة عن `exec()`).'),
+        t('Two IPC models: ==Shared Memory== and ==Message Passing==; message-passing operations are strictly ==`send()` & `receive()`==.', 'نموذجا الـ IPC: ==Shared Memory== و==Message Passing==؛ وعمليات الرسائل هما ==`send()` و `receive()`== فقط.'),
+        t('`printf()` is a user-mode **C library function** that invokes the kernel **`write()` system call** underneath.', 'دالة `printf()` هي **C library function** في user mode وتنادي **`write()` system call** في الـ kernel.'),
       ],
     },
   ],
   keyTerms: [
-    {
-      term: 'Process control',
-      definition: t('System calls to create, terminate, load, execute, wait, debug, and lock processes.', 'الـ system calls بتاعة إنشاء وإنهاء وتحميل وتنفيذ وانتظار و debugging و locking للـ processes.'),
-    },
-    {
-      term: 'fork() & exit()',
-      definition: t('UNIX system calls that create (fork) and terminate (exit) a process.', 'في UNIX: `fork()` بتنشئ process و `exit()` بتنهيها.'),
-    },
-    {
-      term: 'Message passing',
-      definition: t('IPC model where processes exchange messages via send() and receive() moved by the OS.', 'IPC بـ `send()` و `receive()`، والـ OS بينقل الرسايل.'),
-    },
-    {
-      term: 'Shared memory',
-      definition: t('IPC model where cooperating processes create and access a common memory region.', 'IPC فيه حتة memory مشتركة، والـ processes بتقرا وتكتب فيها مباشرة.'),
-    },
-    {
-      term: 'ioctl()',
-      definition: t('UNIX device-manipulation system call (Windows uses SetConsoleMode/ReadConsole/WriteConsole).', 'الـ system call بتاعة الـ device control في UNIX.'),
-    },
-    {
-      term: 'chmod()',
-      definition: t('UNIX protection system call for changing resource access permissions.', 'الـ protection call في UNIX اللي بتغيّر الـ permissions.'),
-    },
+    { term: 'fork() & exit()', definition: t('UNIX system calls that create (fork) and terminate (exit) a process.', 'في UNIX: `fork()` تنشئ process و `exit()` تنهيها.') },
+    { term: 'Message passing', definition: t('IPC model where processes exchange messages via send() and receive() carried by the OS.', 'نموذج IPC بتبادل رسائل عبر `send()` و `receive()` ينقلها الـ OS.') },
+    { term: 'Shared memory', definition: t('IPC model where cooperating processes create and access a common RAM region directly.', 'نموذج IPC تتشارك فيه العمليات منطقة RAM واحدة مباشرة.') },
+    { term: 'ioctl()', definition: t('UNIX device-manipulation system call.', 'أمر التحكم في الأجهزة (device manipulation) في UNIX.') },
+    { term: 'chmod()', definition: t('UNIX protection system call for changing access permissions.', 'أمر تغيير الصلاحيات (protection) في UNIX.') },
   ],
 }

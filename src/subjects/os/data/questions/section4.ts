@@ -57,7 +57,7 @@ export const section4Questions: Question[] = [
     answerStatus: 'independently-verified',
     explanation: {
       en: 'Multiprogramming keeps more than one process resident in memory at once. On a single CPU, execution is interleaved (one runs at any instant), not simultaneous.',
-      ar: 'الـ multiprogramming معناه إن أكتر من process موجودة في الـ memory في نفس الوقت. وعلى CPU واحد بيتبدّلوا على بعض، مش بيشتغلوا في نفس اللحظة.',
+      ar: 'الـ multiprogramming معناه إن أكتر من process موجودة في الـ memory في نفس الوقت. وعلى CPU واحد، الـ CPU بيبدّل بينهم مش بيشغّلهم في نفس اللحظة.',
     },
     optionNotes: {
       a: { en: 'False on a single CPU: execution is interleaved, not simultaneous.', ar: 'غلط على CPU واحد: بيتبدّلوا، مش في نفس اللحظة.' },

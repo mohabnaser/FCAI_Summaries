@@ -116,7 +116,7 @@ export function DmaCompareVisual({ title, hint }: { title: LText; hint?: LText }
               {row === 'Main memory' ? <MemoryStick className="h-3.5 w-3.5" aria-hidden="true" /> : null}
               {row}
             </span>
-            <div className="grid grid-cols-8 gap-1 sm:grid-cols-16">
+            <div className="grid grid-cols-8 gap-1 sm:grid-cols-[repeat(16,minmax(0,1fr))]">
               {Array.from({ length: BYTES }, (_, index) => {
                 const inMemory = index < moved
                 const filled = row === 'Main memory' ? inMemory : !inMemory
@@ -166,29 +166,40 @@ export function DmaCompareVisual({ title, hint }: { title: LText; hint?: LText }
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[26rem] text-left text-[0.82rem]">
           <caption className="mb-1.5 text-left font-mono text-[0.62rem] uppercase tracking-wider text-mist-500">
-            Scale it up: interrupts needed to move one block
+            Scale it up: interrupts needed to move one block (and real-world disk impact)
           </caption>
           <thead>
             <tr className="text-mist-400">
               <th className="py-1 font-medium">Block size</th>
               <th className="py-1 font-medium">One interrupt per byte</th>
               <th className="py-1 font-medium">DMA</th>
+              <th className="py-1 font-medium">Reduction</th>
             </tr>
           </thead>
           <tbody className="font-mono text-mist-200">
             {[
-              ['512 bytes', '512'],
-              ['4 KB', '4,096'],
-              ['64 KB', '65,536'],
-            ].map(([size, count]) => (
+              ['512 bytes', '512', '512× fewer'],
+              ['4 KB', '4,096', '4,096× fewer'],
+              ['64 KB', '65,536', '65,536× fewer'],
+            ].map(([size, count, reduction]) => (
               <tr key={size} className="border-t border-line-soft/70">
                 <td className="py-1.5">{size}</td>
                 <td className="py-1.5 text-amber-neon">{count}</td>
                 <td className="py-1.5 text-teal-neon">1</td>
+                <td className="py-1.5 text-mist-400">{reduction}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        <div className="mt-2.5 rounded-lg border border-line-soft bg-ink-950/40 px-3 py-2">
+          <BilingualProse
+            text={{
+              en: 'At **100 MB/s** disk speed (`2 µs` per interrupt): per-byte I/O demands **200 CPU-seconds/sec** (impossible!), while **4 KB DMA** uses only **~4.9% CPU**.',
+              ar: 'بسرعة disk قدرها **100 MB/s** (`2 µs` لكل interrupt): النقل byte-by-byte يحتاج **200 ثانية CPU في الثانية** (مستحيل!)، بينما **DMA بـ 4 KB** يستهلك **~4.9%** بس من الـ CPU.',
+            }}
+            className="text-[0.82rem] text-mist-300"
+          />
+        </div>
       </div>
     </VisualFrame>
   )

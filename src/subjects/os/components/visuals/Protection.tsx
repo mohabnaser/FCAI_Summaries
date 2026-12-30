@@ -291,7 +291,7 @@ export function ProtectionVisual({ title, hint }: { title: LText; hint?: LText }
               <span className="font-mono text-[0.66rem] uppercase">{setuid ? 'ON' : 'OFF'}</span>
             </button>
             <p className="mt-1 text-[0.72rem] text-mist-500">
-              Temporarily raises effective UID to the resource owner ({ownerUser.name}, UID {ownerUser.uid}).
+              Simulates running a trusted <code className="font-mono">setuid</code> program owned by {ownerUser.name} (effective UID → {ownerUser.uid} for that program only).
             </p>
           </div>
         </div>

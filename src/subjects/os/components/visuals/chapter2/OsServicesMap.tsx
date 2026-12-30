@@ -284,9 +284,12 @@ export function OsServicesMapVisual({ title, hint }: { title: LText; hint?: LTex
               {current.name}
               <span
                 className={cn(
-                  'ms-2 rounded-md border px-1.5 py-0.5 align-middle text-[0.66rem]',
+                  'ms-2 inline-block rounded-md border px-1.5 py-0.5 align-middle text-[0.66rem]',
+                  isArabic && 'font-arabic',
                   familyStyle[current.family].chip,
                 )}
+                lang={isArabic ? 'ar' : undefined}
+                dir={isArabic ? 'rtl' : undefined}
               >
                 {isArabic ? familyStyle[current.family].labelAr : familyStyle[current.family].label}
               </span>

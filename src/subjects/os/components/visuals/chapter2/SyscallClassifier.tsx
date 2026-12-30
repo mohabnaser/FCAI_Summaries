@@ -9,12 +9,12 @@ import { VisualFrame } from '../VisualFrame'
 type Category = 'process' | 'file' | 'device' | 'info' | 'comms' | 'protection'
 
 const categories: Array<{ id: Category; label: string; labelAr: string; tone: string }> = [
-  { id: 'process', label: 'Process control', labelAr: 'process control', tone: 'border-cyan-neon/45 text-cyan-neon' },
-  { id: 'file', label: 'File manipulation', labelAr: 'file manipulation', tone: 'border-teal-neon/45 text-teal-neon' },
-  { id: 'device', label: 'Device manipulation', labelAr: 'device manipulation', tone: 'border-violet-neon/45 text-violet-neon' },
-  { id: 'info', label: 'Information maintenance', labelAr: 'information maintenance', tone: 'border-amber-neon/45 text-amber-neon' },
-  { id: 'comms', label: 'Communication', labelAr: 'communication', tone: 'border-rose-neon/45 text-rose-neon' },
-  { id: 'protection', label: 'Protection', labelAr: 'protection', tone: 'border-lime-neon/45 text-lime-neon' },
+  { id: 'process', label: 'Process control', labelAr: 'تحكم في الـ process', tone: 'border-cyan-neon/45 text-cyan-neon' },
+  { id: 'file', label: 'File manipulation', labelAr: 'إدارة الملفات', tone: 'border-teal-neon/45 text-teal-neon' },
+  { id: 'device', label: 'Device manipulation', labelAr: 'إدارة الأجهزة', tone: 'border-violet-neon/45 text-violet-neon' },
+  { id: 'info', label: 'Information maintenance', labelAr: 'معلومات النظام', tone: 'border-amber-neon/45 text-amber-neon' },
+  { id: 'comms', label: 'Communication', labelAr: 'تواصل (IPC)', tone: 'border-rose-neon/45 text-rose-neon' },
+  { id: 'protection', label: 'Protection', labelAr: 'حماية وصلاحيات', tone: 'border-lime-neon/45 text-lime-neon' },
 ]
 
 /** Windows and UNIX system-call equivalents aligned by category. */
@@ -90,8 +90,8 @@ export function SyscallClassifierVisual({ title, hint }: { title: LText; hint?: 
         en: `${correct ? 'Correct.' : `Not quite — it belongs to ${card.accepted.map(labelEn).join(' / ')}.`} **${card.name}** (${card.os}) ↔ **${partnerText}** (${otherOs}).${
           card.accepted.length > 1 ? ' UNIX uses read() and write() for both files and devices.' : ''
         }`,
-        ar: `${correct ? 'صح!' : `مش بالظبط، دي من نوع **${card.accepted.map(labelAr).join(' / ')}**.`} الـ ${card.name} (${card.os}) المقابل ليها ${partnerText} في ${otherOs}.${
-          card.accepted.length > 1 ? ' الـ UNIX بيستخدم read() و write() للـ files والـ devices.' : ''
+        ar: `${correct ? 'صح!' : `مش بالظبط، دي من نوع **${card.accepted.map(labelAr).join(' / ')}**.`} الأمر \`${card.name}\` (${card.os}) المقابل ليه \`${partnerText}\` في ${otherOs}.${
+          card.accepted.length > 1 ? ' و UNIX بيستخدم `read()` و `write()` للـ files والـ devices.' : ''
         }`,
       }
     : null
@@ -119,7 +119,9 @@ export function SyscallClassifierVisual({ title, hint }: { title: LText; hint?: 
         <span className="font-mono text-[0.66rem] uppercase tracking-[0.16em] text-mist-500">
           {card.os} system call
         </span>
-        <span className="font-mono text-[1.45rem] font-bold text-mist-50 sm:text-[1.75rem]">{card.name}</span>
+        <span className="max-w-full break-all font-mono text-[1.05rem] font-bold text-mist-50 sm:break-normal sm:text-[1.65rem]">
+          {card.name}
+        </span>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Categories">

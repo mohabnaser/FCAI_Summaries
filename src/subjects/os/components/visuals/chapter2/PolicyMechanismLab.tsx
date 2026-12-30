@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CheckCircle2, Lock, Settings2, Sliders, ShieldCheck, Timer } from 'lucide-react'
 import type { LText } from '../../../types'
-import { BilingualProse } from '../../ui/Text'
+import { BilingualProse, RichText } from '../../ui/Text'
 import { useLanguage } from '../../../context/LanguageContext'
 import { cn } from '../../../lib/cn'
 import { VisualFrame } from '../VisualFrame'
@@ -63,7 +63,7 @@ const domains: DomainSpec[] = [
       {
         id: 'batch',
         label: '200 ms (Batch)',
-        labelAr: '200 ms (batch)',
+        labelAr: '200 ms (للـ batch الطويلة)',
         setting: 'quantum = 200 ms',
         effect: {
           en: 'Favors long compute throughput on a server — policy changed completely while the timer mechanism stayed 100% identical.',
@@ -256,8 +256,8 @@ export function PolicyMechanismLabVisual({ title, hint }: { title: LText; hint?:
                 >
                   <span className="block text-[0.8rem] font-semibold">{option.label}</span>
                   {isArabic && /[\u0600-\u06FF]/.test(option.labelAr) ? (
-                    <span className="mt-0.5 block font-arabic text-[0.74rem] text-mist-400" lang="ar" dir="rtl">
-                      {option.labelAr}
+                    <span className="mt-0.5 block text-right font-arabic text-[0.74rem] text-mist-400" lang="ar" dir="rtl">
+                      <RichText text={option.labelAr} rtl />
                     </span>
                   ) : null}
                 </button>

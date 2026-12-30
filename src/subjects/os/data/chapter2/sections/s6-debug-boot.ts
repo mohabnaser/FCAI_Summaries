@@ -1,17 +1,23 @@
 import type { Section } from '../../../types'
 import { part, t } from '../../sections/helpers'
 
-/** Chapter 2, Lesson 6: debugging, performance tuning, OS generation (SYSGEN), system boot. */
+/** Chapter 2, Lesson 6: debugging (core vs crash dump), OS generation (SYSGEN), and system boot. */
 export const debugBoot: Section = {
   id: 'c2-debug-boot',
   chapterId: 'chapter-2',
   order: 6,
   kicker: 'Lesson 06',
-  title: 'Debugging, Generation & System Boot',
+  title: 'Debugging, SYSGEN & System Boot',
   shortTitle: 'Debugging & Boot',
-  tldr: t('**Core dump** captures failed **process** memory; **crash dump** captures **kernel** memory. **SYSGEN** configures and builds a tuned kernel for specific hardware, whereas ==system boot== loads and starts the OS via the ==bootstrap loader== (in ROM/EEPROM, or two-step via a boot block / GRUB).', 'الـ **core dump** بيحفظ memory الـ **process** اللي وقعت، والـ **crash dump** بيحفظ memory الـ **kernel**. وفرق مهم: الـ **SYSGEN** بيظبط ويبني الـ kernel للجهاز، والـ ==system boot== بيحمّل الـ OS ويشغّله عن طريق ==bootstrap loader== (في ROM/EEPROM، أو على خطوتين بـ boot block و GRUB).'),
-  summary: t('How operating systems record failures and tune performance, how SYSGEN customizes a kernel for a hardware site, and how the bootstrap loader starts the kernel at power-on.', 'الـ OS بيسجّل الأعطال ويحسّن الأداء إزاي، والـ SYSGEN بيظبط الـ kernel لكل جهاز إزاي، وخطوات الـ boot لحد ما الـ kernel يشتغل.'),
-  estimatedMinutes: 11,
+  tldr: t(
+    '**Core dump** captures failed **process** memory; **crash dump** captures **kernel** memory. **SYSGEN** configures and builds a hardware-specific, more efficient kernel once, whereas ==system boot== loads and starts the OS at every power-on via the ==bootstrap loader== in **ROM/EEPROM** (never RAM).',
+    'الـ **core dump** يحفظ memory الـ **process** اللي وقعت؛ والـ **crash dump** يحفظ memory الـ **kernel**. والـ **SYSGEN** يظبط ويبني kernel أكفأ للـ hardware مرة واحدة، أما الـ ==system boot== فيحمّل الـ OS ويشغّله عند كل تشغيل عبر ==bootstrap loader== في **ROM/EEPROM** (مش RAM أبدًا).',
+  ),
+  summary: t(
+    'How to distinguish core dump from crash dump, how SYSGEN builds a hardware-specific kernel vs how System Boot loads it at power-on, and how one-step vs two-step (GRUB) booting works.',
+    'الفرق السريع بين الـ core dump والـ crash dump، والفرق بين الـ SYSGEN (بناء kernel للجهاز) والـ System Boot (تحميله وتشغيله)، وإزاي الـ boot بيشتغل على خطوة أو خطوتين (GRUB).',
+  ),
+  estimatedMinutes: 9,
   quizId: 'quiz-c2-debug-boot',
   crossRefQuestionIds: [
     's2-system-boot',
@@ -22,188 +28,165 @@ export const debugBoot: Section = {
   ],
   blocks: [
     part(
-      t('Operating-system debugging & performance tuning', 'الـ debugging والـ performance tuning'),
-      t('**Debugging** is finding and fixing errors, or **bugs**. When a program crashes, what was in its memory helps us find the reason, so the OS saves it in a file; this saved copy is called a **dump**. The name tells you whose memory it is, so ask **who failed**: an application or the OS itself? A slow system also needs work: a **bottleneck** is the one part that slows down everything else.', 'الـ **debugging** هو إنك تلاقي الأخطاء (**bugs**) وتصلّحها. لما برنامج يقع، اللي كان في الـ memory بتاعته بيساعدنا نعرف السبب، فالـ OS بيحفظه في file، والنسخة دي اسمها **dump**. الاسم بيقولك دي memory مين، فاسأل **مين اللي وقع**: application ولا الـ OS نفسه؟ وكمان النظام البطيء محتاج شغل: الـ **bottleneck** هو الجزء اللي بيبطّأ كل الباقي.'),
+      t('SYSGEN vs System Boot: the calendar test', 'الـ SYSGEN مقابل الـ System Boot: اختبار النتيجة'),
+      t(
+        'Picture a university server on a **calendar**. In **September**, the brand-new server arrives with its exact CPU, RAM size, and disk controllers → **SYSGEN (System Generation)** reads that specific hardware configuration and **builds a custom, more efficient kernel** ONCE. Every **morning at 9 AM** when you press the power button → **System Boot** uses the tiny **bootstrap loader** in ROM/EEPROM to **load that kernel into RAM and start it**!',
+        'تخيّل سيرفر الجامعة على **التقويم**. في **سبتمبر**، السيرفر الجديد وصل بمواصفاته الدقيقة (الـ CPU وحجم الـ RAM وأجهزته) ← برنامج **SYSGEN (System Generation)** يقرا تفاصيل الـ hardware دي و**يبني kernel مخصّص وأكفأ للجهاز** مرة واحدة. وبعدها **كل يوم الصبح الساعة 9** لما تدوس زرار الباور ← **System Boot** يستخدم الـ **bootstrap loader** اللي في ROM/EEPROM عشان **يحمّل الـ kernel في الـ RAM ويشغّله**!',
+      ),
     ),
     {
-      kind: 'table',
-      caption: t('Error artifacts: log files vs core dump vs crash dump', 'الـ log files والـ core dump والـ crash dump'),
-      headers: [
-        t('Artifact', 'الـ file'),
-        t('Triggered by', 'بيتعمل لما'),
-        t('What it captures', 'بيحفظ إيه'),
-      ],
-      rows: [
-        [
-          t('Log files', 'Log files'),
-          t('Ongoing OS operation & errors', 'والـ OS شغّال ولما تحصل أخطاء'),
-          t('Error information generated by the OS', 'معلومات الأخطاء اللي الـ OS بيسجّلها'),
-        ],
-        [
-          t('Core dump', 'Core dump'),
-          t('Failure of an **application**', '**application** يقع'),
-          t('Captures the ==memory of the failed process==', 'بيحفظ ==memory الـ process== اللي وقعت'),
-        ],
-        [
-          t('Crash dump', 'Crash dump'),
-          t('**Operating-system** failure', '**الـ OS** نفسه يقع'),
-          t('Contains ==kernel memory==', 'فيه ==memory الـ kernel=='),
-        ],
-      ],
-      trap: t('Never swap the two dumps: ==Core dump = process memory== (application crash), ==Crash dump = kernel memory== (OS crash).', 'متبدّلش بينهم: ==Core dump = memory الـ process== (application وقع)، و==Crash dump = memory الـ kernel== (الـ OS وقع).'),
-    },
-    {
-      kind: 'cards',
-      title: t('Beyond crashes: performance tuning', 'مش الأعطال بس: الـ performance tuning'),
-      columns: 4,
-      items: [
-        {
-          icon: 'gauge',
-          title: 'Remove bottlenecks',
-          body: t('Improves system performance by **removing bottlenecks**.', 'بيحسّن الأداء بإنه **يشيل الـ bottlenecks**.'),
-          tone: 'teal',
-        },
-        {
-          icon: 'monitor',
-          title: 'Measure & display',
-          body: t('OS computes and displays system metrics — e.g., **`top`** or **Windows Task Manager**.', 'الـ OS بيحسب ويعرض أرقام عن سلوك النظام، زي **`top`** أو **Windows Task Manager**.'),
-          tone: 'cyan',
-        },
-        {
-          icon: 'file',
-          title: 'Trace listings',
-          body: t('Recorded **trace listings** of system activities saved for later analysis.', '**Trace listings**: تسجيل للي حصل عشان نحلّله بعدين.'),
-          tone: 'violet',
-        },
-        {
-          icon: 'trending',
-          title: 'Profiling',
-          body: t('**Periodic sampling of the instruction pointer** to identify statistical performance trends.', '**بناخد عينة من الـ instruction pointer كل شوية** عشان نشوف الوقت بيضيع فين.'),
-          tone: 'amber',
-        },
-      ],
-    },
-
-    part(
-      t('OS generation (SYSGEN) vs system boot', 'الـ SYSGEN والـ system boot'),
-      t('Computers of the same type still have different CPUs, memory sizes and devices. The same OS is made to run on all of them, so it must first be prepared for **this** machine. That preparation is **system generation (SYSGEN)**. It is different from **booting**, which happens every time you turn the computer on.', 'الأجهزة من نفس النوع بيبقى فيها CPUs وأحجام memory و devices مختلفة. ونفس الـ OS معمول يشتغل عليهم كلهم، فلازم يتجهّز الأول للجهاز **ده** بالذات. التجهيز ده اسمه **system generation (SYSGEN)**. وده غير الـ **boot**، اللي بيحصل كل مرة تفتح فيها الجهاز.'),
-    ),
-    {
-      kind: 'flow',
-      title: t('How SYSGEN works', 'الـ SYSGEN بيشتغل إزاي'),
-      steps: [
-        { icon: 'boxes', label: 'Class of machines', detail: t('One OS targets a broad class of hardware.', 'OS واحد معمول لنوع كامل من الأجهزة.'), tone: 'violet' },
-        { icon: 'search', label: 'Read hardware config', detail: t('**SYSGEN** obtains the **specific hardware configuration** of the site.', 'الـ **SYSGEN** بيجيب **تفاصيل الـ hardware** بتاع الجهاز ده.'), tone: 'cyan' },
-        { icon: 'settings', label: 'Build tuned kernel', detail: t('Builds a **system-specific compiled** or **system-tuned kernel**.', 'بيبني **kernel مخصوص** للجهاز أو **متظبط** عليه.'), tone: 'amber' },
-        { icon: 'zap', label: 'Higher efficiency', detail: t('Generates **more efficient code** than one general kernel.', 'بيطلّع **code أكفأ** من kernel واحد عام للكل.'), tone: 'teal' },
-      ],
+      kind: 'definition',
+      term: 'SYSGEN (Operating System Generation)',
+      definition: t(
+        'A program that obtains information concerning the ==specific hardware configuration== of a computer site (CPU, memory, devices, options) to configure and build a **system-specific, more efficient kernel** than one general-purpose kernel.',
+        'برنامج بيجمع معلومات عن ==المواصفات الدقيقة للـ hardware== في الجهاز (CPU وmemory وأجهزة وoptions) عشان يبني **kernel مخصوص وأكفأ** من kernel واحد عام لكل الأجهزة.',
+      ),
     },
     {
       kind: 'versus',
-      title: t('SYSGEN vs system boot', 'الـ SYSGEN والـ system boot'),
-      left: { title: 'SYSGEN (OS Generation)', icon: 'settings', tone: 'amber', tagline: t('Configure & build', 'يظبط ويبني') },
-      right: { title: 'System Boot', icon: 'power', tone: 'cyan', tagline: t('Load & start', 'يحمّل ويشغّل') },
+      title: t('SYSGEN vs System Boot', 'الـ SYSGEN مقابل الـ System Boot'),
+      left: { title: 'SYSGEN (System Generation)', icon: 'settings', tone: 'amber', tagline: t('Configure & **build** a tuned kernel', 'يظبط و**يبني** kernel مخصّص') },
+      right: { title: 'System Boot', icon: 'power', tone: 'cyan', tagline: t('==Load & start== the OS in RAM', '==يحمّل ويشغّل== الـ OS في الـ RAM') },
       rows: [
         {
-          aspect: t('Core job', 'شغلته'),
-          left: t('Reads hardware config to **configure and build** a site-specific, more efficient kernel', 'بيقرا الـ hardware configuration عشان **يظبط ويبني** kernel أكفأ للجهاز'),
-          right: t('==Loads the OS into main memory and starts it== so hardware can run it', '==بيحمّل الـ OS في الـ main memory ويشغّله=='),
+          aspect: t('Core action', 'الوظيفة الأساسية'),
+          left: t('Reads specific **hardware configuration** → generates **more efficient** system-specific kernel code', 'يقرا **مواصفات الـ hardware** ← يبني كود kernel **أكفأ** للجهاز ده'),
+          right: t('==Starts the computer by loading the kernel into main memory== and starting execution', '==يبدأ تشغيل الجهاز بتحميل الـ kernel في الـ main memory== وتشغيله'),
         },
         {
-          aspect: t('When it happens', 'بيحصل إمتى'),
-          left: t('Once during system setup / installation', 'مرة واحدة وإنت بتنزّل النظام'),
-          right: t('Every time power is initialized (boot / reboot)', 'كل مرة تفتح فيها الجهاز'),
+          aspect: t('When it happens', 'بيحصل إمتى؟'),
+          left: t('Once during setup / when hardware changes', 'مرة واحدة وقت التنزيل أو لما تغيّر هاردوير'),
+          right: t('Every single power-on or reboot', 'كل مرة تفتح الجهاز أو تعمل restart'),
         },
       ],
-      trap: t('Do not confuse **system generation (SYSGEN)** with **system boot**: **SYSGEN configures and builds** a kernel for specific hardware; ==system boot loads and starts== the OS.', 'متلخبطش بين **system generation (SYSGEN)** و **system boot**: الـ **SYSGEN بيبني ويظبط** الـ kernel للـ hardware، والـ ==system boot بيحمّل ويشغّل==.'),
+      trap: t(
+        'Never mix them up: **SYSGEN = configure & build** a hardware-specific kernel; ==System Boot = load & start== the OS at power-on!',
+        'أوعى تخلطهم: **SYSGEN = يظبط ويبني** kernel للـ hardware؛ أما ==System Boot = يحمّل ويشغّل== النظام عند فتح الجهاز!',
+      ),
     },
 
     part(
-      t('System boot sequence', 'خطوات الـ system boot'),
-      t('At power-on RAM is empty and the kernel is on the disk, so **the operating system must be made available to the hardware so the hardware can start it**. The CPU always starts at one fixed address, where a small program waits in **ROM** or **EEPROM** (memory that keeps its content without power). Its job is to find the kernel and load it. A **boot block** is a fixed place on the disk that holds the next piece of start-up code.', 'أول ما تفتح الجهاز الـ RAM فاضية والـ kernel على الـ disk، عشان كده **الـ OS لازم يبقى متاح للـ hardware عشان الـ hardware يقدر يشغّله**. الـ CPU دايمًا بيبدأ من عنوان واحد ثابت، وهناك فيه برنامج صغير مستني في **ROM** أو **EEPROM** (memory بتحتفظ باللي فيها من غير كهربا). شغلته يلاقي الـ kernel ويحمّله. والـ **boot block** مكان ثابت على الـ disk فيه الجزء اللي بعده من الـ start-up code.'),
+      t('The System Boot sequence (ROM / EEPROM & GRUB)', 'خطوات الـ System Boot (ROM / EEPROM و GRUB)'),
+      t(
+        'Remember from Chapter 1: when power turns on, RAM is completely blank, so the CPU always jumps to **one fixed memory location** inside **nonvolatile firmware ROM/EEPROM**. There sits the **bootstrap loader** — a tiny piece of code whose job is to **locate the kernel, load it into main memory, and start it**. Because ROM is small and hard to rewrite, large systems use a **two-step boot**: ROM loads a fixed **boot block** from disk, which then loads a full menu loader like **GRUB**.',
+        'افتكر من شابتر 1: أول ما الكهربا تيجي الـ RAM فاضية تمامًا، فالـ CPU بيبدأ دايمًا من **عنوان ثابت واحد** جوه **firmware ROM/EEPROM** مبيتمسحش. وهناك قاعد الـ **bootstrap loader** — حتة كود صغيرة شغلتها **تلاقي الـ kernel وتحمّله في الـ RAM وتشغّله**. ولأن الـ ROM صغيرة وصعب تتعدل، الأنظمة الكبيرة بتعمل **boot على خطوتين**: الـ ROM يحمّل **boot block** من مكان ثابت على الـ disk، وهو اللي يحمّل loader كامل زي **GRUB**.',
+      ),
     ),
     {
       kind: 'visual',
       id: 'boot-sequence',
-      title: t('From power-on to a running kernel', 'من فتح الجهاز لحد ما الـ kernel يشتغل'),
-      caption: t('Compare one-step ROM booting and two-step boot-block booting, then pick a kernel from the GRUB menu.', 'قارن بين الـ boot على خطوة واحدة من الـ ROM والـ boot على خطوتين، وبعدين اختار kernel من GRUB.'),
+      title: t('Interactive boot sequence: 1-step ROM vs 2-step GRUB', 'محاكي الـ boot: خطوة واحدة من ROM مقابل خطوتين مع GRUB'),
+      caption: t(
+        'Compare one-step ROM booting against two-step disk boot-block booting, then pick a kernel from the GRUB menu.',
+        'قارن الـ boot على خطوة واحدة مع الـ boot على خطوتين، واختار kernel من قائمة GRUB.',
+      ),
     },
     {
       kind: 'cards',
       columns: 2,
       items: [
         {
-          icon: 'power',
-          tag: '1 · Power-on',
-          title: 'Fixed location & Firmware ROM',
-          body: t('When power is initialized, execution starts at a **fixed memory location**; **firmware ROM** holds the initial boot code.', 'أول ما الكهربا توصل، التنفيذ بيبدأ من **عنوان ثابت في الـ memory**، والـ **firmware ROM** فيه أول boot code.'),
-          tone: 'teal',
-        },
-        {
           icon: 'chip',
-          tag: '2 · ROM / EEPROM',
-          title: 'Bootstrap loader',
-          body: t('A **small piece of code** stored in **ROM or EEPROM** (never RAM) that ==locates the kernel, loads it into memory, and starts it== so the system is running.', '**حتة code صغيرة** في **ROM أو EEPROM** (مش RAM) شغلتها إنها ==تلاقي الـ kernel وتحمّله في الـ memory وتشغّله==.'),
+          tag: 'ROM / EEPROM · Never RAM',
+          title: 'Bootstrap loader / program',
+          body: t(
+            'Small firmware code stored in **ROM or EEPROM** (**never** volatile RAM) at a **fixed memory location** that ==locates the kernel, loads it into main memory, and starts it==.',
+            'كود صغير في **ROM أو EEPROM** (**مستحيل** في الـ RAM) عند **عنوان ثابت**، شغلته ==يلاقي الـ kernel ويحمّله في الـ RAM ويشغّله==.',
+          ),
+          chips: ['ROM / EEPROM', 'loads kernel'],
           tone: 'cyan',
         },
         {
           icon: 'disk',
-          tag: '3 · Two-step',
-          title: 'Boot block',
-          body: t('In a **two-step boot**, ROM code loads a **boot block at a fixed location** on disk, and the boot block then **loads the bootstrap loader from disk**.', 'في الـ **two-step boot**، الـ code اللي في الـ ROM بيحمّل **boot block من مكان ثابت** على الـ disk، والـ boot block بيحمّل الـ **bootstrap loader** من الـ disk.'),
-          tone: 'amber',
-        },
-        {
-          icon: 'list',
-          tag: '4 · Common loader',
-          title: 'GRUB',
-          body: t('A common bootstrap loader that lets you select the **kernel from multiple disks, kernel versions, and kernel options**.', 'bootstrap loader مشهور بيخليك تختار الـ **kernel من كذا disk و version و options**.'),
+          tag: 'Two-step Boot',
+          title: 'Boot block & GRUB',
+          body: t(
+            'ROM loads a fixed **boot block** on disk, which loads the full loader — e.g., **GRUB**, letting you choose the kernel from **multiple disks, versions, and options**.',
+            'الـ ROM يحمّل **boot block** ثابت من الـ disk، وهو يحمّل الـ loader الكامل زي **GRUB** اللي يخليك تختار الـ kernel من **كذا disk و version و options**.',
+          ),
+          chips: ['boot block', 'GRUB'],
           tone: 'violet',
         },
       ],
-      trap: t('The initial bootstrap loader lives in **ROM or EEPROM** (not RAM, and not disk-only); in two-step boot, ROM loads a fixed disk boot block which then loads the full loader such as **GRUB**.', 'أول bootstrap loader موجود في **ROM أو EEPROM** (مش RAM). وفي الـ two-step boot، الـ ROM بيحمّل الـ boot block من الـ disk، وده بيحمّل الـ loader الكامل زي **GRUB**.'),
+      trap: t(
+        'Terminology bridge: Chapter 1 calls it the **bootstrap program** (in ROM/EPROM firmware — exact name used in classic definitions), while Chapter 2 calls it the **bootstrap loader** (in ROM/EEPROM). Both refer to the same initial firmware code — and it **NEVER** lives in RAM!',
+        'جسر المصطلحات: شابتر 1 بيسمّيه **bootstrap program** (في ROM/EPROM)، وشابتر 2 بيسمّيه **bootstrap loader** (في ROM/EEPROM). الاتنين نفس الكود الأوّلي في الـ firmware — و**مستحيل** يكون متخزن في الـ RAM!',
+      ),
+    },
+
+    part(
+      t('Debugging: Core Dump vs Crash Dump', 'الـ Debugging: الفرق بين Core Dump و Crash Dump'),
+      t(
+        'When Mona’s `cp` program crashes (an **application failure**), everything else keeps working, and the OS saves a snapshot of **`cp`’s memory** — a **core dump**. If a faulty kernel driver takes down the **entire operating system**, the OS saves a snapshot of **kernel memory** — a **crash dump**.',
+        'لو برنامج `cp` بتاع Mona وقع (**application failure**)، باقي الجهاز شغّال عادي والـ OS يحفظ صورة من **memory بتاعة `cp` بس** — ده **core dump**. أما لو driver معطوب وقّع **الـ OS كله**، فالجهاز يحفظ صورة من **memory الـ kernel** — وده **crash dump**.',
+      ),
+    ),
+    {
+      kind: 'table',
+      caption: t('Error artifacts: just ask WHO crashed — an application or the OS kernel?', 'ملفات الأعطال: اسأل سؤال واحد بس — مين اللي وقع، تطبيق ولا الـ kernel؟'),
+      headers: [
+        t('Artifact', 'الملف'),
+        t('Who Failed?', 'مين اللي وقع؟'),
+        t('What It Saves', 'بيحفظ إيه؟'),
+      ],
+      rows: [
+        [t('**Log files**', '**Log files**'), t('Ongoing errors during operation', 'أخطاء مستمرة أثناء التشغيل'), t('Error records generated by the OS', 'سجلات الأخطاء اللي الـ OS بيكتبها')],
+        [t('**Core dump**', '**Core dump**'), t('An **application / process**', '**تطبيق / process**'), t('==Memory of the failed process==', '==memory الـ process اللي وقعت==')],
+        [t('**Crash dump**', '**Crash dump**'), t('The **operating system (kernel)**', '**الـ OS / الـ kernel نفسه**'), t('==Kernel memory==', '==memory الـ kernel==')],
+      ],
+      trap: t(
+        'Never swap the two dumps: ==Core dump = process memory== (application crash), ==Crash dump = kernel memory== (OS crash).',
+        'أوعى تبدّل بينهم: ==Core dump = memory الـ process== (تطبيق وقع)، و==Crash dump = memory الـ kernel== (النظام نفسه وقع).',
+      ),
     },
     {
-      kind: 'callout',
-      tone: 'insight',
-      title: t('Bridge from Chapter 1 terminology', 'نفس الكلام في Chapter 1'),
-      body: t('Chapter 1 calls it the **bootstrap program** (ROM/EPROM firmware); Chapter 2 calls it the **bootstrap loader** (ROM/EEPROM) and adds two-step disk boot blocks plus **GRUB**.', 'في Chapter 1 اسمه **bootstrap program** (في ROM/EPROM)، وفي Chapter 2 اسمه **bootstrap loader** (في ROM/EEPROM)، وزاد عليه الـ two-step boot بالـ boot block و **GRUB**.'),
+      kind: 'details',
+      badge: 'Optional reference',
+      title: t('Performance tuning tools (Bottlenecks, top, Trace listings & Profiling)', 'مرجع إضافي: تحسين الأداء (Bottlenecks و top و Trace listings و Profiling)'),
+      blocks: [
+        {
+          kind: 'cards',
+          columns: 2,
+          items: [
+            {
+              icon: 'gauge',
+              tag: 'Monitoring',
+              title: 'Bottlenecks & live metrics',
+              body: t(
+                '**Performance tuning** improves speed by removing **bottlenecks**; the OS displays live behavior via tools like **`top`** (UNIX/Linux) or **Windows Task Manager**.',
+                'الـ **performance tuning** بيحسّن السرعة بإزالة الـ **bottlenecks**، والنظام يعرض الأداء لحظيًا بـ **`top`** أو **Windows Task Manager**.',
+              ),
+              tone: 'teal',
+            },
+            {
+              icon: 'trending',
+              tag: 'Analysis',
+              title: 'Trace listings & Profiling',
+              body: t(
+                '**Trace listings** record system events for later inspection; **profiling** periodically samples the **instruction pointer** to find statistical hotspots.',
+                'الـ **trace listings** تسجّل أحداث النظام لتحليلها لاحقًا؛ والـ **profiling** ياخد عينات دورية من الـ **instruction pointer** عشان يعرف الوقت بيضيع فين.',
+              ),
+              tone: 'amber',
+            },
+          ],
+        },
+      ],
     },
     {
       kind: 'recap',
       items: [
-        t('Debugging = finding and fixing bugs; OSs record **log files**.', 'الـ debugging = نلاقي الأخطاء ونصلّحها، والـ OS بيسجّل **log files**.'),
-        t('**Core dump** = failed process memory; **Crash dump** = kernel memory on OS failure.', 'الـ **core dump** = memory الـ process اللي وقعت. والـ **crash dump** = memory الـ kernel لما الـ OS يقع.'),
-        t('Performance tuning removes bottlenecks via `top` / Task Manager, **trace listings**, and **profiling** (periodic sampling of the instruction pointer).', 'الـ performance tuning بيشيل الـ bottlenecks بـ `top` أو Task Manager، والـ **trace listings**، والـ **profiling** (عينات من الـ instruction pointer).'),
-        t('**SYSGEN** reads site hardware config to build a more efficient, system-tuned kernel.', 'الـ **SYSGEN** بيقرا تفاصيل الـ hardware ويبني kernel أكفأ للجهاز.'),
-        t('Boot path: `fixed memory location → firmware ROM → bootstrap loader (ROM/EEPROM) → kernel` (two-step adds a disk **boot block**; **GRUB** picks disk/version/options).', 'الـ boot: `fixed memory location → firmware ROM → bootstrap loader (ROM/EEPROM) → kernel` (وفي الخطوتين بيزيد **boot block**، و **GRUB** عشان تختار الـ disk والـ version والـ options).'),
+        t('**SYSGEN (System Generation)** reads specific hardware configuration once to build a **more efficient, system-specific kernel**.', 'الـ **SYSGEN (System Generation)** يقرا مواصفات الـ hardware مرة واحدة ويبني **kernel مخصّص وأكفأ**.'),
+        t('==System Boot== starts the computer by loading the kernel into RAM via the **bootstrap program / loader** in **ROM/EEPROM** (never RAM!).', 'الـ ==system boot== يحمّل الـ kernel في الـ RAM ويشغّله عبر **bootstrap program / loader** في **ROM/EEPROM** (مش RAM أبدًا!).'),
+        t('Two-step boot: **ROM** → fixed disk **boot block** → full loader like **GRUB** (multiple disks, kernel versions, options).', 'الـ boot على خطوتين: **ROM** ← **boot block** ثابت على الـ disk ← loader كامل زي **GRUB**.'),
+        t('**Core dump** = failed **process** memory; **Crash dump** = **kernel** memory on OS failure.', 'الـ **core dump** = memory الـ **process**؛ والـ **crash dump** = memory الـ **kernel**.'),
       ],
     },
   ],
   keyTerms: [
-    {
-      term: 'Core dump',
-      definition: t('File capturing the memory of a failed application process.', 'file فيه memory الـ process لما application يقع.'),
-    },
-    {
-      term: 'Crash dump',
-      definition: t('File containing kernel memory captured after an operating-system failure.', 'file فيه memory الـ kernel لما الـ OS يقع.'),
-    },
-    {
-      term: 'Profiling',
-      definition: t('Periodic sampling of the instruction pointer to discover statistical performance trends.', 'عينات من الـ instruction pointer كل شوية عشان نعرف الوقت بيضيع فين.'),
-    },
-    {
-      term: 'SYSGEN',
-      definition: t('Program that reads hardware configuration to build a system-specific, more efficient kernel.', 'برنامج بيجيب تفاصيل الـ hardware ويبني kernel أكفأ للجهاز.'),
-    },
-    {
-      term: 'Bootstrap loader',
-      definition: t('Small ROM/EEPROM code that locates the kernel, loads it into memory, and starts it.', 'code صغير في ROM/EEPROM بيلاقي الـ kernel ويحمّله ويشغّله.'),
-    },
-    {
-      term: 'GRUB',
-      definition: t('Common bootstrap loader allowing selection of kernel across multiple disks, versions, and options.', 'bootstrap loader مشهور بيخليك تختار الـ kernel من كذا disk و version و options.'),
-    },
+    { term: 'SYSGEN', definition: t('System Generation program that reads specific hardware config to build a tuned, more efficient kernel.', 'برنامج يقرأ مواصفات الـ hardware ويبني kernel مخصّص وأكفأ للجهاز.') },
+    { term: 'Bootstrap loader', definition: t('Small ROM/EEPROM code (bootstrap program) that locates the kernel, loads it into RAM, and starts it.', 'كود صغير في ROM/EEPROM يلاقي الـ kernel ويحمّله في الـ RAM ويشغّله.') },
+    { term: 'GRUB', definition: t('Common bootstrap loader letting you choose a kernel across multiple disks, versions, and options.', 'bootstrap loader مشهور يخليك تختار الـ kernel من كذا disk و version و options.') },
+    { term: 'Core dump', definition: t('File capturing the memory of a failed application process.', 'ملف يحفظ memory الـ process لما تطبيق يقع.') },
+    { term: 'Crash dump', definition: t('File containing kernel memory captured after an operating-system failure.', 'ملف يحفظ memory الـ kernel لما نظام التشغيل يقع.') },
   ],
 }

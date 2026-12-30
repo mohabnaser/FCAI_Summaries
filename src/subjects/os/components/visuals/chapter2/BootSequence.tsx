@@ -219,7 +219,9 @@ export function BootSequenceVisual({ title, hint }: { title: LText; hint?: LText
             </p>
             <div className="mt-1 flex min-h-[1.75rem] flex-wrap gap-1">
               {current.memory.length === 0 ? (
-                <span className="text-[0.74rem] text-mist-600">nothing loaded yet</span>
+                <span className="text-[0.74rem] text-mist-600">
+                  {isArabic ? 'nothing loaded yet · لم يُحمّل شيء بعد' : 'nothing loaded yet'}
+                </span>
               ) : null}
               {current.memory.map((item) => (
                 <span
