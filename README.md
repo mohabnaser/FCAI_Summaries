@@ -90,24 +90,12 @@ does not regenerate content.
 
 ## Deployment
 
-Pushing to `main` (production) or `testing` triggers
-`.github/workflows/deploy.yml`. The workflow:
+Vercel builds and hosts the site at <https://fcaisummaries.vercel.app/>. Pushing
+to `main` deploys to production.
 
-1. installs dependencies with `npm ci` and builds the SPA;
-2. copies the contents of `dist/` to the corresponding web root on the server
-   (`/var/www/FCAI_Summaries/prod` or `/var/www/FCAI_Summaries/test`);
-3. reloads nginx.
-
-The site uses `BrowserRouter`, so nginx must fall back to `index.html` for
-client-side routes. The web root must contain the **built** files, not the
-repository root. A sample configuration is provided in
-[`deploy/nginx.conf`](deploy/nginx.conf):
-
-```nginx
-location / {
-    try_files $uri $uri/ /index.html;
-}
-```
-
-Without that fallback, opening a route such as
+The site uses `BrowserRouter`, so [`vercel.json`](vercel.json) rewrites every path
+to `index.html`. Without that rewrite, opening a route such as
 `/2nd-year/software/lectures/01` directly returns a 404.
+
+`.github/workflows/deploy.yml` does not deploy anything. It only checks that the
+app installs and builds on each push to `main` or `testing`.

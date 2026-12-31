@@ -1,4 +1,4 @@
-name: Deploy FCAI Summaries
+name: Build check
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -29,70 +29,3 @@ jobs:
 
       - name: Build SPA
         run: npm run build
-
-      - name: Upload dist
-        uses: actions/upload-artifact@v4
-        with:
-          name: fcai-dist
-          path: dist
-          if-no-files-found: error
-
-  deploy-production:
-    if: github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download dist
-        uses: actions/download-artifact@v4
-        with:
-          name: fcai-dist
-          path: dist
-
-      - name: Publish built site
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ vars.SERVER_HOST }}
-          username: ${{ vars.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          source: "dist/*"
-          target: /var/www/FCAI_Summaries/prod
-          strip_components: 1
-          overwrite: true
-
-      - name: Reload nginx
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ vars.SERVER_HOST }}
-          username: ${{ vars.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          script: sudo systemctl reload nginx
-
-  deploy-testing:
-    if: github.ref == 'refs/heads/testing'
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download dist
-        uses: actions/download-artifact@v4
-        with:
-          name: fcai-dist
-          path: dist
-
-      - name: Publish built site
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ vars.SERVER_HOST }}
-          username: ${{ vars.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          source: "dist/*"
-          target: /var/www/FCAI_Summaries/test
-          strip_components: 1
-          overwrite: true
-
-      - name: Reload nginx
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ vars.SERVER_HOST }}
-          username: ${{ vars.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          script: sudo systemctl reload nginx
