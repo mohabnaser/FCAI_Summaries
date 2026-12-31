@@ -405,7 +405,7 @@ export function QuizEngine({
     : []
 
   return (
-    <div ref={questionTopRef} id="quiz" className="scroll-mt-24">
+    <div id="quiz" className="scroll-mt-24">
       <div className="panel panel-glow overflow-hidden">
         <div className="relative border-b border-line-soft bg-ink-900/30 px-5 py-6 sm:px-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -477,7 +477,7 @@ export function QuizEngine({
 
       {mode === 'taking' ? (
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="min-w-0">
+          <div ref={questionTopRef} className="min-w-0">
             <TakingQuestion
               key={currentQuestion.id}
               question={currentQuestion}

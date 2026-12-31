@@ -16,5 +16,6 @@ Decisions and corrections from the project owner. They apply to **every OS chapt
 | --- | --- | --- |
 | R6 | Students use the site **right before the exam**, not to study the subject from zero. Keep each lesson short and keep its **existing structure**: same parts, same blocks, same order. | The re-sequencing and the long worked traces in section 4 of every chapter plan are dropped. No new blocks. Factual fixes stay. |
 | R7 | Before each part, add a few sentences that explain what the student must already know to understand it. | Write them in the part's `intro`: two to four short sentences, plain words, define any term the part uses without explaining. |
+| R8 | Moving between quiz questions must show the next question **in full, without the student scrolling**. | Next, Previous, the navigator and Retry scroll to the question card, not to the quiz header above it. |
 
 R6 and R7 came from the review of Chapter 8, where the first rewrite was too long.

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { Quiz } from '../../types'
@@ -88,6 +88,21 @@ describe('QuizEngine', () => {
     expect(screen.getByText('1 correct')).toBeInTheDocument()
     expect(screen.getByText('1 incorrect')).toBeInTheDocument()
     expect(screen.queryByText(/unanswered/i)).not.toBeInTheDocument()
+  })
+
+  it('scrolls to the question card, not the quiz header, when moving between questions', async () => {
+    const scrollSpy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    try {
+      renderEngine(twoQuiz)
+      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+
+      await waitFor(() => expect(scrollSpy).toHaveBeenCalledTimes(1))
+      const target = scrollSpy.mock.contexts[0] as HTMLElement
+      expect(target).toContainElement(screen.getByRole('radio', { name: /^bootstrap program$/i }))
+      expect(target).not.toContainElement(screen.getByRole('heading', { name: twoQuiz.title }))
+    } finally {
+      scrollSpy.mockRestore()
+    }
   })
 
   it('warns about unanswered questions and requires an explicit submit-anyway', async () => {
