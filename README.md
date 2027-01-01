@@ -36,7 +36,7 @@ which mounts it at its own base path and code-splits it.
 | Subject | Route | Code | Source material |
 | --- | --- | --- | --- |
 | Operating Systems (3rd year) | `/3rd-year/os` | `src/subjects/os/` | `sources/3rd-year/os/` |
-| Advanced Software Engineering (3rd year) | `/3rd-year/se` | `src/subjects/se/` | Lecture material (weeks 1–6) |
+| Advanced Software Engineering (3rd year) | `/3rd-year/se` | `src/subjects/se/` | Lecture material (weeks 1–8) |
 | Computer Architecture (3rd year) | `/3rd-year/arch` | `src/subjects/arch/` | CS331 (Patterson & Hennessy 5e, past exams & labs) |
 
 The Software Engineering subject's content lives in

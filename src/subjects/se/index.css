@@ -259,6 +259,7 @@
   background: color-mix(in srgb, var(--se-rose) 11%, transparent);
   color: var(--se-rose);
   border: 1px solid color-mix(in srgb, var(--se-rose) 22%, transparent);
+  overflow-wrap: anywhere; /* long calls must not push a phone page sideways */
 }
 .rt em { font-style: italic; color: var(--se-ink); }
 .rt mark {

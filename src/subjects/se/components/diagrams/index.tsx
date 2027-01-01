@@ -46,6 +46,39 @@ import { DocsDiagram, RideHailingDiagram } from './cases1'
 import { OtaDiagram, VideoDiagram, VideoTopologiesDiagram } from './cases2'
 import { ExamDiagram, FoodDiagram } from './cases3'
 import { LiveDiagram } from './cases4'
+import {
+  AbstractFactoryDiagram,
+  CommandDiagram,
+  FactoryMethodDiagram,
+  ObserverDiagram,
+  ObserverSequenceDiagram,
+  StrategyDiagram,
+  UndoRedoDiagram,
+} from './week7a'
+import {
+  BuildPipelineDiagram,
+  CompositeTreeDiagram,
+  CompositeTwoWaysDiagram,
+  FacadeDiagram,
+  IteratorDiagram,
+  SmartHomeDiagram,
+  TemplateMethodDiagram,
+  WrappersDiagram,
+} from './week7b'
+import {
+  A2ASequenceDiagram,
+  AgentGalleryDiagram,
+  AgentPipelineDiagram,
+  AuctionDiagram,
+  DynamicTopologyDiagram,
+  HybridAgentsDiagram,
+  LostReplyDiagram,
+  McpA2ADiagram,
+  SharedStateDiagram,
+  SupervisorDiagram,
+  SwarmDiagram,
+  TaskLifecycleDiagram,
+} from './week8'
 
 /** Every diagram a lesson can embed with `{ kind: 'diagram', id }`. */
 export const diagrams = {
@@ -105,6 +138,33 @@ export const diagrams = {
   'case-food': FoodDiagram,
   'case-exam': ExamDiagram,
   'case-live': LiveDiagram,
+  'w7-strategy': StrategyDiagram,
+  'w7-observer': ObserverDiagram,
+  'w7-observer-sequence': ObserverSequenceDiagram,
+  'w7-factory-method': FactoryMethodDiagram,
+  'w7-abstract-factory': AbstractFactoryDiagram,
+  'w7-command': CommandDiagram,
+  'w7-undo-redo': UndoRedoDiagram,
+  'w7-facade': FacadeDiagram,
+  'w7-wrappers': WrappersDiagram,
+  'w7-template-method': TemplateMethodDiagram,
+  'w7-iterator': IteratorDiagram,
+  'w7-composite-tree': CompositeTreeDiagram,
+  'w7-composite-two-ways': CompositeTwoWaysDiagram,
+  'w7-build-pipeline': BuildPipelineDiagram,
+  'w7-smarthome': SmartHomeDiagram,
+  'w8-gallery': AgentGalleryDiagram,
+  'w8-supervisor': SupervisorDiagram,
+  'w8-pipeline': AgentPipelineDiagram,
+  'w8-auction': AuctionDiagram,
+  'w8-shared-state': SharedStateDiagram,
+  'w8-swarm': SwarmDiagram,
+  'w8-dynamic': DynamicTopologyDiagram,
+  'w8-hybrid': HybridAgentsDiagram,
+  'w8-lost-reply': LostReplyDiagram,
+  'w8-a2a-sequence': A2ASequenceDiagram,
+  'w8-task-lifecycle': TaskLifecycleDiagram,
+  'w8-mcp-a2a': McpA2ADiagram,
 } satisfies Record<string, ComponentType>
 
 export type DiagramId = keyof typeof diagrams

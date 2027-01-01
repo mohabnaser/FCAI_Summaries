@@ -194,6 +194,98 @@ export function Socket({ from, at, tone }: { from: Point; at: Point; tone?: Tone
   )
 }
 
+/** Height of a `UmlClass` box, so neighbours and arrows can be placed against it. */
+export const umlHeight = (members: number, stereotype = false) => (stereotype ? 38 : 26) + (members ? members * 15 + 12 : 0)
+
+/** A UML class: a tinted header (with an optional «stereotype») and one compartment of members. */
+export function UmlClass({
+  x,
+  y,
+  w,
+  name,
+  stereotype,
+  members = [],
+  tone = 'blue',
+  dashed,
+  marked = [],
+}: {
+  x: number
+  y: number
+  w: number
+  name: string
+  stereotype?: string
+  members?: string[]
+  tone?: Tone
+  dashed?: boolean
+  /** Indexes of members to print in the accent colour. */
+  marked?: number[]
+}) {
+  const head = stereotype ? 38 : 26
+  const h = umlHeight(members.length, Boolean(stereotype))
+  return (
+    <g data-tone={tone}>
+      <rect x={x} y={y} width={w} height={h} rx={6} className="svg-surface" />
+      <path
+        d={members.length ? `M ${x} ${y + head} V ${y + 6} Q ${x} ${y} ${x + 6} ${y} H ${x + w - 6} Q ${x + w} ${y} ${x + w} ${y + 6} V ${y + head} Z` : `M ${x} ${y + 6} Q ${x} ${y} ${x + 6} ${y} H ${x + w - 6} Q ${x + w} ${y} ${x + w} ${y + 6} V ${y + h - 6} Q ${x + w} ${y + h} ${x + w - 6} ${y + h} H ${x + 6} Q ${x} ${y + h} ${x} ${y + h - 6} Z`}
+        className="svg-tone-fill"
+      />
+      <rect x={x} y={y} width={w} height={h} rx={6} fill="none" className="svg-tone-stroke" strokeWidth={1.6} strokeDasharray={dashed ? '6 5' : undefined} />
+      {members.length ? <line x1={x} y1={y + head} x2={x + w} y2={y + head} className="svg-tone-stroke" strokeWidth={1.2} /> : null}
+      {stereotype ? (
+        <text x={x + w / 2} y={y + 14} textAnchor="middle" fontSize={10.5} className="svg-mono">{`«${stereotype}»`}</text>
+      ) : null}
+      <text x={x + w / 2} y={y + (stereotype ? 30 : 18)} textAnchor="middle" fontSize={12.5} fontWeight={700} className="svg-text">{name}</text>
+      {members.map((member, i) => (
+        <text key={member} x={x + 9} y={y + head + 17 + i * 15} fontSize={11} fontWeight={marked.includes(i) ? 700 : undefined} className={marked.includes(i) ? 'svg-tone-text' : 'svg-muted'}>
+          {member}
+        </text>
+      ))}
+    </g>
+  )
+}
+
+/** UML generalisation (solid) or realisation (`dashed`): a line ending in a hollow triangle at the supertype. */
+export function Inherits({ points, dashed, tone }: { points: Point[]; dashed?: boolean; tone?: Tone }) {
+  const tip = points[points.length - 1]
+  const prev = points[points.length - 2]
+  const angle = Math.atan2(tip[1] - prev[1], tip[0] - prev[0])
+  const base: Point = [tip[0] - 11 * Math.cos(angle), tip[1] - 11 * Math.sin(angle)]
+  const corner = (side: 1 | -1) => `${(base[0] + side * 7 * Math.cos(angle + Math.PI / 2)).toFixed(1)},${(base[1] + side * 7 * Math.sin(angle + Math.PI / 2)).toFixed(1)}`
+  const stroke = tone ? 'svg-tone-stroke' : 'svg-ink-stroke'
+  return (
+    <g data-tone={tone}>
+      <polyline points={[...points.slice(0, -1), base].map((p) => p.join(',')).join(' ')} fill="none" className={stroke} strokeWidth={1.7} strokeDasharray={dashed ? '6 5' : undefined} strokeLinejoin="round" />
+      <polygon points={`${tip.join(',')} ${corner(1)} ${corner(-1)}`} className={`svg-surface ${stroke}`} strokeWidth={1.7} strokeLinejoin="round" />
+    </g>
+  )
+}
+
+/** Several subtypes sharing one triangle: each child's top centre joins a bus at `bus`, which rises to `parent`. */
+export function InheritTree({ parent, childX, childY, bus, dashed, tone }: { parent: Point; childX: number[]; childY: number; bus: number; dashed?: boolean; tone?: Tone }) {
+  return (
+    <g>
+      {childX.map((x) => (
+        <Arrow key={x} points={[[x, childY], [x, bus], [parent[0], bus]]} head={false} width={1.7} dashed={dashed} tone={tone} />
+      ))}
+      <Inherits points={[[parent[0], bus], parent]} dashed={dashed} tone={tone} />
+    </g>
+  )
+}
+
+/** UML composition: a filled diamond at the owner (`points[0]`) and an arrow at the part. */
+export function Owns({ points, tone }: { points: Point[]; tone?: Tone }) {
+  const [start, next] = points
+  const angle = Math.atan2(next[1] - start[1], next[0] - start[0])
+  const at = (along: number, across: number) =>
+    `${(start[0] + along * Math.cos(angle) - across * Math.sin(angle)).toFixed(1)},${(start[1] + along * Math.sin(angle) + across * Math.cos(angle)).toFixed(1)}`
+  return (
+    <g data-tone={tone}>
+      <Arrow points={points} tone={tone} width={1.7} />
+      <polygon points={`${at(0, 0)} ${at(8, 5)} ${at(16, 0)} ${at(8, -5)}`} className={tone ? 'svg-solid' : 'svg-muted'} />
+    </g>
+  )
+}
+
 /** Wrapper that keeps a diagram responsive and labelled for screen readers. */
 export function Svg({ width, height, label, children }: { width: number; height: number; label: string; children: ReactNode }) {
   return (

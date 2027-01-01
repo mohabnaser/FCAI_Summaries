@@ -6,12 +6,16 @@ import { week3 } from './week3'
 import { week4 } from './week4'
 import { week5 } from './week5'
 import { week6 } from './week6'
+import { week7 } from './week7'
+import { week8 } from './week8'
 import { week1Quiz } from './week1/quiz'
 import { week2Quiz } from './week2/quiz'
 import { week3Quiz } from './week3/quiz'
 import { week4Quiz } from './week4/quiz'
 import { week5Quiz } from './week5/quiz'
 import { week6Quiz } from './week6/quiz'
+import { week7Quiz } from './week7/quiz'
+import { week8Quiz } from './week8/quiz'
 
 /** Course-wide registry. Add a new week here and every page picks it up. */
 export const course = {
@@ -21,7 +25,7 @@ export const course = {
   paradigm: 'Architecture is the decisions that are hard to change later.',
 }
 
-export const weeks: Week[] = [week1, week2, week3, week4, week5, week6]
+export const weeks: Week[] = [week1, week2, week3, week4, week5, week6, week7, week8]
 
 export const allLessons: Lesson[] = weeks.flatMap((week) => week.lessons)
 
@@ -33,7 +37,7 @@ export const lessonPath = (lesson: Lesson) => sePath(`/lesson/${lesson.id}`)
 export const weekPath = (week: Week) => sePath(`/week/${week.id}`)
 
 /** "Check your understanding" questions, keyed by lesson id. Each week keeps its own in `weekN/quiz.ts`. */
-export const quizzes: Record<string, QuizQuestion[]> = { ...week1Quiz, ...week2Quiz, ...week3Quiz, ...week4Quiz, ...week5Quiz, ...week6Quiz }
+export const quizzes: Record<string, QuizQuestion[]> = { ...week1Quiz, ...week2Quiz, ...week3Quiz, ...week4Quiz, ...week5Quiz, ...week6Quiz, ...week7Quiz, ...week8Quiz }
 export const quizFor = (lessonId: string): QuizQuestion[] => quizzes[lessonId] ?? []
 
 /** The lecture lessons of a week, without its training case studies. */

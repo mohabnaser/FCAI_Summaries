@@ -69,7 +69,7 @@ export function GlossaryPage() {
             aria-label="Search key terms"
           />
         </label>
-        <div className="flex gap-1" role="group" aria-label="Filter by week">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Filter by week">
           {[{ id: 'all', label: 'All' }, ...weeks.map((week) => ({ id: week.id, label: `Week ${week.number}` }))].map((option) => (
             <button
               key={option.id}
