@@ -1,6 +1,7 @@
-import { Bookmark, BookmarkCheck, Flag, GraduationCap } from 'lucide-react'
+import { BookOpen, Bookmark, BookmarkCheck, ExternalLink, Flag, GraduationCap } from 'lucide-react'
 import type { Question } from '../../types'
 import { exams } from '../../data/exams'
+import { lessonLinkFor } from '../../data/lessonLinks'
 import { getQuestionTypeLabel } from '../../lib/progress'
 import { useProgress } from '../../context/ProgressContext'
 import { cn } from '../../lib/cn'
@@ -39,6 +40,32 @@ export function QuestionSources({ question }: { question: Question }) {
           {exams[ref.examId].shortLabel} · {ref.question}
         </span>
       ))}
+    </div>
+  )
+}
+
+/**
+ * Opens the lesson part that explains a question. It uses a new tab, so the exam keeps its place.
+ * `showPart` names the part; leave it off before submission, because a title such as
+ * “Belady’s Anomaly” can give the answer away.
+ */
+export function LessonLinkButton({ question, showPart = false }: { question: Question; showPart?: boolean }) {
+  const link = lessonLinkFor(question)
+  if (!link) return null
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <a href={link.href} target="_blank" rel="noopener" className="btn btn-secondary btn-sm">
+        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+        Open the lesson
+        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+        <span className="sr-only">(opens in a new tab)</span>
+      </a>
+      {showPart ? (
+        <span className="min-w-0 text-[0.8rem] leading-snug text-mist-400">
+          Chapter {link.chapterNumber} · {link.section.shortTitle} ·{' '}
+          {link.partNumber > 0 ? `Part ${link.partNumber}: ${link.partTitle.replace(/^\d+ · /, '')}` : link.partTitle}
+        </span>
+      ) : null}
     </div>
   )
 }

@@ -484,6 +484,7 @@ export function QuizEngine({
               index={current}
               total={questions.length}
               label={quiz.questionLabels?.[current]}
+              showLessonLink={quiz.kind === 'exam'}
               answer={answers[currentQuestion.id]}
               onAnswer={updateAnswer}
             />
@@ -782,6 +783,7 @@ export function QuizEngine({
                     index={index}
                     total={result.graded.length}
                     label={quiz.questionLabels?.[index]}
+                    showLessonLink={quiz.kind === 'exam'}
                   />
                 ))
               )}

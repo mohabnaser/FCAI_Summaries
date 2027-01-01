@@ -1993,3 +1993,27 @@ summary {
   }
 }
 
+
+/* The lesson part opened from a past-exam question (`useLinkedBlock`). */
+[data-linked] {
+  border-radius: 0.9rem;
+  animation: linked-block 2.6s ease-out 1;
+}
+@keyframes linked-block {
+  0%,
+  45% {
+    background-color: color-mix(in srgb, var(--color-cyan-neon) 14%, transparent);
+    box-shadow: 0 0 0 0.75rem color-mix(in srgb, var(--color-cyan-neon) 14%, transparent);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0.75rem transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-linked] {
+    animation: none;
+    outline: 2px solid color-mix(in srgb, var(--color-cyan-neon) 45%, transparent);
+    outline-offset: 0.5rem;
+  }
+}

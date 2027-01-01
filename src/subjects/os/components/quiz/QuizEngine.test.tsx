@@ -161,4 +161,25 @@ describe('QuizEngine', () => {
       window.localStorage.removeItem('os-atlas:language:v1')
     }
   })
+
+  it('offers the lesson part in past exams, and names it only after submission', () => {
+    const belady = getQuestion('c9-belady-24-mcq')
+    const exam: Quiz = { ...singleQuiz, id: 'exam-test', sectionId: 'exam', kind: 'exam', questionIds: [belady.id] }
+    renderEngine(exam)
+
+    const link = () => screen.getByRole('link', { name: /Open the lesson.*new tab/i })
+    expect(link()).toHaveAttribute('href', expect.stringMatching(/\/section\/c9-replacement-core#block-\d+$/))
+    expect(link()).toHaveAttribute('target', '_blank')
+    expect(screen.queryByText(/Part 3: Belady/)).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('radio', { name: /FIFO/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Submit quiz' }))
+    expect(link()).toBeInTheDocument()
+    expect(screen.getByText(/Chapter 9 .*Part 3: Belady/)).toBeInTheDocument()
+  })
+
+  it('does not show the lesson button in a lesson quiz', () => {
+    renderEngine({ ...singleQuiz, id: 'quiz-test', kind: 'section' })
+    expect(screen.queryByRole('link', { name: /Open the lesson/i })).not.toBeInTheDocument()
+  })
 })

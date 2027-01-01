@@ -5,7 +5,7 @@ import type { GradedQuestion } from '../../lib/quiz'
 import type { AnswerValue, GanttUserSlice } from '../../lib/grading'
 import { FeedbackText, ModelAnswerView, RichText, hasDistinctArabic } from '../ui/Text'
 import { useLanguage } from '../../context/LanguageContext'
-import { QuestionBadges, QuestionBookmarkButton, QuestionSources } from './QuestionMeta'
+import { LessonLinkButton, QuestionBadges, QuestionBookmarkButton, QuestionSources } from './QuestionMeta'
 import { QuestionPrompt } from './QuestionPrompt'
 import { FrameTableCorrect, FrameTableReview } from './FrameTable'
 import { blankLabel, isSelfChecked } from '../../lib/quiz'
@@ -354,12 +354,15 @@ export function ReviewQuestion({
   index,
   total,
   label,
+  showLessonLink = false,
 }: {
   entry: GradedQuestion
   index: number
   total: number
   /** Printed number on the exam paper, e.g. `Q2.3a`. */
   label?: string
+  /** Past exams only: a button to the lesson part that explains the question. */
+  showLessonLink?: boolean
 }) {
   const { question, detail, correctAnswer } = entry
   const selfChecked = isSelfChecked(question)
@@ -488,6 +491,11 @@ export function ReviewQuestion({
           <div className="mt-1.5">
             <FeedbackText text={question.explanation} />
           </div>
+          {showLessonLink ? (
+            <div className="mt-3">
+              <LessonLinkButton question={question} showPart />
+            </div>
+          ) : null}
         </div>
 
         <div className="mt-2.5 rounded-lg border border-amber-neon/20 bg-amber-neon/[0.045] p-3">

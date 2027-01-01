@@ -86,41 +86,45 @@ const ProgressContext = createContext<ProgressContextValue | null>(null)
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<ProgressState>(readProgress)
   const progressRef = useRef(progress)
-  const firstRender = useRef(true)
+  /** What storage already holds: the state this tab last read or wrote. */
+  const storedRef = useRef(progress)
 
   useEffect(() => {
     progressRef.current = progress
-    if (firstRender.current) {
-      firstRender.current = false
-      return
-    }
-    const timer = window.setTimeout(() => {
+    // Several tabs can be open (an exam and its lessons). A tab writes only its own new changes;
+    // writing an unchanged, older copy would erase what another tab saved in the meantime.
+    const save = () => {
+      if (progressRef.current === storedRef.current) return
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progressRef.current))
+        storedRef.current = progressRef.current
       } catch {
         // Keep working in-memory if storage is full or blocked.
       }
-    }, 250)
-    return () => window.clearTimeout(timer)
+    }
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') save()
+    }
+    const timer = window.setTimeout(save, 250)
+    window.addEventListener('pagehide', save)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pagehide', save)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
   }, [progress])
 
   useEffect(() => {
-    const flush = () => {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progressRef.current))
-      } catch {
-        // Ignore unavailable storage during page teardown.
-      }
+    // `storage` fires only in the other tabs; `key` is null when storage was cleared.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY && event.key !== null) return
+      const incoming = readProgress()
+      storedRef.current = incoming
+      setProgress(incoming)
     }
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') flush()
-    }
-    window.addEventListener('pagehide', flush)
-    document.addEventListener('visibilitychange', onVisibilityChange)
-    return () => {
-      window.removeEventListener('pagehide', flush)
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
   }, [])
 
   const visitSection = useCallback((sectionId: string) => {
@@ -226,7 +230,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   )
 
   const resetProgress = useCallback(() => {
-    setProgress(emptyProgress())
+    const empty = emptyProgress()
+    storedRef.current = empty
+    setProgress(empty)
     try {
       window.localStorage.removeItem(STORAGE_KEY)
     } catch {

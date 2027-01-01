@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, CircleHelp, ListOrdered, PenLine, Plus, RotateCcw, 
 import type { GanttBuildQuestion, MatrixQuestion, OrderQuestion, Question } from '../../types'
 import type { AnswerValue, GanttUserSlice } from '../../lib/grading'
 import { FeedbackText } from '../ui/Text'
-import { QuestionBadges, QuestionBookmarkButton, QuestionSources } from './QuestionMeta'
+import { LessonLinkButton, QuestionBadges, QuestionBookmarkButton, QuestionSources } from './QuestionMeta'
 import { QuestionPrompt } from './QuestionPrompt'
 import { FrameTableInput } from './FrameTable'
 import { blankLabel } from '../../lib/quiz'
@@ -15,6 +15,8 @@ interface TakingQuestionProps {
   total: number
   /** Printed number on the exam paper, e.g. `Q2.3a`. */
   label?: string
+  /** Past exams only: a button to the lesson part that explains the question. */
+  showLessonLink?: boolean
   answer: AnswerValue | undefined
   onAnswer: (value: AnswerValue) => void
 }
@@ -414,6 +416,7 @@ export function TakingQuestion({
   index,
   total,
   label,
+  showLessonLink = false,
   answer,
   onAnswer,
 }: TakingQuestionProps) {
@@ -664,8 +667,9 @@ export function TakingQuestion({
           </details>
         ) : null}
 
-        <div className={cn('mt-5 border-t border-line-soft pt-4')}>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line-soft pt-4">
           <QuestionSources question={question} />
+          {showLessonLink ? <LessonLinkButton question={question} /> : null}
         </div>
       </div>
     </section>

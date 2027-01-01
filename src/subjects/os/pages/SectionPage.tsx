@@ -19,7 +19,9 @@ import {
 } from 'lucide-react'
 import type { Block } from '../types'
 import { useScrollReveal } from '../lib/useScrollReveal'
+import { useLinkedBlock } from '../lib/useLinkedBlock'
 import { chapterOfSection, resolveSectionId } from '../data/chapters'
+import { blockAnchor } from '../data/lessonLinks'
 import {
   crossRefQuestionsForSection,
   getSectionQuiz,
@@ -141,6 +143,7 @@ export function SectionPage() {
   const bodyRef = useRef<HTMLDivElement>(null)
   const [revealAllTerms, setRevealAllTerms] = useState(false)
   useScrollReveal(bodyRef, section?.id)
+  useLinkedBlock(bodyRef, section?.id)
   const { progress, visitSection, setSectionCompleted, isSectionBookmarked, toggleSectionBookmark } =
     useProgress()
 
@@ -164,7 +167,7 @@ export function SectionPage() {
     return section.blocks.flatMap((block, index) => {
       if (block.kind !== 'subsection') return []
       const label = outlineLabel(block)
-      return label ? [{ id: `block-${index}`, label }] : []
+      return label ? [{ id: blockAnchor(index), label }] : []
     })
   }, [section])
 
@@ -316,7 +319,7 @@ export function SectionPage() {
           {section.blocks.map((block, blockIndex) => (
             <div
               key={`${section.id}-${block.kind}-${blockIndex}`}
-              id={`block-${blockIndex}`}
+              id={blockAnchor(blockIndex)}
               className="scroll-mt-28"
               data-reveal=""
             >
