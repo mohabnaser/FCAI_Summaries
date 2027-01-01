@@ -8,8 +8,8 @@ import { getChapter, sectionInChapter } from './chapters'
 const arabicPattern = /[؀-ۿݐ-ݿ]/
 
 describe('Chapter 3 question bank', () => {
-  it('has 44 final-exam implementations (2015–2024), all owned by Chapter 3', () => {
-    expect(chapter3Questions).toHaveLength(44)
+  it('has 49 final-exam implementations (2015–2025), all owned by Chapter 3', () => {
+    expect(chapter3Questions).toHaveLength(49)
     for (const question of chapter3Questions) {
       expect(question.origin).toBe('historical')
       expect(question.chapterId).toBe('chapter-3')
@@ -60,17 +60,17 @@ describe('Chapter 3 question bank', () => {
 })
 
 describe('Chapter 3 coverage ledger', () => {
-  it('reconciles all 10 final papers (458 items) matching Chapter 1 totals', () => {
+  it('reconciles all 11 final papers (501 items) matching Chapter 1 totals', () => {
     expect(chapter3Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter3Coverage.summary.total).toBe(chapter1Coverage.summary.total)
     expect(chapter3Coverage.summary).toMatchObject({
-      total: 458,
-      relevant: 72,
-      implemented: 72,
-      excluded: 386,
-      unique: 52,
-      owned: 44,
+      total: 501,
+      relevant: 77,
+      implemented: 77,
+      excluded: 424,
+      unique: 57,
+      owned: 49,
       crossRef: 10,
       duplicatePairs: 16,
       duplicateOccurrences: 20,
@@ -78,9 +78,10 @@ describe('Chapter 3 coverage ledger', () => {
     })
   })
 
-  it('records the expected relevant items across all 10 final papers', () => {
+  it('records the expected relevant items across all 11 final papers', () => {
     const relevant = Object.fromEntries(chapter3Coverage.examCoverage.map((entry) => [entry.audit.examId, entry.relevant]))
     expect(relevant).toEqual({
+      final_2025: 5,
       final_2024: 12,
       final_2023: 8,
       final_nodate: 8,
@@ -129,11 +130,11 @@ describe('Chapter 3 quizzes', () => {
   it('has five sections, each with its own past-final questions', () => {
     expect(chapter3Sections).toHaveLength(5)
     expect(chapter3Sections.map((section) => [section.id, questionsForSection(section.id).length])).toEqual([
-      ['c3-process-concept', 10],
-      ['c3-scheduling', 19],
-      ['c3-operations', 5],
-      ['c3-ipc', 12],
-      ['c3-client-server', 6],
+      ['c3-process-concept', 11],
+      ['c3-scheduling', 20],
+      ['c3-operations', 6],
+      ['c3-ipc', 13],
+      ['c3-client-server', 7],
     ])
   })
 

@@ -7,30 +7,30 @@ import { questionsForSection } from './quizzes'
 import { gradeQuestion } from '../lib/grading'
 
 describe('Chapter 9 coverage & bank integrity', () => {
-  it('reconciles all 10 past final exams (458 source items) with zero missing items', () => {
+  it('reconciles all 11 past final exams (501 source items) with zero missing items', () => {
     expect(chapter9Coverage.validate()).toEqual([])
-    expect(chapter9Coverage.examCoverage).toHaveLength(10)
+    expect(chapter9Coverage.examCoverage).toHaveLength(11)
     expect(chapter9Coverage.summary).toMatchObject({
-      total: 458,
-      relevant: 78,
-      implemented: 78,
-      excluded: 380,
-      unique: 54,
-      owned: 53,
+      total: 501,
+      relevant: 83,
+      implemented: 83,
+      excluded: 418,
+      unique: 59,
+      owned: 58,
       crossRef: 1,
       duplicateOccurrences: 24,
       review: 0,
     })
   })
 
-  it('distributes all 54 unique Chapter 9 questions across the 5 progressive sections', () => {
-    expect(chapter9Questions).toHaveLength(53)
+  it('distributes all 59 unique Chapter 9 questions across the 5 progressive sections', () => {
+    expect(chapter9Questions).toHaveLength(58)
     expect(chapter9Sections.map((s) => [s.id, questionsForSection(s.id).length])).toEqual([
-      ['c9-demand-paging', 17], // 16 owned + 1 cross-ref (c8-paging-protect-share-vm-essay)
-      ['c9-replacement-core', 16],
+      ['c9-demand-paging', 18], // 17 owned + 1 cross-ref (c8-paging-protect-share-vm-essay)
+      ['c9-replacement-core', 18],
       ['c9-lru-approx', 5],
       ['c9-frame-allocation', 7],
-      ['c9-thrashing', 9],
+      ['c9-thrashing', 11],
     ])
   })
 
@@ -42,8 +42,10 @@ describe('Chapter 9 coverage & bank integrity', () => {
     expect(new Set(items.map((q) => q.sectionId)).size).toBe(5)
   })
 
-  it('grades all 4 past-final page-replacement matrices accurately', () => {
+  it('grades all 5 past-final page-replacement matrices accurately', () => {
     expect(gradeQuestion(getQuestion('c9-repl-22ref-3f-matrix'), { lru: '12', fifo: '15', opt: '9' }).correct).toBe(true)
+    expect(gradeQuestion(getQuestion('c9-repl-lru-fifo-table-matrix'), { lru: '12', fifo: '15' }).correct).toBe(true)
+    expect(gradeQuestion(getQuestion('c9-repl-lru-fifo-table-matrix'), { lru: '15', fifo: '12' }).correct).toBe(false)
     expect(gradeQuestion(getQuestion('c9-repl-20ref-3f-matrix'), { lru: '12', fifo: '15', opt: '9' }).correct).toBe(true)
     expect(
       gradeQuestion(getQuestion('c9-repl-20ref-4f-matrix'), {

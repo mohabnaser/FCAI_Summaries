@@ -15,8 +15,8 @@ const waits = (procs: ProcSpec[], algorithm: Algorithm, options?: ScheduleOption
   schedule(procs, algorithm, options).results.map((result) => result.waiting)
 
 describe('Chapter 6 question bank', () => {
-  it('has 53 final-exam implementations across 2015–2024, all owned by Chapter 6', () => {
-    expect(chapter6Questions).toHaveLength(53)
+  it('has 66 final-exam implementations across 2015–2025, all owned by Chapter 6', () => {
+    expect(chapter6Questions).toHaveLength(66)
     for (const question of chapter6Questions) {
       expect(question.origin).toBe('historical')
       expect(question.chapterId).toBe('chapter-6')
@@ -36,16 +36,16 @@ describe('Chapter 6 question bank', () => {
 })
 
 describe('Chapter 6 coverage ledger', () => {
-  it('reconciles all 10 final papers (458 audited items) and exact totals', () => {
+  it('reconciles all 11 final papers (501 audited items) and exact totals', () => {
     expect(chapter6Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter6Coverage.summary).toMatchObject({
-      total: 458,
-      relevant: 82,
-      implemented: 82,
-      excluded: 376,
-      unique: 59,
-      owned: 53,
+      total: 501,
+      relevant: 95,
+      implemented: 95,
+      excluded: 406,
+      unique: 72,
+      owned: 66,
       crossRef: 8,
       duplicatePairs: 21,
       duplicateOccurrences: 23,
@@ -56,6 +56,7 @@ describe('Chapter 6 coverage ledger', () => {
   it('records the expected relevant items per final paper', () => {
     const relevant = Object.fromEntries(chapter6Coverage.examCoverage.map((entry) => [entry.audit.examId, entry.relevant]))
     expect(relevant).toEqual({
+      final_2025: 13,
       final_2024: 10,
       final_2023: 14,
       final_nodate: 14,
@@ -73,11 +74,11 @@ describe('Chapter 6 coverage ledger', () => {
 describe('Chapter 6 quizzes', () => {
   it('has five lessons, each with its own past-final questions', () => {
     expect(chapter6Sections.map((section) => [section.id, questionsForSection(section.id).length])).toEqual([
-      ['c6-basics', 16],
-      ['c6-fcfs-sjf', 11],
-      ['c6-priority-rr', 19],
-      ['c6-multilevel', 6],
-      ['c6-evaluation', 7],
+      ['c6-basics', 18],
+      ['c6-fcfs-sjf', 13],
+      ['c6-priority-rr', 22],
+      ['c6-multilevel', 8],
+      ['c6-evaluation', 11],
     ])
   })
 
@@ -331,6 +332,49 @@ describe('every computed exam answer agrees with its question', () => {
       }
       expect(gradeQuestion(turnaround, tatAns).correct, `tat ${rrTie}`).toBe(true)
       expect(gradeQuestion(waiting, wtAns).correct, `wt ${rrTie}`).toBe(true)
+    }
+  })
+
+  it('Final 2025 Q5.1–Q5.4: charts, TAT, WT and averages match the simulator under both RR tie rules', () => {
+    const set = P([[0, 8, 4], [1, 4, 1], [2, 2, 3], [3, 1, 2]])
+    const columns = [
+      ['f', 'fcfs'],
+      ['s', 'sjf'],
+      ['t', 'srtf'],
+      ['n', 'priority'],
+      ['p', 'priority-p'],
+      ['r', 'rr'],
+    ] as const
+    const ganttQ = getQuestion('c6-25-gantt') as GanttBuildQuestion
+    expect(ganttQ.charts.map((chart) => chart.algorithm)).toEqual(columns.map(([, algorithm]) => algorithm))
+
+    for (const rrTie of ['arrival-first', 'preempted-first'] as const) {
+      const charts: Record<string, { id: string; start: number; end: number }[]> = {}
+      const tat: Record<string, string> = {}
+      const wt: Record<string, string> = {}
+      const averages: Record<string, string> = {}
+      for (const [key, algorithm] of columns) {
+        const result = schedule(set, algorithm, { quantum: 3, rrTie })
+        charts[algorithm] = result.slices.map((slice) => ({ id: slice.pid ?? 'IDLE', start: slice.start, end: slice.end }))
+        result.results.forEach((entry, index) => {
+          tat[`${key}${index + 1}`] = fmt(entry.turnaround)
+          wt[`${key}${index + 1}`] = fmt(entry.waiting)
+        })
+        tat[`${key}a`] = averages[`${key}t`] = fmt(result.avgTurnaround)
+        wt[`${key}a`] = averages[`${key}w`] = fmt(result.avgWaiting)
+        averages[`${key}m`] = algorithm === 'srtf' ? 'Yes' : 'No'
+      }
+      expect(gradeQuestion(ganttQ, charts).correct, `gantt ${rrTie}`).toBe(true)
+      expect(gradeQuestion(getQuestion('c6-25-turnaround'), tat).correct, `tat ${rrTie}`).toBe(true)
+      expect(gradeQuestion(getQuestion('c6-25-waiting'), wt).correct, `wt ${rrTie}`).toBe(true)
+      expect(gradeQuestion(getQuestion('c6-25-averages'), averages).correct, `averages ${rrTie}`).toBe(true)
+
+      // The charts written out in the explanation are the simulated ones.
+      if (rrTie === 'arrival-first') {
+        for (const slices of Object.values(charts)) {
+          expect(ganttQ.explanation.en).toContain(slices.map((slice) => `${slice.id}(${slice.start}-${slice.end})`).join(' → '))
+        }
+      }
     }
   })
 })

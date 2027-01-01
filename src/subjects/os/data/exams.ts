@@ -1,6 +1,13 @@
 import type { ExamAudit, ExamId, ExamMeta } from '../types'
 
 export const exams: Record<ExamId, ExamMeta> = {
+  final_2025: {
+    id: 'final_2025',
+    label: 'Final Exam — Fall 2025/2026',
+    shortLabel: 'Final 2025',
+    file: 'Final 2025 (phone photos)',
+    term: 'Fall 2025/2026 · Q2.37–Q2.40 and Q4 are not in the photos',
+  },
   final_2024: {
     id: 'final_2024',
     label: 'Final Exam — Fall 2024/2025',
@@ -74,14 +81,32 @@ export const exams: Record<ExamId, ExamMeta> = {
 }
 
 /**
- * Chapter 1 full final-exam audit across all 10 audited papers (covering all 11 PDFs
- * in `exams/`, representing 9 unique final examinations, 458 total items).
+ * Chapter 1 full final-exam audit across all 11 audited papers (the 11 PDFs
+ * in `exams/` and the photos of Final 2025, 10 unique final examinations, 501 total items).
  *
  * Strict cumulative scoping:
  * - Loadable kernel modules (2023/Undated A Q2.31) belong to Chapter 2 (`c2-structures`).
  * - Degree of multiprogramming (2024 Q1.47, 2020 Q2.27) belongs to Chapter 3 (`c3-scheduling`).
  */
 export const examAudits: ExamAudit[] = [
+  {
+    chapterId: 'chapter-1',
+    examId: 'final_2025',
+    totalItems: 43,
+    relevantIds: ['Q1.11', 'Q1.16', 'Q1.18', 'Q1.19', 'Q2.21'],
+    excludedGroups: [
+      { ids: 'Q2.23', count: 1, reason: 'System calls (Chapter 2).' },
+      { ids: 'Q1.14, Q1.15, Q1.17, Q2.24, Q2.25', count: 5, reason: 'Ready queue, IPC, pipes, termination and the process concept (Chapter 3).' },
+      { ids: 'Q1.1, Q1.20, Q2.30, Q2.31, Q2.32, Q6, Q7', count: 7, reason: 'Critical sections, mutex, bounded buffer and readers–writers (Chapter 5).' },
+      { ids: 'Q1.4, Q1.7, Q1.10, Q1.12, Q1.13, Q2.26, Q2.27, Q2.28, Q2.29, Q5.1, Q5.2, Q5.3, Q5.4', count: 13, reason: 'CPU scheduling (Chapter 6).' },
+      { ids: 'Q1.5, Q1.6, Q1.8, Q2.33, Q2.34, Q2.35, Q2.36', count: 7, reason: 'Base and limit registers, fragmentation, segmentation, paging and best-fit (Chapter 8).' },
+      { ids: 'Q1.2, Q1.3, Q1.9, Q2.22, Q3', count: 5, reason: 'Demand paging, page replacement and thrashing (Chapter 9).' },
+    ],
+    notes: [
+      'Q1.16 has no official key; it is answered from the dual-mode rule that only the kernel runs in kernel mode.',
+      'The photos do not show Q2.37–Q2.40 or Q4, so they are not counted here.',
+    ],
+  },
   {
     chapterId: 'chapter-1',
     examId: 'final_2024',

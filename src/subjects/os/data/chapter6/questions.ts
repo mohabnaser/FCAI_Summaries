@@ -1,8 +1,8 @@
 import type { MatrixCellSpec, Question } from '../../types'
 
 /**
- * Chapter 6 historical question bank (owned final-exam implementations across all 10
- * audited final papers, 2015–2024).
+ * Chapter 6 historical question bank (owned final-exam implementations across all 11
+ * audited final papers, 2015–2025).
  *
  * Same rules as Chapters 1–5: printed wording is preserved, one printed item →
  * one implementation, near-verbatim reprints share an implementation through a second
@@ -44,6 +44,22 @@ const undatedBSolution = {
   en: 'FCFS: P1 0–10 · P2 10–39 · P3 39–42 · P4 42–49 · P5 49–61. Preemptive SJF (SRTF): P1 0–2 · P3 2–5 · P4 5–12 · P1 12–20 · P5 20–32 · P2 32–61 (P3’s burst 3 is shorter than P1’s remaining 8 at t = 2). Non-preemptive priority: P1 0–10 (alone at t = 0) · P5 10–22 · P2 22–51 · P4 51–58 · P3 58–61 (P2 and P4 tie at priority 3; P2 arrived first). RR q = 3: P1 0–3 · P2 3–6 · P3 6–9 (done) · P4 9–12 · P1 12–15 · P5 15–18 · P2 18–21 · P4 21–24 · P1 24–27 · P5 27–30 · P2 30–33 · P4 33–34 (done) · P1 34–35 (done) · P5 35–38 · P2 38–41 · P5 41–44 (done) · P2 44–61 (done).',
   ar: 'FCFS: P1 0–10 · P2 10–39 · P3 39–42 · P4 42–49 · P5 49–61. الـ Preemptive SJF (SRTF): P1 0–2 · P3 2–5 · P4 5–12 · P1 12–20 · P5 20–32 · P2 32–61 (عند t = 2 الـ burst بتاع P3 = 3 أقصر من المتبقي لـ P1 = 8). الـ Non-preemptive Priority: P1 0–10 (لوحدها عند t = 0) · P5 10–22 · P2 22–51 · P4 51–58 · P3 58–61 (P2 و P4 متعادلين عند أولوية 3، و P2 وصلت الأول). الـ RR (q = 3): P1 0–3 · P2 3–6 · P3 6–9 (خلصت) · P4 9–12 · P1 12–15 · P5 15–18 · P2 18–21 · P4 21–24 · P1 24–27 · P5 27–30 · P2 30–33 · P4 33–34 (خلصت) · P1 34–35 (خلصت) · P5 35–38 · P2 38–41 · P5 41–44 (خلصت) · P2 44–61 (خلصت).',
 }
+
+/** Final 2025 Q5: the printed stem names four algorithms, but the answer sheet has a line and a column for six. */
+const final2025Stem = `Consider the following set of processes, the arrival time and the length of the CPU burst time given in milliseconds:
+| Process | Arrival Time (AT) | Burst Time (BT) | Priority |
+| P1 | 0 | 8 | 4 |
+| P2 | 1 | 4 | 1 |
+| P3 | 2 | 2 | 3 |
+| P4 | 3 | 1 | 2 |
+1. Write the four Gantt charts that illustrate the execution of these processes using the following scheduling algorithms: FCFS, preemptive SJF, non-preemptive priority (a smallest priority number implies a higher priority), and RR (quantum = 3). The Gantt Chart (Execution sequence) should follow this format example: P1(0-2)→ P2(2-4)→ P3(4-6)`
+
+const final2025Processes = [
+  { id: 'P1', arrival: 0, burst: 8, priority: 4 },
+  { id: 'P2', arrival: 1, burst: 4, priority: 1 },
+  { id: 'P3', arrival: 2, burst: 2, priority: 3 },
+  { id: 'P4', arrival: 3, burst: 1, priority: 2 },
+]
 
 export const chapter6Questions: Question[] = [
   // ───────────────────── Lesson 1 · Basics: scheduler, dispatcher, criteria ─────────────────────
@@ -1691,5 +1707,387 @@ d. Which of the algorithms results in the minimum average waiting time (over all
       ar: 'ترتيب الوصول عند `t = 0` هو **`P3, P5, P1, P4, P2`** (مش `P1..P5`!).\n**1. FCFS:** `P3 0–8 | P5 8–13 | P1 13–15 | P4 15–19 | P2 19–20` ← متوسط WT **11** و TAT **15**.\n**2. SJF:** `P2 0–1 | P1 1–3 | P4 3–7 | P5 7–12 | P3 12–20` ← متوسط WT **4.6** و TAT **8.6**.\n**3. Priority:** `P1` و `P4` متعادلين عند priority `2`، فبنمشي بترتيب الوصول (`P1` قبل `P4`)، ويطلع زي الـ SJF بالظبط ← متوسط WT **4.6** و TAT **8.6**.\n**4. RR (`q = 2`):** `P3 0–2 | P5 2–4 | P1 4–6 | P4 6–8 | P2 8–9 | P3 9–11 | P5 11–13 | P4 13–15 | P3 15–17 | P5 17–18 | P3 18–20` ← متوسط WT **9.6** و TAT **13.6**.\n**الجزء (d):** **تعادل بين SJF و Priority (الاتنين `4.6 ms`)**.',
     },
     takeaway: { en: 'Always honor the stated arrival order (P3, P5, P1, P4, P2) for FCFS, RR, and Priority ties! Here SJF & Priority tie at 4.6 ms.', ar: 'امشي بترتيب الوصول المكتوب (`P3, P5, P1, P4, P2`) في الـ FCFS والـ RR وفي تعادل الـ Priority! وهنا الـ SJF والـ Priority متعادلين عند `4.6 ms`.' },
+  },
+
+  // ───────────────────── Final 2025 ─────────────────────
+  {
+    id: 'c6-load-balancing-affinity-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-multilevel',
+    topic: 'Multiple-processor scheduling',
+    concept: 'Load balancing vs processor affinity',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'Load balancing is not necessary in systems with processor affinity.',
+    correct: false,
+    sourceRefs: [{ examId: 'final_2025', question: 'Q1.4' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'False. Affinity keeps a process on the same CPU to reuse its warm cache, but that does not spread the work. With a private ready queue per CPU, one CPU can be overloaded while another is idle, so **load balancing** is still needed. The two goals pull against each other, and the system has to balance them. Load balancing is unnecessary only when all CPUs share **one common ready queue**.',
+      ar: 'غلط. الـ affinity بتسيب الـ process على نفس الـ CPU عشان الـ cache، بس ده مش بيوزّع الشغل. لو كل CPU ليه ready queue خاصة، ممكن CPU يبقى مزحوم والتاني فاضي، فلسه محتاجين **load balancing**. الاتنين عكس بعض ولازم نوازن بينهم. ومش بنحتاج load balancing بس لو كل الـ CPUs على **ready queue واحدة مشتركة**.',
+    },
+    optionNotes: {
+      true: { en: 'Affinity does not distribute the work among the CPUs.', ar: 'الـ affinity مش بتوزّع الشغل على الـ CPUs.' },
+      false: { en: 'Correct.', ar: 'صح.' },
+    },
+    takeaway: { en: 'Affinity and load balancing conflict, but one does not replace the other.', ar: 'الـ affinity والـ load balancing عكس بعض، بس واحد مش بيغني عن التاني.' },
+  },
+  {
+    id: 'c6-rr-nonpreemptive-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-priority-rr',
+    topic: 'Round robin',
+    concept: 'Round robin is preemptive',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'Round-Robin (RR) scheduling is a non-preemptive algorithm.',
+    correct: false,
+    sourceRefs: [{ examId: 'final_2025', question: 'Q1.7' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'False. RR is **preemptive**: when the time quantum ends, the timer interrupts the running process and it goes back to the tail of the ready queue. RR is FCFS with preemption added.',
+      ar: 'غلط. الـ RR **preemptive**: لما الـ quantum يخلص، الـ timer بيقاطع الـ process وترجع لآخر الـ ready queue. يعني RR هو FCFS ومعاه preemption.',
+    },
+    optionNotes: {
+      true: { en: 'The quantum forces the process off the CPU.', ar: 'الـ quantum بيشيل الـ process من على الـ CPU غصب عنها.' },
+      false: { en: 'Correct.', ar: 'صح.' },
+    },
+    takeaway: { en: 'RR = FCFS + preemption at every quantum.', ar: 'الـ RR = FCFS + preemption كل quantum.' },
+  },
+  {
+    id: 'c6-rr-large-quantum-sjf-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-priority-rr',
+    topic: 'Round robin',
+    concept: 'Very large quantum turns RR into FCFS',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'If the time quantum in RR is extremely large, the RR algorithm effectively becomes Shortest-Job-First (SJF).',
+    correct: false,
+    sourceRefs: [{ examId: 'final_2025', question: 'Q1.10' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'False. With an extremely large quantum every process finishes its burst before the quantum ends, so processes run in arrival order: RR becomes **FCFS**, not SJF. Nothing in RR looks at the burst length.',
+      ar: 'غلط. لو الـ quantum كبير جدًا، كل process هتخلص الـ burst بتاعها قبل ما الـ quantum يخلص، فهيشتغلوا بترتيب الوصول: يعني RR بيبقى **FCFS** مش SJF. والـ RR أصلًا مش بيبص على طول الـ burst.',
+    },
+    optionNotes: {
+      true: { en: 'It becomes FCFS: order of arrival, not burst length.', ar: 'بيبقى FCFS: بترتيب الوصول مش بطول الـ burst.' },
+      false: { en: 'Correct.', ar: 'صح.' },
+    },
+    takeaway: { en: 'RR with a very large quantum = FCFS.', ar: 'الـ RR بـ quantum كبير جدًا = FCFS.' },
+  },
+  {
+    id: 'c6-mlfq-goal-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-multilevel',
+    topic: 'Multilevel feedback queue',
+    concept: 'MLFQ separates processes by their CPU bursts',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'The primary goal of a multilevel feedback queue is to separate processes according to their CPU burst characteristics.',
+    correct: true,
+    sourceRefs: [{ examId: 'final_2025', question: 'Q1.12' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'True. A process that uses too much CPU time is moved to a **lower-priority** queue, while I/O-bound and interactive processes with short bursts stay in the **higher** queues. So the queues separate processes by their CPU-burst behaviour.',
+      ar: 'صح. الـ process اللي بتاخد CPU كتير بتنزل لـ queue **أقل priority**، والـ I/O-bound والـ interactive اللي الـ bursts بتاعتها قصيرة بتفضل في الـ queues **العالية**. يعني الـ queues بتفصل الـ processes حسب الـ CPU bursts.',
+    },
+    optionNotes: {
+      true: { en: 'Correct.', ar: 'صح.' },
+      false: { en: 'Separation by burst behaviour is the idea behind MLFQ.', ar: 'الفصل حسب الـ bursts هو فكرة الـ MLFQ.' },
+    },
+    takeaway: { en: 'MLFQ: long bursts sink, short bursts stay on top.', ar: 'الـ MLFQ: الـ bursts الطويلة بتنزل والقصيرة بتفضل فوق.' },
+  },
+  {
+    id: 'c6-srtf-name-tf',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-fcfs-sjf',
+    topic: 'SRTF',
+    concept: 'Preemptive SJF is SRTF',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'Preemptive SJF is also known as Shortest-Remaining-Time-First (SRTF).',
+    correct: true,
+    sourceRefs: [{ examId: 'final_2025', question: 'Q1.13' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'True. Preemptive SJF compares a newly arrived burst with the **remaining** time of the running process and preempts if the new one is shorter, so it is called **shortest-remaining-time-first**.',
+      ar: 'صح. الـ preemptive SJF بيقارن الـ burst بتاع الـ process الجديدة بالوقت **المتبقي** للي شغالة، ولو الجديدة أقصر بياخد منها الـ CPU. عشان كده اسمه **shortest-remaining-time-first**.',
+    },
+    optionNotes: {
+      true: { en: 'Correct.', ar: 'صح.' },
+      false: { en: 'They are two names for one algorithm.', ar: 'اسمين لنفس الـ algorithm.' },
+    },
+    takeaway: { en: 'Preemptive SJF = SRTF.', ar: 'الـ preemptive SJF هو نفسه الـ SRTF.' },
+  },
+  {
+    id: 'c6-dispatcher-assigns-mcq',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-basics',
+    topic: 'Dispatcher',
+    concept: 'The dispatcher gives the CPU to the selected process',
+    difficulty: 'core',
+    type: 'mcq',
+    origin: 'historical',
+    prompt: 'The portion of the operating system that selects a process from the Ready queue and assigns the CPU to it is the:',
+    options: [
+      { id: 'a', text: 'Dispatcher' },
+      { id: 'b', text: 'Medium-term scheduler' },
+      { id: 'c', text: 'Long-term scheduler' },
+      { id: 'd', text: 'Process creator' },
+    ],
+    correct: 'a',
+    sourceRefs: [{ examId: 'final_2025', question: 'Q2.26' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'The **dispatcher** gives control of the CPU to the selected process (switch context, switch to user mode, jump to the right location). Strictly, the *selection* is made by the **short-term scheduler**, but it is not among the options, so the dispatcher is the answer.',
+      ar: 'الـ **dispatcher** هو اللي بيسلّم الـ CPU للـ process المختارة (switch context، وينقل لـ user mode، و jump للمكان الصح). وللدقة، *الاختيار* نفسه بيعمله الـ **short-term scheduler**، بس هو مش موجود في الاختيارات، فالإجابة هي الـ dispatcher.',
+    },
+    optionNotes: {
+      b: { en: 'Swaps processes out of and into memory.', ar: 'بيعمل swap للـ processes بره وجوه الـ memory.' },
+      c: { en: 'Brings processes into the ready queue.', ar: 'بيدخّل الـ processes للـ ready queue.' },
+    },
+    takeaway: { en: 'Short-term scheduler selects; dispatcher hands over the CPU.', ar: 'الـ short-term scheduler بيختار، والـ dispatcher بيسلّم الـ CPU.' },
+  },
+  {
+    id: 'c6-preemptive-interrupted-if-mcq',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-basics',
+    topic: 'Preemptive scheduling',
+    concept: 'Causes of preemption',
+    difficulty: 'core',
+    type: 'mcq',
+    origin: 'historical',
+    prompt: 'In a preemptive scheduling environment, a process can be interrupted in the middle of its execution if:',
+    options: [
+      { id: 'a', text: 'Its time slice expires.' },
+      { id: 'b', text: 'A higher-priority process arrives.' },
+      { id: 'c', text: 'It moves from running to waiting.' },
+      { id: 'd', text: 'All of the above (A and B are causes for preemption; C is a voluntary switch)' },
+    ],
+    correct: 'd',
+    sourceRefs: [{ examId: 'final_2025', question: 'Q2.27' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'Both (a) and (b) are causes of preemption, so the only option that covers them is **(d)**. The printed note in (d) already says it: moving from running to waiting is a **voluntary** switch (the process asked for I/O or called `wait()`), not preemption.',
+      ar: 'الـ (a) والـ (b) الاتنين أسباب للـ preemption، والاختيار الوحيد اللي بيجمعهم هو **(d)**. والملحوظة المكتوبة في (d) نفسها بتوضح: الانتقال من running لـ waiting تغيير **اختياري** (الـ process طلبت I/O أو `wait()`) ومش preemption.',
+    },
+    optionNotes: {
+      a: { en: 'True, but (b) is true as well.', ar: 'صح، بس (b) صح كمان.' },
+      b: { en: 'True, but (a) is true as well.', ar: 'صح، بس (a) صح كمان.' },
+      c: { en: 'A voluntary switch, not preemption.', ar: 'تغيير اختياري مش preemption.' },
+    },
+    takeaway: { en: 'Preemption: quantum expiry or a higher-priority arrival. Running → waiting is voluntary.', ar: 'الـ preemption: الـ quantum خلص أو وصلت process أعلى priority. أما running → waiting فاختياري.' },
+  },
+  {
+    id: 'c6-aging-25-mcq',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-priority-rr',
+    topic: 'Priority scheduling',
+    concept: 'Aging prevents starvation',
+    difficulty: 'core',
+    type: 'mcq',
+    origin: 'historical',
+    prompt: 'Which technique can be used to prevent starvation in a priority-based scheduling system?',
+    options: [
+      { id: 'a', text: 'Preemption' },
+      { id: 'b', text: 'Time quantum' },
+      { id: 'c', text: 'Aging' },
+      { id: 'd', text: 'Context switching' },
+    ],
+    correct: 'c',
+    sourceRefs: [{ examId: 'final_2025', question: 'Q2.28' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: '**Aging** gradually raises the priority of a process the longer it waits, so even the lowest-priority process eventually runs. Preemption makes starvation more likely, not less.',
+      ar: 'الـ **aging** بيرفع الـ priority بتاعة الـ process كل ما تستنى أكتر، فحتى أقل واحدة هييجي عليها الدور. والـ preemption بيزوّد احتمال الـ starvation مش بيقلله.',
+    },
+    takeaway: { en: 'Starvation → aging.', ar: 'حل الـ starvation هو الـ aging.' },
+  },
+  {
+    id: 'c6-exponential-averaging-mcq',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-fcfs-sjf',
+    topic: 'SJF burst prediction',
+    concept: 'Exponential averaging serves SJF',
+    difficulty: 'core',
+    type: 'mcq',
+    origin: 'historical',
+    prompt: 'The algorithm that estimates the length of the next CPU burst using exponential averaging is used to approximate the next burst in which scheduler?',
+    options: [
+      { id: 'a', text: 'Shortest-Job-First (SJF)' },
+      { id: 'b', text: 'Round Robin' },
+      { id: 'c', text: 'FCFS' },
+      { id: 'd', text: 'Priority' },
+    ],
+    correct: 'a',
+    sourceRefs: [{ examId: 'final_2025', question: 'Q2.29' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: '**SJF** needs the length of the next CPU burst, which cannot be known in advance, so it is predicted from past bursts: `τ(n+1) = α·t(n) + (1 − α)·τ(n)`. FCFS and RR do not look at the burst length.',
+      ar: 'الـ **SJF** محتاج يعرف طول الـ CPU burst الجاي، وده مستحيل نعرفه مقدمًا، فبنتوقعه من اللي فات: `τ(n+1) = α·t(n) + (1 − α)·τ(n)`. أما FCFS و RR فمش بيبصوا على طول الـ burst.',
+    },
+    takeaway: { en: 'Exponential averaging → predicts the next burst for SJF.', ar: 'الـ exponential averaging بيتوقع الـ burst الجاي للـ SJF.' },
+  },
+  {
+    id: 'c6-25-gantt',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-evaluation',
+    topic: 'Scheduling calculation',
+    concept: 'Six Gantt charts on one workload',
+    difficulty: 'stretch',
+    type: 'gantt-build',
+    origin: 'historical',
+    prompt: final2025Stem,
+    charts: [
+      { id: 'fcfs', label: '1 · FCFS', algorithm: 'fcfs', processes: final2025Processes },
+      { id: 'sjf', label: '2 · SJF (Non-preemptive)', algorithm: 'sjf', processes: final2025Processes },
+      { id: 'srtf', label: '3 · SRTF (preemptive SJF)', algorithm: 'srtf', processes: final2025Processes },
+      { id: 'priority', label: '4 · Priority (Non-preemptive)', algorithm: 'priority', processes: final2025Processes },
+      { id: 'priority-p', label: '5 · Priority (preemptive)', algorithm: 'priority-p', processes: final2025Processes },
+      { id: 'rr', label: '6 · Round Robin (q = 3)', algorithm: 'rr', processes: final2025Processes, quantum: 3, acceptBothRrTies: true },
+    ],
+    sourceRefs: [{ examId: 'final_2025', question: 'Q5.1' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: `The question text names four algorithms, but the answer sheet has a line for six, so fill all six.
+**1.** FCFS: \`P1(0-8) → P2(8-12) → P3(12-14) → P4(14-15)\`
+**2.** SJF: \`P1(0-8) → P4(8-9) → P3(9-11) → P2(11-15)\`
+**3.** SRTF: \`P1(0-1) → P2(1-2) → P3(2-4) → P4(4-5) → P2(5-8) → P1(8-15)\`
+**4.** Priority (non-preemptive): \`P1(0-8) → P2(8-12) → P4(12-13) → P3(13-15)\`
+**5.** Priority (preemptive): \`P1(0-1) → P2(1-5) → P4(5-6) → P3(6-8) → P1(8-15)\`
+**6.** RR: \`P1(0-3) → P2(3-6) → P3(6-8) → P4(8-9) → P1(9-12) → P2(12-13) → P1(13-15)\`
+In SRTF at \`t = 3\`, P4 (burst 1) ties with P3 (1 left). A tie does not preempt, so P3 continues. In RR at \`t = 3\`, P4 arrives as the quantum of P1 ends; the new arrival enters the queue first. The other rule gives \`P1(8-11) → P4(11-12)\` and is accepted too.`,
+      ar: `السؤال كاتب 4 algorithms، بس ورقة الإجابة فيها سطر لـ 6، فاملى الستة.
+**1.** FCFS: \`P1(0-8) → P2(8-12) → P3(12-14) → P4(14-15)\`
+**2.** SJF: \`P1(0-8) → P4(8-9) → P3(9-11) → P2(11-15)\`
+**3.** SRTF: \`P1(0-1) → P2(1-2) → P3(2-4) → P4(4-5) → P2(5-8) → P1(8-15)\`
+**4.** Priority (non-preemptive): \`P1(0-8) → P2(8-12) → P4(12-13) → P3(13-15)\`
+**5.** Priority (preemptive): \`P1(0-1) → P2(1-5) → P4(5-6) → P3(6-8) → P1(8-15)\`
+**6.** RR: \`P1(0-3) → P2(3-6) → P3(6-8) → P4(8-9) → P1(9-12) → P2(12-13) → P1(13-15)\`
+في الـ SRTF عند \`t = 3\`، الـ P4 (burst = 1) متعادلة مع P3 (متبقي 1). التعادل مش بيعمل preemption، فـ P3 بتكمّل. وفي الـ RR عند \`t = 3\`، الـ P4 وصلت في نفس لحظة انتهاء الـ quantum بتاع P1، والواصل الجديد بيدخل الـ queue الأول. والقاعدة التانية بتطلع \`P1(8-11) → P4(11-12)\` ومقبولة برضه.`,
+    },
+    takeaway: { en: 'Non-preemptive algorithms cannot stop P1 at t = 0; preemptive ones check at every arrival.', ar: 'الـ non-preemptive مش هيوقف P1 بعد ما بدأت، والـ preemptive بيراجع عند كل وصول.' },
+  },
+  {
+    id: 'c6-25-turnaround',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-evaluation',
+    topic: 'Scheduling calculation',
+    concept: 'Turnaround time of each process, six algorithms',
+    difficulty: 'stretch',
+    type: 'matrix',
+    origin: 'historical',
+    prompt: `${final2025Stem}
+2. What is the Turnaround Time (TAT) of each process for each of the scheduling algorithms in part a?`,
+    columns: ['Process', 'FCFS', 'SJF', 'SRTF', 'Priority NonP', 'Priority-P', 'RR (q=3)'],
+    rows: [
+      { label: 'P1', cells: [mCell('f1', 8), mCell('s1', 8), mCell('t1', 15), mCell('n1', 8), mCell('p1', 15), mCell('r1', 15)] },
+      { label: 'P2', cells: [mCell('f2', 11), mCell('s2', 14), mCell('t2', 7), mCell('n2', 11), mCell('p2', 4), mCell('r2', 12)] },
+      { label: 'P3', cells: [mCell('f3', 12), mCell('s3', 9), mCell('t3', 2), mCell('n3', 13), mCell('p3', 6), mCell('r3', 6)] },
+      { label: 'P4', cells: [mCell('f4', 12), mCell('s4', 6), mCell('t4', 2), mCell('n4', 10), mCell('p4', 3), mCell('r4', 6)] },
+      { label: 'Average', cells: [mCell('fa', 10.75), mCell('sa', 9.25), mCell('ta', 6.5), mCell('na', 10.5), mCell('pa', 7), mCell('ra', 9.75)] },
+    ],
+    // RR, preempted-first at t = 3 (P1 runs 8–11, P4 runs 11–12)
+    alternateSolutions: [{ r4: [{ num: 9, tol: 0.02 }], ra: [{ num: 10.5, tol: 0.02 }] }],
+    sourceRefs: [{ examId: 'final_2025', question: 'Q5.2' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: `TAT = finish − arrival. Values for P1, P2, P3, P4, then the average:
+FCFS: 8, 11, 12, 12 → **10.75**
+SJF: 8, 14, 9, 6 → **9.25**
+SRTF: 15, 7, 2, 2 → **6.5**
+Priority (non-preemptive): 8, 11, 13, 10 → **10.5**
+Priority (preemptive): 15, 4, 6, 3 → **7**
+RR: 15, 12, 6, 6 → **9.75**
+In RR, if P1 re-enters the queue before P4 at \`t = 3\`, P4 becomes 9 and the average 10.5. That table is accepted too.`,
+      ar: `الـ \`TAT = finish − arrival\`. القيم بترتيب P1 و P2 و P3 و P4 وبعدها المتوسط:
+FCFS: 8, 11, 12, 12 → **10.75**
+SJF: 8, 14, 9, 6 → **9.25**
+SRTF: 15, 7, 2, 2 → **6.5**
+Priority (non-preemptive): 8, 11, 13, 10 → **10.5**
+Priority (preemptive): 15, 4, 6, 3 → **7**
+RR: 15, 12, 6, 6 → **9.75**
+وفي الـ RR لو P1 رجعت الـ queue قبل P4 عند \`t = 3\`، الـ P4 بتبقى 9 والمتوسط 10.5، وده مقبول برضه.`,
+    },
+    takeaway: { en: 'TAT = finish − arrival.', ar: 'دايمًا `TAT = finish − arrival`.' },
+  },
+  {
+    id: 'c6-25-waiting',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-evaluation',
+    topic: 'Scheduling calculation',
+    concept: 'Waiting time of each process, six algorithms',
+    difficulty: 'stretch',
+    type: 'matrix',
+    origin: 'historical',
+    prompt: `${final2025Stem}
+3. What is the Waiting Time (WT) of each process for each of the scheduling algorithms in part a?`,
+    columns: ['Process', 'FCFS', 'SJF', 'SRTF', 'Priority NonP', 'Priority-P', 'RR (q=3)'],
+    rows: [
+      { label: 'P1', cells: [mCell('f1', 0), mCell('s1', 0), mCell('t1', 7), mCell('n1', 0), mCell('p1', 7), mCell('r1', 7)] },
+      { label: 'P2', cells: [mCell('f2', 7), mCell('s2', 10), mCell('t2', 3), mCell('n2', 7), mCell('p2', 0), mCell('r2', 8)] },
+      { label: 'P3', cells: [mCell('f3', 10), mCell('s3', 7), mCell('t3', 0), mCell('n3', 11), mCell('p3', 4), mCell('r3', 4)] },
+      { label: 'P4', cells: [mCell('f4', 11), mCell('s4', 5), mCell('t4', 1), mCell('n4', 9), mCell('p4', 2), mCell('r4', 5)] },
+      { label: 'Average', cells: [mCell('fa', 7), mCell('sa', 5.5), mCell('ta', 2.75), mCell('na', 6.75), mCell('pa', 3.25), mCell('ra', 6)] },
+    ],
+    // RR, preempted-first at t = 3 (P1 runs 8–11, P4 runs 11–12)
+    alternateSolutions: [{ r4: [{ num: 8, tol: 0.02 }], ra: [{ num: 6.75, tol: 0.02 }] }],
+    sourceRefs: [{ examId: 'final_2025', question: 'Q5.3' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: `WT = TAT − burst. Values for P1, P2, P3, P4, then the average:
+FCFS: 0, 7, 10, 11 → **7**
+SJF: 0, 10, 7, 5 → **5.5**
+SRTF: 7, 3, 0, 1 → **2.75**
+Priority (non-preemptive): 0, 7, 11, 9 → **6.75**
+Priority (preemptive): 7, 0, 4, 2 → **3.25**
+RR: 7, 8, 4, 5 → **6**
+In RR, if P1 re-enters the queue before P4 at \`t = 3\`, P4 becomes 8 and the average 6.75. That table is accepted too.`,
+      ar: `الـ \`WT = TAT − burst\`. القيم بترتيب P1 و P2 و P3 و P4 وبعدها المتوسط:
+FCFS: 0, 7, 10, 11 → **7**
+SJF: 0, 10, 7, 5 → **5.5**
+SRTF: 7, 3, 0, 1 → **2.75**
+Priority (non-preemptive): 0, 7, 11, 9 → **6.75**
+Priority (preemptive): 7, 0, 4, 2 → **3.25**
+RR: 7, 8, 4, 5 → **6**
+وفي الـ RR لو P1 رجعت الـ queue قبل P4 عند \`t = 3\`، الـ P4 بتبقى 8 والمتوسط 6.75، وده مقبول برضه.`,
+    },
+    takeaway: { en: 'WT = TAT − burst.', ar: 'دايمًا `WT = TAT − burst`.' },
+  },
+  {
+    id: 'c6-25-averages',
+    chapterId: 'chapter-6',
+    sectionId: 'c6-evaluation',
+    topic: 'Scheduling calculation',
+    concept: 'Average TAT and WT, and the algorithm with the minimum',
+    difficulty: 'stretch',
+    type: 'matrix',
+    origin: 'historical',
+    prompt: `${final2025Stem}
+4. What is the average Turnaround Time and Waiting Time of each algorithm. Circle the algorithm results in the minimum average Turnaround Time and Waiting Time.`,
+    columns: ['Algorithm', 'Average Turnaround Time', 'Average Waiting Time', 'Minimum?'],
+    rows: [
+      { label: 'FCFS', cells: [mCell('ft', 10.75), mCell('fw', 7), { id: 'fm', kind: 'toggle', toggleOptions: ['Yes', 'No'], display: 'No', accepted: ['No'] }] },
+      { label: 'SJF (Non-preemptive)', cells: [mCell('st', 9.25), mCell('sw', 5.5), { id: 'sm', kind: 'toggle', toggleOptions: ['Yes', 'No'], display: 'No', accepted: ['No'] }] },
+      { label: 'SRTF (preemptive SJF)', cells: [mCell('tt', 6.5), mCell('tw', 2.75), { id: 'tm', kind: 'toggle', toggleOptions: ['Yes', 'No'], display: 'Yes', accepted: ['Yes'] }] },
+      { label: 'Priority (Non-preemptive)', cells: [mCell('nt', 10.5), mCell('nw', 6.75), { id: 'nm', kind: 'toggle', toggleOptions: ['Yes', 'No'], display: 'No', accepted: ['No'] }] },
+      { label: 'Priority (preemptive)', cells: [mCell('pt', 7), mCell('pw', 3.25), { id: 'pm', kind: 'toggle', toggleOptions: ['Yes', 'No'], display: 'No', accepted: ['No'] }] },
+      { label: 'Round Robin (q = 3)', cells: [mCell('rt', 9.75), mCell('rw', 6), { id: 'rm', kind: 'toggle', toggleOptions: ['Yes', 'No'], display: 'No', accepted: ['No'] }] },
+    ],
+    // RR, preempted-first at t = 3 (P1 runs 8–11, P4 runs 11–12)
+    alternateSolutions: [{ rt: [{ num: 10.5, tol: 0.02 }], rw: [{ num: 6.75, tol: 0.02 }] }],
+    sourceRefs: [{ examId: 'final_2025', question: 'Q5.4' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: '**SRTF** has the minimum of both: average TAT **6.5** and average WT **2.75**. The next best is preemptive priority (7 and 3.25), then SJF (9.25 and 5.5). Quick check: the average burst is 3.75, so in every row average TAT − average WT = 3.75.',
+      ar: 'الـ **SRTF** هو الأقل في الاتنين: متوسط TAT **6.5** ومتوسط WT **2.75**. وبعده الـ preemptive priority (7 و 3.25)، وبعده الـ SJF (9.25 و 5.5). وللمراجعة بسرعة: متوسط الـ burst = 3.75، فلازم في كل صف متوسط TAT − متوسط WT = 3.75.',
+    },
+    takeaway: { en: 'SRTF gives the minimum average waiting and turnaround time.', ar: 'الـ SRTF بيدّي أقل متوسط waiting و turnaround.' },
   },
 ]

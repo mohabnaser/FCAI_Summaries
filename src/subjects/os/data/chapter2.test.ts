@@ -8,8 +8,8 @@ import { getChapter, sectionInChapter } from './chapters'
 const arabicPattern = /[؀-ۿݐ-ݿ]/
 
 describe('Chapter 2 question bank', () => {
-  it('has 31 final-exam implementations (2015–2024), all owned by Chapter 2', () => {
-    expect(chapter2Questions).toHaveLength(31)
+  it('has 32 final-exam implementations (2015–2025), all owned by Chapter 2', () => {
+    expect(chapter2Questions).toHaveLength(32)
     for (const question of chapter2Questions) {
       expect(question.origin).toBe('historical')
       expect(question.chapterId).toBe('chapter-2')
@@ -35,17 +35,17 @@ describe('Chapter 2 question bank', () => {
 })
 
 describe('Chapter 2 coverage ledger', () => {
-  it('reconciles all 10 final papers (458 total items) with zero collisions', () => {
+  it('reconciles all 11 final papers (501 total items) with zero collisions', () => {
     expect(chapter2Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter2Coverage.summary.total).toBe(chapter1Coverage.summary.total)
     expect(chapter2Coverage.summary).toMatchObject({
-      total: 458,
-      relevant: 51,
-      implemented: 51,
-      excluded: 407,
-      unique: 36,
-      owned: 31,
+      total: 501,
+      relevant: 52,
+      implemented: 52,
+      excluded: 449,
+      unique: 37,
+      owned: 32,
       crossRef: 7,
       duplicatePairs: 14,
       duplicateOccurrences: 15,
@@ -53,9 +53,10 @@ describe('Chapter 2 coverage ledger', () => {
     })
   })
 
-  it('records the expected relevant items per final paper across all 10 papers', () => {
+  it('records the expected relevant items per final paper across all 11 papers', () => {
     const relevant = Object.fromEntries(chapter2Coverage.examCoverage.map((entry) => [entry.audit.examId, entry.relevant]))
     expect(relevant).toEqual({
+      final_2025: 1,
       final_2024: 6,
       final_2023: 7,
       final_nodate: 7,
@@ -93,7 +94,7 @@ describe('Chapter 2 quizzes', () => {
     expect(chapter2Sections).toHaveLength(6)
     expect(chapter2Sections.map((section) => [section.id, questionsForSection(section.id).length])).toEqual([
       ['c2-services-interfaces', 7],
-      ['c2-system-calls', 4],
+      ['c2-system-calls', 5],
       ['c2-syscall-types', 7],
       ['c2-programs-design', 6],
       ['c2-structures', 6],

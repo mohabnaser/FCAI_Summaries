@@ -3,8 +3,8 @@ import type { Question } from '../../types'
 /**
  * Chapter 9 (Virtual Memory) complete final-exam question bank:
  * 53 canonical owned implementations covering all 77 owned Chapter 9 occurrences
- * (plus 1 Chapter 8 cross-reference `final_2020 Q4`) across all 10 audited past
- * final examinations (2015–2024).
+ * (plus 1 Chapter 8 cross-reference `final_2020 Q4`) across all 11 audited past
+ * final examinations (2015–2025).
  */
 export const chapter9Questions: Question[] = [
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1589,5 +1589,132 @@ export const chapter9Questions: Question[] = [
       en: 'Cause = too few frames; Detect = ↓CPU + ↑paging / D > m / PFF; Cure = suspend/swap out processes.',
       ar: 'السبب: frames قليلة. نعرفه من: CPU واقع و disk شغّال كتير أو `D>m`. الحل: نوقف/نطلّع processes.',
     },
+  },
+
+  // ───────────────────── Final 2025 ─────────────────────
+  {
+    id: 'c9-demand-entire-process-tf',
+    chapterId: 'chapter-9',
+    sectionId: 'c9-demand-paging',
+    topic: 'Demand paging',
+    concept: 'Pages are loaded only when needed',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'Demand Paging requires that the entire process be loaded into physical memory before execution can begin.',
+    correct: false,
+    sourceRefs: [{ examId: 'final_2025', question: 'Q1.2' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'False. Demand paging brings a page into memory **only when it is needed**. Execution can start with few or no pages loaded, and each missing page is brought in by a **page fault**.',
+      ar: 'غلط. الـ demand paging بيجيب الـ page في الـ memory **لما نحتاجها بس**. الـ process ممكن تبدأ بشوية pages أو من غير ولا page، وكل page ناقصة بتيجي عن طريق **page fault**.',
+    },
+    optionNotes: {
+      true: { en: 'Loading everything first is the opposite of demand paging.', ar: 'تحميل كل حاجة الأول هو عكس فكرة الـ demand paging.' },
+      false: { en: 'Correct.', ar: 'صح.' },
+    },
+    takeaway: { en: 'Demand paging: load a page only when it is referenced.', ar: 'الـ demand paging: هات الـ page لما تتطلب بس.' },
+  },
+  {
+    id: 'c9-belady-lru-tf',
+    chapterId: 'chapter-9',
+    sectionId: 'c9-replacement-core',
+    topic: 'Belady’s Anomaly',
+    concept: 'Belady’s Anomaly belongs to FIFO, never LRU',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'Belady’s Anomaly (the phenomenon where increasing the number of available frames increases the page-fault rate) is typically observed in the LRU page replacement algorithm.',
+    correct: false,
+    sourceRefs: [{ examId: 'final_2025', question: 'Q1.3' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'False. The definition is right, but the algorithm is wrong: the anomaly is typically observed in **FIFO**. **LRU** and **Optimal** are stack algorithms, so more frames never give them more faults.',
+      ar: 'غلط. التعريف نفسه صح بس الـ algorithm غلط: الـ anomaly بتظهر في **FIFO**. أما **LRU** و **Optimal** فهما stack algorithms، وزيادة الـ frames عمرها ما تزوّد عندهم الـ faults.',
+    },
+    optionNotes: {
+      true: { en: 'LRU is a stack algorithm and cannot show the anomaly.', ar: 'الـ LRU من الـ stack algorithms ومستحيل يحصل فيه كده.' },
+      false: { en: 'Correct.', ar: 'صح.' },
+    },
+    takeaway: { en: 'Belady → FIFO. LRU and Optimal never suffer from it.', ar: 'الـ Belady مع `FIFO`، وعمره ما يحصل في `LRU` ولا `Optimal`.' },
+  },
+  {
+    id: 'c9-working-set-prevents-tf',
+    chapterId: 'chapter-9',
+    sectionId: 'c9-thrashing',
+    topic: 'Working-set model',
+    concept: 'The working set prevents thrashing',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'The Working Set Model is a strategy used to prevent thrashing.',
+    correct: true,
+    sourceRefs: [{ examId: 'final_2025', question: 'Q1.9' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'True. The OS tracks the working set `WSS_i` (the pages used in the last `Δ` references) and gives each process enough frames for it. If `D = Σ WSS_i > m`, it suspends a process. This **prevents thrashing** while keeping the degree of multiprogramming as high as possible.',
+      ar: 'صح. الـ OS بيتابع الـ working set `WSS_i` (الـ pages المستخدمة في آخر `Δ` references) ويدّي كل process الـ frames اللي تكفيها. ولو `D = Σ WSS_i > m` بيوقف process. وبكده **بيمنع الـ thrashing** ويسيب الـ degree of multiprogramming أعلى ما يمكن.',
+    },
+    optionNotes: {
+      true: { en: 'Correct.', ar: 'صح.' },
+      false: { en: 'Preventing thrashing is the purpose of the model.', ar: 'منع الـ thrashing هو الهدف من الـ model.' },
+    },
+    takeaway: { en: '`D > m` → suspend a process → no thrashing.', ar: 'لو `D > m` وقّف process، وكده مفيش thrashing.' },
+  },
+  {
+    id: 'c9-thrashing-paging-25-mcq',
+    chapterId: 'chapter-9',
+    sectionId: 'c9-thrashing',
+    topic: 'Thrashing',
+    concept: 'More time paging than executing',
+    difficulty: 'core',
+    type: 'mcq',
+    origin: 'historical',
+    prompt: 'What is the phenomenon where a process spends more time paging than executing?',
+    options: [
+      { id: 'a', text: 'Multitasking' },
+      { id: 'b', text: 'Thrashing' },
+      { id: 'c', text: 'Context switching' },
+      { id: 'd', text: 'Fragmentation' },
+    ],
+    correct: 'b',
+    sourceRefs: [{ examId: 'final_2025', question: 'Q2.22' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'This is the definition of **thrashing**: the process does not have enough frames for its active pages, so it faults again and again and spends more time paging than executing.',
+      ar: 'ده تعريف الـ **thrashing**: الـ process معندهاش frames تكفي الـ pages اللي شغالة بيها، فبتعمل page faults ورا بعض وبتقضي وقت في الـ paging أكتر من التنفيذ.',
+    },
+    takeaway: { en: 'More paging than executing = thrashing.', ar: 'وقت الـ paging أكتر من التنفيذ = thrashing.' },
+  },
+  {
+    id: 'c9-repl-lru-fifo-table-matrix',
+    chapterId: 'chapter-9',
+    sectionId: 'c9-replacement-core',
+    topic: 'Page replacement calculation',
+    concept: '3-frame LRU and FIFO page faults on the 20-reference string',
+    difficulty: 'core',
+    type: 'matrix',
+    origin: 'historical',
+    prompt: `A process has access to 3 physical frames. The page reference string is:
+7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1
+Fill in the below table and calculate the total number of page faults using both the Least Recently Used (LRU) and First-In, First-Out (FIFO) page replacement algorithms.`,
+    columns: ['Algorithm', 'Total page faults'],
+    rows: [
+      { label: 'Total LRU Page Faults', cells: [{ id: 'lru', kind: 'number', display: '12', accepted: [{ num: 12, tol: 0 }] }] },
+      { label: 'Total FIFO Page Faults', cells: [{ id: 'fifo', kind: 'number', display: '15', accepted: [{ num: 15, tol: 0 }] }] },
+    ],
+    sourceRefs: [{ examId: 'final_2025', question: 'Q3' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: `On paper, fill the frame table column by column. Each entry below shows the page and frames 1–3 after it is loaded; “hit” means no fault.
+**LRU = 12 page faults:** \`7 → [7] · 0 → [7 0] · 1 → [7 0 1] · 2 → [2 0 1] · 0 hit · 3 → [2 0 3] · 0 hit · 4 → [4 0 3] · 2 → [4 0 2] · 3 → [4 3 2] · 0 → [0 3 2] · 3 hit · 2 hit · 1 → [1 3 2] · 2 hit · 0 → [1 0 2] · 1 hit · 7 → [1 0 7] · 0 hit · 1 hit\`.
+**FIFO = 15 page faults:** \`7 → [7] · 0 → [7 0] · 1 → [7 0 1] · 2 → [2 0 1] · 0 hit · 3 → [2 3 1] · 0 → [2 3 0] · 4 → [4 3 0] · 2 → [4 2 0] · 3 → [4 2 3] · 0 → [0 2 3] · 3 hit · 2 hit · 1 → [0 1 3] · 2 → [0 1 2] · 0 hit · 1 hit · 7 → [7 1 2] · 0 → [7 0 2] · 1 → [7 0 1]\`.
+The first 3 loads into empty frames count as faults too.`,
+      ar: `في الورقة املى جدول الـ frames عمود عمود. كل خطوة تحت فيها الـ page وبعدها الـ frames من 1 لـ 3، و “hit” يعني مفيش fault.
+**LRU = 12 page faults:** \`7 → [7] · 0 → [7 0] · 1 → [7 0 1] · 2 → [2 0 1] · 0 hit · 3 → [2 0 3] · 0 hit · 4 → [4 0 3] · 2 → [4 0 2] · 3 → [4 3 2] · 0 → [0 3 2] · 3 hit · 2 hit · 1 → [1 3 2] · 2 hit · 0 → [1 0 2] · 1 hit · 7 → [1 0 7] · 0 hit · 1 hit\`.
+**FIFO = 15 page faults:** \`7 → [7] · 0 → [7 0] · 1 → [7 0 1] · 2 → [2 0 1] · 0 hit · 3 → [2 3 1] · 0 → [2 3 0] · 4 → [4 3 0] · 2 → [4 2 0] · 3 → [4 2 3] · 0 → [0 2 3] · 3 hit · 2 hit · 1 → [0 1 3] · 2 → [0 1 2] · 0 hit · 1 hit · 7 → [7 1 2] · 0 → [7 0 2] · 1 → [7 0 1]\`.
+وأول 3 pages في الـ frames الفاضية محسوبين faults برضه.`,
+    },
+    takeaway: { en: 'This string with 3 frames: LRU = 12, FIFO = 15.', ar: 'الـ string دي مع 3 frames: `LRU = 12` و `FIFO = 15`.' },
   },
 ]

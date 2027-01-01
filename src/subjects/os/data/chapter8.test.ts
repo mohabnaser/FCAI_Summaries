@@ -7,29 +7,29 @@ import { questionsForSection } from './quizzes'
 import { gradeQuestion } from '../lib/grading'
 
 describe('Chapter 8 coverage & bank integrity', () => {
-  it('reconciles all 10 past final exams (458 source items) with zero missing items', () => {
+  it('reconciles all 11 past final exams (501 source items) with zero missing items', () => {
     expect(chapter8Coverage.validate()).toEqual([])
-    expect(chapter8Coverage.examCoverage).toHaveLength(10)
+    expect(chapter8Coverage.examCoverage).toHaveLength(11)
     expect(chapter8Coverage.summary).toMatchObject({
-      total: 458,
-      relevant: 96,
-      implemented: 96,
-      excluded: 362,
-      unique: 68,
-      owned: 67,
+      total: 501,
+      relevant: 103,
+      implemented: 103,
+      excluded: 398,
+      unique: 75,
+      owned: 74,
       crossRef: 1,
       duplicateOccurrences: 28,
-      review: 0,
+      review: 1,
     })
   })
 
-  it('distributes all 68 unique Chapter 8 questions across the 5 progressive sections', () => {
-    expect(chapter8Questions).toHaveLength(67)
+  it('distributes all 75 unique Chapter 8 questions across the 5 progressive sections', () => {
+    expect(chapter8Questions).toHaveLength(74)
     expect(chapter8Sections.map((s) => [s.id, questionsForSection(s.id).length])).toEqual([
-      ['c8-foundations', 16],
-      ['c8-contiguous', 18],
-      ['c8-segmentation', 8],
-      ['c8-paging', 20], // 19 owned + 1 cross-ref (c3-context-switch-tlb)
+      ['c8-foundations', 17],
+      ['c8-contiguous', 20],
+      ['c8-segmentation', 9],
+      ['c8-paging', 23], // 22 owned + 1 cross-ref (c3-context-switch-tlb)
       ['c8-page-tables', 6],
     ])
   })

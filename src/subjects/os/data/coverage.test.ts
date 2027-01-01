@@ -26,15 +26,16 @@ import { sections } from '../data/sections'
 const arabicPattern = /[\u0600-\u06ff\u0750-\u077f]/
 
 describe('question bank integrity', () => {
-  it('contains 52 Chapter 1 and 328 total final-exam questions with no invented items', () => {
-    expect(chapter1Questions).toHaveLength(52)
-    expect(allQuestions).toHaveLength(328)
+  it('contains 57 Chapter 1 and 371 total final-exam questions with no invented items', () => {
+    expect(chapter1Questions).toHaveLength(57)
+    expect(allQuestions).toHaveLength(371)
     expect(allQuestions.every((question) => question.origin === 'historical')).toBe(true)
   })
 
   it('contains ZERO midterm exam IDs anywhere in exams, examAudits, or allQuestions', () => {
     const allExamKeys = Object.keys(exams)
     expect(allExamKeys).toEqual([
+      'final_2025',
       'final_2024',
       'final_2023',
       'final_nodate',
@@ -168,15 +169,15 @@ describe('question bank integrity', () => {
 })
 
 describe('historical coverage', () => {
-  it('reconciles the full 10-paper final-exam ledger (458 total audited items)', () => {
+  it('reconciles the full 11-paper final-exam ledger (501 total audited items)', () => {
     expect(validateCoverage()).toEqual([])
     expect(coverageSummary).toMatchObject({
-      total: 458,
-      relevant: 65,
-      implemented: 65,
-      unique: 52,
+      total: 501,
+      relevant: 70,
+      implemented: 70,
+      unique: 57,
       review: 0,
-      excluded: 393,
+      excluded: 431,
       duplicatePairs: 13,
       duplicateOccurrences: 13,
     })
@@ -198,14 +199,14 @@ describe('historical coverage', () => {
   })
 
   it('keeps every exam audit keyed to a known final exam', () => {
-    expect(examCoverage).toHaveLength(10)
+    expect(examCoverage).toHaveLength(11)
     for (const entry of examCoverage) {
       expect(exams[entry.audit.examId]).toBeDefined()
       expect(getExamCoverage(entry.audit.examId).audit).toBe(entry.audit)
     }
   })
 
-  it('places all 52 Chapter 1 final questions in their section quiz, with no omissions', () => {
+  it('places all 57 Chapter 1 final questions in their section quiz, with no omissions', () => {
     const historicalIds = new Set(chapter1Questions.map((question) => question.id))
     const quizIds = new Set<string>()
     for (const section of sections) {
@@ -217,7 +218,7 @@ describe('historical coverage', () => {
       for (const id of quiz.questionIds) quizIds.add(id)
     }
     expect(quizIds.size).toBe(chapter1Questions.length + 1)
-    expect(historicalIds.size).toBe(52)
+    expect(historicalIds.size).toBe(57)
     expect(sectionQuizzes).toHaveLength(sections.length)
     expect(sections).toHaveLength(9)
   })
@@ -226,13 +227,13 @@ describe('historical coverage', () => {
     expect(
       sections.map((section) => [section.id, historicalForSection(section.id).length]),
     ).toEqual([
-      ['os-intro', 4],
-      ['startup-interrupts', 12],
+      ['os-intro', 5],
+      ['startup-interrupts', 13],
       ['storage-caching', 7],
       ['io-structure', 4],
       ['system-architecture', 3],
       ['multiprogramming', 8],
-      ['dual-mode', 6],
+      ['dual-mode', 9],
       ['resource-management', 5],
       ['protection-environments', 4],
     ])

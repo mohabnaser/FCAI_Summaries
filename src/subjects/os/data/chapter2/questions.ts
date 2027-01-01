@@ -1,7 +1,7 @@
 import type { Question } from '../../types'
 
 /**
- * Chapter 2 historical question bank (owned final-exam implementations, 2015–2024).
+ * Chapter 2 historical question bank (owned final-exam implementations, 2015–2025).
  *
  * Rules (same as Chapter 1):
  * - Finals-only: zero midterm questions and zero invented items.
@@ -1420,5 +1420,36 @@ export const chapter2Questions: Question[] = [
       en: 'SYSGEN = System Generation (hardware-specific kernel build) ≠ System Boot (loading & starting the kernel).',
       ar: 'الـ SYSGEN = نبني kernel مناسب للـ hardware، والـ System Boot = نحمّله ونشغّله.',
     },
+  },
+
+  // ───────────────────── Final 2025 ─────────────────────
+  {
+    id: 'c2-request-kernel-service-mcq',
+    chapterId: 'chapter-2',
+    sectionId: 'c2-system-calls',
+    topic: 'System calls',
+    concept: 'A system call requests a kernel service',
+    difficulty: 'core',
+    type: 'mcq',
+    origin: 'historical',
+    prompt: 'Which of the following is a mechanism that allows a process to request a service from the operating system kernel?',
+    options: [
+      { id: 'a', text: 'System call' },
+      { id: 'b', text: 'API call' },
+      { id: 'c', text: 'System boot' },
+      { id: 'd', text: 'Hardware interrupt' },
+    ],
+    correct: 'a',
+    sourceRefs: [{ examId: 'final_2025', question: 'Q2.23' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'A **system call** is the programming interface to the services of the OS: it traps into the kernel, which performs the service. An **API** function usually *makes* the system call for the program, but the request to the kernel is the system call itself.',
+      ar: 'الـ **system call** هو الطريق لخدمات الـ OS: بيعمل trap للـ kernel، والـ kernel ينفّذ الخدمة. الـ **API** function غالبًا هي اللي *بتنادي* الـ system call، بس الطلب اللي بيوصل للـ kernel هو الـ system call نفسه.',
+    },
+    optionNotes: {
+      b: { en: 'An API is the library layer above system calls.', ar: 'الـ API هي طبقة الـ library اللي فوق الـ system calls.' },
+      d: { en: 'Interrupts come from devices, not from a process.', ar: 'الـ interrupt بييجي من الـ devices مش من process.' },
+    },
+    takeaway: { en: 'Service from the kernel → system call.', ar: 'خدمة من الـ kernel ← system call.' },
   },
 ]

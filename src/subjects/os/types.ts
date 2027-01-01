@@ -358,6 +358,7 @@ export interface Section {
 }
 
 export type ExamId =
+  | 'final_2025'
   | 'final_2024'
   | 'final_2023'
   | 'final_nodate'

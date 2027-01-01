@@ -505,4 +505,34 @@ export const section2Questions: Question[] = [
       ar: 'الـ user programs بتعمل traps بقصد عن طريق الـ system calls عشان تطلب خدمات الـ OS.',
     },
   },
+
+  // ───────────────────── Final 2025 ─────────────────────
+  {
+    id: 'c1-interrupt-definition-mcq',
+    sectionId: 'startup-interrupts',
+    topic: 'Interrupts',
+    concept: 'Interrupt: a hardware signal that changes the flow of execution',
+    difficulty: 'core',
+    type: 'mcq',
+    origin: 'historical',
+    prompt: 'What is an interrupt?',
+    options: [
+      { id: 'a', text: 'A user-generated command.' },
+      { id: 'b', text: 'A signal from a process to the OS.' },
+      { id: 'c', text: 'A hardware-generated signal that changes the flow of execution.' },
+      { id: 'd', text: 'A software error condition.' },
+    ],
+    correct: 'c',
+    sourceRefs: [{ examId: 'final_2025', question: 'Q2.21' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'An **interrupt** is a signal from the hardware (for example, a device controller that has finished an I/O operation). The CPU stops what it is doing, runs the interrupt service routine, and then resumes. A signal caused by software, by an error or a request, is a **trap**.',
+      ar: 'الـ **interrupt** إشارة من الـ hardware (زي device controller خلّص I/O). الـ CPU بيوقف اللي في إيده ويشغّل الـ interrupt service routine وبعدين يكمّل. أما الإشارة اللي سببها software، خطأ أو طلب، فاسمها **trap**.',
+    },
+    optionNotes: {
+      b: { en: 'A request from a process to the OS is a system call (a trap).', ar: 'طلب الـ process من الـ OS اسمه system call (يعني trap).' },
+      d: { en: 'A software error causes a trap (exception).', ar: 'الخطأ في الـ software بيعمل trap (exception).' },
+    },
+    takeaway: { en: 'Hardware signal → interrupt. Software-generated → trap.', ar: 'من الـ hardware يبقى interrupt، ومن الـ software يبقى trap.' },
+  },
 ]

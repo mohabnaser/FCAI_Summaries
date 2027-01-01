@@ -22,6 +22,18 @@ describe('exam papers', () => {
     expect(new Set(copy.map((question) => question.id))).toEqual(new Set(original.quiz.questionIds))
   })
 
+  it('lists Final 2025 first and says which questions are missing', () => {
+    const paper = examPapers[0]
+    expect(paper.examId).toBe('final_2025')
+    expect(paper.items.map((item) => item.label)).toEqual([
+      ...Array.from({ length: 20 }, (_, index) => `Q1.${index + 1}`),
+      ...Array.from({ length: 16 }, (_, index) => `Q2.${index + 21}`),
+      'Q3', 'Q5.1', 'Q5.2', 'Q5.3', 'Q5.4', 'Q6', 'Q7',
+    ])
+    expect(paper.note).toMatch(/Q2\.37–Q2\.40 and Q4/)
+    expect(paper.quiz.description).not.toMatch(/^All /)
+  })
+
   it('keeps the printed order', () => {
     expect(['Q2', 'Q1.10', 'Q3b', 'Q1.9', 'Q3a', 'Q2.3b', 'Q2.3a'].sort(compareLabels)).toEqual([
       'Q1.9', 'Q1.10', 'Q2', 'Q2.3a', 'Q2.3b', 'Q3a', 'Q3b',

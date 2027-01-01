@@ -4,6 +4,8 @@ What the 11 exam PDFs are, what each question tests, and how far the site's clai
 
 **Short answer.** 11 PDFs contain **9 different finals**. Two PDFs are copies: `11- Final (No Date)` is Final 2023 with student answers, and `4- Final 2018` and `7- Final (No Date)` are the same paper. Only the two 2019 papers carry typed answers. Every paper totals 60 marks. The site's counts of "10 audited papers" and "458 items" include the 2023 paper twice; the non-duplicated figure under the site's own convention is **384 items**.
 
+**Update, 2027-01-01.** A tenth final, **Final 2025** (Fall 2025/2026), was added to the site from six phone photos: 43 items, transcribed in `sources/3rd-year/os/final_2025.md`. Q2.37–Q2.40 and Q4 are missing from the photos, and options (b)–(d) of Q2.36 are a reconstruction, not printed evidence. The site's totals are now 11 papers and 501 items (427 without the 2023 copy). The counts and patterns below still describe the first nine finals only. Final 2025 repeats two of those patterns: page-replacement tracing (Q3, the 2015 string) and a scheduling calculation with RR (Q5).
+
 ## 1. How this was checked
 
 - **All scans were viewed at page level** for the nine scanned PDFs (2015, 2016, 2017, both 2018 copies, 2020, 2023, its annotated copy, 2024). For the two 2019 files the extracted text was read in full, and the Fall pages were also viewed.

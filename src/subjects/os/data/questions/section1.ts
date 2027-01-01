@@ -108,4 +108,28 @@ export const section1Questions: Question[] = [
       ar: 'الـ handhelds = موارد قليلة + الأهم سهولة الاستخدام والبطارية.',
     },
   },
+
+  // ───────────────────── Final 2025 ─────────────────────
+  {
+    id: 'c1-os-two-functions-tf',
+    sectionId: 'os-intro',
+    topic: 'Operating-system definition',
+    concept: 'OS roles: resource allocator and control program',
+    difficulty: 'core',
+    type: 'tf',
+    origin: 'historical',
+    prompt: 'An OS performs two main functions: resource allocation and application development.',
+    correct: false,
+    sourceRefs: [{ examId: 'final_2025', question: 'Q1.11' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'False. The two roles in the system view are **resource allocator** and **control program** (it controls the execution of programs to prevent errors and improper use). Developing applications is the work of programmers, not of the OS.',
+      ar: 'غلط. الدورين في الـ system view هما **resource allocator** و **control program** (بيتحكم في تشغيل البرامج عشان يمنع الأخطاء والاستخدام الغلط). أما الـ application development فده شغل المبرمجين مش الـ OS.',
+    },
+    optionNotes: {
+      true: { en: 'Application development is not an OS function.', ar: 'الـ application development مش من وظايف الـ OS.' },
+      false: { en: 'Correct.', ar: 'صح.' },
+    },
+    takeaway: { en: 'OS = resource allocator + control program.', ar: 'الـ OS = resource allocator + control program.' },
+  },
 ]

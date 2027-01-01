@@ -3,14 +3,15 @@ import { chapter5Questions, getQuestion } from './questions'
 import { chapter1Coverage, chapter5Coverage, duplicateSourceKeyList } from './coverage'
 import { chapter5FinalAssessmentQuiz, chapter5SectionQuizzes, questionsForSection } from './quizzes'
 import { chapter5Sections } from './chapter5'
+import { gradeQuestion } from '../lib/grading'
 import { chapters, getChapter, sectionInChapter } from './chapters'
 import type { Block, LText } from '../types'
 
 const arabicPattern = /[؀-ۿݐ-ݿ]/
 
 describe('Chapter 5 question bank', () => {
-  it('has 28 final-exam implementations (2015–2024), all owned by Chapter 5', () => {
-    expect(chapter5Questions).toHaveLength(28)
+  it('has 35 final-exam implementations (2015–2025), all owned by Chapter 5', () => {
+    expect(chapter5Questions).toHaveLength(35)
     for (const question of chapter5Questions) {
       expect(question.origin).toBe('historical')
       expect(question.chapterId).toBe('chapter-5')
@@ -43,18 +44,32 @@ describe('Chapter 5 question bank', () => {
   })
 })
 
+describe('Final 2025 essays', () => {
+  it('passes their own model answers and rejects an answer that misses a point', () => {
+    const mutex = getQuestion('c5-bounded-buffer-why-mutex-essay')
+    const requirements = getQuestion('c5-cs-three-requirements-essay')
+    if (mutex.type !== 'short' || requirements.type !== 'short') throw new Error('Both questions are essays.')
+    expect(gradeQuestion(mutex, mutex.modelAnswer).correct).toBe(true)
+    expect(gradeQuestion(mutex, 'empty and full count the slots.').correct).toBe(false)
+    expect(gradeQuestion(requirements, { problem: requirements.modelAnswer, requirements: requirements.modelAnswer }).correct).toBe(true)
+    expect(
+      gradeQuestion(requirements, { problem: 'A protocol for shared data.', requirements: 'Mutual exclusion and progress.' }).correct,
+    ).toBe(false)
+  })
+})
+
 describe('Chapter 5 coverage ledger', () => {
-  it('reconciles all 10 final papers (458 items) matching Chapter 1 totals', () => {
+  it('reconciles all 11 final papers (501 items) matching Chapter 1 totals', () => {
     expect(chapter5Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter5Coverage.summary.total).toBe(chapter1Coverage.summary.total)
     expect(chapter5Coverage.summary).toMatchObject({
-      total: 458,
-      relevant: 41,
-      implemented: 41,
-      excluded: 417,
-      unique: 28,
-      owned: 28,
+      total: 501,
+      relevant: 48,
+      implemented: 48,
+      excluded: 453,
+      unique: 35,
+      owned: 35,
       crossRef: 0,
       duplicatePairs: 12,
       duplicateOccurrences: 13,
@@ -62,9 +77,10 @@ describe('Chapter 5 coverage ledger', () => {
     })
   })
 
-  it('records the expected relevant items across all 10 final papers', () => {
+  it('records the expected relevant items across all 11 final papers', () => {
     const relevant = Object.fromEntries(chapter5Coverage.examCoverage.map((entry) => [entry.audit.examId, entry.relevant]))
     expect(relevant).toEqual({
+      final_2025: 7,
       final_2024: 6,
       final_2023: 6,
       final_nodate: 6,
@@ -82,10 +98,10 @@ describe('Chapter 5 coverage ledger', () => {
 describe('Chapter 5 quizzes', () => {
   it('has four lessons, each with its own past-final questions', () => {
     expect(chapter5Sections.map((section) => [section.id, questionsForSection(section.id).length])).toEqual([
-      ['c5-critical-section', 10],
+      ['c5-critical-section', 13],
       ['c5-hardware', 6],
-      ['c5-semaphores', 7],
-      ['c5-classic', 5],
+      ['c5-semaphores', 8],
+      ['c5-classic', 8],
     ])
   })
 
