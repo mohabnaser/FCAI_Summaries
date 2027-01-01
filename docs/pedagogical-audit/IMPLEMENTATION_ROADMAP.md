@@ -115,4 +115,4 @@ This is the order for *improving* chapters. Students should still study them in 
 
 The Arabic under the quiz questions (explanations, takeaways, option notes, essay checklists) is now Egyptian in all seven chapters.
 
-Past exams (requested by the owner): `/exams` lists the ten unique final papers (Final 2025 was added on 2027-01-01; Q2.37–Q2.40 and Q4 are missing from the photos), and `/exams/<slug>` opens each one in full, in printed order. Data comes from the questions' `sourceRefs` (`data/papers.ts`), so nothing is duplicated.
+Past exams (requested by the owner): `/exams` lists the ten unique final papers (Final 2025 was added on 2027-01-01), and `/exams/<slug>` opens each one in full, in printed order. Data comes from the questions' `sourceRefs` (`data/papers.ts`), so nothing is duplicated.

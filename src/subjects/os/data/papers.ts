@@ -12,8 +12,6 @@ export interface ExamPaper {
   /** Extra fact about the scan the student should know. */
   note?: string
   hasOfficialKey?: boolean
-  /** Some printed questions are missing from our copy. */
-  incomplete?: boolean
   /** Printed order; `label` is the number on the paper, e.g. `Q2.3a`. */
   items: { label: string; question: Question }[]
   quiz: Quiz
@@ -41,7 +39,7 @@ function paper(
   examId: ExamId,
   slug: string,
   term: string,
-  extra: Pick<ExamPaper, 'note' | 'hasOfficialKey' | 'incomplete'> = {},
+  extra: Pick<ExamPaper, 'note' | 'hasOfficialKey'> = {},
 ): ExamPaper {
   const items = allQuestions
     .flatMap((question) =>
@@ -61,7 +59,7 @@ function paper(
       sectionId: 'exam',
       kind: 'exam',
       title,
-      description: `${extra.incomplete ? `The ${items.length} questions we have from` : `All ${items.length} questions of`} this paper, in the printed order and with the printed numbers. Answers and explanations unlock after submission.`,
+      description: `All ${items.length} questions of this paper, in the printed order and with the printed numbers. Answers and explanations unlock after submission.`,
       questionIds: items.map((item) => item.question.id),
       questionLabels: items.map((item) => item.label),
     },
@@ -74,8 +72,7 @@ function paper(
  */
 export const examPapers: ExamPaper[] = [
   paper('final_2025', '2025', 'Fall 2025/2026', {
-    note: 'Our photos of this paper do not show Q2.37–Q2.40 and Q4. In Q2.36 only option A is visible, so options B–D are reconstructed.',
-    incomplete: true,
+    note: 'The paper prints the number Q3 twice and has no Q4. The two questions are Q3a and Q3b here.',
   }),
   paper('final_2024', '2024', '9 January 2025 · 2 hours'),
   paper('final_2023', '2023', '8 January 2024 · 2 hours', {

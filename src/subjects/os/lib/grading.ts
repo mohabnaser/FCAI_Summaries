@@ -93,7 +93,7 @@ export function parseNumeric(raw: string): number | null {
     .trim()
     .toLowerCase()
     .replace(/,/g, '')
-    .replace(/\b(ms|msec|millisecond|milliseconds|sec|secs|second|seconds|s|units?|%)\b/g, '')
+    .replace(/\b(ns|nanoseconds?|ms|msec|millisecond|milliseconds|sec|secs|second|seconds|s|units?|%)\b/g, '')
     .trim()
   if (!cleaned) return null
   const fraction = cleaned.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)$/)

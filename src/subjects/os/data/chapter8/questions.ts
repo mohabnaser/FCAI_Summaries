@@ -2278,7 +2278,6 @@ export const chapter8Questions: Question[] = [
     type: 'mcq',
     origin: 'historical',
     prompt: 'The memory allocation strategy that allocates the largest available hole is:',
-    // Only option A is visible in our photos; B–D are reconstructed at the owner’s request.
     options: [
       { id: 'a', text: 'First Fit' },
       { id: 'b', text: 'Best Fit' },
@@ -2286,12 +2285,101 @@ export const chapter8Questions: Question[] = [
       { id: 'd', text: 'Next Fit' },
     ],
     correct: 'c',
-    sourceRefs: [{ examId: 'final_2025', question: 'Q2.36', note: 'Options (b)–(d) are not in the photos; they are reconstructed.' }],
+    sourceRefs: [{ examId: 'final_2025', question: 'Q2.36' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: '**Worst-fit** allocates the **largest** hole, so the leftover hole is as large as possible. First-fit takes the first hole that is big enough, and best-fit takes the smallest one that is big enough. *(Our photo of the paper shows only option (a). Options (b)–(d) are our reconstruction, so their wording and order may differ from the printed paper.)*',
-      ar: 'الـ **worst-fit** بيختار **أكبر** hole، فالباقي منها بيبقى أكبر ما يمكن. الـ first-fit بياخد أول hole تكفي، والـ best-fit بياخد أصغر hole تكفي. *(صورة الورقة اللي عندنا ظاهر فيها الاختيار (a) بس. الاختيارات (b) و (c) و (d) إحنا اللي كمّلناها، فممكن الكلام أو الترتيب يختلف عن الورقة الأصلية.)*',
+      en: '**Worst-fit** allocates the **largest** hole, so the leftover hole is as large as possible. First-fit takes the first hole that is big enough, and best-fit takes the smallest one that is big enough.',
+      ar: 'الـ **worst-fit** بيختار **أكبر** hole، فالباقي منها بيبقى أكبر ما يمكن. الـ first-fit بياخد أول hole تكفي، والـ best-fit بياخد أصغر hole تكفي.',
     },
     takeaway: { en: 'Largest hole → worst-fit. Smallest sufficient hole → best-fit.', ar: 'أكبر hole ← worst-fit. وأصغر hole تكفي ← best-fit.' },
+  },
+  {
+    id: 'c8-reentrant-shared-mcq',
+    chapterId: 'chapter-8',
+    sectionId: 'c8-segmentation',
+    topic: 'Shared segments',
+    concept: 'Reentrant code can be shared by many processes',
+    difficulty: 'core',
+    type: 'mcq',
+    origin: 'historical',
+    prompt: 'A Reentrant Code (or pure code) segment in a segmented system can be:',
+    options: [
+      { id: 'a', text: 'Shared by multiple processes concurrently.' },
+      { id: 'b', text: 'Executed in user mode only.' },
+      { id: 'c', text: 'Shared only between the parent and child process.' },
+      { id: 'd', text: 'Modified by any process.' },
+    ],
+    correct: 'a',
+    sourceRefs: [{ examId: 'final_2025', question: 'Q2.37' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: '**Reentrant (pure) code** never modifies itself, so many processes can execute the same copy at the same time. In segmentation this is easy: the segment tables of these processes point to the **same base** in physical memory, and each process keeps its own data segment.',
+      ar: 'الـ **reentrant (pure) code** عمره ما بيغيّر نفسه، فكذا process يقدروا يشغّلوا نفس النسخة في نفس الوقت. وده سهل في الـ segmentation: الـ segment tables بتاعتهم بتشاور على **نفس الـ base** في الـ physical memory، وكل process ليها data segment خاصة بيها.',
+    },
+    optionNotes: {
+      c: { en: 'Any processes can share it; they do not need to be related.', ar: 'أي processes تقدر تشاركه، مش لازم parent و child.' },
+      d: { en: 'The opposite: it can be shared because nobody modifies it.', ar: 'العكس: بنقدر نشاركه عشان محدش بيعدّل فيه.' },
+    },
+    takeaway: { en: 'Code that never changes itself can be shared by everyone.', ar: 'كود مبيغيّرش نفسه = أي عدد processes يشاركوه.' },
+  },
+  {
+    id: 'c8-max-internal-frag-mcq',
+    chapterId: 'chapter-8',
+    sectionId: 'c8-paging',
+    topic: 'Internal fragmentation',
+    concept: 'Worst case: one byte used in the last frame',
+    difficulty: 'core',
+    type: 'mcq',
+    origin: 'historical',
+    prompt: 'If a process requires N pages and the frame size is F, the maximum internal fragmentation for the process is:',
+    options: [
+      { id: 'a', text: 'N × F' },
+      { id: 'b', text: 'F' },
+      { id: 'c', text: 'F – 1 (the size of the page frame minus one byte)' },
+      { id: 'd', text: 'N × (F-1)' },
+    ],
+    correct: 'c',
+    sourceRefs: [{ examId: 'final_2025', question: 'Q2.38' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: 'Only the **last** page can be partly empty; all the pages before it are full. The worst case is a last page with just **1 byte** in it, which wastes `F − 1` bytes. The waste cannot be `F`, because an empty page would not be given a frame. `N` does not matter.',
+      ar: 'آخر page **بس** هي اللي ممكن تبقى ناقصة، وكل اللي قبلها مليان. أسوأ حالة إن آخر page يبقى فيها **1 byte** بس، فيضيع `F − 1` bytes. ومينفعش يضيع `F` كاملة، لأن page فاضية مش هتاخد frame أصلًا. والـ `N` ملهاش تأثير.',
+    },
+    optionNotes: {
+      b: { en: 'A completely empty frame would not be allocated.', ar: 'الـ frame الفاضي كله مش هيتحجز.' },
+      d: { en: 'That assumes waste in every page, but only the last one can have it.', ar: 'ده كأن كل page فيها ضايع، والحقيقة آخر واحدة بس.' },
+    },
+    takeaway: { en: 'Paging: worst case `F − 1`, average `F / 2`, and only in the last frame.', ar: 'الـ paging: أسوأ حالة `F − 1` والمتوسط `F / 2`، وفي آخر frame بس.' },
+  },
+  {
+    id: 'c8-tlb-eat-130-calc',
+    chapterId: 'chapter-8',
+    sectionId: 'c8-paging',
+    topic: 'TLB effective access time',
+    concept: 'EAT with hit ratio 90%, TLB 20 ns and memory 100 ns',
+    difficulty: 'core',
+    type: 'matrix',
+    origin: 'historical',
+    prompt:
+      'A paging system uses a Translation Lookaside Buffer (TLB). Given: TLB hit ratio H = 90%, Time taken to access the TLB = 20 ns, Time taken to access main memory = 100 ns. Calculate the Effective Access Time (EAT) for a memory reference.',
+    columns: ['Result', 'Time (ns)'],
+    rows: [
+      { label: 'Effective Access Time (EAT)', cells: [{ id: 'eat', kind: 'number', display: '130', accepted: [{ num: 130, tol: 0 }] }] },
+    ],
+    sourceRefs: [{ examId: 'final_2025', question: 'Q3a', note: 'Printed as Q3. The paper uses the number Q3 twice and has no Q4.' }],
+    answerStatus: 'independently-verified',
+    explanation: {
+      en: `On paper, show both cases and then the weighted average:
+1. **TLB hit** (90%): TLB + one memory access = \`20 + 100 = 120 ns\`.
+2. **TLB miss** (10%): TLB + page table in memory + the data itself = \`20 + 100 + 100 = 220 ns\`.
+3. \`EAT = 0.9 × 120 + 0.1 × 220 = 108 + 22 = 130 ns\`.
+Without a TLB every reference needs two memory accesses, 200 ns.`,
+      ar: `في الورقة اكتب الحالتين وبعدها المتوسط:
+1. الـ **TLB hit** (بنسبة 90%): الـ TLB ومعاه وصول واحد للـ memory: \`20 + 100 = 120 ns\`.
+2. الـ **TLB miss** (بنسبة 10%): الـ TLB وبعده الـ page table في الـ memory وبعده الـ data نفسها: \`20 + 100 + 100 = 220 ns\`.
+3. المتوسط: \`EAT = 0.9 × 120 + 0.1 × 220 = 108 + 22 = 130 ns\`.
+ومن غير TLB كل مرة بنوصل للـ memory مرتين، يعني \`200 ns\`.`,
+    },
+    takeaway: { en: 'Hit = TLB + 1 memory access; miss = TLB + 2 memory accesses.', ar: 'الـ hit = الـ TLB + وصول واحد للـ memory، والـ miss = الـ TLB + وصولين.' },
   },
 ]

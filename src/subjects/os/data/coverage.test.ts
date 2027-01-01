@@ -26,9 +26,9 @@ import { sections } from '../data/sections'
 const arabicPattern = /[\u0600-\u06ff\u0750-\u077f]/
 
 describe('question bank integrity', () => {
-  it('contains 57 Chapter 1 and 371 total final-exam questions with no invented items', () => {
+  it('contains 57 Chapter 1 and 376 total final-exam questions with no invented items', () => {
     expect(chapter1Questions).toHaveLength(57)
-    expect(allQuestions).toHaveLength(371)
+    expect(allQuestions).toHaveLength(376)
     expect(allQuestions.every((question) => question.origin === 'historical')).toBe(true)
   })
 
@@ -169,15 +169,15 @@ describe('question bank integrity', () => {
 })
 
 describe('historical coverage', () => {
-  it('reconciles the full 11-paper final-exam ledger (501 total audited items)', () => {
+  it('reconciles the full 11-paper final-exam ledger (506 total audited items)', () => {
     expect(validateCoverage()).toEqual([])
     expect(coverageSummary).toMatchObject({
-      total: 501,
+      total: 506,
       relevant: 70,
       implemented: 70,
       unique: 57,
       review: 0,
-      excluded: 431,
+      excluded: 436,
       duplicatePairs: 13,
       duplicateOccurrences: 13,
     })

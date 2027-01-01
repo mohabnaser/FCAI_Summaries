@@ -59,15 +59,15 @@ describe('Final 2025 essays', () => {
 })
 
 describe('Chapter 5 coverage ledger', () => {
-  it('reconciles all 11 final papers (501 items) matching Chapter 1 totals', () => {
+  it('reconciles all 11 final papers (506 items) matching Chapter 1 totals', () => {
     expect(chapter5Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter5Coverage.summary.total).toBe(chapter1Coverage.summary.total)
     expect(chapter5Coverage.summary).toMatchObject({
-      total: 501,
+      total: 506,
       relevant: 48,
       implemented: 48,
-      excluded: 453,
+      excluded: 458,
       unique: 35,
       owned: 35,
       crossRef: 0,

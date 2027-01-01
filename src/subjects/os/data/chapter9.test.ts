@@ -8,27 +8,27 @@ import { gradeQuestion } from '../lib/grading'
 import { frameCellId, frameFaultId, frameTableSolution } from '../lib/frameTable'
 
 describe('Chapter 9 coverage & bank integrity', () => {
-  it('reconciles all 11 past final exams (501 source items) with zero missing items', () => {
+  it('reconciles all 11 past final exams (506 source items) with zero missing items', () => {
     expect(chapter9Coverage.validate()).toEqual([])
     expect(chapter9Coverage.examCoverage).toHaveLength(11)
     expect(chapter9Coverage.summary).toMatchObject({
-      total: 501,
-      relevant: 83,
-      implemented: 83,
-      excluded: 418,
-      unique: 59,
-      owned: 58,
+      total: 506,
+      relevant: 85,
+      implemented: 85,
+      excluded: 421,
+      unique: 61,
+      owned: 60,
       crossRef: 1,
       duplicateOccurrences: 24,
       review: 0,
     })
   })
 
-  it('distributes all 59 unique Chapter 9 questions across the 5 progressive sections', () => {
-    expect(chapter9Questions).toHaveLength(58)
+  it('distributes all 61 unique Chapter 9 questions across the 5 progressive sections', () => {
+    expect(chapter9Questions).toHaveLength(60)
     expect(chapter9Sections.map((s) => [s.id, questionsForSection(s.id).length])).toEqual([
-      ['c9-demand-paging', 18], // 17 owned + 1 cross-ref (c8-paging-protect-share-vm-essay)
-      ['c9-replacement-core', 18],
+      ['c9-demand-paging', 19], // 18 owned + 1 cross-ref (c8-paging-protect-share-vm-essay)
+      ['c9-replacement-core', 19],
       ['c9-lru-approx', 5],
       ['c9-frame-allocation', 7],
       ['c9-thrashing', 11],
@@ -69,9 +69,9 @@ describe('Chapter 9 coverage & bank integrity', () => {
     expect(gradeQuestion(getQuestion('c9-repl-20ref-5f-matrix'), { fifo: '10', opt: '7', lru: '8' }).correct).toBe(true)
   })
 
-  describe('Final 2025 Q3 frame table', () => {
+  describe('Final 2025 Q3b frame table', () => {
     const question = getQuestion('c9-repl-lru-fifo-table-matrix')
-    if (question.type !== 'frame-table') throw new Error('Q3 must be a frame table.')
+    if (question.type !== 'frame-table') throw new Error('Q3b must be a frame table.')
     const solution = frameTableSolution(question)
     const frames = (table: string) =>
       question.reference.map((_, step) => [0, 1, 2].map((row) => solution[frameCellId(table, row, step)] ?? '-').join(''))

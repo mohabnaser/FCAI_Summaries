@@ -36,14 +36,14 @@ describe('Chapter 6 question bank', () => {
 })
 
 describe('Chapter 6 coverage ledger', () => {
-  it('reconciles all 11 final papers (501 audited items) and exact totals', () => {
+  it('reconciles all 11 final papers (506 audited items) and exact totals', () => {
     expect(chapter6Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter6Coverage.summary).toMatchObject({
-      total: 501,
+      total: 506,
       relevant: 95,
       implemented: 95,
-      excluded: 406,
+      excluded: 411,
       unique: 72,
       owned: 66,
       crossRef: 8,

@@ -1,10 +1,10 @@
 # Operating Systems: Final Exam, Fall 2025/2026
 
-Transcribed from six phone photos of the printed paper. The cover page was not photographed, so the year comes from the person who supplied the photos, not from the paper.
+Transcribed from seven phone photos (pages 2–8) of the printed paper. The cover page was not photographed, so the year comes from the person who supplied the photos, not from the paper.
 
-**Missing from the photos:** Q36 options B–D, Q37–Q40, and all of Q4. Q37–Q40 and Q4 are not on the site. Q36 is on the site with guessed options (B. Best Fit, C. Worst Fit, D. Next Fit), and its explanation says so. From the other marks (10 + 10 + 10 + 15 + 5 + 5 = 55) and the usual total of 60, Q4 is probably worth 5.
+**Numbering.** The paper prints "Q3)" twice, for the TLB question and for the frame table, and has no Q4. The site calls them Q3a and Q3b. The marks add up to 60: 10 + 10 + 5 + 10 + 15 + 5 + 5.
 
-**Completed by hand.** The right edge of two pages is cut off. These endings are reconstructed: Q29 "exponential avera[ging]", Q30 "shar[ed] data", Q31 "primitive[s to] ensure", Q33 "a process t[o] be", Q3 "page refere[nce] string", "page fa[ults]" and "First-[Out]". Q5 prints "Gant Chart"; the site writes "Gantt Chart".
+**Completed by hand.** The right edge of two pages is cut off. These endings are reconstructed: Q29 "exponential avera[ging]", Q30 "shar[ed] data", Q31 "primitive[s to] ensure", Q33 "a process t[o] be", the second Q3 "page refere[nce] string", "page fa[ults]" and "First-[Out]". Q5 prints "Gant Chart"; the site writes "Gantt Chart".
 
 ## Q1) Mark each statement with T or F on the Bubble Sheet [10 Marks]
 
@@ -123,11 +123,39 @@ Transcribed from six phone photos of the printed paper. The cover page was not p
 
 36. The memory allocation strategy that allocates the largest available hole is:
    - A. First Fit
-   - *(B–D not photographed)*
+   - B. Best Fit
+   - C. Worst Fit
+   - D. Next Fit
 
-*(Q37–Q40 not photographed)*
+37. A Reentrant Code (or pure code) segment in a segmented system can be:
+   - A. Shared by multiple processes concurrently.
+   - B. Executed in user mode only.
+   - C. Shared only between the parent and child process.
+   - D. Modified by any process.
 
-## Q3) [10 Marks]
+38. If a process requires N pages and the frame size is F, the maximum internal fragmentation for the process is:
+   - A. N × F
+   - B. F
+   - C. F – 1 (the size of the page frame minus one byte)
+   - D. N × (F-1)
+
+39. What is the main advantage of Virtual Memory?
+   - A. Elimination of all fragmentation.
+   - B. Faster CPU scheduling.
+   - C. Reduced number of system calls.
+   - D. Allows processes to execute even if they are only partially in main memory, enabling larger programs and more processes.
+
+40. What is the primary purpose of the Dirty Bit (or modified bit) in a page table entry?
+   - A. To indicate if the page has been referenced.
+   - B. To avoid writing an unmodified page back to the swap space during replacement.
+   - C. To check for memory protection violations.
+   - D. To indicate if the page is currently in memory.
+
+## Q3) [5 Marks]
+
+A paging system uses a Translation Lookaside Buffer (TLB). Given: TLB hit ratio H = 90%, Time taken to access the TLB = 20 ns, Time taken to access main memory = 100 ns. Calculate the Effective Access Time (EAT) for a memory reference.
+
+## Q3) [10 Marks] (the number is repeated on the paper)
 
 A process has access to 3 physical frames. The page reference string is:
 
@@ -139,10 +167,6 @@ Fill in the below table and calculate the total number of page faults using both
 
 - Total LRU Page Faults: ____
 - Total FIFO Page Faults: ____
-
-## Q4)
-
-*(Not photographed.)*
 
 ## Q5) Consider the following set of processes, the arrival time and the length of the CPU burst time given in milliseconds: [15 marks]
 

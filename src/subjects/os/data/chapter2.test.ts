@@ -35,15 +35,15 @@ describe('Chapter 2 question bank', () => {
 })
 
 describe('Chapter 2 coverage ledger', () => {
-  it('reconciles all 11 final papers (501 total items) with zero collisions', () => {
+  it('reconciles all 11 final papers (506 total items) with zero collisions', () => {
     expect(chapter2Coverage.validate()).toEqual([])
     expect(duplicateSourceKeyList).toEqual([])
     expect(chapter2Coverage.summary.total).toBe(chapter1Coverage.summary.total)
     expect(chapter2Coverage.summary).toMatchObject({
-      total: 501,
+      total: 506,
       relevant: 52,
       implemented: 52,
-      excluded: 449,
+      excluded: 454,
       unique: 37,
       owned: 32,
       crossRef: 7,

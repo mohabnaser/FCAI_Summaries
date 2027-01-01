@@ -5,31 +5,32 @@ import { chapter8Questions } from './chapter8/questions'
 import { getQuestion } from './questions'
 import { questionsForSection } from './quizzes'
 import { gradeQuestion } from '../lib/grading'
+import { calcTlbEat } from '../lib/memory'
 
 describe('Chapter 8 coverage & bank integrity', () => {
-  it('reconciles all 11 past final exams (501 source items) with zero missing items', () => {
+  it('reconciles all 11 past final exams (506 source items) with zero missing items', () => {
     expect(chapter8Coverage.validate()).toEqual([])
     expect(chapter8Coverage.examCoverage).toHaveLength(11)
     expect(chapter8Coverage.summary).toMatchObject({
-      total: 501,
-      relevant: 103,
-      implemented: 103,
-      excluded: 398,
-      unique: 75,
-      owned: 74,
+      total: 506,
+      relevant: 106,
+      implemented: 106,
+      excluded: 400,
+      unique: 78,
+      owned: 77,
       crossRef: 1,
       duplicateOccurrences: 28,
       review: 1,
     })
   })
 
-  it('distributes all 75 unique Chapter 8 questions across the 5 progressive sections', () => {
-    expect(chapter8Questions).toHaveLength(74)
+  it('distributes all 78 unique Chapter 8 questions across the 5 progressive sections', () => {
+    expect(chapter8Questions).toHaveLength(77)
     expect(chapter8Sections.map((s) => [s.id, questionsForSection(s.id).length])).toEqual([
       ['c8-foundations', 17],
       ['c8-contiguous', 20],
-      ['c8-segmentation', 9],
-      ['c8-paging', 23], // 22 owned + 1 cross-ref (c3-context-switch-tlb)
+      ['c8-segmentation', 10],
+      ['c8-paging', 25], // 24 owned + 1 cross-ref (c3-context-switch-tlb)
       ['c8-page-tables', 6],
     ])
   })
@@ -40,6 +41,16 @@ describe('Chapter 8 coverage & bank integrity', () => {
     const items = chapter8FinalAssessmentQuestionIds.map((id) => getQuestion(id))
     expect(items.every((q) => q.chapterId === 'chapter-8' && q.origin === 'historical' && !q.unscored)).toBe(true)
     expect(new Set(items.map((q) => q.sectionId)).size).toBe(5)
+  })
+
+  it('grades the Final 2025 TLB question with the lecture’s EAT formula', () => {
+    const question = getQuestion('c8-tlb-eat-130-calc')
+    const eat = calcTlbEat(0.9, 100, 20)
+    expect(eat).toBeCloseTo(130)
+    expect(gradeQuestion(question, { eat: '130' }).correct).toBe(true)
+    expect(gradeQuestion(question, { eat: '130 ns' }).correct).toBe(true)
+    // 120 forgets the misses; 30 forgets the memory access that fetches the data.
+    for (const wrong of ['120', '30', '220', '']) expect(gradeQuestion(question, { eat: wrong }).correct, wrong).toBe(false)
   })
 
   it('grades the interactive 5-hole fit matrix (Final 2017 Q6 / 2019 Spring Q7) accurately', () => {
