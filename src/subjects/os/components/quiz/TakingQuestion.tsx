@@ -5,6 +5,7 @@ import type { AnswerValue, GanttUserSlice } from '../../lib/grading'
 import { FeedbackText } from '../ui/Text'
 import { QuestionBadges, QuestionBookmarkButton, QuestionSources } from './QuestionMeta'
 import { QuestionPrompt } from './QuestionPrompt'
+import { FrameTableInput } from './FrameTable'
 import { blankLabel } from '../../lib/quiz'
 import { cn } from '../../lib/cn'
 
@@ -640,6 +641,10 @@ export function TakingQuestion({
               answer={answer}
               onAnswer={onAnswer}
             />
+          ) : null}
+
+          {question.type === 'frame-table' ? (
+            <FrameTableInput question={question} groupId={groupId} answer={answer} onAnswer={onAnswer} />
           ) : null}
 
           {question.type === 'gantt-build' ? (

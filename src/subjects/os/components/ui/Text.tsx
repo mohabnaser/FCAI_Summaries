@@ -476,7 +476,7 @@ export function FeedbackText({
   if (!isArabic || !hasDistinctArabic(text)) {
     return (
       <div className={className ? `prose-atlas ${className}` : 'prose-atlas'}>
-        <p>
+        <p className="whitespace-pre-line">
           <RichText text={text.en} />
         </p>
       </div>
@@ -486,10 +486,10 @@ export function FeedbackText({
   if (compact) {
     return (
       <div className={className ? `space-y-1 ${className}` : 'space-y-1'}>
-        <p className="ar-inline !mt-0 text-mist-100/95" lang="ar" dir="rtl">
+        <p className="ar-inline !mt-0 whitespace-pre-line text-mist-100/95" lang="ar" dir="rtl">
           <RichText text={text.ar!} rtl />
         </p>
-        <p className="rich-inline text-[0.8rem] leading-relaxed text-mist-400">
+        <p className="rich-inline whitespace-pre-line text-[0.8rem] leading-relaxed text-mist-400">
           <RichText text={text.en} />
         </p>
       </div>
@@ -498,12 +498,12 @@ export function FeedbackText({
 
   return (
     <div className={className ? `space-y-2 ${className}` : 'space-y-2'}>
-      <ArabicNote text={text.ar!} className="border-teal-neon/50" />
+      <ArabicNote text={text.ar!} className="whitespace-pre-line border-teal-neon/50" />
       <details className="group text-xs text-mist-500">
         <summary className="cursor-pointer select-none py-1 text-mist-400 hover:text-mist-200">
           English explanation
         </summary>
-        <p className="prose-atlas mt-1 text-sm">
+        <p className="prose-atlas mt-1 whitespace-pre-line text-sm">
           <RichText text={text.en} />
         </p>
       </details>

@@ -5,6 +5,7 @@ import {
   type GanttUserSlice,
   type GradeDetail,
 } from './grading'
+import { frameCellId, frameFaultId, frameTableSolution } from './frameTable'
 import { schedule } from './scheduling'
 
 export interface GradedQuestion {
@@ -81,6 +82,18 @@ export function correctAnswerText(question: Question): string {
         )
         .join('\n')
       return colHeaders ? `Columns: ${colHeaders}\n${body}` : body
+    }
+    case 'frame-table': {
+      const solution = frameTableSolution(question)
+      return question.tables
+        .map((table) => {
+          const columns = question.reference.map((page, step) => {
+            const frames = Array.from({ length: question.frameCount }, (_, row) => solution[frameCellId(table.id, row, step)])
+            return `${page}: ${frames.filter(Boolean).join(' ')}${solution[frameFaultId(table.id, step)] ? ' (fault)' : ''}`
+          })
+          return `${table.label}: ${solution[table.id]} page faults\n${columns.join(' · ')}`
+        })
+        .join('\n')
     }
     case 'gantt-build': {
       return question.charts

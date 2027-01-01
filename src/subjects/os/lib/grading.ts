@@ -1,4 +1,5 @@
 import type { CellAcceptance, LText, Question, RubricCriterion } from '../types'
+import { gradeFrameTable } from './frameTable'
 import { schedule, type Slice } from './scheduling'
 
 export interface GanttUserSlice {
@@ -32,7 +33,7 @@ export interface GradeDetail {
   requiredMissed?: string[]
   /** Per-slot correctness for `order` questions. */
   positionResults?: boolean[]
-  /** Per-cell correctness for `matrix` questions. */
+  /** Per-cell correctness for `matrix` and `frame-table` questions. */
   cellResults?: Record<string, boolean>
   /** Per-chart correctness for `gantt-build` questions. */
   chartResults?: Record<string, boolean>
@@ -336,6 +337,12 @@ export function gradeQuestion(question: Question, answer: AnswerValue | undefine
       }
     }
 
+    case 'frame-table':
+      if (typeof answer !== 'object' || answer === null || Array.isArray(answer)) {
+        return { correct: false }
+      }
+      return gradeFrameTable(question, answer as Record<string, string>)
+
     case 'gantt-build': {
       if (typeof answer !== 'object' || answer === null || Array.isArray(answer)) {
         return { correct: false }
@@ -381,6 +388,7 @@ export function isAnswered(question: Question, answer: AnswerValue | undefined):
       return typeof answer === 'boolean'
     case 'fill':
     case 'matrix':
+    case 'frame-table':
       return (
         typeof answer === 'object' &&
         answer !== null &&

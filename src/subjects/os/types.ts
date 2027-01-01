@@ -509,6 +509,15 @@ export interface GanttBuildQuestion extends QuestionBase {
   charts: GanttChartSpec[]
 }
 
+/** The page-replacement table printed on exam papers; its solution comes from the simulator. */
+export interface FrameTableQuestion extends QuestionBase {
+  type: 'frame-table'
+  reference: number[]
+  frameCount: number
+  /** `id` is also the answer key of the table's total. */
+  tables: Array<{ id: string; label: string; algorithm: 'lru' | 'fifo' | 'opt' }>
+}
+
 export type Question =
   | McqQuestion
   | TrueFalseQuestion
@@ -517,6 +526,7 @@ export type Question =
   | OrderQuestion
   | MatrixQuestion
   | GanttBuildQuestion
+  | FrameTableQuestion
 
 export type QuizKind = 'section' | 'final' | 'bookmarks' | 'exam'
 

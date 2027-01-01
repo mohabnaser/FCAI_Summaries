@@ -181,6 +181,7 @@ export function getQuestionTypeLabel(question: Question): string {
     case 'order':
       return 'Ranking / order'
     case 'matrix':
+    case 'frame-table':
       return 'Table problem'
     case 'gantt-build':
       return 'Gantt chart'

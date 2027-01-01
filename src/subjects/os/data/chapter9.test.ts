@@ -5,6 +5,7 @@ import { chapter9Questions } from './chapter9/questions'
 import { getQuestion } from './questions'
 import { questionsForSection } from './quizzes'
 import { gradeQuestion } from '../lib/grading'
+import { frameCellId, frameFaultId, frameTableSolution } from '../lib/frameTable'
 
 describe('Chapter 9 coverage & bank integrity', () => {
   it('reconciles all 11 past final exams (501 source items) with zero missing items', () => {
@@ -42,10 +43,8 @@ describe('Chapter 9 coverage & bank integrity', () => {
     expect(new Set(items.map((q) => q.sectionId)).size).toBe(5)
   })
 
-  it('grades all 5 past-final page-replacement matrices accurately', () => {
+  it('grades all 4 past-final page-replacement matrices accurately', () => {
     expect(gradeQuestion(getQuestion('c9-repl-22ref-3f-matrix'), { lru: '12', fifo: '15', opt: '9' }).correct).toBe(true)
-    expect(gradeQuestion(getQuestion('c9-repl-lru-fifo-table-matrix'), { lru: '12', fifo: '15' }).correct).toBe(true)
-    expect(gradeQuestion(getQuestion('c9-repl-lru-fifo-table-matrix'), { lru: '15', fifo: '12' }).correct).toBe(false)
     expect(gradeQuestion(getQuestion('c9-repl-20ref-3f-matrix'), { lru: '12', fifo: '15', opt: '9' }).correct).toBe(true)
     expect(
       gradeQuestion(getQuestion('c9-repl-20ref-4f-matrix'), {
@@ -68,6 +67,61 @@ describe('Chapter 9 coverage & bank integrity', () => {
       }).correct,
     ).toBe(false)
     expect(gradeQuestion(getQuestion('c9-repl-20ref-5f-matrix'), { fifo: '10', opt: '7', lru: '8' }).correct).toBe(true)
+  })
+
+  describe('Final 2025 Q3 frame table', () => {
+    const question = getQuestion('c9-repl-lru-fifo-table-matrix')
+    if (question.type !== 'frame-table') throw new Error('Q3 must be a frame table.')
+    const solution = frameTableSolution(question)
+    const frames = (table: string) =>
+      question.reference.map((_, step) => [0, 1, 2].map((row) => solution[frameCellId(table, row, step)] ?? '-').join(''))
+    const faults = (table: string) => question.reference.map((_, step) => (solution[frameFaultId(table, step)] ? 'F' : '.')).join('')
+
+    it('matches the hand-worked table', () => {
+      expect(frames('lru').join(' ')).toBe(
+        '7-- 70- 701 201 201 203 203 403 402 432 032 032 032 132 132 102 102 107 107 107',
+      )
+      expect(faults('lru')).toBe('FFFF.F.FFFF..F.F.F..')
+      expect(frames('fifo').join(' ')).toBe(
+        '7-- 70- 701 201 201 231 230 430 420 423 023 023 023 013 012 012 012 712 702 701',
+      )
+      expect(faults('fifo')).toBe('FFFF.FFFFFF..FF..FFF')
+      expect([solution.lru, solution.fifo]).toEqual(['12', '15'])
+      expect(gradeQuestion(question, solution)).toMatchObject({ correct: true, earnedRatio: 1 })
+    })
+
+    it('accepts pages in any frame row and empty columns on hits', () => {
+      const moved = { ...solution }
+      for (const table of ['lru', 'fifo']) {
+        question.reference.forEach((_, step) => {
+          const [a, b, c] = [0, 1, 2].map((row) => frameCellId(table, row, step))
+          const hit = !solution[frameFaultId(table, step)]
+          ;[moved[a!], moved[b!], moved[c!]] = hit ? ['', '', ''] : [solution[c!] ?? '', solution[a!]!, solution[b!] ?? '']
+        })
+      }
+      expect(gradeQuestion(question, moved).correct).toBe(true)
+    })
+
+    it.each([
+      ['a wrong page', { 'lru-f0-5': '9' }, 'lru-f0-5'],
+      ['a repeated page', { 'lru-f1-5': '2' }, 'lru-f1-5'],
+      ['a missing page on a fault', { 'fifo-f2-5': '' }, 'fifo-f2-5'],
+      ['a page too early', { 'lru-f1-0': '0' }, 'lru-f1-0'],
+      ['a half-filled hit column', { 'lru-f0-4': '' }, 'lru-f0-4'],
+      ['a missed fault', { 'lru-x-3': '' }, 'lru-x-3'],
+      ['a fault marked on a hit', { 'fifo-x-4': 'F' }, 'fifo-x-4'],
+      ['a wrong total', { fifo: '12' }, 'fifo'],
+    ])('rejects %s and marks only that cell', (_name, change, cell) => {
+      const detail = gradeQuestion(question, { ...solution, ...change } as Record<string, string>)
+      expect(detail.correct).toBe(false)
+      expect(Object.entries(detail.cellResults!).filter(([, ok]) => !ok).map(([id]) => id)).toEqual([cell])
+    })
+
+    it('does not accept the totals alone', () => {
+      const detail = gradeQuestion(question, { lru: '12', fifo: '15' })
+      expect(detail.correct).toBe(false)
+      expect(detail.earnedRatio).toBeLessThan(0.1)
+    })
   })
 
   it('grades the Final 2018 Q9 algorithm ranking & Belady matrix strictly (requiring BOTH FIFO and Second-chance)', () => {

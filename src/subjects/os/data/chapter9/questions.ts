@@ -1693,27 +1693,30 @@ export const chapter9Questions: Question[] = [
     topic: 'Page replacement calculation',
     concept: '3-frame LRU and FIFO page faults on the 20-reference string',
     difficulty: 'core',
-    type: 'matrix',
+    type: 'frame-table',
     origin: 'historical',
     prompt: `A process has access to 3 physical frames. The page reference string is:
 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1
 Fill in the below table and calculate the total number of page faults using both the Least Recently Used (LRU) and First-In, First-Out (FIFO) page replacement algorithms.`,
-    columns: ['Algorithm', 'Total page faults'],
-    rows: [
-      { label: 'Total LRU Page Faults', cells: [{ id: 'lru', kind: 'number', display: '12', accepted: [{ num: 12, tol: 0 }] }] },
-      { label: 'Total FIFO Page Faults', cells: [{ id: 'fifo', kind: 'number', display: '15', accepted: [{ num: 15, tol: 0 }] }] },
+    reference: [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1],
+    frameCount: 3,
+    tables: [
+      { id: 'lru', label: 'LRU', algorithm: 'lru' },
+      { id: 'fifo', label: 'FIFO', algorithm: 'fifo' },
     ],
     sourceRefs: [{ examId: 'final_2025', question: 'Q3' }],
     answerStatus: 'independently-verified',
     explanation: {
-      en: `On paper, fill the frame table column by column. Each entry below shows the page and frames 1–3 after it is loaded; “hit” means no fault.
-**LRU = 12 page faults:** \`7 → [7] · 0 → [7 0] · 1 → [7 0 1] · 2 → [2 0 1] · 0 hit · 3 → [2 0 3] · 0 hit · 4 → [4 0 3] · 2 → [4 0 2] · 3 → [4 3 2] · 0 → [0 3 2] · 3 hit · 2 hit · 1 → [1 3 2] · 2 hit · 0 → [1 0 2] · 1 hit · 7 → [1 0 7] · 0 hit · 1 hit\`.
-**FIFO = 15 page faults:** \`7 → [7] · 0 → [7 0] · 1 → [7 0 1] · 2 → [2 0 1] · 0 hit · 3 → [2 3 1] · 0 → [2 3 0] · 4 → [4 3 0] · 2 → [4 2 0] · 3 → [4 2 3] · 0 → [0 2 3] · 3 hit · 2 hit · 1 → [0 1 3] · 2 → [0 1 2] · 0 hit · 1 hit · 7 → [7 1 2] · 0 → [7 0 2] · 1 → [7 0 1]\`.
-The first 3 loads into empty frames count as faults too.`,
-      ar: `في الورقة املى جدول الـ frames عمود عمود. كل خطوة تحت فيها الـ page وبعدها الـ frames من 1 لـ 3، و “hit” يعني مفيش fault.
-**LRU = 12 page faults:** \`7 → [7] · 0 → [7 0] · 1 → [7 0 1] · 2 → [2 0 1] · 0 hit · 3 → [2 0 3] · 0 hit · 4 → [4 0 3] · 2 → [4 0 2] · 3 → [4 3 2] · 0 → [0 3 2] · 3 hit · 2 hit · 1 → [1 3 2] · 2 hit · 0 → [1 0 2] · 1 hit · 7 → [1 0 7] · 0 hit · 1 hit\`.
-**FIFO = 15 page faults:** \`7 → [7] · 0 → [7 0] · 1 → [7 0 1] · 2 → [2 0 1] · 0 hit · 3 → [2 3 1] · 0 → [2 3 0] · 4 → [4 3 0] · 2 → [4 2 0] · 3 → [4 2 3] · 0 → [0 2 3] · 3 hit · 2 hit · 1 → [0 1 3] · 2 → [0 1 2] · 0 hit · 1 hit · 7 → [7 1 2] · 0 → [7 0 2] · 1 → [7 0 1]\`.
-وأول 3 pages في الـ frames الفاضية محسوبين faults برضه.`,
+      en: `**LRU = 12 page faults, FIFO = 15 page faults.** Fill the table one column at a time:
+1. If the page is already in a frame, it is a **hit**: the frames do not change and there is no fault.
+2. If it is not, it is a **fault**. Use an empty frame if there is one, so the first 3 references (7, 0, 1) are all faults.
+3. If the frames are full, choose the victim. **LRU** removes the page that was **used** longest ago; **FIFO** removes the page that was **loaded** longest ago.
+The two tables separate at the 6th reference (page 3), when the frames hold 2, 0, 1. Page 0 was loaded before page 1, but it has just been used. LRU therefore removes **1**, while FIFO removes **0** and faults again on the very next reference.`,
+      ar: `عدد الـ page faults: \`LRU = 12\` و \`FIFO = 15\`. املى الجدول عمود عمود:
+1. لو الـ page موجودة في frame، يبقى **hit**: الـ frames مش بتتغير ومفيش fault.
+2. لو مش موجودة، يبقى **fault**. لو فيه frame فاضي حطها فيه، وعشان كده أول تلات references كلهم faults.
+3. لو الـ frames مليانة، اختار مين يخرج. الـ **LRU** بيخرّج اللي **اتستخدمت** من أطول وقت، والـ **FIFO** بيخرّج اللي **دخلت** من أطول وقت.
+الجدولين بيختلفوا عند الـ reference السادسة (page 3)، والـ frames فيها \`2, 0, 1\`. الـ page 0 دخلت قبل 1 بس لسه مستخدمة حالًا. فالـ LRU بيخرّج **1**، أما الـ FIFO فبيخرّج **0** وبيعمل fault تاني في الـ reference اللي بعدها على طول.`,
     },
     takeaway: { en: 'This string with 3 frames: LRU = 12, FIFO = 15.', ar: 'الـ string دي مع 3 frames: `LRU = 12` و `FIFO = 15`.' },
   },

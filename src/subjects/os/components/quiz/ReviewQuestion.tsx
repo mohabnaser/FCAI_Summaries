@@ -7,6 +7,7 @@ import { FeedbackText, ModelAnswerView, RichText, hasDistinctArabic } from '../u
 import { useLanguage } from '../../context/LanguageContext'
 import { QuestionBadges, QuestionBookmarkButton, QuestionSources } from './QuestionMeta'
 import { QuestionPrompt } from './QuestionPrompt'
+import { FrameTableCorrect, FrameTableReview } from './FrameTable'
 import { blankLabel, isSelfChecked } from '../../lib/quiz'
 import { cn } from '../../lib/cn'
 
@@ -128,6 +129,10 @@ function YourAnswer({ entry }: { entry: GradedQuestion }) {
         ))}
       </div>
     )
+  }
+
+  if (question.type === 'frame-table') {
+    return <FrameTableReview question={question} answer={answer} results={detail.cellResults} />
   }
 
   if (question.type === 'gantt-build') {
@@ -439,7 +444,7 @@ export function ReviewQuestion({
           </div>
         ) : null}
 
-        <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+        <div className={cn('mt-4 grid grid-cols-1 gap-2.5', question.type !== 'frame-table' && 'sm:grid-cols-2')}>
           <div className="rounded-lg border border-line-soft bg-ink-950/35 p-3">
             <p className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-mist-500">
               Your answer
@@ -462,6 +467,8 @@ export function ReviewQuestion({
             <div className="mt-1.5">
               {question.type === 'short' ? (
                 <ModelAnswerView text={correctAnswer} />
+              ) : question.type === 'frame-table' ? (
+                <FrameTableCorrect question={question} />
               ) : (
                 <p className="whitespace-pre-wrap text-[0.95rem] leading-relaxed text-mist-100">
                   {correctAnswer}
